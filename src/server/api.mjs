@@ -4,6 +4,7 @@ import {join,resolve,extname,dirname,sep} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
+import {createAuthRoutes,createLimiter} from './auth-routes.mjs';
 import {CATALOG,TEMPLATES,makeInvitation,validateConfig,templateById} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 
@@ -36,16 +37,19 @@ function detectMedia(buf,kind){
  }
  return null;
 }
-export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null}={}){
+export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
  await mkdir(mediaDir,{recursive:true});
- const rsvpLimiter=new Map();
  async function actor(req){
   if(demo){const id=req.headers['x-demo-actor']||'couple-demo';if(!['couple-demo','studio-demo'].includes(id))throw invalid('Utente demo sconosciuto',403);return{id};}
   if(!authProvider)throw invalid('Autenticazione da configurare: vedi INTEGRATIONS.md',503);
   const user=await authProvider.verifyRequest(req);if(!user?.id)throw invalid('Accesso richiesto',401);return user;
  }
+ const limit=createLimiter();
+ // Behind a trusted proxy (Vercel) the socket address is the proxy: use the first forwarded address.
+ const clientIp=req=>(trustProxy&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket?.remoteAddress||'unknown';
+ const authRoutes=createAuthRoutes({authProvider,limit,clientIp,actor});
  // Private operations run with the caller identity so a database store can enforce row-level security.
  const S=a=>store.as?store.as(a):store;
  async function enforceProjectQuota(a){
@@ -65,15 +69,21 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   const pathname=u.pathname;
   // Defense in depth. Host-controlled origins in production must be configured by the reverse proxy.
   res.setHeader('referrer-policy','no-referrer');
+  if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
   const editorPreview=pathname==='/preview';
   res.setHeader('x-frame-options',editorPreview?'SAMEORIGIN':'DENY');
   // Dynamic paper and wax properties are inline CSS variables; executable scripts remain self-only.
   res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
   try{
-   if(['POST','PUT','PATCH','DELETE'].includes(method)&&req.headers.origin){
+   const mutation=['POST','PUT','PATCH','DELETE'].includes(method);
+   if(mutation&&appOrigin&&!demo){
+    // CSRF: with cookie sessions every mutation must come from our own origin (webhooks are signed instead).
+    if(pathname!=='/api/billing/webhook'&&req.headers.origin!==appOrigin)throw invalid('Richiesta cross-origin non consentita',403);
+   }else if(mutation&&req.headers.origin){
     const origin=new URL(req.headers.origin);const host=req.headers.host;
     if(origin.host!==host)throw invalid('Richiesta cross-origin non consentita',403);
    }
+   if(await authRoutes(req,res,{pathname,method,send,jsonBody}))return;
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}
@@ -98,7 +108,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const slug=decodePathSegment(publicRsvp[1]),p=await store.getPublished(slug);if(!p)return send(res,404,{error:'Invito scaduto o inesistente'});
     const doc=p.document;if(!doc.rsvp.enabled)return send(res,403,{error:'RSVP non disponibile'});
     if(doc.rsvp.deadline && doc.rsvp.deadline < new Date().toISOString().slice(0,10))return send(res,403,{error:'Termine RSVP scaduto'});
-    const key=(req.socket.remoteAddress||'unknown')+':'+slug,now=Date.now();const attempts=(rsvpLimiter.get(key)||[]).filter(t=>now-t<3600000);if(attempts.length>=15)return send(res,429,{error:'Troppe richieste, riprova più tardi'});attempts.push(now);rsvpLimiter.set(key,attempts);
+    if(!limit('rsvp:'+clientIp(req)+':'+slug,15,3600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
     const b=await jsonBody(req);if(b.website)return send(res,200,{ok:true});
     const guest=b.guestToken?await store.findGuest(p.id,b.guestToken):null;
     if(b.guestToken&&!guest)throw invalid('Link personale non valido',403);

@@ -7,16 +7,13 @@ import {supabaseClient} from './supabase.mjs';
 import {validateConfig} from '../src/domain/catalog.mjs';
 import {generateToken,tokenHash} from '../src/domain/invitations.mjs';
 import {slugOf} from '../src/server/store.mjs';
+import {readCookie} from '../src/server/auth-routes.mjs';
 
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const MIME={'.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg'};
 const PROJECT_SELECT='select=*,published_versions(document,revision,published_at)';
 const enc=encodeURIComponent;
 
-export function readCookie(req,name){
- for(const part of String(req.headers?.cookie||'').split(';')){const i=part.indexOf('=');if(i>0&&part.slice(0,i).trim()===name)return decodeURIComponent(part.slice(i+1).trim())}
- return '';
-}
 
 const toProject=r=>({id:r.id,slug:r.slug,owner:r.owner_id,orgId:r.org_id,status:r.status,revision:r.revision,document:r.document,
  published:r.published_versions?{document:r.published_versions.document,publishedAt:r.published_versions.published_at,revision:r.published_versions.revision}:null,
