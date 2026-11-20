@@ -5,7 +5,9 @@
 import {randomBytes} from 'node:crypto';
 import {supabaseClient} from './supabase.mjs';
 import {validateConfig} from '../src/domain/catalog.mjs';
-import {generateToken,tokenHash} from '../src/domain/invitations.mjs';
+import {generateToken,tokenHash,expiryDate,planLimits} from '../src/domain/invitations.mjs';
+import {verifyStripeSignature,handleEvent,createCheckout} from '../src/server/billing.mjs';
+import {priceCatalog} from '../config/plans.mjs';
 import {slugOf} from '../src/server/store.mjs';
 import {readCookie} from '../src/server/auth-routes.mjs';
 
@@ -130,5 +132,33 @@ export async function makeProviders(env){
   mediaIsPublic:path=>db.rpc('media_is_public',{p_path:path},{service:true}),
  };
 
- return {authProvider,storeFactory:async()=>store,storageProvider,paymentProvider:null,domainProvider:null};
+ // Scritture di licenza: solo da webhook Stripe firmato, con service role e filtro sul proprietario.
+ const svc=(path,opts={})=>db.rest(path,{...opts,service:true});
+ const apply={
+  recordEvent:async(id,type)=>(await svc('webhook_events',{method:'POST',body:{id,type},headers:{prefer:'return=representation,resolution=ignore-duplicates'}})).length>0,
+  forgetEvent:id=>svc(`webhook_events?id=eq.${enc(id)}`,{method:'DELETE'}),
+  recordOrder:({accountId,projectId,product,providerRef,status})=>svc('orders?on_conflict=provider_ref',{method:'POST',body:{account_id:accountId,project_id:projectId,product,provider:'stripe',provider_ref:providerRef,status},headers:{prefer:'resolution=ignore-duplicates'}}),
+  setPrivateLicense:(projectId,accountId,plan)=>svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body:{private_license:{plan,active:true,activatedAt:new Date().toISOString(),mode:'stripe'}}}),
+  setWhiteLabelEvent:(projectId,accountId)=>svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body:{white_label_event:true}}),
+  async addExtension(projectId,accountId,months){
+   const [p]=await svc(`projects?select=extra_months,status,document,private_license&id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`);if(!p)return;
+   const extra=p.extra_months+months,patch={extra_months:extra};
+   if(p.status==='published'){
+    const [e]=await svc(`entitlements?select=kind,plan&account_id=eq.${enc(accountId)}`);
+    const plan=e?.kind==='pro'?e.plan:p.private_license?.plan;
+    patch.expires_at=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,planLimits(plan).durationMonths,extra);
+   }
+   await svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body:patch});
+  },
+  setEntitlement:(accountId,{plan,active,currentPeriodEnd,whiteLabel})=>svc(`entitlements?account_id=eq.${enc(accountId)}`,{method:'PATCH',body:{...(plan!==undefined?{plan}:{}),...(active!==undefined?{active}:{}),...(currentPeriodEnd!==undefined?{current_period_end:currentPeriodEnd}:{}),...(whiteLabel!==undefined?{white_label:whiteLabel}:{}),updated_at:new Date().toISOString()}}),
+ };
+ const catalog=priceCatalog(env);
+ const paymentProvider=env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET?{
+  apply,
+  verify:(raw,header)=>verifyStripeSignature(raw,header,env.STRIPE_WEBHOOK_SECRET),
+  handle:event=>handleEvent(event,{catalog,apply}),
+  checkout:({priceId,accountId,projectId})=>createCheckout({secretKey:env.STRIPE_SECRET_KEY,catalog,priceId,accountId,projectId,origin:env.APP_ORIGIN,fetch:env.fetch||globalThis.fetch}),
+ }:null;
+
+ return {authProvider,storeFactory:async()=>store,storageProvider,paymentProvider,domainProvider:null};
 }

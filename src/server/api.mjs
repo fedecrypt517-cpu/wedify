@@ -84,6 +84,18 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(origin.host!==host)throw invalid('Richiesta cross-origin non consentita',403);
    }
    if(await authRoutes(req,res,{pathname,method,send,jsonBody}))return;
+   if(method==='POST'&&pathname==='/api/billing/webhook'){
+    if(!paymentProvider)return send(res,503,{error:'Pagamenti non configurati'});
+    const raw=await readBody(req,1000000);
+    const event=paymentProvider.verify(raw.toString('utf8'),req.headers['stripe-signature']);
+    await paymentProvider.handle(event);return send(res,200,{received:true});
+   }
+   if(method==='POST'&&pathname==='/api/billing/checkout'){
+    const a=await actor(req),b=await jsonBody(req);
+    if(!paymentProvider)throw invalid('Pagamenti non ancora attivi',503);
+    if(b.projectId)await S(a).getProject(String(b.projectId),a.id);
+    return send(res,200,await paymentProvider.checkout({priceId:String(b.priceId||''),accountId:a.id,projectId:b.projectId?String(b.projectId):null}));
+   }
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}

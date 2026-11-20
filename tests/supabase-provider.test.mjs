@@ -67,3 +67,13 @@ test('uploads go to the private bucket under the owner folder with the user JWT'
  assert.match(out.url,/^\/media\/11111111-1111-4111-8111-111111111111\/[a-f0-9]{36}\.png$/);
  assert.equal(fetch.calls[0].auth,'Bearer user-jwt');
 });
+
+test('payments are off without Stripe keys; with keys, licenses are written with the service role and owner filter',async()=>{
+ assert.equal((await makeProviders({...env,fetch:fakeFetch([])})).paymentProvider,null);
+ const fetch=fakeFetch([[u=>u.includes('/rest/v1/webhook_events'),{status:201,body:[]}],[u=>u.includes('/rest/v1/projects'),{body:[{id:row.id}]}]]);
+ const {paymentProvider}=await makeProviders({...env,fetch,STRIPE_SECRET_KEY:'sk_test_x',STRIPE_WEBHOOK_SECRET:'whsec_x',STRIPE_PRICE_PREMIUM:'price_prem'});
+ assert.equal(await paymentProvider.apply.recordEvent('evt_1','x'),false,'empty insert = duplicate');
+ await paymentProvider.apply.setPrivateLicense(row.id,'u1','premium');
+ const patch=fetch.calls.find(c=>c.method==='PATCH');
+ assert.equal(patch.apikey,'service-key');assert.match(patch.url,/owner_id=eq\.u1/);assert.equal(JSON.parse(patch.body).private_license.plan,'premium');
+});
