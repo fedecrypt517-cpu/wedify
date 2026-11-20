@@ -68,7 +68,7 @@ export const findOption=(category,id)=>CATALOG[category]?.find(o=>o.id===id);
 export function isSafeURL(s,{allowLocal=true}={}) {
  if(!s)return true;
  if(typeof s!=='string'||s.length>2048)return false;
- if(allowLocal && /^\/(?:media|assets)\/[a-zA-Z0-9._-]+$/.test(s)) return true;
+ if(allowLocal && (/^\/(?:media|assets)\/[a-zA-Z0-9._-]+$/.test(s)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(?:png|jpg|webp|mp3|wav|ogg)$/.test(s))) return true;
  try{const u=new URL(s);return ['https:','http:'].includes(u.protocol) && !!u.hostname && !u.username && !u.password;}catch{return false}
 }
 export function makeInvitation(templateId='amalfi-botanico') {

@@ -3,7 +3,7 @@ export function safeCssColor(value,fallback='#f5eddd'){return typeof value==='st
 export function escapeHtml(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');}
 export function safeLink(raw){
  if(typeof raw!=='string'||!raw)return'';
- if(/^\/(?:media|assets)\/[A-Za-z0-9._-]+$/.test(raw))return raw;
+ if(/^\/(?:media|assets)\/[A-Za-z0-9._-]+$/.test(raw)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(?:png|jpg|webp|mp3|wav|ogg)$/.test(raw))return raw;
  try{const u=new URL(raw);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return''}
 }
 export function zonedTimestamp(local,timeZone){

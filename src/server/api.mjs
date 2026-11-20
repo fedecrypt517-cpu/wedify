@@ -176,6 +176,14 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!demo){const uploaded=await storageProvider.upload({kind,ext,content,owner:uploader.id,token:uploader.token});if(!uploaded||typeof uploaded.url!=='string'||!(/^https:\/\/[^\s]+$/.test(uploaded.url)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(png|jpg|webp|mp3|wav|ogg)$/.test(uploaded.url)))throw invalid('Il provider storage deve restituire un URL valido',502);return send(res,201,{url:uploaded.url});}
     const name=randomBytes(18).toString('hex')+ext;await writeFile(join(mediaDir,name),content,{flag:'wx',mode:0o600});return send(res,201,{url:'/media/'+name});
    }
+   const cloudMedia=/^\/media\/([a-f0-9-]{36})\/([a-f0-9]{36}\.(?:png|jpg|webp|mp3|wav|ogg))$/.exec(pathname);
+   if(method==='GET'&&cloudMedia&&storageProvider?.signedUrl){
+    // Private bucket: owner always, guests only while the file belongs to a live published invitation.
+    const path=cloudMedia[1]+'/'+cloudMedia[2];
+    const owner=await actor(req).then(a=>a.id===cloudMedia[1]).catch(()=>false);
+    if(!owner&&!(await storageProvider.mediaIsPublic(path)))return send(res,404,{error:'File assente'});
+    res.writeHead(302,{location:await storageProvider.signedUrl(path,3600),'cache-control':'private, max-age=300'});return res.end();
+   }
    if(method==='GET'&&pathname.startsWith('/media/')){
     const filename=pathname.split('/')[2];if(!/^[a-f0-9]{36}\.(png|jpg|webp|mp3|wav|ogg)$/.test(filename||''))return send(res,404,{error:'File assente'});
     return serveFile(res,join(mediaDir,filename),'private, max-age=300');
