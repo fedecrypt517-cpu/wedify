@@ -6,8 +6,13 @@ const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:n
 const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings'};
 const isPro=()=>state.me?.entitlement?.kind==='pro';
 const R=(data)=>String(data??'');
-async function api(path,{method='GET',body,raw=false}={}){
- const res=await fetch(path,{method,headers:{'x-demo-actor':state.actor,...(body&&!raw?{'content-type':'application/json'}:{})},body:body?(raw?body:JSON.stringify(body)):undefined});
+async function api(path,{method='GET',body,raw=false,retried=false}={}){
+ const res=await fetch(path,{method,credentials:'same-origin',headers:{'x-demo-actor':state.actor,...(body&&!raw?{'content-type':'application/json'}:{})},body:body?(raw?body:JSON.stringify(body)):undefined});
+ // Session cookies are HttpOnly: on expiry try the refresh cookie once, otherwise ask to sign in.
+ if(res.status===401&&!path.startsWith('/api/auth/')){
+  if(!retried&&(await fetch('/api/auth/refresh',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:'{}'})).ok)return api(path,{method,body,raw,retried:true});
+  throw Object.assign(new Error('Accedi per continuare'),{auth:true});
+ }
  if(res.headers.get('content-type')?.includes('text/csv'))return res.text();
  let data;try{data=await res.json()}catch{data={error:'Risposta del server non valida'}}
  if(!res.ok){const message=[data.error,...(data.details||[])].filter(Boolean).join(' · ');throw new Error(message||'Richiesta non riuscita')}
@@ -139,18 +144,48 @@ function plansPage(){
  const pro=isPro(),eventId=query().get('project')||state.projects[0]?.id,event=state.projects.find(p=>p.id===eventId),active=pro?state.me.entitlement:{plan:event?.privateLicense?.plan||'none',whiteLabel:false};
  const plans=pro?[['studio','Studio','Per wedding planner e piccole agenzie'],['agency','Agency','Per sale ricevimenti e agenzie strutturate']]:[['essential','Essential','Personalizzazione completa delle opzioni essenziali'],['premium','Premium','Collezioni e animazioni avanzate'],['luxury','Luxury','Tutti i materiali e le esperienze esclusive']];
  const selector=pro?'':`<div class="event-license-selector"><label>Seleziona il matrimonio<select id="license-project-select">${state.projects.map(x=>`<option value="${x.id}" ${x.id===eventId?'selected':''}>${h(x.document.couple.one)} &amp; ${h(x.document.couple.two)}</option>`).join('')}</select></label><p>Ogni matrimonio acquista la propria licenza. Un altro evento non eredita automaticamente il pagamento.</p></div>`;
- shell(`<div class="page-head"><div><p class="kicker">PAGAMENTI & LICENZE</p><h1>${pro?'Abbonamenti professionali':'Un invito, un acquisto'}<span class="gold-point">.</span></h1><p class="lead">${pro?'Abbonamento mensile o annuale con progetti multi-cliente.':'Pagamento singolo per evento, senza rinnovi automatici.'} I prezzi definitivi saranno impostati prima del lancio.</p></div></div>${selector}<div class="pricing-grid">${plans.map(([id,name,description])=>`<div class="price-card ${id===active.plan?'is-current':''}"><div class="price-tier">${id===active.plan?'PIANO ATTIVO':'VÉLORA · '+id.toUpperCase()}</div><h2>${name}</h2><p>${description}</p><div class="price-placeholder">Prezzo da definire</div><ul><li>Editor parametrico completo</li><li>${id==='luxury'||id==='agency'?'Tutte le collezioni':id==='premium'||id==='studio'?'Collezioni premium incluse':'Collezioni essenziali'}</li><li>${pro?'Dashboard multi-matrimonio':'Durata inclusa: '+({essential:6,premium:12,luxury:24}[id]||12)+' mesi dopo il matrimonio'}</li><li>Anteprima di tutti gli elementi premium</li></ul><button class="${id===active.plan?'outline-button':'primary-button'} full" ${id===active.plan?'disabled':''} ${pro?`data-demo-plan="${id}"`:`data-demo-eventplan="${id}" data-project-id="${eventId||''}"`}>${id===active.plan?'Selezionato':'Simula attivazione · DEMO'}</button></div>`).join('')}</div><div class="white-label-banner"><div><p class="kicker">ADD-ON PROFESSIONALE</p><h2>White Label <em>Plus</em></h2><p>Rimuovi il marchio VÉLORA dagli inviti e utilizza la tua identità. Disponibile per singolo matrimonio oppure per tutto l'account professionale.</p><div class="white-label-actions">${pro?`<button data-demo-label class="outline-button">${active.whiteLabel?'Disattiva':'Attiva'} White Label account · DEMO</button>`:'<span class="mini-muted">La licenza White Label per singolo matrimonio si gestisce nella scheda Gestione dell’editor.</span>'}</div></div><div class="white-label-monogram">W<span>+</span></div></div><div class="help-panel wide">Questi pulsanti simulano le licenze solo nell'ambiente locale. Non riscuotono denaro e non sostituiscono un checkout reale. I webhook di pagamento andranno verificati server-side.</div>`);
+ shell(`<div class="page-head"><div><p class="kicker">PAGAMENTI & LICENZE</p><h1>${pro?'Abbonamenti professionali':'Un invito, un acquisto'}<span class="gold-point">.</span></h1><p class="lead">${pro?'Abbonamento mensile o annuale con progetti multi-cliente.':'Pagamento singolo per evento, senza rinnovi automatici.'} I prezzi definitivi saranno impostati prima del lancio.</p></div></div>${selector}<div class="pricing-grid">${plans.map(([id,name,description])=>`<div class="price-card ${id===active.plan?'is-current':''}"><div class="price-tier">${id===active.plan?'PIANO ATTIVO':'VÉLORA · '+id.toUpperCase()}</div><h2>${name}</h2><p>${description}</p><div class="price-placeholder">Prezzo da definire</div><ul><li>Editor parametrico completo</li><li>${id==='luxury'||id==='agency'?'Tutte le collezioni':id==='premium'||id==='studio'?'Collezioni premium incluse':'Collezioni essenziali'}</li><li>${pro?'Dashboard multi-matrimonio':'Durata inclusa: '+({essential:6,premium:12,luxury:24}[id]||12)+' mesi dopo il matrimonio'}</li><li>Anteprima di tutti gli elementi premium</li></ul><button class="${id===active.plan?'outline-button':'primary-button'} full" ${id===active.plan||!state.server?.demo?'disabled':''} ${pro?`data-demo-plan="${id}"`:`data-demo-eventplan="${id}" data-project-id="${eventId||''}"`}>${id===active.plan?'Selezionato':state.server?.demo?'Simula attivazione · DEMO':'Pagamenti non ancora attivi'}</button></div>`).join('')}</div><div class="white-label-banner"><div><p class="kicker">ADD-ON PROFESSIONALE</p><h2>White Label <em>Plus</em></h2><p>Rimuovi il marchio VÉLORA dagli inviti e utilizza la tua identità. Disponibile per singolo matrimonio oppure per tutto l'account professionale.</p><div class="white-label-actions">${pro&&state.server?.demo?`<button data-demo-label class="outline-button">${active.whiteLabel?'Disattiva':'Attiva'} White Label account · DEMO</button>`:'<span class="mini-muted">La licenza White Label per singolo matrimonio si gestisce nella scheda Gestione dell’editor.</span>'}</div></div><div class="white-label-monogram">W<span>+</span></div></div><div class="help-panel wide">${state.server?.demo?'Questi pulsanti simulano le licenze solo nell\x27ambiente locale. Non riscuotono denaro e non sostituiscono un checkout reale. I webhook di pagamento andranno verificati server-side.':'Pagamenti non ancora attivi: gli acquisti saranno disponibili dopo il collegamento del checkout.'}</div>`);
 }
 function settingsPage(){
  const s=state.server;
- shell(`<div class="page-head"><div><p class="kicker">CONFIGURAZIONE PIATTAFORMA</p><h1>Impostazioni<span class="gold-point">.</span></h1><p class="lead">Panoramica delle integrazioni. Configurale in Claude Code dopo aver collegato gli account.</p></div></div><div class="settings-grid">${[['Autenticazione','auth','Login, organizzazioni e permessi'],['Pagamenti','payments','Checkout, abbonamenti, estensioni e White Label'],['Archiviazione','storage','Texture, immagini e musica'],['Dominio personalizzato','customDomain','DNS verificato, SSL e White Label']].map(([name,key,description])=>`<div class="white-card integration-card"><div class="integration-icon">◇</div><h3>${name}</h3><p>${description}</p><span class="status-pill ${s?.[key]?'published':'draft'}">${s?.[key]?'Provider rilevato':'Da configurare'}</span></div>`).join('')}</div><div class="white-card settings-doc"><h2>Note per Claude Code</h2><p>Aprire il progetto ed eseguire i test prima di collegare i servizi. Le istruzioni sono in <code>CLAUDE.md</code>, <code>README.md</code> e <code>docs/INTEGRATIONS.md</code>. Il progetto non contiene credenziali.</p><p><strong>Importante:</strong> la demo è isolata su localhost e non ha autenticazione reale. Non esporla pubblicamente prima dell'integrazione dei servizi.</p></div>`);
+ shell(`<div class="page-head"><div><p class="kicker">CONFIGURAZIONE PIATTAFORMA</p><h1>Impostazioni<span class="gold-point">.</span></h1><p class="lead">Panoramica delle integrazioni. Configurale in Claude Code dopo aver collegato gli account.</p></div></div><div class="settings-grid">${[['Autenticazione','auth','Login, organizzazioni e permessi'],['Pagamenti','payments','Checkout, abbonamenti, estensioni e White Label'],['Archiviazione','storage','Texture, immagini e musica'],['Dominio personalizzato','customDomain','DNS verificato, SSL e White Label']].map(([name,key,description])=>`<div class="white-card integration-card"><div class="integration-icon">◇</div><h3>${name}</h3><p>${description}</p><span class="status-pill ${s?.[key]?'published':'draft'}">${s?.[key]?'Provider rilevato':'Da configurare'}</span></div>`).join('')}</div><div class="white-card settings-doc"><h2>Note per Claude Code</h2><p>Aprire il progetto ed eseguire i test prima di collegare i servizi. Le istruzioni sono in <code>CLAUDE.md</code>, <code>README.md</code> e <code>docs/INTEGRATIONS.md</code>. Il progetto non contiene credenziali.</p><p><strong>Importante:</strong> la demo è isolata su localhost e non ha autenticazione reale. Non esporla pubblicamente prima dell'integrazione dei servizi.</p></div>${s?.demo?'':'<div class="white-card settings-doc"><h2>Account</h2><button class="outline-button" data-logout>Esci dall’account</button></div>'}`);
 }
+// Sign-in uses only existing studio styles (brand, white-card, prop-field, primary-button).
+function authPage(mode='login',notice=''){
+ document.body.classList.remove('studio-mode');
+ const titles={login:'Accedi',signup:'Crea il tuo account',recover:'Recupera la password',reset:'Nuova password'};
+ const email=mode==='reset'?'':`<label class="prop-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160"/></label>`;
+ const password=mode==='recover'?'':`<label class="prop-field"><span>Password</span><input name="password" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" required minlength="${mode==='login'?1:10}" maxlength="72"/></label>`;
+ const kind=mode==='signup'?`<label class="prop-field"><span>Tipo di account</span><select name="accountKind"><option value="private">Sposi · acquisto per singolo matrimonio</option><option value="pro">Professionista · abbonamento</option></select></label>`:'';
+ const links={login:`<button type="button" class="simple-button" data-auth-mode="signup">Crea un account</button><button type="button" class="simple-button" data-auth-mode="recover">Password dimenticata?</button>`,signup:`<button type="button" class="simple-button" data-auth-mode="login">Hai già un account? Accedi</button>`,recover:`<button type="button" class="simple-button" data-auth-mode="login">Torna all’accesso</button>`,reset:''}[mode];
+ app.innerHTML=`<main class="content" style="max-width:520px"><button class="brand" type="button" data-auth-mode="login"><span class="brand-glyph">V</span><span><strong>VÉLORA</strong><small>INVITATION STUDIO</small></span></button><div class="white-card"><div class="card-heading"><p class="kicker">ACCOUNT</p><h2>${titles[mode]}</h2></div>${notice?`<p class="muted" role="status">${h(notice)}</p>`:''}<form data-auth="${mode}">${email}${password}${kind}<button type="submit" class="primary-button full">${titles[mode]}</button></form><div class="project-buttons">${links}</div></div></main>`;
+}
+async function submitAuth(form){
+ const mode=form.dataset.auth,data=Object.fromEntries(new FormData(form));
+ const path={login:'/api/auth/login',signup:'/api/auth/signup',recover:'/api/auth/recover',reset:'/api/auth/password'}[mode];
+ const button=form.querySelector('button[type=submit]');button.disabled=true;
+ try{
+  const out=await api(path,{method:'POST',body:data});
+  if(mode==='login'||mode==='reset'){if(mode==='reset')toast('Password aggiornata');await route();return}
+  authPage('login',out.message||'Fatto.');
+ }catch(e){toast(e.message,'error');button.disabled=false}
+}
+async function consumeAuthLink(){
+ // Supabase email links carry the session in the URL fragment: exchange it for HttpOnly cookies, then drop it.
+ const hash=new URLSearchParams(location.hash.slice(1));if(!hash.get('access_token'))return false;
+ history.replaceState({},'',location.pathname);
+ try{await api('/api/auth/session',{method:'POST',body:{access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token')||''}})}catch(e){authPage('login',e.message);return true}
+ if(hash.get('type')==='recovery'){authPage('reset','Scegli una nuova password.');return true}
+ return false;
+}
+async function logout(){await flushSave().catch(()=>{});await api('/api/auth/logout',{method:'POST',body:{}}).catch(()=>{});state.current=null;state.projects=[];authPage('login','Sei uscito dall’account.');}
 async function loadBase(){
  const [catalog,server,me,projects]=await Promise.all([api('/api/catalog'),api('/api/status'),api('/api/me'),api('/api/projects')]);
  state.catalog=catalog.catalog;state.templates=catalog.templates;state.server=server;state.me=me;state.projects=projects.projects;
 }
 async function route(){
  try{
+  if(await consumeAuthLink())return;
   await loadBase();const page=currentPage();state.activePage=page;
   if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();
   else if(page==='editor'){
@@ -158,7 +193,7 @@ async function route(){
    if(id)state.current=await api(`/api/projects/${id}`);else state.current=null;
    state.undo=[];state.redo=[];state.dirty=false;editorPage();
   }
- }catch(e){app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
+ }catch(e){if(e.auth)return authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
 }
 function markModified(){state.dirty=true;const status=document.getElementById('save-status');if(status)status.textContent='Modifiche in corso…';clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>saveCurrent(),1050);sendPreview()}
 function updateDocField(path,value){if(!state.current)return;const old=getByPath(state.current.document,path);if(old===value)return;
@@ -185,7 +220,7 @@ async function saveCurrent(){
 }
 async function flushSave(){clearTimeout(state.saveTimer);if(state.saving){await new Promise(r=>setTimeout(r,200));return flushSave()}if(state.dirty)await saveCurrent();if(state.dirty)throw new Error('Modifiche non salvate')}
 async function publishCurrent(){await flushSave();const p=await api(`/api/projects/${state.current.id}/publish`,{method:'POST'});state.current=p;const at=state.projects.findIndex(x=>x.id===p.id);if(at>=0)state.projects[at]=p;toast('Invito pubblicato. Il link è attivo!');editorPage();}
-async function changeActor(actor){if(!['couple-demo','studio-demo'].includes(actor))return;clearTimeout(state.saveTimer);await flushSave().catch(()=>{});state.actor=actor;state.lastLink='';state.current=null;state.undo=[];localStorage.setItem('velora_actor',actor);navigate('/')}
+async function changeActor(actor){if(!['couple-demo','studio-demo'].includes(actor))return;if(!state.server?.demo){toast('Il tipo di account (sposi o professionista) si sceglie alla registrazione');return}clearTimeout(state.saveTimer);await flushSave().catch(()=>{});state.actor=actor;state.lastLink='';state.current=null;state.undo=[];localStorage.setItem('velora_actor',actor);navigate('/')}
 function changeActiveSection(name,enabled){const arr=state.current.document.sections;state.undo.push(structuredClone(state.current.document));state.redo=[];if(enabled&&!arr.includes(name))arr.push(name);if(!enabled){const i=arr.indexOf(name);if(i>=0)arr.splice(i,1)}markModified();editorPage();}
 function reorderSection(name,direction){const arr=state.current.document.sections,i=arr.indexOf(name),to=i+(direction==='up'?-1:1);if(i<0||to<0||to>=arr.length)return;state.undo.push(structuredClone(state.current.document));[arr[i],arr[to]]=[arr[to],arr[i]];markModified();editorPage()}
 async function copyToClipboard(v){try{await navigator.clipboard.writeText(v);toast('Link copiato')}catch{const txt=document.createElement('textarea');txt.value=v;document.body.append(txt);txt.select();document.execCommand('copy');txt.remove();toast('Link copiato')}}
@@ -251,7 +286,9 @@ app.addEventListener('input',e=>{
  let value=target.type==='number'?Number(target.value):target.type==='range'?Number(target.value)/100:target.value;
  updateDocField(target.dataset.field,value);
 });
+app.addEventListener('click',e=>{const m=e.target.closest('[data-auth-mode]');if(m){authPage(m.dataset.authMode);return}if(e.target.closest('[data-logout]'))logout()});
 app.addEventListener('submit',async e=>{
+ if(e.target.dataset?.auth){e.preventDefault();await submitAuth(e.target);return}
  if(e.target.id!=='new-guest-link')return;e.preventDefault();const form=e.target;
  try{const data=new FormData(form),p=await api(`/api/projects/${form.dataset.project}/guest-links`,{method:'POST',body:{label:data.get('label'),maxGuests:Number(data.get('maxGuests'))}});state.lastLink=location.origin+p.link;await guestsPage();toast('Link personalizzato creato: copialo subito')}catch(err){toast(err.message,'error')}
 });
