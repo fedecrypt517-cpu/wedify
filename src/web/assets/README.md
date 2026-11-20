@@ -1,0 +1,1 @@
+`demo-original.wav` è una breve traccia audio di dimostrazione usata esclusivamente per mostrare la funzione sonora. Prima di vendere il prodotto, sostituire o verificare la provenienza e la licenza dei brani, e offrire solo tracce con diritti adeguati all'uso web pubblico.

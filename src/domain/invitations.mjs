@@ -1,0 +1,56 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {CATALOG,TIERS,findOption,templateById} from './catalog.mjs';
+
+const plans={essential:{tier:'essential',durationMonths:6,projects:1},premium:{tier:'premium',durationMonths:12,projects:1},luxury:{tier:'luxury',durationMonths:24,projects:1},studio:{tier:'premium',durationMonths:12,projects:25},agency:{tier:'luxury',durationMonths:12,projects:150}};
+export function planLimits(plan){return plans[plan]||plans.essential}
+export function canPublish(doc,entitlement={kind:'private',plan:'essential'}){
+ const problems=[];const limit=planLimits(entitlement.plan),tierRank=t=>TIERS.indexOf(t);
+ const template=templateById(doc.templateId);
+ if(template && tierRank(template.tier)>tierRank(limit.tier))problems.push(`Il template ${template.name} richiede il piano ${template.tier}`);
+ for(const [field,cat] of [['envelope','envelopes'],['paper','papers'],['flap','flaps'],['wax','waxes'],['stamp','stamps'],['liner','liners'],['emboss','embossings'],['opening','openings'],['reveal','reveals']]){
+  const option=findOption(cat,doc.design?.[field]);
+  if(option&&tierRank(option.tier)>tierRank(limit.tier))problems.push(`${option.label}: richiede ${option.tier}`);
+ }
+ if(doc.branding?.whiteLabel&&!entitlement.whiteLabelEvent&&!entitlement.whiteLabel)problems.push('White Label Plus non attivo');
+ if(!entitlement.active && entitlement.active!==undefined)problems.push('Licenza non attiva');
+ return{allowed:problems.length===0,problems};
+}
+export function expiryDate(dateLocal,timeZone,baseMonths,extraMonths){
+ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(dateLocal);
+ if(!m)throw new Error('Data non valida');
+ const y=Number(m[1]),mon=Number(m[2]),day=Number(m[3]);
+ const last=new Date(Date.UTC(y,mon-1+baseMonths+extraMonths+1,0)).getUTCDate();
+ const end=new Date(Date.UTC(y,mon-1+baseMonths+extraMonths,Math.min(day,last),12));
+ const ds=end.toISOString().slice(0,10);const [ey,em,ed]=ds.split('-').map(Number);
+ const probe=new Date(Date.UTC(ey,em-1,ed,12));
+ let tz;
+ try{tz=new Intl.DateTimeFormat('en-US',{timeZone,timeZoneName:'shortOffset'}).formatToParts(probe).find(p=>p.type==='timeZoneName')?.value||'GMT'}catch{throw new Error('Fuso orario non valido')}
+ const match=/GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(tz);
+ const offset=match?`${match[1]}${match[2].padStart(2,'0')}:${(match[3]||'00').padStart(2,'0')}`:'+00:00';
+ return `${ds}T23:59:59${offset}`;
+}
+export const generateToken=()=>randomBytes(24).toString('base64url');
+export const tokenHash=token=>createHash('sha256').update(token).digest('hex');
+export function normalizeRSVP(body,{maxGuests=2}={}){
+ const name=String(body.name??'').trim().slice(0,100);
+ if(!name)throw new Error('Nome obbligatorio');
+ if(body.consent!==true)throw new Error('Consenso privacy richiesto');
+ if(typeof body.attending!=='boolean')throw new Error('Presenza o partecipazione non valida');
+ const attending=body.attending;
+ const adults=Number(body.adults??(attending?1:0));const children=Number(body.children??0);
+ if(!Number.isInteger(adults)||!Number.isInteger(children)||adults<0||children<0)throw new Error('Numero partecipanti non valido');
+ if(attending && adults+children<1)throw new Error('Indica almeno un partecipante');
+ if(attending && adults+children>maxGuests)throw new Error(`Superato il massimo di ${maxGuests} partecipanti`);
+ if(!attending&&(adults!==0||children!==0))throw new Error('Chi non partecipa non può indicare accompagnatori');
+ const email=String(body.email??'').trim().slice(0,160);
+ if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Email non valida');
+ return {name,attending,adults,children,email,dietary:String(body.dietary??'').trim().slice(0,280),notes:String(body.notes??'').trim().slice(0,400),consent:true};
+}
+export function guestView(doc,guest){
+ const copy=structuredClone(doc);
+ return {...copy,greeting:guest?.label||'',maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests||2};
+}
+export function csv(rows){const head=['Nome','Email','Partecipa','Adulti','Bambini','Intolleranze','Note','Aggiornamento'];
+ const escape=v=>{const raw=String(v??'');const safe=/^[\s\uFEFF]*[=+\-@]/u.test(raw)?"'"+raw:raw;return '"'+safe.replaceAll('"','""')+'"'};
+ return '\ufeff'+[head,...rows.map(r=>[r.name,r.email,r.attending?'Sì':'No',r.adults,r.children,r.dietary,r.notes,r.updatedAt])].map(row=>row.map(escape).join(';')).join('\r\n');
+}

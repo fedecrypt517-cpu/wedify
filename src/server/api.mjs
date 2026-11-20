@@ -1,0 +1,187 @@
+import http from 'node:http';
+import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {join,resolve,extname,dirname} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {createStore} from './store.mjs';
+import {CATALOG,TEMPLATES,makeInvitation,validateConfig,templateById} from '../domain/catalog.mjs';
+import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
+
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json'};
+const send=(res,status,body,headers={})=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...headers});res.end(typeof body==='string'?body:JSON.stringify(body))};
+const err=(res,error)=>send(res,error.status||500,{error:error.status?error.message:'Errore interno. Controlla i log del server.'});
+const invalid=(message,status=400)=>Object.assign(new Error(message),{status});
+const decodePathSegment=segment=>{try{return decodeURIComponent(segment)}catch{throw invalid('Codifica URL non valida')}};
+function readBody(req,limit=130000){return new Promise((resolve,reject)=>{
+ const chunks=[];let size=0,tooLarge=false;
+ const declared=Number(req.headers['content-length']);
+ if(Number.isFinite(declared)&&declared>limit){req.resume();reject(invalid('File o richiesta troppo grande',413));return;}
+ req.on('data',part=>{if(tooLarge)return;size+=part.length;
+  if(size>limit){tooLarge=true;req.resume();reject(invalid('File o richiesta troppo grande',413));return;}
+  chunks.push(part);
+ });
+ req.on('end',()=>{if(!tooLarge)resolve(Buffer.concat(chunks))});req.on('error',reject);
+});}
+async function jsonBody(req){const ct=req.headers['content-type']||'';if(!/^application\/json(?:\s*;|\s*$)/i.test(ct))throw invalid('Content-Type JSON richiesto',415);const raw=await readBody(req);let parsed;try{parsed=JSON.parse(raw.toString('utf8'))}catch{throw invalid('JSON non valido')};if(parsed===null||typeof parsed!=='object'||Array.isArray(parsed))throw invalid('Oggetto JSON richiesto');return parsed;}
+function detectMedia(buf,kind){
+ if(kind==='image'){
+  if(buf.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))return'.png';
+  if(buf.subarray(0,3).equals(Buffer.from([255,216,255])))return'.jpg';
+  if(buf.subarray(0,4).toString()==='RIFF'&&buf.subarray(8,12).toString()==='WEBP')return'.webp';
+ }
+ if(kind==='audio'){
+  if(buf.subarray(0,3).toString()==='ID3'||(buf[0]===255&&(buf[1]&0xe0)===0xe0))return'.mp3';
+  if(buf.subarray(0,4).toString()==='RIFF'&&buf.subarray(8,12).toString()==='WAVE')return'.wav';
+  if(buf.subarray(0,4).toString()==='OggS')return'.ogg';
+ }
+ return null;
+}
+export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null}={}){
+ const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
+ const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
+ await mkdir(mediaDir,{recursive:true});
+ const rsvpLimiter=new Map();
+ async function actor(req){
+  if(demo){const id=req.headers['x-demo-actor']||'couple-demo';if(!['couple-demo','studio-demo'].includes(id))throw invalid('Utente demo sconosciuto',403);return{id};}
+  if(!authProvider)throw invalid('Autenticazione da configurare: vedi INTEGRATIONS.md',503);
+  const user=await authProvider.verifyRequest(req);if(!user?.id)throw invalid('Accesso richiesto',401);return user;
+ }
+ async function enforceProjectQuota(owner){
+  if(demo)return;
+  const license=store.entitlement(owner);
+  const max=planLimits(license.plan).projects;
+  if(store.listProjects(owner).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
+ }
+
+ async function serveFile(res,file,cache='no-cache'){
+  const f=resolve(file);if(!f.startsWith(rootAbs+'/'))return send(res,403,{error:'Percorso non consentito'});
+  try{const data=await readFile(f);res.writeHead(200,{'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff'});res.end(data)}catch(e){send(res,404,{error:'Risorsa non trovata'})}
+ }
+ return http.createServer(async(req,res)=>{
+  const method=req.method||'GET';let u;
+  try{u=new URL(req.url||'/',`http://${req.headers.host||'localhost'}`)}catch{return send(res,400,{error:'Indirizzo non valido'})}
+  const pathname=u.pathname;
+  // Defense in depth. Host-controlled origins in production must be configured by the reverse proxy.
+  res.setHeader('referrer-policy','no-referrer');
+  const editorPreview=pathname==='/preview';
+  res.setHeader('x-frame-options',editorPreview?'SAMEORIGIN':'DENY');
+  // Dynamic paper and wax properties are inline CSS variables; executable scripts remain self-only.
+  res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
+  try{
+   if(['POST','PUT','PATCH','DELETE'].includes(method)&&req.headers.origin){
+    const origin=new URL(req.headers.origin);const host=req.headers.host;
+    if(origin.host!==host)throw invalid('Richiesta cross-origin non consentita',403);
+   }
+   if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
+   if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
+   if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:store.entitlement(a.id),stats:store.stats(a.id)});}
+   if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:store.listProjects(a.id)});}
+   if(method==='POST'&&pathname==='/api/projects'){
+    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a.id);const templateId=b.templateId||'amalfi-botanico';if(!templateById(templateId))throw invalid('Template non disponibile');const doc=makeInvitation(templateId);
+    const p=await store.createProject(a.id,doc);return send(res,201,p);
+   }
+   if(method==='GET'&&pathname.startsWith('/api/public/')){
+    const slug=decodePathSegment(pathname.split('/')[3]||'');const p=store.getPublished(slug);
+    if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
+    const token=u.searchParams.get('guest')||'';const guest=store.findGuest(p.id,token);
+    // Unknown tokens must not impersonate a personalized guest.
+    if(token&&!guest)return send(res,404,{error:'Collegamento ospite non valido'});
+    const doc=p.document;
+    if(!doc.rsvp.personal&&token)return send(res,404,{error:'Link personalizzati non attivi'});
+    if(!doc.rsvp.general&&!token)return send(res,403,{error:'Invito accessibile solo con link personale'});
+    return send(res,200,{...guestView(doc,guest),projectId:p.id,slug:p.slug,guestToken:guest?token:'',expiresAt:p.expiresAt});
+   }
+   const publicRsvp=/^\/api\/public\/([^/]+)\/rsvp$/.exec(pathname);
+   if(publicRsvp&&method==='POST'){
+    const slug=decodePathSegment(publicRsvp[1]),p=store.getPublished(slug);if(!p)return send(res,404,{error:'Invito scaduto o inesistente'});
+    const doc=p.document;if(!doc.rsvp.enabled)return send(res,403,{error:'RSVP non disponibile'});
+    if(doc.rsvp.deadline && doc.rsvp.deadline < new Date().toISOString().slice(0,10))return send(res,403,{error:'Termine RSVP scaduto'});
+    const key=(req.socket.remoteAddress||'unknown')+':'+slug,now=Date.now();const attempts=(rsvpLimiter.get(key)||[]).filter(t=>now-t<3600000);if(attempts.length>=15)return send(res,429,{error:'Troppe richieste, riprova più tardi'});attempts.push(now);rsvpLimiter.set(key,attempts);
+    const b=await jsonBody(req);if(b.website)return send(res,200,{ok:true});
+    const guest=b.guestToken?store.findGuest(p.id,b.guestToken):null;
+    if(b.guestToken&&!guest)throw invalid('Link personale non valido',403);
+    if(!b.guestToken&&!doc.rsvp.general)throw invalid('Richiesto link personale',403);
+    if(b.guestToken&&!doc.rsvp.personal)throw invalid('Link personale disattivato',403);
+    let response;try{response=normalizeRSVP(b,{maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests});}catch(e){throw invalid(e.message,400)}
+    await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null});
+    return send(res,200,{ok:true,message:'Conferma registrata'});
+   }
+   const projMatch=/^\/api\/projects\/([a-f0-9-]+)(?:\/(.*))?$/.exec(pathname);
+   if(projMatch){
+    const a=await actor(req),id=projMatch[1],sub=projMatch[2]||'';
+    if(method==='GET'&&!sub)return send(res,200,store.getProject(id,a.id));
+    if(method==='PUT'&&!sub){const b=await jsonBody(req);const p=await store.updateProject(id,a.id,b.document,b.revision);return send(res,200,p);}
+    if(method==='DELETE'&&!sub){await store.deleteProject(id,a.id);return send(res,200,{ok:true});}
+    if(method==='POST'&&sub==='duplicate'){
+     const original=store.getProject(id,a.id);await enforceProjectQuota(a.id);const p=await store.createProject(a.id,original.document);return send(res,201,p);
+    }
+    if(method==='POST'&&sub==='publish'){
+      const p=store.getProject(id,a.id),license=store.entitlement(a.id);const entitlement=license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
+      const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
+      const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
+      const published=await store.publishProject(id,a.id,{expiresAt});return send(res,200,published);
+    }
+    if(method==='GET'&&sub==='guest-links')return send(res,200,{links:store.listGuestLinks(id,a.id).map(({tokenHash,...rest})=>rest)});
+    if(method==='POST'&&sub==='guest-links'){
+      const b=await jsonBody(req);const p=store.getProject(id,a.id),g=await store.createGuestLink(id,a.id,b);return send(res,201,{id:g.id,label:g.label,maxGuests:g.maxGuests,link:`/i/${p.slug}?guest=${g.token}`});
+    }
+    if(method==='DELETE'&&sub.startsWith('guest-links/')){await store.revokeGuestLink(id,a.id,sub.slice('guest-links/'.length));return send(res,200,{ok:true});}
+    if(method==='GET'&&sub==='rsvp')return send(res,200,{responses:store.listRSVP(id,a.id)});
+    if(method==='GET'&&sub==='rsvp.csv'){const data=csv(store.listRSVP(id,a.id));res.writeHead(200,{'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename="ospiti-rsvp.csv"','cache-control':'no-store'});res.end(data);return}
+    if(method==='POST'&&sub==='activate-demo'){
+      if(!demo)throw invalid('Acquisto: collegare checkout e webhook verificati',503);
+      const license=store.entitlement(a.id);if(license.kind!=='private')throw invalid('Solo acquisti privati per evento',403);
+      const b=await jsonBody(req);return send(res,200,await store.activatePrivatePlan(id,a.id,b.plan));
+    }
+    if(method==='POST'&&sub==='white-label'){
+      if(!demo)throw invalid('Attivazione White Label: collegare un checkout verificato',503);
+      const b=await jsonBody(req);return send(res,200,await store.grantWhiteLabelEvent(id,a.id,b.enabled));
+    }
+    if(method==='POST'&&sub==='extend'){
+      if(!demo)throw invalid('Attivazione estensione: collegare un checkout verificato',503);
+      const b=await jsonBody(req);const updated=await store.extendProject(id,a.id,b.months);
+      const p=store.getProject(id,a.id),e=store.entitlement(a.id);
+      if(p.published){const expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,planLimits(e.kind==='private'?p.privateLicense?.plan:e.plan).durationMonths,p.extraMonths);await store.updateExpiry(id,a.id,expiresAt);}
+      return send(res,200,store.getProject(id,a.id));
+    }
+    return send(res,404,{error:'Operazione progetto sconosciuta'});
+   }
+   if(method==='POST'&&pathname==='/api/demo/entitlement'){
+    if(!demo)throw invalid('Questa operazione esiste solo nella demo',404);
+    const a=await actor(req),b=await jsonBody(req),pro=a.id==='studio-demo';
+    const allowed=pro?['studio','agency']:['essential','premium','luxury'];
+    if(!allowed.includes(b.plan))throw invalid('Piano non consentito');
+    return send(res,200,await store.changeEntitlement(a.id,{plan:b.plan,whiteLabel:pro?!!b.whiteLabel:false}));
+   }
+   if(method==='POST'&&pathname==='/api/uploads'){
+    await actor(req);
+    if(!demo&&!storageProvider)throw invalid('Configurare object storage prima dei caricamenti',503);
+    const kind=u.searchParams.get('kind');if(!['image','audio'].includes(kind))throw invalid('Tipo file non consentito');
+    const content=await readBody(req,kind==='audio'?12582912:8388608);
+    const ext=detectMedia(content,kind);if(!ext)throw invalid('Formato file non supportato (JPG, PNG, WEBP, MP3, WAV, OGG)');
+    // Local uploads are for isolated demos; connect storageProvider in production.
+    if(!demo){const uploaded=await storageProvider.upload({kind,ext,content,owner:(await actor(req)).id});if(!uploaded||typeof uploaded.url!=='string'||!/^https:\/\/[^\s]+$/.test(uploaded.url))throw invalid('Il provider storage deve restituire un URL HTTPS valido',502);return send(res,201,{url:uploaded.url});}
+    const name=randomBytes(18).toString('hex')+ext;await writeFile(join(mediaDir,name),content,{flag:'wx',mode:0o600});return send(res,201,{url:'/media/'+name});
+   }
+   if(method==='GET'&&pathname.startsWith('/media/')){
+    const filename=pathname.split('/')[2];if(!/^[a-f0-9]{36}\.(png|jpg|webp|mp3|wav|ogg)$/.test(filename||''))return send(res,404,{error:'File assente'});
+    return serveFile(res,join(mediaDir,filename),'private, max-age=300');
+   }
+   if(method==='GET'&&pathname.startsWith('/api/'))return send(res,404,{error:'API sconosciuta'});
+   if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'));
+   if(method==='GET'&&pathname==='/favicon.svg')return serveFile(res,join(webDir,'favicon.svg'),'public, max-age=3600');
+   if(method==='GET'&&/^\/assets\/mockup\/[a-z0-9-]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
+   if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
+   if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
+   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
+    const p=store.getPublished(decodePathSegment(pathname.slice(3)));
+    if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
+    return serveFile(res,join(webDir,'invite.html'));
+   }
+   if(method==='GET'&&['/','/studio','/editor','/guests','/plans','/settings','/templates'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
+   if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
+   return send(res,405,{error:'Metodo non consentito'});
+  }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}
+ });
+}

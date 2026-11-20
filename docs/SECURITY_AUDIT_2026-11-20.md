@@ -1,0 +1,53 @@
+# VÉLORA Wedding Studio — Audit codice e sicurezza (20 novembre 2026)
+
+**Ambito:** archivio V3 `velora_wedding_studio_sigilli_realistici_v3.zip`. Il codice analizzato è Node.js senza dipendenze npm di terze parti, con editor e inviti statici, storage demo JSON e contratti di provider cloud non ancora implementati. Le modifiche di questo audit producono la versione V4.
+
+**Giudizio:** la versione locale è stata rafforzata e la suite automatica è verde; **non è attestata come sicura per l'esposizione in produzione**. Nessun audit statico può garantire l'assenza di tutti i bug. I provider esterni, i flussi di pagamento e la sicurezza multiutente cloud devono essere realizzati e testati prima del lancio.
+
+## Problemi riprodotti e corretti
+
+| Gravità iniziale | Area | Problema V3 | Correzione V4 / prova |
+|---|---|---|---|
+| Alta | Esportazione RSVP | Un invitato poteva inserire formule `=`, `+`, `-`, `@` nei valori esportati in CSV, da interpretare come formule nei fogli di calcolo. | Neutralizzazione delle celle pericolose; test `RSVP CSV cannot execute spreadsheet formulas`. |
+| Media | Validazione | Date impossibili, sezioni del programma `null`, configurazioni RSVP mancanti o numeri ospiti fuori range potevano passare o produrre 500. | Controlli su date reali, orari, programma, RSVP e palette; test `malformed event and RSVP documents`. |
+| Media | RSVP | Il campo `attending` diverso da booleano poteva essere trattato come rifiuto della partecipazione. | Rifiuto esplicito con errore; test `RSVP presence must be a boolean`. |
+| Alta (costo/abuso) | Licenze | Il numero massimo di progetti previsto dal piano non era applicato alle API `create` e `duplicate`. | Blocco 402 in modalità produzione; test di creazione, duplicazione e richieste concorrenti. **Richiede anche vincolo transazionale nel database cloud**. |
+| Media | Link | La parte casuale dello slug aveva solo 32 bit, aumentando il rischio di collisione a scala. | 96 bit casuali; test slug. I vecchi URL rimangono validi. |
+| Media | Privacy link | Header Referrer potenzialmente divulgativo per link personalizzati, compresi URL con token. | `Referrer-Policy: no-referrer`, test HTTP. |
+| Alta | Demo | Una configurazione manuale `HOST=0.0.0.0` poteva esporre le API demo prive di autenticazione reale. | Avvio rifiutato salvo bind locale; test avvio processo. Le condivisioni via proxy pubblico devono comunque essere disabilitate. |
+| Media | Risorse esterne | La CSP di produzione autorizzava immagini/media HTTP non cifrati. | Consentito HTTPS in produzione; HTTP è ammesso soltanto in demo. |
+| Media | Editor CSS | Valori colore non tipizzati potevano diventare dichiarazioni CSS extra nell'editor; `style-src` bloccava al contempo le variabili CSS inline necessarie alle texture. | Palette limitate al formato `#RRGGBB` nel dominio e nel client. La CSP permette variabili di stile inline ma mantiene `script-src 'self'`. |
+| Media | Limiti richieste | Il server chiudeva la connessione sugli upload/JSON troppo grandi senza restituire 413, e la gestione JSON sovrascriveva l'errore con 400. | Risposta 413 e preservazione del codice di errore; test HTTP. |
+| Bassa | Error handling | Template sconosciuti e percent-encoding URL scorretto potevano produrre 500. | Validazioni client error 400; test HTTP. |
+
+## Verifiche eseguite
+
+- `npm run verify`: sintassi Node e test automatici — **verificare l'output finale di consegna**.
+- `npm ls --all`: nessun pacchetto npm esterno; lockfile generato.
+- `npm audit --offline --json`: nessuna vulnerabilità npm censita. Il controllo offline può non comprendere advisory non presenti in cache; ripetere online in CI quando saranno introdotte dipendenze.
+- Test HTTP negativi contro accesso cross-account a progetti, link, RSVP e CSV.
+- QR generato dall'app per un URL HTTPS, renderizzato e decodificato con OpenCV: contenuto decodificato correttamente.
+- Controllo manuale del codice API: autenticazione, autorizzazione per owner, gate pubblicazione, upload, file statici, escaping HTML e confini provider.
+
+## Rischi non chiusi (bloccanti per vendita/deploy)
+
+**Critici — provider assenti:**
+1. `authProvider` reale e flussi login/logout: verificare JWT/sessioni lato server, cookie sicuri, CSRF, MFA admin, recupero e revoca sessioni.
+2. `storeFactory` cloud (PostgreSQL/Supabase): transazioni, RLS a livello database, vincoli univoci su slug, quote atomiche, gestione tenant e organizzazioni, migrazioni, backup e ripristino.
+3. `paymentProvider`: checkout server-side, webhook firmati e idempotenti, verifica stato abbonamenti, refund/chargeback, White Label per evento/account; mai basarsi sui dati del client.
+4. Storage cloud: ACL per proprietario e documento pubblicato, firma file, decodifica/transcodifica, scansione antivirus, prevenzione immagini-bomba, quota per utente e pulizia degli asset.
+
+**Alti — sicurezza operativa:**
+5. Rate limiting condiviso in Redis/proxy per RSVP, login, upload e API; l'attuale limite RSVP è in memoria per istanza e può colpire utenti che condividono IP. Protezione da bot e osservabilità.
+6. Penetration test su ambiente staging con provider reali: IDOR, CSRF, XSS, SSRF, upload abusivi, session fixation, bypass di licenze e tenant isolation.
+7. TLS/HSTS e proxy `Host`/`Origin` robusto, WAF, gestione segreti, log senza PII/token, retention RSVP GDPR, privacy policy e diritto alla cancellazione.
+8. Test end-to-end veri su Chrome/Firefox/Safari iOS e Android con musica, apertura busta, privacy, RSVP, quote, foto e upload in condizioni di rete reali.
+9. Content Security Policy: attualmente `style-src 'unsafe-inline'` è necessaria per le proprietà CSS dinamiche. Per ulteriore hardening, migrare in futuro a CSSOM/proprietà non interpolate con CSP restrittiva e test dei browser.
+
+## Requisiti non soddisfatti dal solo archivio
+
+Non sono implementati né configurati gli account/cloud provider reali. I test non dimostrano la correttezza di integrazioni non presenti. Non è stato eseguito un penetration test esterno indipendente. **Non pubblicare pubblicamente la demo né abilitarne le credenziali di prova su Internet.**
+
+## Istruzioni Claude Code
+
+Prima del deploy leggere `CLAUDE.md` e `docs/INTEGRATIONS.md`; fare partire i provider autentici in staging isolato, implementare i 9 punti di rischio, eseguire `npm run verify`, `npm audit` online, browser E2E, test di concorrenza su DB, scansione upload e review indipendente. Non eliminare test negativi per far passare la suite.

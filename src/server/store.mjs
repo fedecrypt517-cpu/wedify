@@ -1,0 +1,75 @@
+import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
+import {dirname} from 'node:path';
+import {randomUUID,randomBytes} from 'node:crypto';
+import {makeInvitation,validateConfig} from '../domain/catalog.mjs';
+import {generateToken,tokenHash} from '../domain/invitations.mjs';
+
+const clone=x=>structuredClone(x);
+function slugOf(doc){
+ const base=`${doc.couple.one}-${doc.couple.two}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'invito';
+ return `${base}-${randomBytes(12).toString('hex')}`;
+}
+const initial=()=>({version:1,projects:[],guestLinks:[],rsvps:[],entitlements:{'couple-demo':{kind:'private',plan:'none',active:false,whiteLabel:false},'studio-demo':{kind:'pro',plan:'agency',active:true,whiteLabel:false}},extensions:[],activity:[]});
+export async function createStore(filePath,{seed=false}={}){
+ let db;let fresh=false;
+ try{db=JSON.parse(await readFile(filePath,'utf8'))}catch(err){if(err.code!=='ENOENT')throw err;db=initial();fresh=true}
+ await mkdir(dirname(filePath),{recursive:true});
+ let writing=Promise.resolve();
+ async function persist(){const serialized=JSON.stringify(db,null,2);writing=writing.catch(()=>{}).then(async()=>{const path=`${filePath}.${randomUUID()}.tmp`;await writeFile(path,serialized,{mode:0o600});await rename(path,filePath)});return writing}
+ function access(projectId,owner){const p=db.projects.find(p=>p.id===projectId && p.owner===owner);if(!p)throw Object.assign(new Error('Progetto non trovato'),{status:404});return p}
+ function unsafeProject(projectId){return db.projects.find(p=>p.id===projectId)}
+ async function createProject(owner,document){
+  const check=validateConfig(document);if(!check.valid)throw Object.assign(new Error(check.errors.join('; ')),{status:400});
+  const now=new Date().toISOString(),p={id:randomUUID(),slug:slugOf(document),owner,status:'draft',revision:1,document:clone(document),published:null,createdAt:now,updatedAt:now,expiresAt:null,whiteLabelEvent:false,extraMonths:0,privateLicense:null};
+  db.projects.push(p);await persist();return clone(p);
+ }
+ async function updateProject(id,owner,doc,expectedRevision){
+  const p=access(id,owner),check=validateConfig(doc);if(!check.valid)throw Object.assign(new Error(check.errors.join('; ')),{status:400});
+  if(expectedRevision!==undefined && expectedRevision!==p.revision)throw Object.assign(new Error('Il progetto è stato modificato in un’altra sessione: ricarica prima di salvare'),{status:409});
+  p.document=clone(doc);p.revision++;p.updatedAt=new Date().toISOString();await persist();return clone(p);
+ }
+ async function publishProject(id,owner,{publishedAt=new Date().toISOString(),expiresAt}){
+  const p=access(id,owner);p.published={document:clone(p.document),publishedAt,revision:p.revision};p.status='published';p.expiresAt=expiresAt;p.updatedAt=new Date().toISOString();await persist();return clone(p);
+ }
+ async function createGuestLink(projectId,owner,{label,maxGuests=2}){
+  access(projectId,owner);
+  if(!String(label??'').trim()||String(label).length>120||!Number.isInteger(maxGuests)||maxGuests<1||maxGuests>30)throw Object.assign(new Error('Gruppo ospiti non valido'),{status:400});
+  const token=generateToken();const guest={id:randomUUID(),projectId,label:String(label).trim(),maxGuests,tokenHash:tokenHash(token),createdAt:new Date().toISOString()};
+  db.guestLinks.push(guest);await persist();return {...clone(guest),token};
+ }
+ async function revokeGuestLink(projectId,owner,id){access(projectId,owner);const g=db.guestLinks.find(x=>x.id===id&&x.projectId===projectId);if(!g)throw Object.assign(new Error('Link non trovato'),{status:404});db.guestLinks=db.guestLinks.filter(x=>x.id!==id);await persist();}
+ async function addRSVP(projectId,response){
+  if(!unsafeProject(projectId))throw Object.assign(new Error('Progetto non trovato'),{status:404});
+  // Personalized tokens identify a guest group; general links use name/email as a best-effort dedupe key.
+  const normalizedName=response.name.toLocaleLowerCase('it-IT').trim(),normalizedEmail=(response.email||'').toLowerCase().trim();
+  const identity=response.tokenHash?'personal:'+response.tokenHash:'general:'+normalizedName+'|'+normalizedEmail;
+  const existing=db.rsvps.find(r=>r.projectId===projectId&&r.identity===identity);
+  const now=new Date().toISOString();const record={...response,projectId,identity,updatedAt:now,id:existing?.id||randomUUID()};
+  if(existing)db.rsvps[db.rsvps.indexOf(existing)]=record;else db.rsvps.push(record);
+  await persist();return {id:record.id,updatedAt:now};
+ }
+ async function changeEntitlement(owner,patch){const e=db.entitlements[owner];if(!e)throw Object.assign(new Error('Account assente'),{status:404});db.entitlements[owner]={...e,...patch};await persist();return clone(db.entitlements[owner]);}
+ async function activatePrivatePlan(id,owner,plan){const p=access(id,owner);if(!['essential','premium','luxury'].includes(plan))throw Object.assign(new Error('Piano privato non valido'),{status:400});p.privateLicense={plan,active:true,activatedAt:new Date().toISOString(),mode:'demo'};await persist();return clone(p)}
+ async function grantWhiteLabelEvent(id,owner,enabled=true){const p=access(id,owner);p.whiteLabelEvent=!!enabled;await persist();return clone(p)}
+ async function updateExpiry(id,owner,expiresAt){const p=access(id,owner);p.expiresAt=expiresAt;await persist();return clone(p)}
+ async function extendProject(id,owner,months){const p=access(id,owner);if(![6,12].includes(months))throw Object.assign(new Error('Estensione non valida'),{status:400});p.extraMonths+=months;await persist();return clone(p)}
+ async function deleteProject(id,owner){access(id,owner);db.projects=db.projects.filter(x=>x.id!==id);db.rsvps=db.rsvps.filter(x=>x.projectId!==id);db.guestLinks=db.guestLinks.filter(x=>x.projectId!==id);await persist();}
+ if(fresh&&seed){
+  const couple=await createProject('couple-demo',makeInvitation('amalfi-botanico'));await activatePrivatePlan(couple.id,'couple-demo','premium');
+  const proDoc=makeInvitation('noir-velvet');proDoc.couple.one='Giulia';proDoc.couple.two='Riccardo';proDoc.title='Giulia & Riccardo — Noir Velvet';
+  await createProject('studio-demo',proDoc);
+ }
+ if(fresh)await persist();
+ return {
+   createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,changeEntitlement,grantWhiteLabelEvent,extendProject,updateExpiry,deleteProject,
+   getProject:(id,owner)=>clone(access(id,owner)),
+   listProjects:(owner)=>db.projects.filter(p=>p.owner===owner).map(clone),
+   getPublished:(slug)=>{const p=db.projects.find(x=>x.slug===slug&&x.published);if(!p)return null;if(p.expiresAt&&Date.parse(p.expiresAt)<Date.now())return null;return clone({id:p.id,slug:p.slug,document:p.published.document,publishedAt:p.published.publishedAt,expiresAt:p.expiresAt,branding:p.published.document.branding})},
+   listGuestLinks:(id,owner)=>{access(id,owner);return db.guestLinks.filter(x=>x.projectId===id).map(clone)},
+   findGuest:(id,token)=>{if(!token)return null;return clone(db.guestLinks.find(x=>x.projectId===id&&x.tokenHash===tokenHash(token))||null)},
+   listRSVP:(id,owner)=>{access(id,owner);return db.rsvps.filter(x=>x.projectId===id).map(clone)},
+   entitlement:(owner)=>clone(db.entitlements[owner]||{kind:'private',plan:'essential',active:false,whiteLabel:false}),
+   stats:(owner)=>{const projects=db.projects.filter(x=>x.owner===owner);const ids=new Set(projects.map(x=>x.id));const rsvps=db.rsvps.filter(x=>ids.has(x.projectId));return{projects:projects.length,live:projects.filter(x=>x.published).length,confirmed:rsvps.filter(r=>r.attending).reduce((s,r)=>s+r.adults+r.children,0),responses:rsvps.length}},
+   allRawForTests:()=>clone(db)
+ };
+}

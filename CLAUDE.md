@@ -1,0 +1,59 @@
+# Istruzioni per Claude Code — VÉLORA
+
+Obiettivo: completare e pubblicare il SaaS di inviti matrimoniali, preservando **le scelte approvate**. Non riscrivere arbitrariamente template, palette, testi, stile o flusso; non sostituire fotorealismo con cartoon. Verifica prima di dichiarare funzionalità pronte.
+
+## Mockup grafico approvato — fonte vincolante
+
+**LEGGERE PRIMA DI MODIFICARE L’EDITOR:** `docs/DESIGN_PARITY.md` e confrontare le immagini in `docs/reference/`. L'utente ha chiesto espressamente che lo Studio resti identico nello stile, nei layout e nel livello di realismo ai mockup approvati. Il redesign desktop è in `src/web/studio.css` e nel rendering editor di `src/web/app.js`. Non rifare il design generico e non confondere asset ritagliati di anteprima con 3D vero. La busta PBR parametrica è ancora da implementare.
+
+## Decisioni già approvate (non richiedere nuovamente)
+
+- Invito web via link; NON esportazione video obbligatoria.
+- Tocco sul sigillo => rottura, luce, apertura della busta ed **unica musica** in loop per tutto l'invito. Inizialmente silenzioso.
+- Scroll: invito, countdown, location e immagini, mappa, timeline, QR/album Google, RSVP con sigillo, ringraziamenti.
+- Editor parametrico per sposi E professionisti; piani premium ampliano le opzioni ma non precludono l'editing.
+- Privati: pagamento per matrimonio, con durata inclusa e proroghe acquistabili. Professionisti: abbonamento mensile/annuale.
+- White Label **optional**: per singolo matrimonio oppure abbonamento per account pro.
+- Link condivisi manualmente: **niente invii automatici WhatsApp o email**.
+- RSVP sia link generale sia link personali, anche contemporanei.
+- Motore visivo ibrido con materiali realistici, profondità e performance mobile.
+- Preservare 10 template e parametri catalogo, con versioni immutabili dei pubblicati.
+
+## Prima di lavorare
+
+1. `npm run verify` e leggere tutti i risultati.
+2. Leggere `README.md`, `docs/INTEGRATIONS.md`, `docs/ARCHITECTURE.md`, `docs/ACCEPTANCE.md` e la specifica in `docs/superpowers/specs/`.
+3. Fare commit piccoli, con test che falliscono prima di ogni implementazione.
+4. Non inserire segreti nel repository o nel browser. Non attivare acquisti simulati in produzione.
+5. Distingui funzioni implementate/testate da mock/servizi ancora da configurare, senza dichiarazioni false.
+
+## Priorità di completamento
+
+P0 sicurezza: autenticazione reale con ruoli, DB multi-tenant e policy RLS, idempotenza webhook, rate limit distribuito, GDPR e backup; bloccare produzione fino a completamento.
+P1 commerciale: checkout per evento, abbonamenti pro, addon White Label per evento/account, estensioni scadenze, annullamenti, fatture/portale billing, entitlements verificati nel backend.
+P1 media: storage privato, URL pubblici controllati, ottimizzazione/varianti web, upload diretto sicuro, licenze audio.
+P1 visivo: portare patta/sigillo a renderer Three.js/PBR dove serve, fallback 2.5D, rendere ceralacca organica e rottura non-cartoon, misurare FPS e Web Vitals su telefoni reali.
+P2 prodotto: gestione team/organizzazioni e inviti per professionisti, gestione dominio SSL/DNS, report RSVP e analytics consentiti, localizzazione/accessibilità, test end-to-end e deploy.
+
+## Ambiente e account
+
+Gli account sono collegati all'utente tramite Claude Code, non a questo repository. Usali **solo dopo autorizzazione appropriata**. Configura credenziali come segreti della piattaforma di hosting e nel file `.env` locale escluso da git. Non stampare token nei log. Consulta `docs/INTEGRATIONS.md` per le interfacce.
+
+## Definition of done per funzionalità
+
+- Test RED→GREEN; `npm run verify` verde.
+- Smoke test desktop e mobile, controllo `prefers-reduced-motion` e audio Safari.
+- Security review su owner access, esposizione token, upload, webhooks e input.
+- Documentazione aggiornata, migrazioni e rollback se cambia lo schema.
+- Evidenza di ciò che è effettivamente online e di ciò che resta da collegare.
+
+### Correzione sigilli V3, da preservare
+- Gli asset fotorealistici sono in `src/web/assets/wax/` e sono condivisi da studio e invito tramite `src/web/wax-assets.js`.
+- Vietato sostituirli con semplici cerchi CSS/radial-gradient; mantenere bordi irregolari, rilievo in cera, corona d'alloro e ombre realistiche.
+- Il monogramma resta testo HTML accessibile e personalizzabile; cambiare colore deve aggiornare ogni sigillo visibile. Il renderer WebGL resta opt-in (`design.sealRenderMode='webgl'`) perché la mesh dimostrativa non riproduce ancora la qualità del mockup.
+- La fotografia originale della busta è conservata; `envelope-blank.webp` è una base pulita per sovrapporre sigilli alternativi. Controllare eventuali artefatti di ritocco a risoluzione piena.
+- Preview grafica: `docs/reference/preview-wax-v3.jpg`; non dichiararla uno screenshot dell'app.
+
+## Gate di sicurezza (V4)
+
+Prima di collegare gli account, leggere `docs/SECURITY_AUDIT_2026-11-20.md`. Non considerare chiusi i rischi residui per la sola presenza di 49+ test unitari. In particolare rispettare la quota progetti lato database in modo atomico, la revoca degli accessi, la verifica firma webhook e l'isolamento storage/organizzazioni. Fare test di penetrazione su staging prima del deploy. La demo DEVE restare accessibile solo in locale; non aggirare la protezione bind.

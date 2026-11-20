@@ -1,0 +1,18 @@
+{
+  "name": "velora-wedding-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted wedding invitation studio: editor, premium invitation runtime, demo RSVP, and provider ports.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node src/server/index.mjs",
+    "start": "NODE_ENV=production node src/server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/server/index.mjs && node --check src/server/api.mjs && node --check src/server/store.mjs && node --check src/server/providers.mjs && node --check src/domain/catalog.mjs && node --check src/domain/invitations.mjs && node --check src/web/app.js && node --check src/web/invite.js && node --check src/web/shared.js && node --check src/web/seal3d.js && node --check src/web/wax-assets.js && node --check deploy/providers.production.example.mjs",
+    "verify": "npm run check && npm test"
+  },
+  "license": "UNLICENSED"
+}
