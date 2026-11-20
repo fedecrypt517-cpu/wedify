@@ -40,7 +40,8 @@ function detectMedia(buf,kind){
 export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
- await mkdir(mediaDir,{recursive:true});
+ // Local media folder only when files are stored on disk (demo); serverless filesystems are read-only.
+ if(demo||!storageProvider)await mkdir(mediaDir,{recursive:true});
  async function actor(req){
   if(demo){const id=req.headers['x-demo-actor']||'couple-demo';if(!['couple-demo','studio-demo'].includes(id))throw invalid('Utente demo sconosciuto',403);return{id};}
   if(!authProvider)throw invalid('Autenticazione da configurare: vedi INTEGRATIONS.md',503);
