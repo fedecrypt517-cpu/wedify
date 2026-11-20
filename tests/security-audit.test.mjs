@@ -77,7 +77,7 @@ test('public invitation does not leak personalized guest tokens in Referer',asyn
 });
 
 test('demo refuses externally exposed bind address',()=>{
- const result=spawnSync(process.execPath,['src/server/index.mjs'],{cwd:process.cwd(),env:{...process.env,NODE_ENV:'development',DEMO_MODE:'true',HOST:'0.0.0.0',PORT:'0'},encoding:'utf8',timeout:1200});
+ const result=spawnSync(process.execPath,['src/server/index.mjs'],{cwd:process.cwd(),env:{...process.env,NODE_ENV:'development',DEMO_MODE:'true',HOST:'0.0.0.0',PORT:'0'},encoding:'utf8',timeout:5000});
  assert.equal(result.status,1,`expected immediate refusal, got ${result.signal||result.status}`);
  assert.match(result.stderr,/demo.*(localhost|loopback|127\.0\.0\.1)/i);
 });

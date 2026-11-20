@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
-import {join,resolve,extname,dirname} from 'node:path';
+import {join,resolve,extname,dirname,sep} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
@@ -46,15 +46,17 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if(!authProvider)throw invalid('Autenticazione da configurare: vedi INTEGRATIONS.md',503);
   const user=await authProvider.verifyRequest(req);if(!user?.id)throw invalid('Accesso richiesto',401);return user;
  }
- async function enforceProjectQuota(owner){
+ // Private operations run with the caller identity so a database store can enforce row-level security.
+ const S=a=>store.as?store.as(a):store;
+ async function enforceProjectQuota(a){
   if(demo)return;
-  const license=store.entitlement(owner);
+  const license=await S(a).entitlement(a.id);
   const max=planLimits(license.plan).projects;
-  if(store.listProjects(owner).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
+  if((await S(a).listProjects(a.id)).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
  }
 
  async function serveFile(res,file,cache='no-cache'){
-  const f=resolve(file);if(!f.startsWith(rootAbs+'/'))return send(res,403,{error:'Percorso non consentito'});
+  const f=resolve(file);if(!f.startsWith(rootAbs+sep))return send(res,403,{error:'Percorso non consentito'});
   try{const data=await readFile(f);res.writeHead(200,{'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff'});res.end(data)}catch(e){send(res,404,{error:'Risorsa non trovata'})}
  }
  return http.createServer(async(req,res)=>{
@@ -74,16 +76,16 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    }
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
-   if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:store.entitlement(a.id),stats:store.stats(a.id)});}
-   if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:store.listProjects(a.id)});}
+   if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}
+   if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){
-    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a.id);const templateId=b.templateId||'amalfi-botanico';if(!templateById(templateId))throw invalid('Template non disponibile');const doc=makeInvitation(templateId);
-    const p=await store.createProject(a.id,doc);return send(res,201,p);
+    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a);const templateId=b.templateId||'amalfi-botanico';if(!templateById(templateId))throw invalid('Template non disponibile');const doc=makeInvitation(templateId);
+    const p=await S(a).createProject(a.id,doc);return send(res,201,p);
    }
    if(method==='GET'&&pathname.startsWith('/api/public/')){
-    const slug=decodePathSegment(pathname.split('/')[3]||'');const p=store.getPublished(slug);
+    const slug=decodePathSegment(pathname.split('/')[3]||'');const p=await store.getPublished(slug);
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
-    const token=u.searchParams.get('guest')||'';const guest=store.findGuest(p.id,token);
+    const token=u.searchParams.get('guest')||'';const guest=await store.findGuest(p.id,token);
     // Unknown tokens must not impersonate a personalized guest.
     if(token&&!guest)return send(res,404,{error:'Collegamento ospite non valido'});
     const doc=p.document;
@@ -93,12 +95,12 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    }
    const publicRsvp=/^\/api\/public\/([^/]+)\/rsvp$/.exec(pathname);
    if(publicRsvp&&method==='POST'){
-    const slug=decodePathSegment(publicRsvp[1]),p=store.getPublished(slug);if(!p)return send(res,404,{error:'Invito scaduto o inesistente'});
+    const slug=decodePathSegment(publicRsvp[1]),p=await store.getPublished(slug);if(!p)return send(res,404,{error:'Invito scaduto o inesistente'});
     const doc=p.document;if(!doc.rsvp.enabled)return send(res,403,{error:'RSVP non disponibile'});
     if(doc.rsvp.deadline && doc.rsvp.deadline < new Date().toISOString().slice(0,10))return send(res,403,{error:'Termine RSVP scaduto'});
     const key=(req.socket.remoteAddress||'unknown')+':'+slug,now=Date.now();const attempts=(rsvpLimiter.get(key)||[]).filter(t=>now-t<3600000);if(attempts.length>=15)return send(res,429,{error:'Troppe richieste, riprova più tardi'});attempts.push(now);rsvpLimiter.set(key,attempts);
     const b=await jsonBody(req);if(b.website)return send(res,200,{ok:true});
-    const guest=b.guestToken?store.findGuest(p.id,b.guestToken):null;
+    const guest=b.guestToken?await store.findGuest(p.id,b.guestToken):null;
     if(b.guestToken&&!guest)throw invalid('Link personale non valido',403);
     if(!b.guestToken&&!doc.rsvp.general)throw invalid('Richiesto link personale',403);
     if(b.guestToken&&!doc.rsvp.personal)throw invalid('Link personale disattivato',403);
@@ -109,40 +111,40 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    const projMatch=/^\/api\/projects\/([a-f0-9-]+)(?:\/(.*))?$/.exec(pathname);
    if(projMatch){
     const a=await actor(req),id=projMatch[1],sub=projMatch[2]||'';
-    if(method==='GET'&&!sub)return send(res,200,store.getProject(id,a.id));
-    if(method==='PUT'&&!sub){const b=await jsonBody(req);const p=await store.updateProject(id,a.id,b.document,b.revision);return send(res,200,p);}
-    if(method==='DELETE'&&!sub){await store.deleteProject(id,a.id);return send(res,200,{ok:true});}
+    if(method==='GET'&&!sub)return send(res,200,await S(a).getProject(id,a.id));
+    if(method==='PUT'&&!sub){const b=await jsonBody(req);const p=await S(a).updateProject(id,a.id,b.document,b.revision);return send(res,200,p);}
+    if(method==='DELETE'&&!sub){await S(a).deleteProject(id,a.id);return send(res,200,{ok:true});}
     if(method==='POST'&&sub==='duplicate'){
-     const original=store.getProject(id,a.id);await enforceProjectQuota(a.id);const p=await store.createProject(a.id,original.document);return send(res,201,p);
+     const original=await S(a).getProject(id,a.id);await enforceProjectQuota(a);const p=await S(a).createProject(a.id,original.document);return send(res,201,p);
     }
     if(method==='POST'&&sub==='publish'){
-      const p=store.getProject(id,a.id),license=store.entitlement(a.id);const entitlement=license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
+      const p=await S(a).getProject(id,a.id),license=await S(a).entitlement(a.id);const entitlement=license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
       const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
-      const published=await store.publishProject(id,a.id,{expiresAt});return send(res,200,published);
+      const published=await S(a).publishProject(id,a.id,{expiresAt});return send(res,200,published);
     }
-    if(method==='GET'&&sub==='guest-links')return send(res,200,{links:store.listGuestLinks(id,a.id).map(({tokenHash,...rest})=>rest)});
+    if(method==='GET'&&sub==='guest-links')return send(res,200,{links:(await S(a).listGuestLinks(id,a.id)).map(({tokenHash,...rest})=>rest)});
     if(method==='POST'&&sub==='guest-links'){
-      const b=await jsonBody(req);const p=store.getProject(id,a.id),g=await store.createGuestLink(id,a.id,b);return send(res,201,{id:g.id,label:g.label,maxGuests:g.maxGuests,link:`/i/${p.slug}?guest=${g.token}`});
+      const b=await jsonBody(req);const p=await S(a).getProject(id,a.id),g=await S(a).createGuestLink(id,a.id,b);return send(res,201,{id:g.id,label:g.label,maxGuests:g.maxGuests,link:`/i/${p.slug}?guest=${g.token}`});
     }
-    if(method==='DELETE'&&sub.startsWith('guest-links/')){await store.revokeGuestLink(id,a.id,sub.slice('guest-links/'.length));return send(res,200,{ok:true});}
-    if(method==='GET'&&sub==='rsvp')return send(res,200,{responses:store.listRSVP(id,a.id)});
-    if(method==='GET'&&sub==='rsvp.csv'){const data=csv(store.listRSVP(id,a.id));res.writeHead(200,{'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename="ospiti-rsvp.csv"','cache-control':'no-store'});res.end(data);return}
+    if(method==='DELETE'&&sub.startsWith('guest-links/')){await S(a).revokeGuestLink(id,a.id,sub.slice('guest-links/'.length));return send(res,200,{ok:true});}
+    if(method==='GET'&&sub==='rsvp')return send(res,200,{responses:await S(a).listRSVP(id,a.id)});
+    if(method==='GET'&&sub==='rsvp.csv'){const data=csv(await S(a).listRSVP(id,a.id));res.writeHead(200,{'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename="ospiti-rsvp.csv"','cache-control':'no-store'});res.end(data);return}
     if(method==='POST'&&sub==='activate-demo'){
       if(!demo)throw invalid('Acquisto: collegare checkout e webhook verificati',503);
-      const license=store.entitlement(a.id);if(license.kind!=='private')throw invalid('Solo acquisti privati per evento',403);
-      const b=await jsonBody(req);return send(res,200,await store.activatePrivatePlan(id,a.id,b.plan));
+      const license=await S(a).entitlement(a.id);if(license.kind!=='private')throw invalid('Solo acquisti privati per evento',403);
+      const b=await jsonBody(req);return send(res,200,await S(a).activatePrivatePlan(id,a.id,b.plan));
     }
     if(method==='POST'&&sub==='white-label'){
       if(!demo)throw invalid('Attivazione White Label: collegare un checkout verificato',503);
-      const b=await jsonBody(req);return send(res,200,await store.grantWhiteLabelEvent(id,a.id,b.enabled));
+      const b=await jsonBody(req);return send(res,200,await S(a).grantWhiteLabelEvent(id,a.id,b.enabled));
     }
     if(method==='POST'&&sub==='extend'){
       if(!demo)throw invalid('Attivazione estensione: collegare un checkout verificato',503);
-      const b=await jsonBody(req);const updated=await store.extendProject(id,a.id,b.months);
-      const p=store.getProject(id,a.id),e=store.entitlement(a.id);
-      if(p.published){const expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,planLimits(e.kind==='private'?p.privateLicense?.plan:e.plan).durationMonths,p.extraMonths);await store.updateExpiry(id,a.id,expiresAt);}
-      return send(res,200,store.getProject(id,a.id));
+      const b=await jsonBody(req);const updated=await S(a).extendProject(id,a.id,b.months);
+      const p=await S(a).getProject(id,a.id),e=await S(a).entitlement(a.id);
+      if(p.published){const expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,planLimits(e.kind==='private'?p.privateLicense?.plan:e.plan).durationMonths,p.extraMonths);await S(a).updateExpiry(id,a.id,expiresAt);}
+      return send(res,200,await S(a).getProject(id,a.id));
     }
     return send(res,404,{error:'Operazione progetto sconosciuta'});
    }
@@ -151,7 +153,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const a=await actor(req),b=await jsonBody(req),pro=a.id==='studio-demo';
     const allowed=pro?['studio','agency']:['essential','premium','luxury'];
     if(!allowed.includes(b.plan))throw invalid('Piano non consentito');
-    return send(res,200,await store.changeEntitlement(a.id,{plan:b.plan,whiteLabel:pro?!!b.whiteLabel:false}));
+    return send(res,200,await S(a).changeEntitlement(a.id,{plan:b.plan,whiteLabel:pro?!!b.whiteLabel:false}));
    }
    if(method==='POST'&&pathname==='/api/uploads'){
     await actor(req);
@@ -175,7 +177,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
-    const p=store.getPublished(decodePathSegment(pathname.slice(3)));
+    const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'));
    }
