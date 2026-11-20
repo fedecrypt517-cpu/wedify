@@ -21,7 +21,11 @@ Apri `http://127.0.0.1:4173`. Le utenze dimostrative **Sposi** e **Professionist
 
 Altri comandi: `npm test`, `npm run check`. Se la porta è occupata, `PORT=4174 npm run dev`.
 
-## Consegna a Claude Code
+## Infrastruttura (V5, 21 novembre 2026)
+
+Database, autenticazione e storage sono collegati a Supabase tramite `deploy/providers.production.mjs` (migrazioni in `supabase/migrations/`); i pagamenti Stripe sono predisposti ma non collegati; l'entry per Vercel è `api/index.mjs`. Configurazione e pubblicazione: **`docs/DEPLOY.md`**. Stato dei test: **`docs/TEST_REPORT.md`**. Stato reale: `docs/IMPLEMENTATION_STATUS.md`.
+
+## Consegna a Claude Code (V4, storico)
 
 1. Aprire la cartella del repository, leggere `CLAUDE.md` e `docs/INTEGRATIONS.md`.
 2. Eseguire `npm run verify` prima di modificare il codice.

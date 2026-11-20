@@ -51,3 +51,23 @@ Non sono implementati né configurati gli account/cloud provider reali. I test n
 ## Istruzioni Claude Code
 
 Prima del deploy leggere `CLAUDE.md` e `docs/INTEGRATIONS.md`; fare partire i provider autentici in staging isolato, implementare i 9 punti di rischio, eseguire `npm run verify`, `npm audit` online, browser E2E, test di concorrenza su DB, scansione upload e review indipendente. Non eliminare test negativi per far passare la suite.
+
+## Aggiornamento V5 — infrastruttura (21 novembre 2026)
+
+| Rischio V4 | Stato | Evidenza |
+|---|---|---|
+| 1. Auth reale | **Implementato**, non provato dal browser contro Supabase reale | Cookie HttpOnly/Secure/SameSite=Lax, token mai esposti al JS, CSRF tramite Origin = `APP_ORIGIN`, rate limit login/registrazione/recupero, HSTS. `tests/auth.test.mjs` |
+| 2. DB multi-tenant | **Implementato e verificato sul DB reale** | RLS su 11 tabelle, privilegi per colonna (l'utente non scrive licenze, stato, scadenze), quota con advisory lock, funzioni pubbliche che rivalidano in SQL. `supabase/tests/rls_checks.sql` 19/19 |
+| 3. Pagamenti | **Predisposto, non collegato** | Firma HMAC con `timingSafeEqual` e tolleranza 5 min, idempotenza su `webhook_events`, prezzi solo da env, licenze scritte solo da webhook. `tests/billing.test.mjs` |
+| 4. Storage | **Implementato** (antivirus/transcodifica no) | Bucket privato, cartella per utente, MIME e dimensioni limitate dal bucket e dal server, URL firmati solo a proprietario o per invito pubblicato e attivo |
+| 5. Rate limit condiviso | **Aperto (Alto)** | Limiti in memoria per istanza (`shortcut:` in `auth-routes.mjs`). Su serverless serve uno store condiviso (es. Upstash Redis) |
+| 6. Pen test staging | **Aperto** | Non eseguito |
+| 7. TLS/log/GDPR | Parziale | HSTS e log senza token; privacy policy, retention RSVP e cancellazione account da definire |
+| 8. E2E cross-device | **Aperto** | Solo Chromium headless |
+
+**Rischi accettati e documentati:**
+- `public_invitation`, `public_guest`, `submit_rsvp` eseguibili da anon (WARN advisor): necessari per gli invitati; validano tutto in SQL. Le chiamate dirette al DB non passano dal rate limit Node: mitigato da un tetto di 3000 risposte per invito.
+- La service role è usata dal server solo per: pubblicazione (dopo verifica accesso + licenza + validazione), URL firmati media (dopo verifica), scritture da webhook firmati.
+- Pubblicazione: il documento viene rivalidato (`validateConfig`) perché un utente può scrivere la propria bozza direttamente sul DB con il proprio JWT.
+
+**Nessuna vulnerabilità critica nota aperta nel codice; restano aperti i punti 5, 6 e 8 (alti) prima della vendita.**

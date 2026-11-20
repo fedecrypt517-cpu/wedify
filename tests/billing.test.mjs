@@ -87,3 +87,9 @@ test('webhook route: 503 when payments are not configured, 400 on bad signature,
   assert.deepEqual(handled,['evt_1']);
  }finally{await Promise.all([off,on].map(s=>new Promise(r=>s.close(r))));await rm(dir,{recursive:true,force:true})}
 });
+
+test('.env.example documents every Stripe price variable',async()=>{
+ const {readFileSync}=await import('node:fs');const {PRICE_ENV_KEYS}=await import('../config/plans.mjs');
+ const s=readFileSync(new URL('../.env.example',import.meta.url),'utf8');
+ for(const k of [...PRICE_ENV_KEYS,'SUPABASE_SERVICE_ROLE_KEY','APP_ORIGIN','STRIPE_WEBHOOK_SECRET'])assert.ok(s.includes(k),k);
+});

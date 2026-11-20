@@ -1,3 +1,26 @@
+# Stato implementazione — aggiornato 21 novembre 2026
+
+## Collegato e verificato
+- Database Supabase PostgreSQL (progetto velora-staging): schema, RLS, quota, RSVP, media privati. Verificato con `supabase/tests/rls_checks.sql` (19/19) e con gli advisor.
+- Ruoli privato/professionista/collaboratore/admin applicati a livello di database.
+
+## Implementato ma da configurare o provare dal vivo
+- Login, registrazione, recupero password e sessioni: testati con provider simulato; prova dal browser contro Supabase in attesa di `SUPABASE_SERVICE_ROLE_KEY` nel .env.
+- Stripe: checkout e webhook pronti, non collegati; i pulsanti della pagina Piani non chiamano ancora il checkout.
+- Staging Vercel: `api/index.mjs` e `vercel.json` pronti; deploy non ancora autorizzato.
+- Collaboratori: tabelle e policy pronte; manca l'interfaccia per invitarli.
+
+## Mancante
+- Domini personalizzati White Label (DNS/SSL).
+- Rate limit condiviso tra istanze; antivirus/transcodifica degli upload.
+- Test su dispositivi reali iOS/Android, Safari, Firefox; penetration test.
+- Backup oltre il piano free (nessun PITR).
+- Renderer 3D PBR (milestone visiva, invariata).
+
+Dettagli: `docs/TEST_REPORT.md`, `docs/DEPLOY.md`, `docs/SECURITY_AUDIT_2026-11-20.md`.
+
+---
+
 # Stato implementazione alla consegna — 20 novembre 2026
 
 ## Implementato nella base di codice e testato
