@@ -5,7 +5,7 @@ import {makeInvitation,validateConfig} from '../domain/catalog.mjs';
 import {generateToken,tokenHash} from '../domain/invitations.mjs';
 
 const clone=x=>structuredClone(x);
-function slugOf(doc){
+export function slugOf(doc){
  const base=`${doc.couple.one}-${doc.couple.two}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'invito';
  return `${base}-${randomBytes(12).toString('hex')}`;
 }

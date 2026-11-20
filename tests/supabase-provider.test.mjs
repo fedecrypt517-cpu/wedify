@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeProviders} from '../deploy/providers.production.mjs';
+import {makeInvitation} from '../src/domain/catalog.mjs';
+
+const env={SUPABASE_URL:'https://db.example',SUPABASE_ANON_KEY:'anon-key',SUPABASE_SERVICE_ROLE_KEY:'service-key',APP_ORIGIN:'https://app.example'};
+const row={id:'11111111-1111-4111-8111-111111111111',owner_id:'u1',org_id:null,slug:'anna-marco-0123456789',status:'draft',revision:1,document:makeInvitation('amalfi-botanico'),created_at:'2026-01-01T00:00:00Z',updated_at:'2026-01-01T00:00:00Z',expires_at:null,white_label_event:false,extra_months:0,private_license:null,published_versions:null};
+function fakeFetch(routes){
+ const calls=[];
+ const f=async(url,opts={})=>{calls.push({url,method:opts.method||'GET',auth:opts.headers?.authorization,apikey:opts.headers?.apikey,body:opts.body});
+  for(const [match,reply] of routes){if(match(url,opts)){const {status=200,body=null}=typeof reply==='function'?reply(url,opts):reply;return new Response(body===null?null:JSON.stringify(body),{status,headers:{'content-type':'application/json'}})}}
+  return new Response('{"message":"unexpected"}',{status:500})};
+ f.calls=calls;return f;
+}
+
+test('provider requires its environment variables',async()=>{
+ await assert.rejects(makeProviders({SUPABASE_URL:'https://x'}),/SUPABASE_ANON_KEY/);
+});
+
+test('private queries carry the user JWT, never the service role',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rest/v1/projects'),{body:[row]}]]);
+ const p=await makeProviders({...env,fetch});const store=(await p.storeFactory()).as({id:'u1',token:'user-jwt'});
+ const list=await store.listProjects('u1');
+ assert.equal(list.length,1);assert.equal(list[0].owner,'u1');assert.equal(list[0].published,null);
+ assert.ok(fetch.calls.length>0);for(const c of fetch.calls)assert.equal(c.auth,'Bearer user-jwt');
+});
+
+test('missing row maps to 404 and quota error maps to 402',async()=>{
+ const fetch=fakeFetch([
+  [(u,o)=>u.includes('/rest/v1/projects')&&(o.method||'GET')==='GET',{body:[]}],
+  [(u,o)=>u.includes('/rest/v1/projects')&&o.method==='POST',{status:400,body:{code:'P0001',message:'quota'}}]]);
+ const store=(await (await makeProviders({...env,fetch})).storeFactory()).as({id:'u1',token:'t'});
+ await assert.rejects(store.getProject(row.id,'u1'),e=>e.status===404);
+ await assert.rejects(store.createProject('u1',makeInvitation('amalfi-botanico')),e=>e.status===402);
+});
+
+test('publish checks access with the user JWT then uses the service role only for the RPC',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rest/v1/projects'),{body:[row]}],[u=>u.includes('/rpc/publish_project'),{status:204}]]);
+ const store=(await (await makeProviders({...env,fetch})).storeFactory()).as({id:'u1',token:'user-jwt'});
+ await store.publishProject(row.id,'u1',{expiresAt:'2027-01-01T23:59:59+01:00'});
+ const rpc=fetch.calls.find(c=>c.url.includes('/rpc/publish_project'));assert.equal(rpc.apikey,'service-key');assert.equal(rpc.auth,undefined);
+ assert.equal(fetch.calls[0].auth,'Bearer user-jwt');
+ assert.deepEqual(JSON.parse(rpc.body),{p_id:row.id,p_expires_at:'2027-01-01T23:59:59+01:00'});
+});
+
+test('public RSVP goes through submit_rsvp with the anon key and hashes personal tokens',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rpc/submit_rsvp'),{body:'x'}],[u=>u.includes('/rpc/public_guest'),{body:{id:'g',label:'Rossi',maxGuests:3,tokenHash:'h'}}]]);
+ const store=await (await makeProviders({...env,fetch})).storeFactory();
+ const guest=await store.findGuest(row.id,'secret-token');assert.equal(guest.label,'Rossi');
+ const g=JSON.parse(fetch.calls[0].body);assert.notEqual(g.p_token_hash,'secret-token');assert.match(g.p_token_hash,/^[a-f0-9]{64}$/);
+ await store.addRSVP(row.id,{name:'Mario',attending:true,adults:1,children:0,email:'',dietary:'',notes:'',consent:true,tokenHash:null},row.slug);
+ const call=fetch.calls[1];assert.equal(call.apikey,'anon-key');assert.equal(call.auth,undefined);assert.equal(JSON.parse(call.body).p_slug,row.slug);
+});
+
+test('verifyRequest reads the HttpOnly session cookie and validates it with Supabase Auth',async()=>{
+ const fetch=fakeFetch([[u=>u.endsWith('/auth/v1/user'),(u,o)=>o.headers.authorization==='Bearer good'?{body:{id:'u1'}}:{status:401,body:{}}]]);
+ const {authProvider}=await makeProviders({...env,fetch});
+ assert.deepEqual(await authProvider.verifyRequest({headers:{cookie:'x=1; velora_at=good'}}),{id:'u1',token:'good'});
+ await assert.rejects(authProvider.verifyRequest({headers:{cookie:'velora_at=bad'}}),e=>e.status===401);
+ await assert.rejects(authProvider.verifyRequest({headers:{}}),e=>e.status===401);
+});
+
+test('uploads go to the private bucket under the owner folder with the user JWT',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/storage/v1/object/media/'),{body:{Key:'k'}}]]);
+ const {storageProvider}=await makeProviders({...env,fetch});
+ const out=await storageProvider.upload({kind:'image',ext:'.png',content:Buffer.from('x'),owner:'11111111-1111-4111-8111-111111111111',token:'user-jwt'});
+ assert.match(out.url,/^\/media\/11111111-1111-4111-8111-111111111111\/[a-f0-9]{36}\.png$/);
+ assert.equal(fetch.calls[0].auth,'Bearer user-jwt');
+});

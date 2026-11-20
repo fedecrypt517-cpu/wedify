@@ -105,7 +105,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!b.guestToken&&!doc.rsvp.general)throw invalid('Richiesto link personale',403);
     if(b.guestToken&&!doc.rsvp.personal)throw invalid('Link personale disattivato',403);
     let response;try{response=normalizeRSVP(b,{maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests});}catch(e){throw invalid(e.message,400)}
-    await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null});
+    await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null},slug);
     return send(res,200,{ok:true,message:'Conferma registrata'});
    }
    const projMatch=/^\/api\/projects\/([a-f0-9-]+)(?:\/(.*))?$/.exec(pathname);
@@ -119,6 +119,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     }
     if(method==='POST'&&sub==='publish'){
       const p=await S(a).getProject(id,a.id),license=await S(a).entitlement(a.id);const entitlement=license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
+      const check=validateConfig(p.document);if(!check.valid)throw invalid(check.errors.join('; '));
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
       const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
       const published=await S(a).publishProject(id,a.id,{expiresAt});return send(res,200,published);
@@ -156,13 +157,13 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,await S(a).changeEntitlement(a.id,{plan:b.plan,whiteLabel:pro?!!b.whiteLabel:false}));
    }
    if(method==='POST'&&pathname==='/api/uploads'){
-    await actor(req);
+    const uploader=await actor(req);
     if(!demo&&!storageProvider)throw invalid('Configurare object storage prima dei caricamenti',503);
     const kind=u.searchParams.get('kind');if(!['image','audio'].includes(kind))throw invalid('Tipo file non consentito');
     const content=await readBody(req,kind==='audio'?12582912:8388608);
     const ext=detectMedia(content,kind);if(!ext)throw invalid('Formato file non supportato (JPG, PNG, WEBP, MP3, WAV, OGG)');
     // Local uploads are for isolated demos; connect storageProvider in production.
-    if(!demo){const uploaded=await storageProvider.upload({kind,ext,content,owner:(await actor(req)).id});if(!uploaded||typeof uploaded.url!=='string'||!/^https:\/\/[^\s]+$/.test(uploaded.url))throw invalid('Il provider storage deve restituire un URL HTTPS valido',502);return send(res,201,{url:uploaded.url});}
+    if(!demo){const uploaded=await storageProvider.upload({kind,ext,content,owner:uploader.id,token:uploader.token});if(!uploaded||typeof uploaded.url!=='string'||!(/^https:\/\/[^\s]+$/.test(uploaded.url)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(png|jpg|webp|mp3|wav|ogg)$/.test(uploaded.url)))throw invalid('Il provider storage deve restituire un URL valido',502);return send(res,201,{url:uploaded.url});}
     const name=randomBytes(18).toString('hex')+ext;await writeFile(join(mediaDir,name),content,{flag:'wx',mode:0o600});return send(res,201,{url:'/media/'+name});
    }
    if(method==='GET'&&pathname.startsWith('/media/')){

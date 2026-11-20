@@ -23,3 +23,17 @@ test('API awaits an async store and scopes private calls to the verified actor',
   assert.ok(scopedFor.length>=4);assert.ok(scopedFor.every(t=>t==='jwt-a'));
  }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
 });
+
+test('publish re-validates the stored draft even if it bypassed the API',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'velora-pubval-'));
+ const inner=await createStore(join(dir,'db.json'));
+ const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
+ const tampered=async(...x)=>{const p=inner.getProject(...x);p.document.couple.dateLocal='not-a-date';return p};
+ const storeFactory=async()=>({...asyncify(inner),as(){return{...asyncify(inner),getProject:tampered,entitlement:async()=>({kind:'pro',plan:'agency',active:true,whiteLabel:true})}}});
+ const server=await createServer({demo:false,root:process.cwd(),storeFactory,authProvider:{verifyRequest:async()=>({id:'user-a',token:'t'})},storageProvider:{upload:async()=>({url:'https://x/y'})}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+ try{
+  const p=await (await fetch(base+'/api/projects',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json();
+  const pub=await fetch(base+`/api/projects/${p.id}/publish`,{method:'POST'});assert.equal(pub.status,400);
+ }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
+});
