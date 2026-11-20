@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readdir,readFile} from 'node:fs/promises';
+
+const dir=new URL('../supabase/migrations/',import.meta.url);
+const sql=async()=>{const files=(await readdir(dir)).filter(f=>f.endsWith('.sql')).sort();assert.ok(files.length>=3,'migrations missing');return (await Promise.all(files.map(f=>readFile(new URL(f,dir),'utf8')))).join('\n').toLowerCase()};
+const lines=s=>s.split('\n').map(l=>l.trim());
+
+test('every public table has row level security and anon gets no table access',async()=>{
+ const s=await sql();
+ const tables=[...s.matchAll(/create table public\.(\w+)/g)].map(m=>m[1]);
+ for(const t of ['profiles','organizations','memberships','projects','published_versions','guest_links','rsvp_responses','entitlements','orders','webhook_events','audit_events'])assert.ok(tables.includes(t),`table ${t} missing`);
+ for(const t of tables)assert.ok(s.includes(`alter table public.${t} enable row level security`),`RLS missing on ${t}`);
+ assert.ok(s.includes('revoke all on all tables in schema public from anon'));
+ assert.doesNotMatch(s,/grant [^;]* on (table )?public\.\w+[^;]* to [^;]*anon/);
+});
+
+test('security definer functions pin search_path and are not executable by PUBLIC',async()=>{
+ const s=await sql();
+ const defs=[...s.matchAll(/create (?:or replace )?function public\.(\w+)\(([^)]*)\)[^;]*?security definer[^$]*?\$\$/g)];
+ assert.ok(defs.length>=5);
+ for(const [whole,name] of defs){
+  assert.match(whole,/set search_path\s*=\s*''/,`${name} must pin search_path`);
+  assert.ok(lines(s).some(l=>l.startsWith(`revoke execute on function public.${name}(`)&&/ from public\b/.test(l)),`${name} executable by PUBLIC`);
+ }
+ for(const fn of ['publish_project','media_is_public'])assert.ok(lines(s).some(l=>l.startsWith(`grant execute on function public.${fn}(`)&&l.endsWith(' to service_role;')),`${fn} must be service_role only`);
+ assert.doesNotMatch(s,/grant execute on function public\.(publish_project|media_is_public)\([^)]*\) to [^;]*(anon|authenticated)/);
+});
+
+test('project quota is enforced atomically in the database',async()=>{
+ const s=await sql();
+ assert.ok(s.includes('pg_advisory_xact_lock'));
+ assert.ok(s.includes('before insert on public.projects'));
+});
+
+test('RLS helper functions are moved out of the API-exposed schema',async()=>{
+ const s=await sql();
+ for(const fn of ['is_admin()','is_org_member(uuid)','can_access_project(uuid)'])assert.ok(s.includes(`alter function public.${fn} set schema private`),`${fn} still exposed`);
+ assert.ok(s.includes('revoke all on schema private from public, anon'));
+});

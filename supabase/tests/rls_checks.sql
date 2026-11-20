@@ -1,0 +1,69 @@
+-- Verifica ripetibile di RLS, quota e funzioni pubbliche. Esegue tutto in una
+-- transazione e fa ROLLBACK: non lascia dati. Ogni riga deve avere ok = true.
+-- Uso: incollare nell'SQL editor di Supabase o eseguire con execute_sql (MCP).
+begin;
+insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-000000000000','authenticated','authenticated','a@test.local','{}',now(),now()),
+       ('22222222-2222-2222-2222-222222222222','00000000-0000-0000-0000-000000000000','authenticated','authenticated','b@test.local','{"account_kind":"pro"}',now(),now());
+create temp table results(check_name text, ok boolean, detail text) on commit drop;
+grant all on results to authenticated, anon;
+
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}',true);
+insert into public.projects(id, owner_id, slug, document) values ('aaaaaaaa-0000-0000-0000-000000000001','11111111-1111-1111-1111-111111111111','prova-a-0123456789','{"rsvp":{"enabled":true,"general":true,"personal":true,"maxGeneralGuests":2}}');
+insert into results values ('A crea il suo progetto', true, '');
+do $$ begin
+  insert into public.projects(owner_id, slug, document) values ('11111111-1111-1111-1111-111111111111','prova-a-second-01','{}');
+  insert into results values ('quota privato 1 progetto', false, 'secondo inserito');
+exception when others then insert into results values ('quota privato 1 progetto', sqlerrm='quota', sqlerrm); end $$;
+do $$ begin
+  update public.projects set white_label_event = true where id='aaaaaaaa-0000-0000-0000-000000000001';
+  insert into results values ('utente non puo attivarsi white label', false, 'update riuscito');
+exception when others then insert into results values ('utente non puo attivarsi white label', true, sqlerrm); end $$;
+do $$ begin
+  perform public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', null);
+  insert into results values ('utente non puo pubblicare da solo', false, 'publish riuscito');
+exception when others then insert into results values ('utente non puo pubblicare da solo', true, sqlerrm); end $$;
+insert into public.guest_links(project_id,label,max_guests,token_hash) values ('aaaaaaaa-0000-0000-0000-000000000001','Famiglia Rossi',3,repeat('a',64));
+
+select set_config('request.jwt.claims','{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}',true);
+insert into results select 'B non vede progetti di A', count(*)=0, count(*)::text from public.projects;
+insert into results select 'B non vede link di A', count(*)=0, count(*)::text from public.guest_links;
+with u as (update public.projects set document='{}' where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1)
+insert into results select 'B non modifica progetto di A', count(*)=0, count(*)::text from u;
+with d as (delete from public.projects where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1)
+insert into results select 'B non cancella progetto di A', count(*)=0, count(*)::text from d;
+do $$ begin
+  insert into public.guest_links(project_id,label,max_guests,token_hash) values ('aaaaaaaa-0000-0000-0000-000000000001','x',2,repeat('b',64));
+  insert into results values ('B non crea link su progetto di A', false, 'inserito');
+exception when others then insert into results values ('B non crea link su progetto di A', true, sqlerrm); end $$;
+
+reset role;
+select public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 year');
+set local role anon;
+do $$ begin
+  perform 1 from public.projects;
+  insert into results values ('anon non legge tabelle', false, 'select riuscito');
+exception when others then insert into results values ('anon non legge tabelle', true, sqlerrm); end $$;
+insert into results select 'anon legge invito pubblicato', public.public_invitation('prova-a-0123456789') is not null, '';
+insert into results select 'RSVP generale valido', public.submit_rsvp('prova-a-0123456789', null, '{"name":"Mario","attending":true,"adults":2,"children":0,"consent":true}') is not null, '';
+insert into results select 'RSVP generale ripetuto', public.submit_rsvp('prova-a-0123456789', null, '{"name":"mario","attending":false,"adults":0,"children":0,"consent":true}') is not null, '';
+do $$ begin perform public.submit_rsvp('prova-a-0123456789', null, '{"name":"Troppi","attending":true,"adults":31,"children":0,"consent":true}');
+  insert into results values ('RSVP oltre il massimo rifiutato', false, 'accettato');
+exception when others then insert into results values ('RSVP oltre il massimo rifiutato', true, sqlerrm); end $$;
+do $$ begin perform public.submit_rsvp('prova-a-0123456789', repeat('c',64), '{"name":"X","attending":false,"adults":0,"children":0,"consent":true}');
+  insert into results values ('token sconosciuto rifiutato', false, 'accettato');
+exception when others then insert into results values ('token sconosciuto rifiutato', true, sqlerrm); end $$;
+insert into results select 'RSVP personale fino a 3', public.submit_rsvp('prova-a-0123456789', repeat('a',64), '{"name":"Rossi","attending":true,"adults":2,"children":1,"consent":true}') is not null, '';
+do $$ begin perform public.submit_rsvp('prova-a-0123456789', null, '{"name":"NoConsenso","attending":false,"adults":0,"children":0,"consent":false}');
+  insert into results values ('consenso obbligatorio', false, 'accettato');
+exception when others then insert into results values ('consenso obbligatorio', true, sqlerrm); end $$;
+do $$ begin perform public.media_is_public('x');
+  insert into results values ('anon non chiama media_is_public', false, 'eseguito');
+exception when others then insert into results values ('anon non chiama media_is_public', true, sqlerrm); end $$;
+reset role;
+insert into results select 'RSVP ripetuto aggiornato, non duplicato', count(*)=2, count(*)::text from public.rsvp_responses;
+update public.projects set expires_at = now() - interval '1 day' where id='aaaaaaaa-0000-0000-0000-000000000001';
+insert into results select 'invito scaduto non visibile', public.public_invitation('prova-a-0123456789') is null, '';
+select * from results;
+rollback;
