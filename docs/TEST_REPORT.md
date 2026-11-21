@@ -19,7 +19,6 @@ Ramo `feat/infrastruttura`. Regola: è "superato" solo ciò che è stato eseguit
 | Entry Vercel | `tests/vercel-entry.test.mjs` | produzione, HSTS, CSRF, pagine statiche |
 | Smoke browser demo | Playwright headless (Chromium) su `npm run dev` | dashboard, piani (simulazione solo in demo), editor con 3 fasi: nessun errore console |
 | Smoke browser produzione | Playwright, server in produzione con provider fittizio non autenticato | schermata di accesso mostrata; 390 px senza scroll orizzontale. Screenshot: `docs/reference/login-desktop.png`, `login-mobile.png` |
-
 | Staging Vercel (Chrome) | `https://velora-staging-pi.vercel.app` | `/api/status` produzione con auth e storage; schermata di accesso; login con credenziali inesistenti → 401 reale da Supabase (CSRF accetta l'origine); nessun cookie leggibile da JS |
 
 ## NON eseguiti (non dichiararli superati)
