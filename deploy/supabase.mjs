@@ -4,6 +4,7 @@ const fail=(status,message)=>Object.assign(new Error(message),{status});
 // Traduce gli errori del DB in risposte HTTP senza esporre dettagli interni.
 export function mapError(status,data){
  const code=data?.code,msg=String(data?.message||data?.msg||data?.error_description||'');
+ if(code==='P0001'&&msg==='stale_revision')return fail(409,'Il progetto è cambiato durante la pubblicazione: riprova');
  if(code==='P0001'&&msg==='quota')return fail(402,'Limite di progetti raggiunto per questo piano');
  if(code==='P0002')return fail(404,'Risorsa non trovata');
  if(code==='22023'||code==='22P02'||code==='23514')return fail(400,'Dati non validi');

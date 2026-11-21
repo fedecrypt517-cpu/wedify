@@ -70,9 +70,11 @@ export async function makeProviders(env){
     const rows=await rest(`projects?id=eq.${enc(id)}`,{method:'DELETE',headers:{prefer:'return=representation'}});
     if(!rows?.length)throw fail(404,'Progetto non trovato');
    },
-   async publishProject(id,owner,{expiresAt}){
+   async publishProject(id,owner,{expiresAt,revision}){
+    if(!Number.isInteger(revision))throw fail(400,'Revisione mancante');
     await getProject(id);
-    await db.rpc('publish_project',{p_id:id,p_expires_at:expiresAt},{service:true});
+    // Publishes exactly the revision the API validated; a concurrent edit makes the RPC fail (409).
+    await db.rpc('publish_project',{p_id:id,p_revision:revision,p_expires_at:expiresAt},{service:true});
     return getProject(id);
    },
    async createGuestLink(projectId,owner,{label,maxGuests=2}={}){
@@ -134,30 +136,38 @@ export async function makeProviders(env){
 
  // Scritture di licenza: solo da webhook Stripe firmato, con service role e filtro sul proprietario.
  const svc=(path,opts={})=>db.rest(path,{...opts,service:true});
+ const patchOwned=async(projectId,accountId,body)=>{
+  const rows=await svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body,headers:{prefer:'return=representation'}});
+  if(!rows?.length)throw fail(404,'Progetto del pagamento non trovato');
+ };
  const apply={
   recordEvent:async(id,type)=>(await svc('webhook_events',{method:'POST',body:{id,type},headers:{prefer:'return=representation,resolution=ignore-duplicates'}})).length>0,
   forgetEvent:id=>svc(`webhook_events?id=eq.${enc(id)}`,{method:'DELETE'}),
   recordOrder:({accountId,projectId,product,providerRef,status})=>svc('orders?on_conflict=provider_ref',{method:'POST',body:{account_id:accountId,project_id:projectId,product,provider:'stripe',provider_ref:providerRef,status},headers:{prefer:'resolution=ignore-duplicates'}}),
-  setPrivateLicense:(projectId,accountId,plan)=>svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body:{private_license:{plan,active:true,activatedAt:new Date().toISOString(),mode:'stripe'}}}),
-  setWhiteLabelEvent:(projectId,accountId)=>svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body:{white_label_event:true}}),
+  setPrivateLicense:(projectId,accountId,plan)=>patchOwned(projectId,accountId,{private_license:{plan,active:true,activatedAt:new Date().toISOString(),mode:'stripe'}}),
+  setWhiteLabelEvent:(projectId,accountId)=>patchOwned(projectId,accountId,{white_label_event:true}),
   async addExtension(projectId,accountId,months){
-   const [p]=await svc(`projects?select=extra_months,status,document,private_license&id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`);if(!p)return;
-   const extra=p.extra_months+months,patch={extra_months:extra};
-   if(p.status==='published'){
-    const [e]=await svc(`entitlements?select=kind,plan&account_id=eq.${enc(accountId)}`);
-    const plan=e?.kind==='pro'?e.plan:p.private_license?.plan;
-    patch.expires_at=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,planLimits(plan).durationMonths,extra);
-   }
-   await svc(`projects?id=eq.${enc(projectId)}&owner_id=eq.${enc(accountId)}`,{method:'PATCH',body:patch});
+   const r=await db.rpc('add_extra_months',{p_id:projectId,p_owner:accountId,p_months:months},{service:true});
+   if(!r.published?.couple)return;
+   const plan=r.kind==='pro'?r.plan:r.privateLicense?.plan;
+   const expires=expiryDate(r.published.couple.dateLocal,r.published.couple.timezone,planLimits(plan).durationMonths,r.extra);
+   // Conditional on extra_months: a concurrent later extension is never overwritten by an older expiry.
+   await svc(`projects?id=eq.${enc(projectId)}&extra_months=eq.${r.extra}`,{method:'PATCH',body:{expires_at:expires}});
   },
-  setEntitlement:(accountId,{plan,active,currentPeriodEnd,whiteLabel})=>svc(`entitlements?account_id=eq.${enc(accountId)}`,{method:'PATCH',body:{...(plan!==undefined?{plan}:{}),...(active!==undefined?{active}:{}),...(currentPeriodEnd!==undefined?{current_period_end:currentPeriodEnd}:{}),...(whiteLabel!==undefined?{white_label:whiteLabel}:{}),updated_at:new Date().toISOString()}}),
+  // White Label account and plan subscriptions are tracked separately (sub id + Stripe event time) so neither overwrites the other.
+  setEntitlement:(accountId,{plan,active,currentPeriodEnd,whiteLabel},{subscriptionId,eventAt,onlyCurrent})=>{
+   const [idCol,atCol]=whiteLabel!==undefined?['wl_subscription_id','wl_event_at']:['subscription_id','subscription_event_at'];
+   const t=Number(eventAt)||0;
+   const filter=`account_id=eq.${enc(accountId)}&or=(${atCol}.is.null,${atCol}.lte.${t})`+(onlyCurrent?`&${idCol}=eq.${enc(subscriptionId)}`:'');
+   return svc(`entitlements?${filter}`,{method:'PATCH',body:{...(plan!==undefined?{plan}:{}),...(active!==undefined?{active}:{}),...(currentPeriodEnd!==undefined?{current_period_end:currentPeriodEnd}:{}),...(whiteLabel!==undefined?{white_label:whiteLabel}:{}),[idCol]:subscriptionId,[atCol]:t,updated_at:new Date().toISOString()}});
+  },
  };
  const catalog=priceCatalog(env);
  const paymentProvider=env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET?{
   apply,
   verify:(raw,header)=>verifyStripeSignature(raw,header,env.STRIPE_WEBHOOK_SECRET),
   handle:event=>handleEvent(event,{catalog,apply}),
-  checkout:({priceId,accountId,projectId})=>createCheckout({secretKey:env.STRIPE_SECRET_KEY,catalog,priceId,accountId,projectId,origin:env.APP_ORIGIN,fetch:env.fetch||globalThis.fetch}),
+  checkout:({priceId,accountId,accountKind,projectId})=>createCheckout({secretKey:env.STRIPE_SECRET_KEY,catalog,priceId,accountId,accountKind,projectId,origin:env.APP_ORIGIN,fetch:env.fetch||globalThis.fetch}),
  }:null;
 
  return {authProvider,storeFactory:async()=>store,storageProvider,paymentProvider,domainProvider:null};

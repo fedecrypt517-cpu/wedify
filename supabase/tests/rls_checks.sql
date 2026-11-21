@@ -21,7 +21,7 @@ do $$ begin
   insert into results values ('utente non puo attivarsi white label', false, 'update riuscito');
 exception when others then insert into results values ('utente non puo attivarsi white label', true, sqlerrm); end $$;
 do $$ begin
-  perform public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', null);
+  perform public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', 1, null);
   insert into results values ('utente non puo pubblicare da solo', false, 'publish riuscito');
 exception when others then insert into results values ('utente non puo pubblicare da solo', true, sqlerrm); end $$;
 insert into public.guest_links(project_id,label,max_guests,token_hash) values ('aaaaaaaa-0000-0000-0000-000000000001','Famiglia Rossi',3,repeat('a',64));
@@ -39,7 +39,10 @@ do $$ begin
 exception when others then insert into results values ('B non crea link su progetto di A', true, sqlerrm); end $$;
 
 reset role;
-select public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 year');
+do $$ begin perform public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', 99, now());
+  insert into results values ('revisione diversa non pubblicabile', false, 'pubblicato');
+exception when others then insert into results values ('revisione diversa non pubblicabile', sqlerrm='stale_revision', sqlerrm); end $$;
+select public.publish_project('aaaaaaaa-0000-0000-0000-000000000001', 1, now() + interval '1 year');
 set local role anon;
 do $$ begin
   perform 1 from public.projects;
@@ -65,5 +68,9 @@ reset role;
 insert into results select 'RSVP ripetuto aggiornato, non duplicato', count(*)=2, count(*)::text from public.rsvp_responses;
 update public.projects set expires_at = now() - interval '1 day' where id='aaaaaaaa-0000-0000-0000-000000000001';
 insert into results select 'invito scaduto non visibile', public.public_invitation('prova-a-0123456789') is null, '';
+do $$ begin perform public.add_extra_months('aaaaaaaa-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 6);
+  insert into results values ('estensione solo per il proprietario', false, 'applicata');
+exception when others then insert into results values ('estensione solo per il proprietario', sqlerrm='not_found', sqlerrm); end $$;
+insert into results select 'estensione atomica +6', (public.add_extra_months('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 6)->>'extra')::int = 6, '';
 select * from results;
 rollback;

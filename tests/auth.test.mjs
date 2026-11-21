@@ -77,3 +77,10 @@ test('recovery/confirmation tokens from the email link become a cookie session o
   assert.equal((await t.post('/api/auth/password',{password:'another-long-pass'})).status,401);
  }finally{await t.close()}
 });
+
+test('rotating fake emails from one IP cannot reset or bypass the login limits',async()=>{
+ const t=await boot();try{
+  let last;for(let i=0;i<31;i++)last=await t.post('/api/auth/login',{email:`x${i}@b.it`,password:'wrong-password-1'});
+  assert.equal(last.status,429);
+ }finally{await t.close()}
+});

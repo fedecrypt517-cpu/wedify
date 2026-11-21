@@ -38,3 +38,16 @@ test('RLS helper functions are moved out of the API-exposed schema',async()=>{
  for(const fn of ['is_admin()','is_org_member(uuid)','can_access_project(uuid)'])assert.ok(s.includes(`alter function public.${fn} set schema private`),`${fn} still exposed`);
  assert.ok(s.includes('revoke all on schema private from public, anon'));
 });
+
+test('publish_project only publishes the revision the server validated',async()=>{
+ const s=await sql();
+ assert.ok(s.includes('create or replace function public.publish_project(p_id uuid, p_revision integer, p_expires_at timestamptz)'));
+ assert.ok(s.includes('drop function public.publish_project(uuid, timestamptz)'));
+ assert.match(s,/where p\.id = p_id and p\.revision = p_revision/);
+});
+
+test('extensions are added atomically by a service-role-only function',async()=>{
+ const s=await sql();
+ assert.match(s,/set extra_months = p\.extra_months \+ p_months/);
+ assert.ok(lines(s).some(l=>l.startsWith('grant execute on function public.add_extra_months(')&&l.endsWith(' to service_role;')));
+});

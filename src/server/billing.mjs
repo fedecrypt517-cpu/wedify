@@ -37,9 +37,11 @@ async function applyEvent(event,{catalog,apply}){
  if(event.type.startsWith('customer.subscription.')){
   const accountId=obj.metadata?.account_id;const item=catalog[obj.items?.data?.[0]?.price?.id];
   if(!accountId||!item)return {ignored:true};
-  const active=event.type!=='customer.subscription.deleted'&&ACTIVE.has(obj.status);
-  if(item.product==='white_label_account')await apply.setEntitlement(accountId,{whiteLabel:active});
-  else if(item.product==='organization_subscription')await apply.setEntitlement(accountId,{plan:item.plan,active,currentPeriodEnd:obj.current_period_end?new Date(obj.current_period_end*1000).toISOString():null});
+  const deleted=event.type==='customer.subscription.deleted',active=!deleted&&ACTIVE.has(obj.status);
+  // Stripe may deliver events out of order: the store applies only newer events, and a deletion only to the current subscription.
+  const guard={subscriptionId:obj.id,eventAt:event.created,onlyCurrent:deleted};
+  if(item.product==='white_label_account')await apply.setEntitlement(accountId,{whiteLabel:active},guard);
+  else if(item.product==='organization_subscription')await apply.setEntitlement(accountId,{plan:item.plan,active,currentPeriodEnd:obj.current_period_end?new Date(obj.current_period_end*1000).toISOString():null},guard);
   else return {ignored:true};
   return {applied:item.product};
  }
@@ -47,8 +49,11 @@ async function applyEvent(event,{catalog,apply}){
  return {ignored:true};
 }
 
-export async function createCheckout({secretKey,catalog,priceId,accountId,projectId,origin,fetch=globalThis.fetch}){
+// Products that actually change something for each account kind (pro publish uses entitlements, private uses the project license).
+const PRODUCTS_FOR={private:['private_event','white_label_event','extension'],pro:['organization_subscription','white_label_account','white_label_event','extension']};
+export async function createCheckout({secretKey,catalog,priceId,accountId,accountKind,projectId,origin,fetch=globalThis.fetch}){
  const item=catalog[priceId];if(!item)throw fail(400,'Prodotto non disponibile');
+ if(!PRODUCTS_FOR[accountKind]?.includes(item.product))throw fail(400,'Prodotto non disponibile per questo tipo di account');
  const subscription=item.product==='organization_subscription'||item.product==='white_label_account';
  if(!subscription&&!projectId)throw fail(400,'Seleziona il matrimonio');
  const meta={account_id:accountId,price_id:priceId,...(projectId?{project_id:projectId}:{})};

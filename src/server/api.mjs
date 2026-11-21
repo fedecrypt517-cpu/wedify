@@ -94,8 +94,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='POST'&&pathname==='/api/billing/checkout'){
     const a=await actor(req),b=await jsonBody(req);
     if(!paymentProvider)throw invalid('Pagamenti non ancora attivi',503);
-    if(b.projectId)await S(a).getProject(String(b.projectId),a.id);
-    return send(res,200,await paymentProvider.checkout({priceId:String(b.priceId||''),accountId:a.id,projectId:b.projectId?String(b.projectId):null}));
+    if(b.projectId&&(await S(a).getProject(String(b.projectId),a.id)).owner!==a.id)throw invalid('Solo il proprietario del matrimonio può acquistarne le licenze',403);
+    const kind=(await S(a).entitlement(a.id)).kind;
+    return send(res,200,await paymentProvider.checkout({priceId:String(b.priceId||''),accountId:a.id,accountKind:kind,projectId:b.projectId?String(b.projectId):null}));
    }
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
@@ -145,7 +146,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
       const check=validateConfig(p.document);if(!check.valid)throw invalid(check.errors.join('; '));
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
       const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
-      const published=await S(a).publishProject(id,a.id,{expiresAt});return send(res,200,published);
+      const published=await S(a).publishProject(id,a.id,{expiresAt,revision:p.revision});return send(res,200,published);
     }
     if(method==='GET'&&sub==='guest-links')return send(res,200,{links:(await S(a).listGuestLinks(id,a.id)).map(({tokenHash,...rest})=>rest)});
     if(method==='POST'&&sub==='guest-links'){

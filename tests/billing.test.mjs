@@ -48,18 +48,18 @@ test('extensions and white label per event apply to the project',async()=>{
 
 test('subscriptions set the pro entitlement from Stripe status',async()=>{
  const apply=fakeApply(),catalog=priceCatalog(env);
- const sub=(status,id,price='price_studio_m')=>({id,type:'customer.subscription.updated',data:{object:{id:'sub_1',status,current_period_end:1900000000,metadata:{account_id:'u1'},items:{data:[{price:{id:price}}]}}}});
+ const sub=(status,id,price='price_studio_m')=>({id,created:1800000000,type:'customer.subscription.updated',data:{object:{id:'sub_1',status,current_period_end:1900000000,metadata:{account_id:'u1'},items:{data:[{price:{id:price}}]}}}});
  await handleEvent(sub('active','e5'),{catalog,apply});await handleEvent(sub('past_due','e6'),{catalog,apply});await handleEvent(sub('active','e7','price_wla'),{catalog,apply});
- assert.deepEqual(apply.log,[['ent','u1',{plan:'studio',active:true,currentPeriodEnd:'2030-03-17T17:46:40.000Z'}],['ent','u1',{plan:'studio',active:false,currentPeriodEnd:'2030-03-17T17:46:40.000Z'}],['ent','u1',{whiteLabel:true}]]);
+ assert.deepEqual(apply.log,[['ent','u1',{plan:'studio',active:true,currentPeriodEnd:'2030-03-17T17:46:40.000Z'},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}],['ent','u1',{plan:'studio',active:false,currentPeriodEnd:'2030-03-17T17:46:40.000Z'},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}],['ent','u1',{whiteLabel:true},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}]]);
 });
 
 test('checkout is created server-side with metadata binding account, project and price',async()=>{
  const calls=[];const fetch=async(url,o)=>{calls.push({url,o});return new Response(JSON.stringify({url:'https://checkout.stripe.com/c/x'}),{status:200})};
- const out=await createCheckout({secretKey:'sk_test_x',catalog:priceCatalog(env),priceId:'price_prem',accountId:'u1',projectId:'p1',origin:'https://app.example',fetch});
+ const out=await createCheckout({secretKey:'sk_test_x',catalog:priceCatalog(env),priceId:'price_prem',accountId:'u1',accountKind:'private',projectId:'p1',origin:'https://app.example',fetch});
  assert.equal(out.url,'https://checkout.stripe.com/c/x');
  const body=new URLSearchParams(calls[0].o.body);assert.equal(body.get('mode'),'payment');assert.equal(body.get('metadata[price_id]'),'price_prem');assert.equal(body.get('metadata[project_id]'),'p1');
  assert.equal(calls[0].o.headers.authorization,'Bearer sk_test_x');
- await assert.rejects(createCheckout({secretKey:'k',catalog:priceCatalog(env),priceId:'price_evil',accountId:'u1',origin:'x',fetch}),e=>e.status===400);
+ await assert.rejects(createCheckout({secretKey:'k',catalog:priceCatalog(env),priceId:'price_evil',accountId:'u1',accountKind:'private',origin:'x',fetch}),e=>e.status===400);
 });
 
 test('a failed application forgets the event so the Stripe retry is processed',async()=>{
@@ -92,4 +92,40 @@ test('.env.example documents every Stripe price variable',async()=>{
  const {readFileSync}=await import('node:fs');const {PRICE_ENV_KEYS}=await import('../config/plans.mjs');
  const s=readFileSync(new URL('../.env.example',import.meta.url),'utf8');
  for(const k of [...PRICE_ENV_KEYS,'SUPABASE_SERVICE_ROLE_KEY','APP_ORIGIN','STRIPE_WEBHOOK_SECRET'])assert.ok(s.includes(k),k);
+});
+
+test('checkout refuses products that would have no effect for this account kind',async()=>{
+ const fetch=async()=>new Response(JSON.stringify({url:'https://checkout.stripe.com/c/x'}),{status:200});
+ const base={secretKey:'k',catalog:priceCatalog(env),accountId:'u1',origin:'https://app.example',fetch};
+ await assert.rejects(createCheckout({...base,accountKind:'pro',priceId:'price_prem',projectId:'p1'}),e=>e.status===400);
+ await assert.rejects(createCheckout({...base,accountKind:'private',priceId:'price_studio_m'}),e=>e.status===400);
+ await assert.rejects(createCheckout({...base,accountKind:'private',priceId:'price_wla'}),e=>e.status===400);
+ assert.ok((await createCheckout({...base,accountKind:'pro',priceId:'price_studio_m'})).url);
+ assert.ok((await createCheckout({...base,accountKind:'pro',priceId:'price_ext6',projectId:'p1'})).url);
+});
+
+test('checkout route: only the project owner can pay for it and the account kind is passed on',async()=>{
+ const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {createServer}=await import('../src/server/api.mjs');const {createStore}=await import('../src/server/store.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'velora-co-'));const inner=await createStore(join(dir,'db.json'));
+ const p=await inner.createProject('owner-1',(await import('../src/domain/catalog.mjs')).makeInvitation('amalfi-botanico'));
+ let seen=null;const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
+ // The collaborator can read the project (org membership) but is not its owner.
+ const scoped=who=>({...asyncify(inner),getProject:async id=>inner.getProject(id,'owner-1'),entitlement:async()=>({kind:'private',plan:'none'})});
+ let who='collab-2';
+ const server=await createServer({demo:false,root:process.cwd(),appOrigin:'https://app.example',storeFactory:async()=>({...asyncify(inner),as:()=>scoped(who)}),
+  authProvider:{verifyRequest:async()=>({id:who,token:'t'})},storageProvider:{upload:async()=>({url:'https://x'})},
+  paymentProvider:{verify:()=>{},handle:async()=>{},checkout:async o=>{seen=o;return{url:'https://checkout.stripe.com/c/x'}}}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+ const post=()=>fetch(base+'/api/billing/checkout',{method:'POST',headers:{'content-type':'application/json',origin:'https://app.example'},body:JSON.stringify({priceId:'price_prem',projectId:p.id})});
+ try{
+  assert.equal((await post()).status,403);assert.equal(seen,null);
+  who='owner-1';assert.equal((await post()).status,200);assert.equal(seen.accountKind,'private');
+ }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
+});
+
+test('a deleted subscription only switches off the subscription it refers to',async()=>{
+ const apply=fakeApply(),catalog=priceCatalog(env);
+ await handleEvent({id:'e10',created:1800000100,type:'customer.subscription.deleted',data:{object:{id:'sub_old',status:'canceled',metadata:{account_id:'u1'},items:{data:[{price:{id:'price_studio_m'}}]}}}},{catalog,apply});
+ assert.deepEqual(apply.log.at(-1),['ent','u1',{plan:'studio',active:false,currentPeriodEnd:null},{subscriptionId:'sub_old',eventAt:1800000100,onlyCurrent:true}]);
 });

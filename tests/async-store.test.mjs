@@ -37,3 +37,17 @@ test('publish re-validates the stored draft even if it bypassed the API',async()
   const pub=await fetch(base+`/api/projects/${p.id}/publish`,{method:'POST'});assert.equal(pub.status,400);
  }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
 });
+
+test('publish passes the validated revision to the store',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'velora-pubrev-'));
+ const inner=await createStore(join(dir,'db.json'));let seen=null;
+ const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
+ const storeFactory=async()=>({...asyncify(inner),as(){return{...asyncify(inner),entitlement:async()=>({kind:'pro',plan:'agency',active:true,whiteLabel:true}),publishProject:async(id,o,opts)=>{seen=opts;return inner.publishProject(id,o,opts)}}}});
+ const server=await createServer({demo:false,root:process.cwd(),storeFactory,authProvider:{verifyRequest:async()=>({id:'user-a',token:'t'})},storageProvider:{upload:async()=>({url:'https://x/y'})}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+ try{
+  const p=await (await fetch(base+'/api/projects',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json();
+  assert.equal((await fetch(base+`/api/projects/${p.id}/publish`,{method:'POST'})).status,200);
+  assert.equal(seen.revision,p.revision);
+ }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
+});

@@ -37,10 +37,17 @@ test('missing row maps to 404 and quota error maps to 402',async()=>{
 test('publish checks access with the user JWT then uses the service role only for the RPC',async()=>{
  const fetch=fakeFetch([[u=>u.includes('/rest/v1/projects'),{body:[row]}],[u=>u.includes('/rpc/publish_project'),{status:204}]]);
  const store=(await (await makeProviders({...env,fetch})).storeFactory()).as({id:'u1',token:'user-jwt'});
- await store.publishProject(row.id,'u1',{expiresAt:'2027-01-01T23:59:59+01:00'});
+ await store.publishProject(row.id,'u1',{expiresAt:'2027-01-01T23:59:59+01:00',revision:7});
  const rpc=fetch.calls.find(c=>c.url.includes('/rpc/publish_project'));assert.equal(rpc.apikey,'service-key');assert.equal(rpc.auth,undefined);
  assert.equal(fetch.calls[0].auth,'Bearer user-jwt');
- assert.deepEqual(JSON.parse(rpc.body),{p_id:row.id,p_expires_at:'2027-01-01T23:59:59+01:00'});
+ // The RPC publishes only the exact revision the server validated (no swap between check and publish).
+ assert.deepEqual(JSON.parse(rpc.body),{p_id:row.id,p_revision:7,p_expires_at:'2027-01-01T23:59:59+01:00'});
+ await assert.rejects(store.publishProject(row.id,'u1',{expiresAt:'x'}),e=>e.status===400);
+});
+
+test('a stale revision at publish time is a 409 conflict',async()=>{
+ const {mapError}=await import('../deploy/supabase.mjs');
+ assert.equal(mapError(400,{code:'P0001',message:'stale_revision'}).status,409);
 });
 
 test('public RSVP goes through submit_rsvp with the anon key and hashes personal tokens',async()=>{
@@ -76,4 +83,36 @@ test('payments are off without Stripe keys; with keys, licenses are written with
  await paymentProvider.apply.setPrivateLicense(row.id,'u1','premium');
  const patch=fetch.calls.find(c=>c.method==='PATCH');
  assert.equal(patch.apikey,'service-key');assert.match(patch.url,/owner_id=eq\.u1/);assert.equal(JSON.parse(patch.body).private_license.plan,'premium');
+});
+
+test('extensions increment atomically and use the published wedding date, never the editable draft',async()=>{
+ const fetch=fakeFetch([
+  [u=>u.includes('/rpc/add_extra_months'),{body:{extra:6,published:{couple:{dateLocal:'2027-06-12T16:00',timezone:'Europe/Rome'}},privateLicense:{plan:'essential'},kind:'private',plan:'none'}}],
+  [u=>u.includes('/rest/v1/projects'),{body:[{id:row.id}]}]]);
+ const {paymentProvider}=await makeProviders({...env,fetch,STRIPE_SECRET_KEY:'sk_test_x',STRIPE_WEBHOOK_SECRET:'whsec_x'});
+ await paymentProvider.apply.addExtension(row.id,'u1',6);
+ const rpc=fetch.calls.find(c=>c.url.includes('/rpc/add_extra_months'));assert.equal(rpc.apikey,'service-key');
+ assert.deepEqual(JSON.parse(rpc.body),{p_id:row.id,p_owner:'u1',p_months:6});
+ assert.ok(!fetch.calls.some(c=>c.method==='GET'&&c.url.includes('document')),'draft must not be read');
+ const patch=fetch.calls.find(c=>c.method==='PATCH');assert.match(patch.url,/extra_months=eq\.6/);
+ assert.match(JSON.parse(patch.body).expires_at,/^2028-06-12T23:59:59\+02:00$/);
+});
+
+test('license writes that match no project fail loudly so the event is retried, not silently lost',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rest/v1/projects'),{body:[]}]]);
+ const {paymentProvider}=await makeProviders({...env,fetch,STRIPE_SECRET_KEY:'sk_test_x',STRIPE_WEBHOOK_SECRET:'whsec_x'});
+ await assert.rejects(paymentProvider.apply.setPrivateLicense(row.id,'someone-else','premium'));
+ await assert.rejects(paymentProvider.apply.setWhiteLabelEvent(row.id,'someone-else'));
+});
+
+test('entitlement updates ignore older Stripe events and deletions of other subscriptions',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rest/v1/entitlements'),{body:[{account_id:'u1'}]}]]);
+ const {paymentProvider}=await makeProviders({...env,fetch,STRIPE_SECRET_KEY:'sk_test_x',STRIPE_WEBHOOK_SECRET:'whsec_x'});
+ await paymentProvider.apply.setEntitlement('u1',{plan:'agency',active:true},{subscriptionId:'sub_2',eventAt:1800000000,onlyCurrent:false});
+ let p=fetch.calls.at(-1);assert.match(decodeURIComponent(p.url),/or=\(subscription_event_at\.is\.null,subscription_event_at\.lte\.1800000000\)/);
+ assert.equal(JSON.parse(p.body).subscription_id,'sub_2');
+ await paymentProvider.apply.setEntitlement('u1',{plan:'studio',active:false},{subscriptionId:'sub_1',eventAt:1800000100,onlyCurrent:true});
+ p=fetch.calls.at(-1);assert.match(p.url,/subscription_id=eq\.sub_1/);
+ await paymentProvider.apply.setEntitlement('u1',{whiteLabel:true},{subscriptionId:'sub_w',eventAt:5,onlyCurrent:false});
+ p=fetch.calls.at(-1);assert.match(decodeURIComponent(p.url),/wl_event_at\.lte\.5/);assert.equal(JSON.parse(p.body).wl_subscription_id,'sub_w');
 });

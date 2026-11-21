@@ -13,7 +13,7 @@ const clearCookies=()=>[cookie('velora_at','',0),cookie('velora_rt','',0,'/api/a
 // shortcut: limite in memoria per istanza; con più istanze (serverless) usare uno store condiviso (es. Upstash Redis).
 export function createLimiter(){
  const hits=new Map();
- return (key,max,windowMs)=>{const now=Date.now();const list=(hits.get(key)||[]).filter(t=>now-t<windowMs);list.push(now);hits.set(key,list);if(hits.size>50000)hits.clear();return list.length<=max};
+ return (key,max,windowMs)=>{const now=Date.now();const list=(hits.get(key)||[]).filter(t=>now-t<windowMs);list.push(now);hits.set(key,list);if(hits.size>50000)for(const [k,v] of hits)if(now-v.at(-1)>=windowMs)hits.delete(k);return list.length<=max};
 }
 
 function checkPassword(password){
@@ -28,7 +28,7 @@ export function createAuthRoutes({authProvider,limit,clientIp,actor}){
   if(method!=='POST')return send(res,405,{error:'Metodo non consentito'}),true;
   const op=m[1],b=await jsonBody(req),ip=clientIp(req);
   const email=String(b.email??'').trim().toLowerCase();
-  if(['signup','login','recover'].includes(op)&&!limit(`auth:${op}:${ip}:${email}`,10,15*60000))throw invalid('Troppi tentativi, riprova tra qualche minuto',429);
+  if(['signup','login','recover'].includes(op)&&(!limit(`auth:${op}:${ip}`,30,15*60000)||!limit(`auth:${op}:${ip}:${email}`,10,15*60000)))throw invalid('Troppi tentativi, riprova tra qualche minuto',429);
   if(op==='signup'){
    if(!EMAIL.test(email)||email.length>160)throw invalid('Email non valida');checkPassword(b.password);
    await authProvider.signUp({email,password:b.password,accountKind:b.accountKind==='pro'?'pro':'private'});
