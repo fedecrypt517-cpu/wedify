@@ -20,11 +20,13 @@ Ramo `feat/infrastruttura`. Regola: è "superato" solo ciò che è stato eseguit
 | Smoke browser demo | Playwright headless (Chromium) su `npm run dev` | dashboard, piani (simulazione solo in demo), editor con 3 fasi: nessun errore console |
 | Smoke browser produzione | Playwright, server in produzione con provider fittizio non autenticato | schermata di accesso mostrata; 390 px senza scroll orizzontale. Screenshot: `docs/reference/login-desktop.png`, `login-mobile.png` |
 
+| Staging Vercel (Chrome) | `https://velora-staging-pi.vercel.app` | `/api/status` produzione con auth e storage; schermata di accesso; login con credenziali inesistenti → 401 reale da Supabase (CSRF accetta l'origine); nessun cookie leggibile da JS |
+
 ## NON eseguiti (non dichiararli superati)
 
 - Login/registrazione/upload/pubblicazione **contro Supabase reale dal browser**: manca la secret key nel `.env` locale.
 - Pagamenti con **Stripe reale** (anche test mode): non collegato per decisione dell'utente.
-- Deploy e test su **staging Vercel**: in attesa di autorizzazione.
+- Su staging: registrazione con conferma email, editor, upload, pubblicazione (serve la secret key), RSVP end-to-end.
 - **Safari desktop, Firefox, iOS Safari, Android Chrome** su dispositivi reali: non eseguiti.
 - Animazioni, audio al tocco del sigillo e `prefers-reduced-motion` su dispositivi reali.
 - Prestazioni / Core Web Vitals, test di carico, penetration test esterno.

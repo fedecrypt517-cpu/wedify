@@ -24,6 +24,9 @@ Le migrazioni sono in `supabase/migrations/` (in ordine). Sono già applicate al
 
 ## 4. Staging su Vercel
 
+**Attivo (21/11/2026):** progetto `velora-staging`, URL `https://velora-staging-pi.vercel.app` (protetto da Vercel Authentication: solo membri del team), funzione in `fra1`. Senza `SUPABASE_SERVICE_ROLE_KEY`: login, registrazione ed editor funzionano; pubblicazione, media firmati e pagamenti rispondono 503. Ridistribuire: `node --env-file=.env scripts/deploy-staging.mjs` con `VERCEL_TOKEN` (token limitato al progetto) nel `.env`.
+
+
 Prerequisito: autorizzazione esplicita del proprietario.
 
 1. Crea il progetto Vercel collegato al repository (la CLI su questo PC è bloccata dall'antivirus: usa dashboard o connettore MCP).
