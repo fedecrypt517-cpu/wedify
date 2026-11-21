@@ -24,7 +24,8 @@ const toGuest=r=>({id:r.id,projectId:r.project_id,label:r.label,maxGuests:r.max_
 const toRsvp=r=>({id:r.id,projectId:r.project_id,name:r.name,email:r.email,attending:r.attending,adults:r.adults,children:r.children,dietary:r.dietary,notes:r.notes,consent:r.consent,updatedAt:r.updated_at});
 
 export async function makeProviders(env){
- for(const k of ['SUPABASE_URL','SUPABASE_ANON_KEY','SUPABASE_SERVICE_ROLE_KEY','APP_ORIGIN'])if(!env[k])throw new Error(`${k} mancante: vedi .env.example`);
+ // SUPABASE_SERVICE_ROLE_KEY is optional: without it publishing, signed media and payments answer 503.
+ for(const k of ['SUPABASE_URL','SUPABASE_ANON_KEY','APP_ORIGIN'])if(!env[k])throw new Error(`${k} mancante: vedi .env.example`);
  const db=supabaseClient({url:env.SUPABASE_URL.replace(/\/$/,''),anonKey:env.SUPABASE_ANON_KEY,serviceKey:env.SUPABASE_SERVICE_ROLE_KEY,fetch:env.fetch||globalThis.fetch});
 
  const authProvider={
@@ -163,7 +164,7 @@ export async function makeProviders(env){
   },
  };
  const catalog=priceCatalog(env);
- const paymentProvider=env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET?{
+ const paymentProvider=env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.SUPABASE_SERVICE_ROLE_KEY?{
   apply,
   verify:(raw,header)=>verifyStripeSignature(raw,header,env.STRIPE_WEBHOOK_SECRET),
   handle:event=>handleEvent(event,{catalog,apply}),

@@ -23,6 +23,7 @@ export function mapError(status,data){
 
 export function supabaseClient({url,anonKey,serviceKey,fetch=globalThis.fetch}){
  async function call(path,{method='GET',token,service=false,body,headers={},raw=false}={}){
+  if(service&&!serviceKey)throw fail(503,'Funzione non ancora attiva su questo ambiente (chiave server Supabase mancante)');
   const key=service?serviceKey:anonKey;
   const res=await fetch(url+path,{method,headers:{apikey:key,...(token&&!service?{authorization:`Bearer ${token}`}:{}),...(body!==undefined&&!raw?{'content-type':'application/json'}:{}),...headers},body:raw?body:(body===undefined?undefined:JSON.stringify(body))});
   const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch{data=text}

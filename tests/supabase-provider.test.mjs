@@ -116,3 +116,15 @@ test('entitlement updates ignore older Stripe events and deletions of other subs
  await paymentProvider.apply.setEntitlement('u1',{whiteLabel:true},{subscriptionId:'sub_w',eventAt:5,onlyCurrent:false});
  p=fetch.calls.at(-1);assert.match(decodeURIComponent(p.url),/wl_event_at\.lte\.5/);assert.equal(JSON.parse(p.body).wl_subscription_id,'sub_w');
 });
+
+test('without the secret key the studio works and service-only features answer 503',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rest/v1/projects'),{body:[row]}]]);
+ const {SUPABASE_SERVICE_ROLE_KEY,...noSecret}=env;
+ const p=await makeProviders({...noSecret,fetch,STRIPE_SECRET_KEY:'sk_test_x',STRIPE_WEBHOOK_SECRET:'whsec_x'});
+ assert.equal(p.paymentProvider,null,'payments need the service role');
+ const store=(await p.storeFactory()).as({id:'u1',token:'t'});
+ assert.equal((await store.listProjects()).length,1);
+ await assert.rejects(store.publishProject(row.id,'u1',{expiresAt:'x',revision:1}),e=>e.status===503);
+ await assert.rejects(p.storageProvider.signedUrl('a/b.png'),e=>e.status===503);
+ assert.ok(!fetch.calls.some(c=>c.url.includes('/rpc/publish_project')),'no service call attempted');
+});
