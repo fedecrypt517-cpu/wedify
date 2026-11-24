@@ -57,7 +57,7 @@ Busta a V, durata totale ~4,5 s, tutto parte dal tocco sul sigillo (la musica pa
 | 2,2–3,4 s | Il biglietto sale fuori dalla tasca con la sua ombra. | C1 biglietto |
 | 3,4–4,4 s | Il biglietto viene verso lo schermo, lo riempie e diventa la prima pagina dell'invito: fiori che sbocciano ai bordi (zoom-in), testi che salgono a cascata. | C1, T1 carta pagina, F1–F4 gelsomini |
 
-Le altre aperture (Fase 2) seguono lo stesso schema con pezzi diversi: croce (4 alette), doppia anta (2 ante + fascetta), petali (petali che cadono), sipario (drappi che si aprono), luce teatrale (occhio di bue).
+Le altre aperture (Fase 2) seguono lo stesso schema con pezzi diversi: croce (4 alette), doppia anta (2 ante + fascetta) e petali (petali che cadono).
 
 ---
 
@@ -289,12 +289,9 @@ Combinazioni minime: **10 stemmi in forma `round`** + **4 forme alternative con 
 | Asset | Dimensione | Prompt (dopo lo STYLE BLOCK, sfondo trasparente) |
 |---|---|---|
 | `fx/petals-blush.png` | 2048×2048 | Twelve loose blush and ivory rose petals scattered with wide space between them, different curls and orientations. |
-| `fx/curtain-left.png` | 1500×4200 | A heavy deep burgundy velvet theater curtain drape, left half, rich vertical folds, gold tassel tieback, soft directional light. Front view, not top-down. |
-| `fx/curtain-right.png` | 1500×4200 | Mirror of the left curtain drape. |
-| `fx/spotlight.png` | 2048×2048 | Pure black background. A soft round theatrical spotlight pool of warm white light with gentle falloff and faint dust in the beam. |
 | `fx/gold-dust.png` | 2048×2048 | Pure black background. Fine floating gold dust particles, sparse, bokeh. |
 
-= **5 immagini**.
+= **2 immagini**.
 
 ### 4.7 Set di decori per i 10 template
 
@@ -327,13 +324,13 @@ Il gelsomino della Fase 1 copre il concept; questi sono **10 × 6 = 60 immagini*
 | 4.3 Fodere | 20 |
 | 4.4 Rilievi | 19 |
 | 4.5 Sigilli | 14 |
-| 4.6 Aperture speciali | 5 |
+| 4.6 Aperture speciali | 2 |
 | 4.7 Decori template | 60 |
-| **Totale** | **169** |
+| **Totale** | **166** |
 
 ## 6. Consegna
 
 - Metti i file in `velora/assets-sorgente/` (cartella che escludo da git), rispettando i nomi di file indicati.
-- Prima consegna: **solo la Fase 1**. Con quella rifaccio il prototipo e verifichi se il realismo è quello del concept prima di generare le altre 148 della Fase 2.
+- Prima consegna: **solo la Fase 1**. Con quella rifaccio il prototipo e verifichi se il realismo è quello del concept prima di generare le altre 145 della Fase 2.
 - Licenza: usa uno strumento che ti dia diritti d'uso commerciale sulle immagini generate (VÉLORA le rivende dentro un SaaS). Non usare foto di terzi né immagini degli inviti concorrenti.
 - Font: non sono immagini. Il concept usa un serif italico ad alto contrasto; propongo **Cormorant Garamond** (licenza OFL, ospitato in locale), è una mia scelta e la confermiamo insieme.
