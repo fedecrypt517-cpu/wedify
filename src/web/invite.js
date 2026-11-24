@@ -59,7 +59,7 @@ export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',
  function startOpening(skip=false){if(opening)return;opening=true;wax.disabled=true;
   if(!skip)playMusic();
   if(reduced||skip){showContent();return;}
-  setPhase('cracking');const speed={'soft':1,'cinematic':1.15,'petals':1.35,'heritage':1.25,'noir':1.25}[d.opening]||1;
+  setPhase('cracking');const speed={'soft':1,'cinematic':1.15,'petals':1.35,'heritage':1.25}[d.opening]||1;
   const later=(fn,ms)=>timers.push(window.setTimeout(fn,Math.round(ms*speed)));
   later(()=>setPhase('opening'),470);later(()=>setPhase('extracting'),1310);later(showContent,2300);
  }

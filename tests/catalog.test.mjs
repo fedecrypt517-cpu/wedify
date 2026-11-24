@@ -4,7 +4,7 @@ import { CATALOG, TEMPLATES, validateConfig, makeInvitation } from '../src/domai
 
 test('catalog ships 10 finished templates and complete parametric options', () => {
   assert.equal(TEMPLATES.length, 10);
-  for (const [key, total] of Object.entries({envelopes:8, papers:12, flaps:6, waxes:12, stamps:10, liners:20, embossings:20, openings:5, reveals:8})) assert.equal(CATALOG[key].length, total, key);
+  for (const [key, total] of Object.entries({envelopes:8, papers:12, flaps:6, waxes:12, stamps:10, liners:20, embossings:20, openings:4, reveals:7})) assert.equal(CATALOG[key].length, total, key);
   assert.equal(new Set(TEMPLATES.map(t=>t.id)).size, 10);
 });
 test('all template defaults are valid and editable without destroying content', () => {
@@ -23,4 +23,14 @@ test('validation rejects invalid music source and unsafe album URL', () => {
   assert.equal(validateConfig(d).valid,false);
   d.music.src=''; d.albumUrl='javascript:alert(1)';
   assert.equal(validateConfig(d).valid,false);
+});
+test('sipario e luce teatrale non sono più nel catalogo', () => {
+  assert.equal(CATALOG.openings.some(o=>o.id==='noir'), false);
+  assert.equal(CATALOG.reveals.some(r=>r.id==='curtain'), false);
+});
+test('i progetti salvati con sipario o luce teatrale vengono convertiti, non rifiutati', () => {
+  const d=makeInvitation('noir-velvet'); d.design.opening='noir'; d.design.reveal='curtain';
+  assert.equal(validateConfig(d).valid, true);
+  assert.equal(d.design.opening, 'cinematic');
+  assert.equal(d.design.reveal, 'shimmer');
 });

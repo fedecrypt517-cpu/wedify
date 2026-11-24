@@ -35,10 +35,10 @@ export const CATALOG = {
     ['crest','Stemma','luxury'],['art-deco','Art déco','premium']]),
   openings: entries([
     ['soft','Apertura soffice'],['cinematic','Cinematica','premium'],['petals','Petali','premium'],
-    ['heritage','Cerimoniale','luxury'],['noir','Luce teatrale','luxury']]),
+    ['heritage','Cerimoniale','luxury']]),
   reveals: entries([
     ['fade','Dissolvenza'],['rise','Ascensione'],['ink','Inchiostro'],['watercolor','Acquerello','premium'],
-    ['parallax','Parallasse','premium'],['shimmer','Bagliore','premium'],['editorial','Editoriale','premium'],['curtain','Sipario','luxury']])
+    ['parallax','Parallasse','premium'],['shimmer','Bagliore','premium'],['editorial','Editoriale','premium']])
 };
 const palette = (paper,ink,accent,accentSoft,background)=>({paper,ink,accent,accentSoft,background});
 export const TEMPLATES = [
@@ -46,7 +46,7 @@ export const TEMPLATES = [
   {id:'editorial-film',name:'Editorial Film',collection:'Editoriale fotografico',tier:'premium',description:'Carta bianca, impaginazione fotografica e tipografia modernista',style:'editorial',design:{envelope:'tall',paper:'cotton-silk',flap:'straight',wax:'black',stamp:'initials',liner:'photographic',emboss:'fine-border',opening:'cinematic',reveal:'editorial'},palette:palette('#eeeae5','#262422','#766f6a','#cac1b4','#e7e5e2')},
   {id:'modern-classic',name:'Modern Classic',collection:'Modern classic',tier:'essential',description:'Architettura essenziale, oro caldo e micro-rilievi',style:'classic',design:{envelope:'classic',paper:'cotton-ivory',flap:'v-classic',wax:'champagne',stamp:'initials',liner:'minimal',emboss:'fine-border',opening:'soft',reveal:'rise'},palette:palette('#fff9ec','#39312b','#a38253','#d9c9ab','#f5efe4')},
   {id:'romantic-garden',name:'Romantic Garden',collection:'Romantic garden',tier:'premium',description:'Peonie, rosa antico, petali e porcellana',style:'garden',design:{envelope:'pocket',paper:'cotton-blush',flap:'petal',wax:'rose',stamp:'rose',liner:'garden',emboss:'peonies',opening:'petals',reveal:'watercolor'},palette:palette('#fcf0eb','#5a3c42','#ac7f86','#e4c2bd','#f7e7e3')},
-  {id:'noir-velvet',name:'Noir Velvet',collection:'Noir & velvet',tier:'luxury',description:'Velluto nero, incisioni oro e apertura teatrale',style:'noir',design:{envelope:'gate',paper:'velvet-noir',flap:'double',wax:'gold',stamp:'crest',liner:'midnight',emboss:'scrollwork',opening:'noir',reveal:'curtain'},palette:palette('#232022','#f3e8d1','#c4a276','#806346','#171516')},
+  {id:'noir-velvet',name:'Noir Velvet',collection:'Noir & velvet',tier:'luxury',description:'Velluto nero, incisioni oro e apertura cinematica',style:'noir',design:{envelope:'gate',paper:'velvet-noir',flap:'double',wax:'gold',stamp:'crest',liner:'midnight',emboss:'scrollwork',opening:'cinematic',reveal:'shimmer'},palette:palette('#232022','#f3e8d1','#c4a276','#806346','#171516')},
   {id:'heritage-italiano',name:'Heritage Italiano',collection:'Heritage',tier:'luxury',description:'Stemma araldico, pergamena e incisioni classiche',style:'heritage',design:{envelope:'folio',paper:'vellum',flap:'straight',wax:'burgundy',stamp:'crest',liner:'renaissance',emboss:'crest',opening:'heritage',reveal:'ink'},palette:palette('#eee0c8','#493927','#986b46','#bfaa84','#e6d6bc')},
   {id:'mediterraneo',name:'Mediterraneo',collection:'Paesaggi mediterranei',tier:'essential',description:'Carta lino, acquerello marino, ulivi e agrumi',style:'coastal',design:{envelope:'square',paper:'linen',flap:'straight',wax:'terracotta',stamp:'olive',liner:'coastal',emboss:'olive',opening:'soft',reveal:'fade'},palette:palette('#f7f1df','#234b51','#bc8862','#d7c7ab','#e7f0ed')},
   {id:'lago-sereno',name:'Lago Sereno',collection:'Lakeside',tier:'premium',description:'Acque quiete, montagne e vellum satinato',style:'lake',design:{envelope:'arch',paper:'pearl',flap:'arch',wax:'sage',stamp:'botanical',liner:'lake',emboss:'arch',opening:'cinematic',reveal:'parallax'},palette:palette('#ecf1eb','#34464c','#8c9d8a','#bdcfc2','#e8eeec')},
@@ -86,9 +86,12 @@ export function makeInvitation(templateId='amalfi-botanico') {
    design:{...t.design,palette:{...t.palette},monogram:'S · L',typography:t.style==='editorial'?'editorial':'serif',style:t.style}
  };
 }
+// Opzioni tolte dal catalogo: i progetti già salvati vengono convertiti invece di essere rifiutati.
+const RETIRED={opening:{noir:'cinematic'},reveal:{curtain:'shimmer'}};
 export function validateConfig(doc) {
  const errors=[];
  if(!doc||typeof doc!=='object')return{valid:false,errors:['Documento mancante']};
+ for(const [key,map] of Object.entries(RETIRED))if(doc.design&&map[doc.design[key]])doc.design[key]=map[doc.design[key]];
  if(doc.schemaVersion!==1)errors.push('Versione documento non supportata');
  if(!templateById(doc.templateId)) errors.push('Template inesistente');
  for(const [key,cat] of [['envelope','envelopes'],['paper','papers'],['flap','flaps'],['wax','waxes'],['stamp','stamps'],['liner','liners'],['emboss','embossings'],['opening','openings'],['reveal','reveals']]){
