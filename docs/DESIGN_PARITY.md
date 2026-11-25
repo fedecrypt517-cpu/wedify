@@ -42,3 +42,10 @@ Confronto affiancato con `studio-approved-concept.png`, a risoluzione 1672×941,
 - Per eliminare il vecchio sigillo incorporato nell'immagine fotografica, l'anteprima di studio usa `envelope-blank.webp`; il file originale non è modificato.
 - Il composito `docs/reference/preview-wax-v3.jpg` è una preview illustrativa e NON una cattura di browser: non è una validazione pixel-perfect.
 - Confrontare nuovamente il browser reale su desktop/iOS/Android e verificare monogrammi lunghi, zoom, effetto frattura, contrasto su cera scura, stato RSVP.
+
+## Motore invito Atelier — 2026-11-26
+
+- Nuovi inviti: `design.engine='atelier'`, runtime in `src/web/atelier.js` + `atelier.css`, asset in `src/web/assets/atelier/` (generati con `scripts/atelier/build_assets.py` da `assets-sorgente/`, fuori da git). Riferimento visivo approvato: `docs/superpowers/spikes/busta-fotorealistica.html` e `busta-bianco-salvia.html`.
+- Gli inviti salvati senza `engine` restano sul motore classico; nessuna versione pubblicata cambia.
+- Editor: pannello «Stile illustrato» (stile, paesaggio, fiori, posizioni, effetti) con anteprima live che resta aperta tra le modifiche.
+- Da completare: altre forme di busta e busta a schermo intero, nuove sezioni, font OFL self-hosted (oggi pila di font di sistema), immagini luce L1–L5 al posto delle scintille procedurali, prove su telefoni reali.
