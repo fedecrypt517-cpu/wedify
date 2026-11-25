@@ -38,8 +38,27 @@ export const CATALOG = {
     ['heritage','Cerimoniale','luxury']]),
   reveals: entries([
     ['fade','Dissolvenza'],['rise','Ascensione'],['ink','Inchiostro'],['watercolor','Acquerello','premium'],
-    ['parallax','Parallasse','premium'],['shimmer','Bagliore','premium'],['editorial','Editoriale','premium']])
+    ['parallax','Parallasse','premium'],['shimmer','Bagliore','premium'],['editorial','Editoriale','premium']]),
+  // Motore Atelier: stili illustrati intercambiabili, combinabili con qualunque paesaggio e set floreale.
+  themes: entries([
+    ['avorio-bordeaux','Avorio e bordeaux','essential',{palette:{paper:'#f3ece0',ink:'#3a2c26',accent:'#b08d57',accentSoft:'#6e2b30',background:'#ede3d4'},wax:'burgundy',landscape:'tuscany',florals:'lemons'}],
+    ['bianco-salvia','Bianco e salvia','essential',{palette:{paper:'#fafaf7',ink:'#2f3a33',accent:'#7d8c6e',accentSoft:'#4e6150',background:'#eef2ea'},wax:'sage',landscape:'lake',florals:'hydrangea'}]]),
+  landscapes: entries([['tuscany','Colline toscane'],['lake','Lago e montagne']]),
+  florals: entries([['lemons','Limoni e zagara'],['hydrangea','Ortensie e salice']])
 };
+// Liste chiuse per posizioni ed effetti del motore Atelier (validate qui, usate da editor e runtime).
+export const ATELIER = {
+  engines:['atelier','classic'],
+  layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
+  falling:['petals','leaves','none'],
+  toggles:['traveler','grain','torn','paintReveal']
+};
+const THEME_BY_STYLE={lake:'bianco-salvia',mountain:'bianco-salvia',editorial:'bianco-salvia',minimal:'bianco-salvia'};
+export function atelierDefaults(themeId){
+ const th=CATALOG.themes.find(x=>x.id===themeId)||CATALOG.themes[0];
+ return {engine:'atelier',theme:th.id,wax:th.wax,palette:{...th.palette},art:{landscape:th.landscape,florals:th.florals},
+  layout:{hero:'bottom',countdown:'above',location:'oval'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true}};
+}
 const palette = (paper,ink,accent,accentSoft,background)=>({paper,ink,accent,accentSoft,background});
 export const TEMPLATES = [
   {id:'amalfi-botanico',name:'Amalfi Botanico',collection:'Acquerello botanico',tier:'essential',description:'Cotone artigianale, fogliame dipinto e sigillo bordeaux',style:'botanical',design:{envelope:'classic',paper:'cotton-ivory',flap:'v-classic',wax:'burgundy',stamp:'laurel',liner:'watercolor',emboss:'floral',opening:'soft',reveal:'watercolor'},palette:palette('#f4eddf','#382b27','#8b5746','#d2b69a','#ede7dc')},
@@ -83,8 +102,18 @@ export function makeInvitation(templateId='amalfi-botanico') {
    music:{src:'/assets/demo-original.wav',volume:0.65,startAtSeconds:0,fadeInMs:1400,loop:true},
    branding:{whiteLabel:false,brandName:'',logoUrl:'',customDomain:''},
    sections:[...allowedSections],
-   design:{...t.design,palette:{...t.palette},monogram:'S · L',typography:t.style==='editorial'?'editorial':'serif',style:t.style}
+   design:{...t.design,palette:{...t.palette},monogram:'S · L',typography:t.style==='editorial'?'editorial':'serif',style:t.style,...atelierDefaults(THEME_BY_STYLE[t.style])}
  };
+}
+function atelierErrors(d){
+ const e=[],inList=(v,l)=>l.includes(v);
+ if(!inList(d.engine,ATELIER.engines))return['Motore invito non valido'];
+ if(d.engine==='classic')return e;
+ if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
+ if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals))e.push('Illustrazioni non valide');
+ if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l)))e.push('Posizioni non valide');
+ if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean'))e.push('Effetti non validi');
+ return e;
 }
 // Opzioni tolte dal catalogo: i progetti già salvati vengono convertiti invece di essere rifiutati.
 const RETIRED={opening:{noir:'cinematic'},reveal:{curtain:'shimmer'}};
@@ -100,6 +129,7 @@ export function validateConfig(doc) {
  if(doc.design?.envelope==='arch' && !['arch','straight'].includes(doc.design?.flap)) errors.push('La busta ad arco richiede una patta ad arco oppure orizzontale');
  if(doc.design?.envelope==='gate' && doc.design?.flap!=='double')errors.push('La busta a doppia anta richiede patta doppia');
  if(doc.design?.envelope==='folio' && !['straight','double'].includes(doc.design?.flap))errors.push('Patta incompatibile con folio');
+ if(doc.design&&doc.design.engine!==undefined)errors.push(...atelierErrors(doc.design));
  if(typeof doc.design?.monogram!=='string'||[...doc.design.monogram].length>16)errors.push('Monogramma non valido');
  if(typeof doc.couple?.one!=='string'||!doc.couple.one.trim()||typeof doc.couple?.two!=='string'||!doc.couple.two.trim())errors.push('Nomi richiesti');
  if(!validDate(doc.couple?.dateLocal,true))errors.push('Data matrimonio non valida');

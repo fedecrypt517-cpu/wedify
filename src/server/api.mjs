@@ -72,9 +72,11 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   res.setHeader('referrer-policy','no-referrer');
   if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
   const editorPreview=pathname==='/preview';
+  // La cartina Google dell'invito Atelier (caricata solo al tocco dell'invitato) è ammessa solo sulle pagine invito.
+  const invitePage=editorPreview||/^\/i\/[^/]+$/.test(pathname);
   res.setHeader('x-frame-options',editorPreview?'SAMEORIGIN':'DENY');
   // Dynamic paper and wax properties are inline CSS variables; executable scripts remain self-only.
-  res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
+  res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self';"+(invitePage?" frame-src https://www.google.com;":"")+" form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
   try{
    const mutation=['POST','PUT','PATCH','DELETE'].includes(method);
    if(mutation&&appOrigin&&!demo){
@@ -206,9 +208,10 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'));
    if(method==='GET'&&pathname==='/favicon.svg')return serveFile(res,join(webDir,'favicon.svg'),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/mockup\/[a-z0-9-]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
+   if(method==='GET'&&/^\/assets\/atelier\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.(?:webp|png)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/invite-runtime.js','/atelier.css'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});

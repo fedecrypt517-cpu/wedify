@@ -1,6 +1,8 @@
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {initWaxSealRenderer} from './seal3d.js';
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg} from './shared.js';
+import {mountAtelier} from './atelier.js';
+import {formatWeddingDate,bindRsvp} from './invite-runtime.js';
 
 const renderFloral=(variant='botanical')=>{
  const night=variant==='noir'||variant==='heritage';
@@ -22,9 +24,10 @@ function sectionContent(section,doc,ctx){
  default:return'';
  }
 }
-function formatWeddingDate(c){try{return new Intl.DateTimeFormat('it-IT',{timeZone:c.timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(zonedTimestamp(c.dateLocal,c.timezone)))}catch{return c.dateLocal.slice(0,10)}}
 export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2}={}){
  if(target._veloraCleanup)target._veloraCleanup();
+ // Motore Atelier per i nuovi inviti; i documenti senza engine restano sul motore classico (versioni pubblicate immutabili).
+ if(doc.design?.engine==='atelier')return mountAtelier(target,doc,{preview,slug,guestToken,greeting,maxGuests});
  const d=doc.design,colors=d.palette||{},stageName=String(d.style||'botanical').replace(/[^a-z-]/g,'');
  const stageColors=Object.entries({'--iv-paper':colors.paper||'#f5efdf','--iv-ink':colors.ink||'#3e332a','--iv-accent':colors.accent||'#895b46','--iv-soft':colors.accentSoft||'#d8c1a7','--iv-bg':colors.background||'#ebe7df'}).map(([key,val])=>`${key}:${/^#[0-9a-fA-F]{6}$/.test(val)?val:'#eae4d8'}`).join(';');
  const monogram=h(d.monogram||'S · L');
@@ -77,23 +80,8 @@ export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',
    else{audio.pause();musicBtn.classList.remove('is-on')}
   }
  };
- const onChange=event=>{if(event.target?.name==='attending'){
-  const form=event.target.closest('form');if(!form)return;const no=form.querySelector('input[name="attending"]:checked')?.value==='no';
-  const a=form.querySelector('[name="adults"]'),c=form.querySelector('[name="children"]');a.value=no?'0':'1';c.value='0';a.disabled=no;c.disabled=no;
- }};
- const onSubmit=async(event)=>{
-  if(!event.target.matches('[data-rsvp]'))return;event.preventDefault();const form=event.target,msg=form.querySelector('.form-message'),button=form.querySelector('[type=submit]');
-  const data=new FormData(form),attending=data.get('attending')==='yes',payload={guestToken,attending,name:String(data.get('name')||''),email:String(data.get('email')||''),adults:attending?Number(data.get('adults')):0,children:attending?Number(data.get('children')):0,dietary:String(data.get('dietary')||''),notes:String(data.get('notes')||''),website:String(data.get('website')||''),consent:data.get('consent')==='on'};
-  if(payload.adults+payload.children>maxGuests){msg.textContent=`Numero massimo: ${maxGuests} partecipanti`;return}
-  button.disabled=true;msg.textContent='Invio della conferma…';
-  try{
-   if(preview){await new Promise(r=>setTimeout(r,250));}
-   else{const res=await fetch(`/api/public/${encodeURIComponent(slug)}/rsvp`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||'Errore invio');}
-   msg.textContent='Grazie! La tua risposta è stata registrata.';form.classList.add('is-submitted');button.querySelector('.stamp-inner').textContent='✓';button.querySelector('.stamp-sub').textContent='Confermato';
-  }catch(e){msg.textContent=e.message;button.disabled=false}
- };
- root.addEventListener('click',onClick);root.addEventListener('change',onChange);root.addEventListener('submit',onSubmit);
- target._veloraCleanup=()=>{destroyed=true;cleanupWax();timers.forEach(t=>clearTimeout(t));clearInterval(clockId);revealObserver?.disconnect();audio.pause();audio.src='';root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);root.removeEventListener('submit',onSubmit)};
+ root.addEventListener('click',onClick);const unRsvp=bindRsvp(root,{preview,slug,guestToken,maxGuests});
+ target._veloraCleanup=()=>{destroyed=true;cleanupWax();timers.forEach(t=>clearTimeout(t));clearInterval(clockId);revealObserver?.disconnect();audio.pause();audio.src='';root.removeEventListener('click',onClick);unRsvp()};
  return target._veloraCleanup;
 }
 async function boot(){
