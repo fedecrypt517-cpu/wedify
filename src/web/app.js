@@ -5,7 +5,9 @@ import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'phone',selectedScene:3};
-const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings'};
+const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova'};
+// Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
+const GUEST_KEY='wedify_guest_draft';
 const isPro=()=>state.me?.entitlement?.kind==='pro';
 const R=(data)=>String(data??'');
 async function api(path,{method='GET',body,raw=false,retried=false}={}){
@@ -17,7 +19,7 @@ async function api(path,{method='GET',body,raw=false,retried=false}={}){
  }
  if(res.headers.get('content-type')?.includes('text/csv'))return res.text();
  let data;try{data=await res.json()}catch{data={error:'Risposta del server non valida'}}
- if(!res.ok){const message=[data.error,...(data.details||[])].filter(Boolean).join(' · ');throw new Error(message||'Richiesta non riuscita')}
+ if(!res.ok){const message=[data.error,...(data.details||[])].filter(Boolean).join(' · ');throw Object.assign(new Error(message||'Richiesta non riuscita'),{status:res.status})}
  return data;
 }
 const navigate=(path)=>{history.pushState({},'',path);route()};
@@ -46,7 +48,7 @@ function shell(content){
 function templatePreview(t){const base=atelierDefaults(t.atelier.theme);return{...base,wax:t.atelier.wax,palette:{...t.palette},art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}}}
 function dashboard(){
  const p=state.projects,stats=state.me?.stats||{},welcome=isPro()?'Il tuo atelier digitale':'Il vostro grande giorno';
- shell(`<section class="page-head dashboard-head"><div><p class="kicker">BENVENUTO IN WEDIFY</p><h1>${welcome}<span class="gold-point">.</span></h1><p class="lead">Dall'apertura della busta all'ultimo ringraziamento. Ogni dettaglio racconta una storia.</p></div><button class="primary-button" data-nav="/templates">＋ Crea un nuovo invito</button></section><section class="stat-grid"><div class="metric"><span>PROGETTI TOTALI</span><strong>${stats.projects||0}</strong><small>I tuoi inviti</small></div><div class="metric"><span>INVITI ONLINE</span><strong>${stats.live||0}</strong><small>Pubblicati</small></div><div class="metric"><span>RSVP RICEVUTI</span><strong>${stats.responses||0}</strong><small>Risposte registrate</small></div><div class="metric"><span>OSPITI CONFERMATI</span><strong>${stats.confirmed||0}</strong><small>Adulti e bambini</small></div></section><div class="section-heading"><div><p class="kicker">I TUOI PROGETTI</p><h2>Inviti in lavorazione</h2></div><button class="simple-button" data-nav="/templates">Esplora collezioni ↗</button></div><div class="project-grid">${p.map(project=>`<article class="project-card"><div class="project-cover">${atelierThumb(project.document?.design)}</div><div class="project-details">${statusBadge(project)}<h3>${h(project.document.couple.one)} &amp; ${h(project.document.couple.two)}</h3><p>${h(selectedTemplate(project.document.templateId)?.collection||'Invito su misura')}</p><div class="project-buttons"><button data-open-project="${project.id}" class="outline-button">Apri editor</button><button data-guests-project="${project.id}" class="icon-button" title="RSVP e link">♧</button>${project.status==='published'?`<button data-open-link="/i/${h(project.slug)}" class="icon-button" title="Apri invito">↗</button>`:''}</div></div></article>`).join('')||'<div class="empty-state">Nessun progetto. Scegli una collezione per iniziare.</div>'}</div><section class="studio-banner"><div><p class="kicker">IL TUO STUDIO, SENZA LIMITI</p><h2>Carte materiche. Ceralacca viva.<br/>Emozioni digitali.</h2><p>10 collezioni, dettagli 3D e un editor che si adatta alla tua creatività.</p><button class="banner-link" data-nav="/templates">Scopri le collezioni →</button></div><div class="banner-ornament">W</div></section>`);
+ shell(`<section class="page-head dashboard-head"><div><p class="kicker">BENVENUTO IN WEDIFY</p><h1>${welcome}<span class="gold-point">.</span></h1><p class="lead">Dall'apertura della busta all'ultimo ringraziamento. Ogni dettaglio racconta una storia.</p></div><button class="primary-button" data-nav="/templates">＋ Crea un nuovo invito</button></section><section class="stat-grid"><div class="metric"><span>PROGETTI TOTALI</span><strong>${stats.projects||0}</strong><small>I tuoi inviti</small></div><div class="metric"><span>INVITI ONLINE</span><strong>${stats.live||0}</strong><small>Pubblicati</small></div><div class="metric"><span>RSVP RICEVUTI</span><strong>${stats.responses||0}</strong><small>Risposte registrate</small></div><div class="metric"><span>OSPITI CONFERMATI</span><strong>${stats.confirmed||0}</strong><small>Adulti e bambini</small></div></section><div class="section-heading"><div><p class="kicker">I TUOI PROGETTI</p><h2>Inviti in lavorazione</h2></div><button class="simple-button" data-nav="/templates">Esplora collezioni ↗</button></div><div class="project-grid">${p.map(project=>`<article class="project-card"><div class="project-cover">${atelierThumb(project.document?.design)}</div><div class="project-details">${statusBadge(project)}<h3>${h(project.document.couple.one)} &amp; ${h(project.document.couple.two)}</h3><p>${h(selectedTemplate(project.document.templateId)?.name||'Invito su misura')}</p><div class="project-buttons"><button data-open-project="${project.id}" class="outline-button">Apri editor</button><button data-guests-project="${project.id}" class="icon-button" title="RSVP e link">♧</button>${project.status==='published'?`<button data-open-link="/i/${h(project.slug)}" class="icon-button" title="Apri invito">↗</button>`:''}</div></div></article>`).join('')||'<div class="empty-state">Nessun progetto. Scegli una collezione per iniziare.</div>'}</div><section class="studio-banner"><div><p class="kicker">IL TUO STUDIO, SENZA LIMITI</p><h2>Carte materiche. Ceralacca viva.<br/>Emozioni digitali.</h2><p>10 collezioni, dettagli 3D e un editor che si adatta alla tua creatività.</p><button class="banner-link" data-nav="/templates">Scopri le collezioni →</button></div><div class="banner-ornament">W</div></section>`);
 }
 function templateGallery(){
  const filters=['Tutte',...new Set(state.templates.map(x=>x.collection))];
@@ -124,7 +126,7 @@ function editorPage(){
  const iframe=document.getElementById('invite-preview');if(iframe)iframe.addEventListener('load',()=>sendPreview());
 }
 
-function sendPreview(){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document},location.origin)}catch{}}
+function sendPreview(){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document,watermark:!!state.guest},location.origin)}catch{}}
 async function guestsPage(){
  const id=query().get('id')||state.projects[0]?.id,p=state.projects.find(x=>x.id===id);if(!p){shell('<div class="empty-state">Nessun progetto disponibile.</div>');return}
  let links=[],rsvps=[];
@@ -149,7 +151,7 @@ function authPage(mode='login',notice=''){
  const email=mode==='reset'?'':`<label class="prop-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160"/></label>`;
  const password=mode==='recover'?'':`<label class="prop-field"><span>Password</span><input name="password" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" required minlength="${mode==='login'?1:10}" maxlength="72"/></label>`;
  const kind=mode==='signup'?`<label class="prop-field"><span>Tipo di account</span><select name="accountKind"><option value="private">Sposi · acquisto per singolo matrimonio</option><option value="pro">Professionista · abbonamento</option></select></label>`:'';
- const links={login:`<button type="button" class="simple-button" data-auth-mode="signup">Crea un account</button><button type="button" class="simple-button" data-auth-mode="recover">Password dimenticata?</button>`,signup:`<button type="button" class="simple-button" data-auth-mode="login">Hai già un account? Accedi</button>`,recover:`<button type="button" class="simple-button" data-auth-mode="login">Torna all’accesso</button>`,reset:''}[mode];
+ const links={login:`<button type="button" class="simple-button" data-nav="/prova">Prova senza account</button><button type="button" class="simple-button" data-auth-mode="signup">Crea un account</button><button type="button" class="simple-button" data-auth-mode="recover">Password dimenticata?</button>`,signup:`<button type="button" class="simple-button" data-auth-mode="login">Hai già un account? Accedi</button><button type="button" class="simple-button" data-nav="/prova">Torna alla prova</button>`,recover:`<button type="button" class="simple-button" data-auth-mode="login">Torna all’accesso</button>`,reset:''}[mode];
  app.innerHTML=`<main class="content" style="max-width:520px"><button class="brand" type="button" data-auth-mode="login"><span class="brand-glyph">W</span><span><strong>WEDIFY</strong><small>INVITATION STUDIO</small></span></button><div class="white-card"><div class="card-heading"><p class="kicker">ACCOUNT</p><h2>${titles[mode]}</h2></div>${notice?`<p class="muted" role="status">${h(notice)}</p>`:''}<form data-auth="${mode}">${email}${password}${kind}<button type="submit" class="primary-button full">${titles[mode]}</button></form><div class="project-buttons">${links}</div></div></main>`;
 }
 async function submitAuth(form){
@@ -178,7 +180,10 @@ async function loadBase(){
 async function route(){
  try{
   if(await consumeAuthLink())return;
+  if(currentPage()==='demo')return await guestEditor();
+  state.guest=false;
   await loadBase();const page=currentPage();state.activePage=page;
+  if(!state.importTried&&localStorage.getItem(GUEST_KEY)){state.importTried=true;if(await importGuestDraft())return}
   if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();
   else if(page==='editor'){
    const id=query().get('id')||state.current?.id||state.projects[0]?.id;
@@ -187,6 +192,30 @@ async function route(){
    if(state.current?.converted){delete state.current.converted;state.convertNotice=state.current.status==='published';markModified();toast('Invito aggiornato allo stile illustrato');if(state.convertNotice)editorPage()}   // bozza vecchia: salva la conversione
   }
  }catch(e){if(e.auth)return authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
+}
+async function guestEditor(){
+ state.guest=true;state.activePage='demo';state.me=null;
+ const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;
+ let doc=null;try{doc=JSON.parse(localStorage.getItem(GUEST_KEY)||'null')}catch{}
+ const t=query().get('template');
+ if(!doc?.design||t)doc=(await api(`/api/demo-document?template=${encodeURIComponent(t||'limoni-toscana')}`)).document;
+ state.current={id:'guest',document:doc,status:'draft'};state.undo=[];state.redo=[];state.dirty=false;
+ localStorage.setItem(GUEST_KEY,JSON.stringify(doc));editorPage();
+}
+// Ospite: le azioni che pubblicano o salvano sul server portano all'iscrizione.
+function guestGate(what){if(!state.guest)return false;state.step='share';editorPage();toast(`Per ${what} crea un account gratuito: la bozza resta con te.`);return true}
+async function importGuestDraft(){
+ let doc=null;try{doc=JSON.parse(localStorage.getItem(GUEST_KEY)||'null')}catch{}
+ if(!doc?.templateId){localStorage.removeItem(GUEST_KEY);return false}
+ let created;
+ try{created=await api('/api/projects',{method:'POST',body:{templateId:doc.templateId}})}catch(e){toast('La bozza della prova è ancora nel browser: '+e.message,'error');return false}
+ try{await api(`/api/projects/${created.id}`,{method:'PUT',body:{document:doc,revision:created.revision}});localStorage.removeItem(GUEST_KEY);toast('La bozza della prova ora è nel tuo account')}
+ catch(e){
+  // Dati non validi: resta l'invito creato dal template. Errore temporaneo: si annulla e si riprova al prossimo accesso.
+  if(e.status===400||e.status===422){localStorage.removeItem(GUEST_KEY);toast('Alcuni dati della prova non erano validi: abbiamo creato l’invito dal template scelto.','error')}
+  else{await api(`/api/projects/${created.id}`,{method:'DELETE'}).catch(()=>{});toast('Non è stato possibile importare la bozza: riproveremo al prossimo accesso.','error');return false}
+ }
+ navigate(`/editor?id=${created.id}`);return true;
 }
 function markModified(){state.dirty=true;const status=document.getElementById('save-status');if(status)status.textContent='Modifiche in corso…';clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>saveCurrent(),1050);sendPreview()}
 function updateDocField(path,value){if(!state.current)return;const old=getByPath(state.current.document,path);if(old===value)return;
@@ -203,6 +232,7 @@ function updateDocField(path,value){if(!state.current)return;const old=getByPath
 }
 async function saveCurrent(){
  if(!state.current||state.saving||!state.dirty)return;
+ if(state.guest){localStorage.setItem(GUEST_KEY,JSON.stringify(state.current.document));state.dirty=false;const el=document.getElementById('save-status');if(el)el.textContent='Bozza nel browser ✓';return}
  state.saving=true;const doc=structuredClone(state.current.document),revision=state.current.revision;state.dirty=false;
  const el=document.getElementById('save-status');if(el)el.textContent='Salvataggio…';
  try{const p=await api(`/api/projects/${state.current.id}`,{method:'PUT',body:{document:doc,revision}});
@@ -218,7 +248,7 @@ async function changeActor(actor){if(!['couple-demo','studio-demo'].includes(act
 function changeActiveSection(name,enabled){const arr=state.current.document.sections;state.undo.push(structuredClone(state.current.document));state.redo=[];if(enabled&&!arr.includes(name))arr.push(name);if(!enabled){const i=arr.indexOf(name);if(i>=0)arr.splice(i,1)}markModified();editorPage();}
 function reorderSection(name,direction){const arr=state.current.document.sections,i=arr.indexOf(name),to=i+(direction==='up'?-1:1);if(i<0||to<0||to>=arr.length)return;state.undo.push(structuredClone(state.current.document));[arr[i],arr[to]]=[arr[to],arr[i]];markModified();editorPage()}
 async function copyToClipboard(v){try{await navigator.clipboard.writeText(v);toast('Link copiato')}catch{const txt=document.createElement('textarea');txt.value=v;document.body.append(txt);txt.select();document.execCommand('copy');txt.remove();toast('Link copiato')}}
-async function uploadFile(input){const file=input.files?.[0];if(!file)return;const kind=input.dataset.upload==='music'?'audio':'image';
+async function uploadFile(input){if(guestGate('caricare foto, musica o logo')){input.value='';return}const file=input.files?.[0];if(!file)return;const kind=input.dataset.upload==='music'?'audio':'image';
  if(file.size>(kind==='audio'?12:8)*1024*1024)return toast('File troppo grande','error');
  try{const uploaded=await api(`/api/uploads?kind=${kind}`,{method:'POST',body:await file.arrayBuffer(),raw:true});
   const target=input.dataset.upload;if(target==='music')updateDocField('music.src',uploaded.url);else if(target==='logo')updateDocField('branding.logoUrl',uploaded.url);else{
@@ -233,9 +263,9 @@ async function handleAction(el){
  if(el.dataset.nav){await flushSave().catch(()=>{});navigate(el.dataset.nav);return}
  if(el.dataset.actor){await changeActor(el.dataset.actor);return}
  if(el.dataset.filter){state.filter=el.dataset.filter;templateGallery();return}
- if(el.dataset.newTemplate){try{const created=await api('/api/projects',{method:'POST',body:{templateId:el.dataset.newTemplate}});state.current=created;state.step='style';state.undo=[];navigate(`/editor?id=${created.id}`)}catch(e){toast(e.message,'error')}return}
- if(el.dataset.openProject){await flushSave().catch(()=>{});state.step='style';navigate(`/editor?id=${el.dataset.openProject}`);return}
- if(el.dataset.guestsProject){await flushSave().catch(()=>{});state.lastLink='';navigate(`/guests?id=${el.dataset.guestsProject}`);return}
+ if(el.dataset.newTemplate){if(guestGate('creare altri inviti'))return;try{const created=await api('/api/projects',{method:'POST',body:{templateId:el.dataset.newTemplate}});state.current=created;state.step='style';state.undo=[];navigate(`/editor?id=${created.id}`)}catch(e){toast(e.message,'error')}return}
+ if(el.dataset.openProject){if(guestGate('aprire i progetti salvati'))return;await flushSave().catch(()=>{});state.step='style';navigate(`/editor?id=${el.dataset.openProject}`);return}
+ if(el.dataset.guestsProject){if(guestGate('gestire invitati e link'))return;await flushSave().catch(()=>{});state.lastLink='';navigate(`/guests?id=${el.dataset.guestsProject}`);return}
  if(el.dataset.openLink){window.open(el.dataset.openLink,'_blank','noopener,noreferrer');return}
  if(el.dataset.step||el.dataset.stepNext){state.step=el.dataset.step||el.dataset.stepNext;editorPage();document.querySelector('.step-panel')?.scrollTo(0,0);if(innerWidth<1000)document.querySelector('.step-panel')?.scrollIntoView({block:'start'});return}
  if(el.dataset.panel){state.step=PANEL_STEP[el.dataset.panel]||'style';state.openGroups[el.dataset.panel]=true;if(currentPage()==='editor')editorPage();else navigate(`/editor?id=${state.current?.id||''}`);return}
@@ -246,7 +276,7 @@ async function handleAction(el){
  
  if(el.dataset.replay!==undefined){const iframe=document.getElementById('invite-preview');if(iframe){iframe.src='/preview?replay=1';toast('Anteprima riavviata')}return}
  if(el.dataset.save!==undefined){try{await flushSave();toast('Modifiche salvate')}catch(e){toast(e.message,'error')}return}
- if(el.dataset.publish!==undefined){try{await publishCurrent()}catch(e){toast(e.message,'error')}return}
+ if(el.dataset.publish!==undefined){if(guestGate('pubblicare l’invito'))return;try{await publishCurrent()}catch(e){toast(e.message,'error')}return}
  if(el.dataset.copy){copyToClipboard(el.dataset.copy);return}
  if(el.dataset.sectionMove){const [section,direction]=el.dataset.sectionMove.split(':');reorderSection(section,direction);return}
  if(el.dataset.addEvent!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.schedule.push({time:'12:00',title:'Nuovo momento',detail:'Aggiungi una descrizione'});markModified();editorPage();return}

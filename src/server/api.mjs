@@ -102,6 +102,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    }
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
+   // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
+   if(method==='GET'&&pathname==='/api/demo-document'){const t=templateById(u.searchParams.get('template')||'limoni-toscana');if(!t)throw invalid('Template non disponibile');return send(res,200,{document:makeInvitation(t.id)})}
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}
    if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){

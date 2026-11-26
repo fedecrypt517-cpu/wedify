@@ -15,3 +15,4 @@
 .rsvp-stamp{width:125px;height:125px;}
 .stamp-inner{font:italic 25px/1 'Palatino Linotype',Georgia,serif;border:0;padding:0;min-width:0;}
 .stamp-sub{font:9px Arial,sans-serif;letter-spacing:.5px}
+.preview-watermark{position:fixed;inset:0;z-index:300;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='190'><text x='130' y='100' text-anchor='middle' transform='rotate(-28 130 95)' font-family='Georgia,serif' font-size='19' letter-spacing='2' fill='%23655040' fill-opacity='.22'>Wedify · Anteprima</text></svg>") repeat}
