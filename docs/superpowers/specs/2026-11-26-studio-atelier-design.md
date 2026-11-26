@@ -9,16 +9,16 @@ L'utente ha deciso che i vincoli ora sono le nuove grafiche, i template e le ani
 
 ## Obiettivi
 1. **Ciò che si vede è ciò che si ottiene.** Ogni controllo dello studio, per un invito Atelier, cambia davvero l'invito, e ogni miniatura è composta dagli stessi file che l'invitato vedrà.
-2. **10 template veri e diversi.** Restano i 10 template, con gli stessi id, nomi e collezioni (decisione già approvata). Ognuno diventa una combinazione Atelier propria: stile, busta, carta, decori, paesaggio, colore della cera, cosa cade, elemento del programma.
+2. **10 template nuovi e veri.** I 10 template del vecchio catalogo erano finti ed escono (decisione dell'utente del 26/11, che supera la regola "preservare 10 template"). Al loro posto 10 template nati dalle combinazioni reali, con nomi e descrizioni che corrispondono a ciò che si vede. Il template è solo un punto di partenza: il cliente può scambiare ogni singolo elemento tra le varianti.
 3. **Anteprima vera al centro.** Al posto di telefoni e scene del mockup c'è l'invito reale in esecuzione, con il pulsante per riprodurlo dalla busta.
 4. **Scelte reali ordinate per come si costruisce l'invito.** Pannello a destra: Stile (busta, carta, colori e cera, decori, paesaggio, posizioni), Contenuto (testi, invariati), Interazione (cosa cade, quantità, elemento del programma, grana, fogli strappati, illustrazioni che si dipingono, musica, RSVP, countdown, mappa), Avanzate (marchio, progetto, sezioni).
-5. **Piani:** i piani ampliano le opzioni senza bloccare l'editing. Ogni nuova opzione ha un livello; si può provare tutto, ma la pubblicazione richiede il piano adatto (meccanismo esistente di `canPublish` e della barriera di upgrade).
+5. **Piani: decide l'elemento più alto, non il template.** Ogni opzione ha un livello (essential, premium, luxury). L'invito richiede il livello più alto tra gli elementi scelti, qualunque sia il template di partenza. Si può provare tutto: l'anteprima mostra subito ogni elemento. Lo studio mostra in alto un riepilogo dal vivo, ad esempio "Questo invito richiede Premium per: cartella con nastro, carta cipria", e un bollino con il livello su ogni elemento oltre il piano. Il controllo avviene solo alla pubblicazione, con il meccanismo esistente di `canPublish`. Il cliente può passare al livello richiesto (privato: differenza per quell'evento; professionista: aggiornamento dell'abbonamento; il pagamento si attiva quando Stripe è collegato) oppure usare "Sostituisci con alternative incluse", che riporta con un tocco ogni elemento oltre il piano a un'alternativa del proprio livello. Gli account del livello giusto non vedono barriere. Non si vendono singoli elementi a parte.
 
 ## Non obiettivi
 - Nuove grafiche o animazioni oltre a quelle già nell'app.
 - Ridisegnare dashboard, ospiti, piani, impostazioni e accesso.
 - Toccare inviti già pubblicati: restano immutabili.
-- Eliminare il vecchio motore: i progetti salvati con `engine:'classic'` continuano a funzionare.
+- Eliminare del tutto il vecchio motore. Esce dallo studio e dalla creazione dei nuovi inviti, ma resta solo per mostrare gli inviti già pubblicati con lui, che sono immutabili.
 
 ## Da evitare (anche se tecnicamente "funziona")
 - Miniature che non corrispondono all'invito: niente disegni CSS generici o immagini del mockup per gli inviti Atelier.
@@ -30,21 +30,25 @@ L'utente ha deciso che i vincoli ora sono le nuove grafiche, i template e le ani
 - B. Ogni miniatura è un invito animato in piccolo. Scartata: troppo pesante.
 - C. Foto automatiche dei template a ogni rilascio. Scartata: vanno rigenerate a ogni cambio di grafica e, se ci si dimentica, mentono.
 
-## Combinazioni dei 10 template (proposta)
-| Template (livello) | Stile | Busta | Carta | Decori | Paesaggio | Cera | Cade | Elemento |
-|---|---|---|---|---|---|---|---|---|
-| Amalfi Botanico (essential) | avorio-bordeaux | classica | dello stile | limoni | Toscana | bordeaux | petali | del set |
-| Editorial Film (premium) | bianco-salvia | quadrata | bianco cotone | spighe | lago | nero | nessuno | foglia |
-| Modern Classic (essential) | avorio-bordeaux | quadrata | avorio cotone | foglie d'oro | Toscana | oro | foglie d'oro | foglia d'oro |
-| Romantic Garden (premium) | avorio-bordeaux | cartella con nastro | cipria | peonie | Toscana | rosa | peonie | bocciolo di peonia |
-| Noir Velvet (luxury) | avorio-bordeaux | due ante | blu notte | art déco | lago | oro | foglie d'oro | foglia d'oro |
-| Heritage Italiano (luxury) | avorio-bordeaux | classica | pergamena | barocco | Toscana | bordeaux | foglie d'oro | ginkgo |
-| Mediterraneo (essential) | avorio-bordeaux | classica | lino | limoni | Toscana | terracotta | petali | del set |
-| Lago Sereno (premium) | bianco-salvia | quadrata | dello stile | ortensie | lago | salvia | foglie | del set |
-| Alpine Promise (premium) | bianco-salvia | cartella con nastro | carta a mano | stella alpina | lago | rame | stella alpina | stella alpina |
-| Pure Gold (luxury) | avorio-bordeaux | due ante | perlata | perle e oro | lago | perla | perle | fiore di perle |
+## I 10 template nuovi (approvati)
+| Template | Livello | Stile | Busta | Carta | Decori | Paesaggio | Cera | Cade | Elemento |
+|---|---|---|---|---|---|---|---|---|---|
+| Limoni di Toscana | essential | avorio-bordeaux | classica | dello stile | limoni | Toscana | bordeaux | petali | del set |
+| Ortensie sul Lago | essential | bianco-salvia | quadrata | dello stile | ortensie | lago | salvia | foglie | del set |
+| Rose d'Acquerello | essential | avorio-bordeaux | classica | avorio cotone | rose | Toscana | rosa | petali | bocciolo di rosa |
+| Giardino di Peonie | premium | avorio-bordeaux | cartella con nastro | cipria | peonie | Toscana | rosa | peonie | bocciolo di peonia |
+| Stella Alpina | premium | bianco-salvia | cartella con nastro | carta a mano | stella alpina | lago | rame | stella alpina | stella alpina |
+| Barocco in Pergamena | premium | avorio-bordeaux | classica | pergamena | barocco | Toscana | bordeaux | foglie d'oro | ginkgo |
+| Foglie d'Oro | premium | avorio-bordeaux | quadrata | avorio cotone | foglie d'oro | Toscana | oro | foglie d'oro | foglia d'oro |
+| Spighe di Campo | premium | bianco-salvia | quadrata | bianco cotone | spighe | Toscana | nero | foglie verdi | foglia |
+| Velluto Notte | luxury | avorio-bordeaux | due ante | blu notte | art déco | lago | oro | foglie d'oro | foglia d'oro |
+| Perle e Oro | luxury | avorio-bordeaux | due ante | perlata | perle e oro | lago | perla | perle | fiore di perle |
 
-Ogni template conserva la propria palette di colori attuale, quindi due template con lo stesso stile hanno comunque colori diversi. I template sono il punto di partenza: tutto resta modificabile.
+Il livello del template è il livello del suo elemento più alto. Ogni template ha una palette di colori propria, coerente con carta e decori (scelta di chi costruisce). I nomi delle collezioni nella galleria sono: Acquerello botanico, Giardino, Montagna, Classico italiano, Oro e luce, Notte.
+
+## Progetti esistenti
+- **Pubblicati con il vecchio motore:** restano visibili agli invitati così come sono (versioni immutabili). Il renderer vecchio resta solo per loro.
+- **In bozza con il vecchio motore, o con un template vecchio:** all'apertura nello studio vengono convertiti allo stile illustrato, mantenendo testi, date, luoghi, programma, RSVP, musica e foto. Le scelte grafiche vecchie vengono sostituite da quelle del template "Limoni di Toscana" (scelta di chi costruisce), poi tutto è modificabile.
 
 ## Livelli delle opzioni (proposta accettata salvo indicazioni diverse)
 - **Busta:** classica e quadrata essential; cartella premium; due ante luxury.
@@ -63,7 +67,7 @@ Ogni template conserva la propria palette di colori attuale, quindi due template
   - Paesaggio: tessere con il paesaggio vero.
   - Posizioni: le tre scelte attuali.
   - Le opzioni oltre il piano mostrano il livello, ma si possono provare.
-- **Progetti con il vecchio motore:** in alto un riquadro "Questo invito usa il motore precedente", con il pulsante per passare allo stile illustrato. Restano visibili i controlli vecchi, perché per quei progetti sono reali.
+- **Riepilogo del livello:** una riga sopra il pannello, sempre visibile, con il livello richiesto dall'invito e gli elementi che lo determinano; accanto, "Sostituisci con alternative incluse" quando il livello supera il piano.
 
 ## Vincoli
 - Node ≥22, niente dipendenze, test `node --test`, TDD.
@@ -77,8 +81,8 @@ Ogni template conserva la propria palette di colori attuale, quindi due template
 - Dimensioni e spaziature delle tessere, entro lo stile visivo dello studio (colori, tipografia e bordi attuali).
 - Il punto esatto in cui il codice compone le miniature: una funzione condivisa che riceve un `design` e restituisce l'HTML a strati, usata da galleria, collezioni e tessere.
 - Aggiornare i test che oggi verificano la presenza del mockup (carosello, 7 scene, immagini di riferimento) in modo che verifichino le miniature vere.
-- Aggiornare `docs/DESIGN_PARITY.md` con la nuova regola.
+- Aggiornare `docs/DESIGN_PARITY.md` e `CLAUDE.md`: togliere la parità con il mockup e la regola "preservare 10 template", sostituite da "lo studio riflette le scelte reali del motore Atelier".
+- Rimuovere dal catalogo le opzioni del vecchio motore, che non servono più per creare o modificare inviti, lasciando ciò che serve al renderer degli inviti già pubblicati.
 
-## Decisioni da confermare (prese come proposta)
-1. Le 10 combinazioni della tabella.
-2. I livelli delle opzioni.
+## Decisioni
+Tutte approvate dall'utente il 26/11/2026: strada A, 10 template nuovi al posto dei vecchi, livello deciso dall'elemento più alto con sostituzione in un tocco, livelli delle opzioni come sopra.
