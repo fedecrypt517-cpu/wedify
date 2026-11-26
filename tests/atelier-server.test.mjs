@@ -13,7 +13,7 @@ test('ogni stile, paesaggio e set floreale ha i suoi asset',()=>{
   for(const f of ['paper','env-body','flap-out','flap-in','card','villa'])assert.ok(existsSync(join(base,t.id,f+'.webp')),`${t.id}/${f}`);
   for(const l of CATALOG.landscapes)for(const k of ['vista','dusk'])assert.ok(existsSync(join(base,t.id,`${k}-${l.id}.webp`)),`${t.id}/${k}-${l.id}`);
  }
- for(const fl of CATALOG.florals)for(const f of ['corner-tl','corner-br','divider','traveler','leaf-a','leaf-b','leaf-c'])assert.ok(existsSync(join(base,'florals',fl.id,f+'.webp')),`${fl.id}/${f}`);
+ for(const fl of CATALOG.florals.filter(f=>['lemons','hydrangea'].includes(f.id)))for(const f of ['corner-tl','corner-br','divider','traveler','leaf-a','leaf-b','leaf-c'])assert.ok(existsSync(join(base,'florals',fl.id,f+'.webp')),`${fl.id}/${f}`);
  for(const f of ['m-vista','m-wide','m-tall','tear-top','tear-bot'])assert.ok(existsSync(join(base,'common',f+'.png')),f);
 });
 

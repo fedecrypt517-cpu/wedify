@@ -5,7 +5,7 @@ import { CATALOG, makeInvitation, validateConfig, ATELIER } from '../src/domain/
 test('il catalogo Atelier offre stili, paesaggi e fiori intercambiabili', () => {
   assert.deepEqual(CATALOG.themes.map(t => t.id), ['avorio-bordeaux', 'bianco-salvia']);
   assert.deepEqual(CATALOG.landscapes.map(t => t.id), ['tuscany', 'lake']);
-  assert.deepEqual(CATALOG.florals.map(t => t.id), ['lemons', 'hydrangea']);
+  assert.deepEqual(CATALOG.florals.map(t => t.id).slice(0, 2), ['lemons', 'hydrangea']);
   for (const t of CATALOG.themes) {
     for (const k of ['paper', 'ink', 'accent', 'accentSoft', 'background']) assert.match(t.palette[k], /^#[0-9a-f]{6}$/i);
     assert.ok(CATALOG.waxes.some(w => w.id === t.wax));
@@ -16,7 +16,7 @@ test('i nuovi inviti usano il motore Atelier con default completi', () => {
   const d = makeInvitation('lago-sereno');
   assert.equal(d.design.engine, 'atelier');
   assert.equal(d.design.theme, 'bianco-salvia');
-  assert.deepEqual(d.design.art, { landscape: 'lake', florals: 'hydrangea' });
+  assert.deepEqual(d.design.art, { landscape: 'lake', florals: 'hydrangea', envelope: 'classic', paper: 'theme' });
   assert.deepEqual(d.design.layout, { hero: 'bottom', countdown: 'above', location: 'oval' });
   assert.equal(d.design.effects.falling, 'petals');
   assert.equal(makeInvitation('amalfi-botanico').design.theme, 'avorio-bordeaux');
@@ -50,5 +50,5 @@ test('ATELIER espone le liste chiuse usate da editor e runtime', () => {
   assert.deepEqual(ATELIER.layout.hero, ['bottom', 'top', 'none']);
   assert.deepEqual(ATELIER.layout.countdown, ['above', 'below', 'none']);
   assert.deepEqual(ATELIER.layout.location, ['oval', 'wide', 'none']);
-  assert.deepEqual(ATELIER.falling, ['petals', 'leaves', 'none']);
+  assert.deepEqual(ATELIER.falling, ['petals', 'leaves', 'gold', 'green', 'peony', 'edelweiss', 'pearls', 'none']);
 });

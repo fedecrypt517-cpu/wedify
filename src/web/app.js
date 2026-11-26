@@ -66,19 +66,23 @@ function editorTabs(){return [
  ];}
 const listSelect=(title,path,options)=>{const v=getByPath(state.current.document,path);return `<label class="prop-field"><span>${h(title)}</span><select data-field="${path}">${options.map(([id,label])=>`<option value="${id}" ${v===id?'selected':''}>${h(label)}</option>`).join('')}</select></label>`};
 function atelierDefaults(themeId){const th=state.catalog.themes.find(x=>x.id===themeId)||state.catalog.themes[0];
- return{engine:'atelier',theme:th.id,wax:th.wax,palette:{...th.palette},art:{landscape:th.landscape,florals:th.florals},layout:{hero:'bottom',countdown:'above',location:'oval'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true}}}
+ return{engine:'atelier',theme:th.id,wax:th.wax,palette:{...th.palette},art:{landscape:th.landscape,florals:th.florals,envelope:'classic',paper:'theme'},layout:{hero:'bottom',countdown:'above',location:'oval'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true,travelerArt:'set',amount:'normal'}}}
 function atelierPanel(doc){const d=doc.design;
  if(d.engine!=='atelier')return `<h3>Stile illustrato</h3><p class="inspector-note">Busta fotorealistica, illustrazioni ad acquerello fuse nella carta, petali che cadono ed effetti allo scorrimento. Ogni scelta si vede subito nell'anteprima.</p><button class="primary-button" data-enable-atelier>Attiva lo stile illustrato</button><p class="property-footnote">Gli inviti già pubblicati non cambiano: la nuova versione vale solo dopo la prossima pubblicazione.</p>`;
  return `<h3>Stile illustrato</h3><p class="inspector-note">Stile, illustrazioni, posizioni ed effetti: l'anteprima si aggiorna mentre scegli.</p>
  <div class="studio-group"><div class="studio-field-caption">Stile</div><div class="atelier-themes">${state.catalog.themes.map(th=>`<button data-choose="design.theme" data-value="${th.id}" class="${d.theme===th.id?'active':''}" aria-pressed="${d.theme===th.id}" style="--a:${th.palette.paper};--b:${th.palette.accentSoft};--c:${th.palette.accent}"><span></span>${h(th.label)}</button>`).join('')}</div></div>
+ ${listSelect('Busta','design.art.envelope',[['classic','Classica a punta'],['gate','Due ante a schermo intero'],['square','Quadrata con patta'],['folder','Cartella con nastro']])}
+ ${listSelect('Carta','design.art.paper',[['theme',"Carta dello stile"],['ivory','Avorio cotone'],['handmade','Carta a mano'],['cream-fiber','Crema fibrosa'],['white-cotton','Bianco cotone'],['blush','Cipria'],['pearl','Perlata'],['parchment','Pergamena'],['linen','Lino'],['kraft','Kraft'],['lace','Pizzo'],['navy','Blu notte'],['stars-embossed','Stelle in rilievo']])}
  ${selectControl('Paesaggio','design.art.landscape','landscapes')}${selectControl('Fiori e decori','design.art.florals','florals')}
  <div class="studio-field-caption">Posizione delle illustrazioni</div>
  ${listSelect('Prima pagina','design.layout.hero',[['bottom','Paesaggio in basso'],['top','Paesaggio in alto'],['none','Solo fiori agli angoli']])}
  ${listSelect('Conto alla rovescia','design.layout.countdown',[['above','Illustrazione sopra i numeri'],['below','Illustrazione sotto i numeri'],['none','Senza illustrazione']])}
  ${listSelect('Location','design.layout.location',[['oval','Ovale sfumato'],['wide','Panoramica'],['none','Senza immagine']])}
  <div class="studio-field-caption">Effetti</div>
- ${listSelect('Elementi che cadono','design.effects.falling',[['petals','Petali e foglie'],['leaves','Soprattutto foglie'],['none','Nessuno']])}
- ${checkbox('Fiore lungo il programma','design.effects.traveler',d.effects.traveler,'Scende seguendo lo scorrimento')}
+ ${listSelect('Cosa cade allo scorrimento','design.effects.falling',[['petals','Petali e foglie'],['leaves','Foglie del set di decori'],['green','Foglie verdi'],['gold',"Foglie d'oro"],['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['pearls','Perle e ginkgo'],['none','Nessuno']])}
+ ${listSelect('Quantità','design.effects.amount',[['normal','Normale'],['light','Leggera'],['rich','Abbondante']])}
+ ${checkbox('Elemento lungo il programma','design.effects.traveler',d.effects.traveler,'Scende seguendo lo scorrimento')}
+ ${listSelect('Quale elemento','design.effects.travelerArt',[['set','Quello del set di decori'],['rosebud','Bocciolo di rosa'],['peonybud','Bocciolo di peonia'],['rose','Rosa'],['wildrose','Rosa canina'],['edelweiss','Stella alpina'],['pearlflower','Fiore di perle'],['goldleaf',"Foglia d'oro"],['ginkgo','Ginkgo'],['jasmine','Gelsomino'],['leaf','Foglia'],['none','Nessuno']])}
  ${checkbox('Grana pellicola','design.effects.grain',d.effects.grain)}
  ${checkbox('Fogli con bordi strappati','design.effects.torn',d.effects.torn)}
  ${checkbox('Illustrazioni che si dipingono','design.effects.paintReveal',d.effects.paintReveal,'Compaiono come colore che si spande')}

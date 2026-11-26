@@ -6,54 +6,91 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
-const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],FLORALS=['lemons','hydrangea'];
+const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'];
+const ENVELOPES=['classic','gate','square','folder'],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'];
+// Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
+// border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
+const SETS={lemons:{legacy:1},hydrangea:{legacy:1},roses:{wc:1,fall:'petals',trav:'rosebud'},tulips:{wc:1,fall:'petals',trav:'jasmine'},sunflowers:{wc:1,fall:'green',trav:'leaf'},
+ peony:{border:1,fall:'peony',trav:'peonybud'},edelweiss:{fall:'edelweiss',trav:'edelweiss'},artdeco:{border:1,fall:'gold',trav:'goldleaf'},
+ pearls:{border:1,div:1,fall:'pearls',trav:'pearlflower'},goldleaf:{border:1,fall:'gold',trav:'goldleaf'},grass:{border:1,div:1,fall:'green',trav:'leaf'},baroque:{fall:'gold',trav:'ginkgo'}};
+const TRAV={rosebud:'peony-7',peonybud:'peony-5',rose:'peony-2',wildrose:'peony-3',edelweiss:'edelweiss-2',pearlflower:'pearls-4',goldleaf:'goldleaf-2',ginkgo:'pearls-3',jasmine:'sp4',leaf:'sp5'};
+const G=(n,k)=>Array.from({length:k},(_,i)=>`${n}-${i}`);
+const FALL={green:['sp3','sp5','peony-4','peony-6'],gold:G('goldleaf',6),peony:['peony-0','peony-1','peony-2','peony-3','peony-5','peony-7'],edelweiss:G('edelweiss',6),pearls:['pearls-2','pearls-3','pearls-4']};
+const FALLING=['petals','leaves',...Object.keys(FALL),'none'];
+// Cartella con nastro: la parte chiusa occupa il 60,3% della foto aperta (misure prese sulle due foto).
+const RF={aspect:'2760/2399',tx:28.78,s:1.45,leftW:18.6,frontL:18.6,frontW:41.7,bowX:30.2,bowY:49,cardL:22.4,cardT:18,cardW:34};
 
 /** Percorsi degli asset per le scelte di design (con fallback sicuri: niente valori arbitrari negli URL). */
 export function atelierAssets(d={}){
- const th=pick(d.theme,THEMES,THEMES[0]),l=pick(d.art?.landscape,LANDS,LANDS[0]),f=pick(d.art?.florals,FLORALS,FLORALS[0]);
- const b='/assets/atelier',t=`${b}/${th}`,fl=`${b}/florals/${f}`,c=`${b}/common`;
- return{theme:th,paper:`${t}/paper.webp`,body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`,card:`${t}/card.webp`,
+ const th=pick(d.theme,THEMES,THEMES[0]),l=pick(d.art?.landscape,LANDS,LANDS[0]),f=Object.hasOwn(SETS,d.art?.florals)?d.art.florals:'lemons',S=SETS[f],E=d.effects||{};
+ const b='/assets/atelier',t=`${b}/${th}`,fl=`${b}/florals/${f}`,c=`${b}/common`,pc=n=>`${b}/pieces/${n}.webp`,ev=n=>`${b}/envelopes/${n}.webp`;
+ const paperId=pick(d.art?.paper,PAPERS,null),fall=pick(E.falling,FALLING,'petals'),trav=pick(E.travelerArt,[...Object.keys(TRAV),'set','none'],'set');
+ const own=S.legacy?['a','b','c'].map(x=>`${fl}/leaf-${x}.webp`):null;
+ const fallSet=k=>FALL[k]?FALL[k].map(pc):own||FALL[S.fall==='petals'||!S.fall?'green':S.fall].map(pc);
+ return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
+  paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`,card:`${t}/card.webp`,
   vista:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
-  cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:`${fl}/divider.webp`,traveler:`${fl}/traveler.webp`,
-  leaves:['a','b','c'].map(x=>`${fl}/leaf-${x}.webp`),
+  cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
+  traveler:trav==='none'?null:trav==='set'?(S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav])):pc(TRAV[trav]),
+  leaves:fallSet(fall==='leaves'||fall==='petals'?null:fall),
+  env:{gateClosed:ev('gate-closed'),gateInner:ev('gate-inner'),gateLiner:ev('gate-liner'),sqBack:ev('square-back'),sqPocket:ev('square-pocket'),sqFlapOut:ev('square-flap-out'),sqFlapIn:ev('square-flap-in'),
+   rfOpen:ev('folder-open'),rfLeft:ev('folder-left'),rfFront:ev('folder-front'),rfRight:ev('folder-right')},
+  fx:{flare:`${b}/fx/flare.webp`,burst:`${b}/fx/burst.webp`,dust:`${b}/fx/dust.webp`},
   mVista:`${c}/m-vista.png`,mWide:`${c}/m-wide.png`,mTall:`${c}/m-tall.png`,tearTop:`${c}/tear-top.png`,tearBot:`${c}/tear-bot.png`,
   seal:waxSealAsset(d.wax)};
 }
 function opts(d){
  const L=d.layout||{},E=d.effects||{};
  return{hero:pick(L.hero,['bottom','top','none'],'bottom'),countdown:pick(L.countdown,['above','below','none'],'above'),location:pick(L.location,['oval','wide','none'],'oval'),
-  falling:pick(E.falling,['petals','leaves','none'],'petals'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false};
+  falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false};
 }
 const split=s=>[...String(s)].map((c,i)=>`<span class="ch" style="transition-delay:${(.35+i*.07).toFixed(2)}s">${h(c)}</span>`).join('');
 const corner=(pos,src)=>`<div class="corner ${pos}"><div class="sway"><img src="${src}" alt=""></div></div>`;
 const sheet=o=>o.torn?'<div class="sheet"><i></i></div>':'';
+const vborder=a=>a.border?`<div class="vborder l"><img src="${a.border}" alt=""></div><div class="vborder r"><img src="${a.border}" alt=""></div>`:'';
+const divider=a=>a.divider?`<img class="divider" src="${a.divider}" alt="">`:'';
 const mapsLink=v=>safeLink(v.mapsUrl)||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address||v.name||'')}`;
+
+// Cartina disegnata (nessuna richiesta a Google finché l'invitato non tocca "Mostra la mappa").
+const MAP_ART=`<svg class="mapart" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#F1EEE7"/>
+<path d="M-10 40 C60 20 110 70 170 50 S300 10 410 30 L410 -10 -10 -10Z" fill="#D6E8CC"/><path d="M250 300 C260 240 330 220 410 235 L410 310Z" fill="#D6E8CC"/>
+<path d="M-10 210 C40 190 90 215 140 200 S230 170 260 185 S340 240 410 220 L410 320 -10 320Z" fill="#B8DAF2"/><ellipse cx="300" cy="90" rx="46" ry="26" fill="#DDEBD3"/>
+<g fill="none" stroke-linecap="round"><path d="M-10 150 C80 140 150 160 210 130 S330 100 410 120" stroke="#E2CC8A" stroke-width="13"/><path d="M-10 150 C80 140 150 160 210 130 S330 100 410 120" stroke="#FBE7A6" stroke-width="9"/>
+<path d="M190 -10 C185 60 205 100 210 130 S200 220 230 310" stroke="#DCD6CB" stroke-width="9"/><path d="M190 -10 C185 60 205 100 210 130 S200 220 230 310" stroke="#fff" stroke-width="6"/>
+<path d="M60 -10 C70 60 50 110 80 146 M330 -10 C320 50 345 80 340 112 M120 300 C130 240 110 200 150 160 M360 300 C350 260 370 230 360 180" stroke="#E4DFD5" stroke-width="6"/>
+<path d="M60 -10 C70 60 50 110 80 146 M330 -10 C320 50 345 80 340 112 M120 300 C130 240 110 200 150 160 M360 300 C350 260 370 230 360 180" stroke="#fff" stroke-width="4"/></g>
+<g fill="#E7E2D8"><rect x="225" y="140" width="22" height="14" rx="2"/><rect x="252" y="146" width="16" height="12" rx="2"/><rect x="168" y="96" width="18" height="12" rx="2"/><rect x="92" y="160" width="20" height="13" rx="2"/></g></svg>
+<div class="pin" aria-hidden="true"><svg viewBox="0 0 34 48"><path d="M17 47C17 47 2 28 2 17A15 15 0 0 1 32 17C32 28 17 47 17 47Z" fill="#C5403A" stroke="#8E2A25" stroke-width="1.2"/><circle cx="17" cy="17" r="6" fill="#7A211D"/></svg></div>
+<div class="zoom" aria-hidden="true"><span>+</span><span>−</span></div>`;
 
 function section(name,doc,ctx,a,o){
  const {couple,venue}=doc;
  switch(name){
  case 'hero':{
-  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}" data-par=".12"><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
-  return `<section class="hero" data-section="hero"><div class="frame"></div>${corner('tl',a.cornerTl)}${o.hero==='bottom'?'':corner('br',a.cornerBr)}
+  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}"><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
+  return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}<div class="frame"></div>${corner('tl',a.cornerTl)}${o.hero==='bottom'?'':corner('br',a.cornerBr)}
    ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k">Per ${h(ctx.greeting)}</div>`:'<div class="k">Insieme alle loro famiglie</div>'}
    <h1><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead">${h(couple.intro)}</p><div class="date">${h(formatWeddingDate(couple))}</div><div class="place">${h(venue.name)}</div>
    <div class="mini-seal"><img src="${a.seal}" alt=""><div class="mono">${h(doc.design.monogram)}</div></div></div>${o.hero==='bottom'?vista:''}</section>`;}
  case 'countdown':{
-  const art=o.countdown==='none'?'':`<div class="wc dusk" data-par=".08"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
+  const art=o.countdown==='none'?'':`<div class="wc dusk"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k">Mancano</div><h2>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count" data-countdown><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   const own=safeLink(venue.images?.[0]);
-  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}" data-par=".06"><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
-  return `<section class="loc" data-section="location">${sheet(o)}<div class="rise"><div class="k">Dove</div><h2>${h(venue.name)}</h2><p class="lead">${h(venue.description)}</p></div>${art}<p class="address">${h(venue.address)}</p></section>`;}
+  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
+  return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k">Dove</div><h2>${h(venue.name)}</h2><p class="lead">${h(venue.description)}</p></div>${art}<p class="address">${h(venue.address)}</p></section>`;}
  case 'map':
-  return `<section class="map-s" data-section="map"><div class="rise"><div class="k">Come arrivare</div><h2>La mappa</h2></div><img class="divider" src="${a.divider}" alt="">
-   <div class="map-card rise"><div class="map-slot" data-map="${h(venue.address||venue.name)}"><div class="map-cover"><p>${h(venue.address)}</p><button class="btn" type="button" data-action="load-map">Mostra la mappa</button><small>La mappa è fornita da Google e si carica solo se la apri.</small></div></div></div>
-   <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a></section>`;
+  return `<section class="map-s" data-section="map"><div class="rise"><div class="k">Come arrivare</div><h2>La mappa</h2><p class="lead">${h(venue.address)}</p></div>${divider(a)}
+   <div class="mapwin rise"><div class="mapbar"><i></i><b>${h(venue.name)}</b><small>Mappa</small></div>
+    <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
+     <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
+   <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
+   <p class="mapnote">La mappa di Google si carica solo quando la tocchi.</p></section>`;
  case 'schedule':
-  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k">Programma</div><h2>La giornata</h2></div><img class="divider" src="${a.divider}" alt="">
-   <div class="timeline"><div class="rail"><i></i></div>${o.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
+  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k">Programma</div><h2>La giornata</h2></div>${divider(a)}
+   <div class="timeline"><div class="rail"><i></i></div>${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map(s=>`<div class="step rise"><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
   return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k">I nostri ricordi</div><h2>Condividi un momento</h2><p class="lead">Durante la giornata raccogliamo insieme fotografie e ricordi.</p></div>
@@ -64,37 +101,111 @@ function section(name,doc,ctx,a,o){
    <div class="k tap">Tocca il sigillo per confermare</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
  case 'thankYou':
-  return `<section class="end" data-section="thankYou">${corner('tl',a.cornerTl)}${corner('br',a.cornerBr)}<div class="rise"><div class="k">Grazie</div><h2>Grazie di cuore</h2><p class="lead">${h(doc.thankYou)}</p><p class="sign">${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
+  return `<section class="end" data-section="thankYou">${vborder(a)}${corner('tl',a.cornerTl)}${corner('br',a.cornerBr)}<div class="rise"><div class="k">Grazie</div><h2>Grazie di cuore</h2><p class="lead">${h(doc.thankYou)}</p><p class="sign">${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
  default:return'';
  }
 }
 
-/** HTML completo dell'invito Atelier (puro: usabile anche in Node per i test). */
-export function renderAtelier(doc,ctx={}){
- const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=d.palette||{};
- const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
-  ['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
-  ...Object.entries({paper:a.paper,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
- const mono=h(d.monogram||'');
- return `<div class="atelier theme-${a.theme}${o.paint?'':' no-paint'}" style="${vars}" data-falling="${o.falling}">
- ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
- <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
-  <div class="intro">Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
-  <div class="cam"><div class="float"><div class="env">
+// Su carta blu notte gli inchiostri diventano chiari.
+const DARK_INK={paper:'#1f2b38',ink:'#efe7d6',accent:'#c9a96a',accentSoft:'#e8d3a6',background:'#26333f'};
+/** Scena della busta chiusa: classica a punta, due ante a schermo intero, quadrata con patta, cartella con nastro. */
+function stageScene(a,mono,seal){
+ const e=a.env;
+ if(a.envelope==='gate')return `<div class="gate"><img class="inner" src="${e.gateInner}" alt=""><div class="inner-light"></div><img class="card" src="${a.card}" alt="">
+  ${['l','r'].map(x=>`<div class="panel ${x}"><div class="face front"><img src="${e.gateClosed}" alt=""><div class="shade"></div></div><div class="face back"></div></div>`).join('')}<div class="sheen"></div>${seal}</div>`;
+ if(a.envelope==='square')return `<div class="sq"><img class="sq-back" src="${e.sqBack}" alt=""><img class="card" src="${a.card}" alt=""><img class="sq-pocket" src="${e.sqPocket}" alt="">
+  <div class="sq-flap"><img class="out" src="${e.sqFlapOut}" alt=""><img class="in" src="${e.sqFlapIn}" alt=""></div>${seal}</div>`;
+ if(a.envelope==='folder')return `<div class="rf" style="--rfa:${RF.aspect};--rftx:${RF.tx}%;--rfs:${RF.s}"><div class="cam2">
+  <img class="open-img" src="${e.rfOpen}" alt=""><img class="card" src="${a.card}" alt="" style="left:${RF.cardL}%;top:${RF.cardT}%;width:${RF.cardW}%">
+  <img class="lft" src="${e.rfLeft}" alt="" style="left:0;width:${RF.leftW}%">
+  <div class="front" style="left:${RF.frontL}%;width:${RF.frontW}%"><div class="face f"><img src="${e.rfFront}" alt=""></div><div class="face b"><img src="${e.rfRight}" alt=""></div></div>
+  <canvas class="ribbon" aria-hidden="true"></canvas><button class="bow" type="button" data-action="untie" aria-label="Sciogli il fiocco e apri l'invito" style="left:${RF.bowX}%;top:${RF.bowY}%"></button></div></div>`;
+ return `<div class="cam"><div class="float"><div class="env">
    <div class="inner-light"></div><img class="body" src="${a.body}" alt="">
    <div class="mouth"><img class="card" src="${a.card}" alt=""></div>
    <div class="flap"><img class="out" src="${a.flapOut}" alt=""><img class="in" src="${a.flapIn}" alt=""><div class="shade"></div></div>
    <div class="sheen"></div>
-   <button class="seal" type="button" data-action="open" aria-label="Rompi il sigillo e apri l'invito"><div class="halo"></div><div class="bloom"></div>
+   ${seal}
+  </div></div></div>`;
+}
+
+/** HTML completo dell'invito Atelier (puro: usabile anche in Node per i test). */
+export function renderAtelier(doc,ctx={}){
+ const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{});
+ const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
+  ['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
+  ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
+ const mono=h(d.monogram||'');
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}" style="${vars}" data-falling="${o.falling}" data-amount="${o.amount}">
+ ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
+ <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
+  <div class="intro">Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
+  ${stageScene(a,mono,`<button class="seal" type="button" data-action="open" aria-label="Rompi il sigillo e apri l'invito"><div class="halo"></div><div class="bloom"></div>
     <img class="whole" src="${a.seal}" alt=""><div class="half l"><img src="${a.seal}" alt=""></div><div class="half r"><img src="${a.seal}" alt=""></div>
-    <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>
-  </div></div></div>
-  <div class="hint">Tocca il sigillo</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
- <canvas class="sparks"></canvas><canvas class="fall"></canvas>
+    <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`)}
+  <div class="hint">${a.envelope==='folder'?'Tocca il fiocco':'Tocca il sigillo'}</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
+ <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
  <main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON VÉLORA</footer>'}</main>
  <button class="music" type="button" data-action="music" hidden aria-label="Attiva o disattiva musica">♫ <span>Musica</span></button>
  <div class="audio-warning" hidden role="status">La musica non è partita automaticamente. <button type="button" data-action="music">Attiva musica</button></div>
  ${ctx.preview?'<div class="preview-ribbon">ANTEPRIMA · DATI DIMOSTRATIVI</div>':''}</div>`;
+}
+
+// Nastro di raso disegnato in tempo reale sopra la cartella chiusa (stessa forma del fiocco della foto).
+// Coordinate "griglia": 800 unità sulla larghezza della parte chiusa, y = 0.38 + gy*0.000862 dell'altezza.
+function createRibbon(cv){
+ const g=cv.getContext('2d'); let W2=0,H2=0,dpr=1;
+ const K=[400,130];
+ const REST={
+  bandL:[[-12,124],[120,124],[260,124.5],[392,125]],
+  bandR:[[408,125],[540,124.5],[680,124],[812,124]],
+  loopL:[[396,122],[330,95],[256,60],[206,39],[176,49],[169,70],[192,91],[262,110],[340,125],[396,134]],
+  loopR:[[404,122],[470,95],[544,60],[597,37],[626,47],[632,70],[610,91],[538,110],[460,125],[404,134]],
+  tailL:[[395,137],[360,196],[318,266],[277,346],[236,432]],
+  tailR:[[405,137],[442,196],[488,271],[536,351],[578,428]]};
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W2=cv.offsetWidth;H2=cv.offsetHeight;cv.width=W2*dpr;cv.height=H2*dpr;g.setTransform(dpr,0,0,dpr,0,0)};
+ const X=p=>[p[0]/800*W2,(0.38+p[1]*0.000862)*H2], U=()=>W2/800*1.9;  // 1.9: la larghezza reale del raso nella foto
+ const L=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+ const rot=(p,c,ang)=>{const s=Math.sin(ang),co=Math.cos(ang),x=p[0]-c[0],y=p[1]-c[1];return[c[0]+x*co-y*s,c[1]+x*s+y*co]};
+ const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ // curva morbida che passa per i punti (Catmull-Rom)
+ function dense(pts,n=10){const o=[];for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+   for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}
+  o.push(pts[pts.length-1]);return o}
+ // raso: quadrilateri ombreggiati secondo l'orientamento, riflesso centrale, bordi appena più scuri, ombra portata
+ function strand(pts,wg,alpha,twist=0){if(alpha<=0.01)return;const P=dense(pts.map(X)),w=wg*U(),Lp=[],Rp=[],sh=[];
+  for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+   const f=i/(P.length-1), ww=w*(1-twist*Math.sin(f*Math.PI)**6)/2, nx=-dy,ny=dx;Lp.push([P[i][0]+nx*ww,P[i][1]+ny*ww]);Rp.push([P[i][0]-nx*ww,P[i][1]-ny*ww]);
+   sh.push(.8+.2*(nx*-.45+ny*-.89)) /* raso steso: luce quasi piena, varia dove il nastro gira */}
+  g.save();g.globalAlpha=alpha;
+  g.save();g.translate(w*.12,w*.26);g.filter=`blur(${Math.max(1,w*.14)}px)`;g.fillStyle='rgba(70,48,28,.38)';g.beginPath();Lp.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));for(let i=Rp.length-1;i>=0;i--)g.lineTo(...Rp[i]);g.fill();g.restore();
+  for(let i=0;i<P.length-1;i++){const k=sh[i],c=[Math.round(198+57*k),Math.round(186+64*k),Math.round(162+82*k)];
+   g.fillStyle=g.strokeStyle=`rgb(${c})`;g.lineWidth=.6;g.beginPath();g.moveTo(...Lp[i]);g.lineTo(...Lp[i+1]);g.lineTo(...Rp[i+1]);g.lineTo(...Rp[i]);g.closePath();g.fill();g.stroke()}
+  const line=(arr,st,lw)=>{g.strokeStyle=st;g.lineWidth=lw;g.beginPath();arr.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+  line(P.map((p,i)=>L(p,Lp[i],.35)),'rgba(255,253,245,.55)',w*.16);   // riflesso del raso
+  line(P.map((p,i)=>L(p,Rp[i],.55)),'rgba(160,138,104,.16)',w*.12);   // lato in ombra
+  line(Lp,'rgba(140,118,86,.38)',.7);line(Rp,'rgba(140,118,86,.45)',.7);
+  g.restore()}
+ function knot(c,r,alpha){if(alpha<=0.01||r<=.5)return;const[x,y]=X(c),R=r*U();g.save();g.globalAlpha=alpha;
+  g.save();g.translate(R*.15,R*.35);g.filter=`blur(${R*.25}px)`;g.fillStyle='rgba(70,48,28,.35)';g.beginPath();g.ellipse(x,y,R*1.05,R*.92,0,0,7);g.fill();g.restore();
+  const gr=g.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R*1.1);gr.addColorStop(0,'#FFFDF6');gr.addColorStop(.55,'#EDE3CF');gr.addColorStop(1,'#CDBEA2');
+  g.fillStyle=gr;g.beginPath();g.ellipse(x,y,R,R*.86,0,0,7);g.fill();
+  g.strokeStyle='rgba(150,128,96,.45)';g.lineWidth=.8;for(const d of[-.35,.3]){g.beginPath();g.ellipse(x+d*R,y,R*.35,R*.8,d,0,7);g.stroke()}
+  g.restore()}
+ // posa del nastro al tempo t (0 = fiocco intatto, 1 = nastro sfilato): si tira la coda destra
+ function pose(t){
+  const a=sm(t/.42), b=sm((t-.3)/.34), c=sm((t-.58)/.42), pull=[690,585];
+  const gap=c*820, dL=-gap*.7-30*b, dR=gap*.7+30*b;   // le due metà della fascia si separano; ogni coda resta attaccata alla sua metà
+  const loopR=REST.loopR.map(p=>L(p,K,a)), tailR=REST.tailR.map((p,i)=>{const k=i/4,q=L(p,L(K,pull,k),a);return[q[0]+dR+40*c*k,q[1]+8*c+90*c*k]});
+  const loopL=REST.loopL.map(p=>L(rot(p,K,-.18*a),K,b)), tailL=REST.tailL.map((p,i)=>{const k=i/4,q=rot(p,K,.16*a+.12*b);return[q[0]+dL-40*c*k,q[1]+8*c+90*c*k]});
+  return{bandL:REST.bandL.map(p=>[p[0]-gap*.7-30*b,p[1]+8*c]),bandR:REST.bandR.map(p=>[p[0]+gap*.7+30*b,p[1]+8*c]),
+   loopL,loopR,tailL,tailR,oLoopR:a<.97?1:0,oLoopL:b<.97?1:0,oEnds:1-sm((t-.78)/.22),knotR:16*(1-b*.85),oKnot:1-sm((t-.5)/.15)}}
+ function draw(t){g.clearRect(0,0,W2,H2);const s=pose(t);
+  strand(s.tailL,28,s.oEnds,.15);strand(s.tailR,28,s.oEnds,.15);
+  strand(s.bandL,40,s.oEnds);strand(s.bandR,40,s.oEnds);
+  strand(s.loopL,24,s.oLoopL,.55);strand(s.loopR,24,s.oLoopR,.55);
+  knot(K,s.knotR,s.oKnot)}
+ return{frame(t){draw(t)},redraw(){size();draw(0)},untie(ms=2600){return new Promise(res=>{const t0=performance.now();(function f(now){const t=Math.min(1,(now-t0)/ms);draw(t);t<1?requestAnimationFrame(f):res()})(t0)})}};
 }
 
 /** Monta l'invito e avvia animazioni ed effetti. Ritorna la funzione di pulizia. */
@@ -104,7 +215,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  const keepOpen=preview&&(target._atelierOpened||store?.getItem('velora-atelier-open')==='1'),restoreY=target._atelierScroll||Number(store?.getItem('velora-atelier-y'))||0;
  target.innerHTML=renderAtelier(doc,{greeting,maxGuests,preview});
  const root=target.firstElementChild,$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
- const stage=$('.stage'),seal=$('.seal'),flap=$('.flap'),card=$('.card'),main=$('main');
+ const stage=$('.stage'),seal=$('.seal'),flap=$('.flap'),card=$('.card'),main=$('main'),env=root.className.match(/env-(\w+)/)?.[1]||'classic';
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=Math.min(2,devicePixelRatio||1);
  let dead=false,opening=false,clock=0;const timers=[],cleanups=[];
  const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
@@ -123,7 +234,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    if(alive)requestAnimationFrame(f);else cx.clearRect(0,0,innerWidth,innerHeight)})()}
 
  async function open(skip=false){
-  if(opening)return;opening=true;seal.disabled=true;$('.hint').classList.add('fade');$('.intro').classList.add('fade');
+  if(opening)return;opening=true;if(seal)seal.disabled=true;$('.hint').classList.add('fade');$('.intro').classList.add('fade');
   if(!skip)music.play();
   if(reduce||skip)return reveal();
   navigator.vibrate?.(18);
@@ -134,7 +245,9 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   $$('.crack path').forEach((p,i)=>p.animate([{strokeDashoffset:140},{strokeDashoffset:0}],{duration:700,delay:i?220+i*60:0,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}));
   $('.seal .mono').animate([{opacity:1},{opacity:0}],{duration:500,delay:300,fill:'forwards'});
   await wait(560);if(dead)return;
-  const r=seal.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2);
+  const r=seal.getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2;sparks(sx,sy);
+  for(const [el,s0,s1,d] of [[$('.fxi.flare'),.2,.9,1500],[$('.fxi.burst'),.15,1.1,1800]]){el.style.left=sx+'px';el.style.top=sy+'px';
+   el.animate([{opacity:0,transform:`translate(-50%,-50%) scale(${s0})`},{opacity:1,offset:.25},{opacity:0,transform:`translate(-50%,-50%) scale(${s1})`}],{duration:d,easing:'cubic-bezier(.2,.7,.2,1)'})}
   $('.bloom').animate([{opacity:0,transform:'translate(-50%,-50%) scale(.2)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.3},{opacity:0,transform:'translate(-50%,-50%) scale(1.4)'}],{duration:1300,easing:'ease-out',fill:'forwards'});
   await wait(260);if(dead)return;
   stage.classList.remove('push');
@@ -144,12 +257,30 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    {transform:`translate(${dx}%,175%) rotate(${rot}deg) rotateY(${ry}deg)`,opacity:1,offset:.82},{transform:`translate(${dx*1.04}%,168%) rotate(${rot*1.04}deg) rotateY(${ry}deg)`,opacity:0}],{duration:1500,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
   fall($('.half.l'),-30,-34,-38);fall($('.half.r'),26,28,42);
   await wait(320);if(dead)return;
+  if(env==='gate'){ // le due ante si aprono verso l'esterno, luce dall'interno
+   const E='cubic-bezier(.55,0,.25,1)',sw=(el,d)=>el.animate([{transform:'rotateY(0)'},{transform:`rotateY(${8*d}deg)`,offset:.12},{transform:`rotateY(${118*d}deg)`,offset:.85},{transform:`rotateY(${112*d}deg)`}],{duration:2100,easing:E,fill:'forwards'});
+   $$('.panel .shade').forEach(x=>x.animate([{opacity:0},{opacity:1,offset:.5},{opacity:.6}],{duration:2100,fill:'forwards'}));
+   $('.gate .inner-light').animate([{opacity:0},{opacity:1,offset:.5},{opacity:.35}],{duration:2600,fill:'forwards'});
+   $('.gate').animate([{transform:'scale(1)'},{transform:'scale(.92)'}],{duration:2400,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+   sw($('.panel.l'),-1);await sw($('.panel.r'),1).finished;if(dead)return;
+   await card.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-52%) scale(1.06)'}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+  }else if(env==='square'){ // la patta si solleva, il biglietto sale dalla tasca
+   const f=$('.sq-flap'),fa=f.animate([{transform:'rotateX(0)'},{transform:'rotateX(186deg)',offset:.78},{transform:'rotateX(177deg)',offset:.9},{transform:'rotateX(180deg)'}],{duration:1900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+   await wait(820);f.style.zIndex=1;await fa.finished;if(dead)return;
+   await card.animate([{transform:'translateY(0)'},{transform:'translateY(-62%) rotateX(-4deg)'}],{duration:1500,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+  }else{
   stage.classList.add('opening');
-  const fa=flap.animate([{transform:'rotateX(0deg)'},{transform:'rotateX(186deg)',offset:.78},{transform:'rotateX(177deg)',offset:.9},{transform:'rotateX(180deg)'}],{duration:1900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
-  $('.flap .shade').animate([{opacity:0},{opacity:.35,offset:.4},{opacity:0,offset:.7}],{duration:1900,fill:'forwards'});
-  $('.inner-light').animate([{opacity:0},{opacity:1,offset:.55},{opacity:.45}],{duration:2800,delay:400,fill:'forwards'});
-  await wait(820);flap.style.zIndex=1;await fa.finished;if(dead)return;
-  await card.animate([{transform:'translateY(0) rotateX(0)'},{transform:'translateY(-30%) rotateX(-6deg)',offset:.45},{transform:'translateY(-76%) rotateX(0)'}],{duration:1700,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+   const fa=flap.animate([{transform:'rotateX(0deg)'},{transform:'rotateX(186deg)',offset:.78},{transform:'rotateX(177deg)',offset:.9},{transform:'rotateX(180deg)'}],{duration:1900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+   $('.flap .shade').animate([{opacity:0},{opacity:.35,offset:.4},{opacity:0,offset:.7}],{duration:1900,fill:'forwards'});
+   $('.inner-light').animate([{opacity:0},{opacity:1,offset:.55},{opacity:.45}],{duration:2800,delay:400,fill:'forwards'});
+   await wait(820);flap.style.zIndex=1;await fa.finished;if(dead)return;
+   await card.animate([{transform:'translateY(0) rotateX(0)'},{transform:'translateY(-30%) rotateX(-6deg)',offset:.45},{transform:'translateY(-76%) rotateX(0)'}],{duration:1700,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+  }
+  await flyCard();
+ }
+
+ // il biglietto vola verso lo schermo e diventa la prima pagina
+ async function flyCard(){
   await wait(200);if(dead)return;
   const c=card.getBoundingClientRect(),s=Math.max(innerWidth/c.width,innerHeight/c.height)*1.05,dx=innerWidth/2-(c.left+c.width/2),dy=innerHeight/2-(c.top+c.height/2);
   const ghost=card.cloneNode();Object.assign(ghost.style,{position:'fixed',left:c.left+'px',top:c.top+'px',width:c.width+'px',margin:0,zIndex:30,transformOrigin:'50% 50%'});
@@ -160,6 +291,21 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   if(dead)return;
   reveal();ghost.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'}).finished.then(()=>ghost.remove());
  }
+
+ async function untie(){
+  if(opening)return;opening=true;$('.bow').disabled=true;$('.hint').classList.add('fade');$('.intro').classList.add('fade');music.play();
+  if(reduce)return reveal();navigator.vibrate?.(14);
+  await ribbon.untie(2600);if(dead)return;   // si tira la coda: l'asola si sfila nel nodo, il nodo si apre, i capi ricadono
+  $('.ribbon').animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
+  const rf=$('.rf'),fr=$('.rf .front');rf.classList.add('open');
+  $('.rf .lft').animate([{opacity:1},{opacity:0}],{duration:700,delay:700,fill:'forwards'});
+  await fr.animate([{transform:'rotateY(0)'},{transform:'rotateY(-186deg)',offset:.8},{transform:'rotateY(-178deg)',offset:.92},{transform:'rotateY(-180deg)'}],{duration:2000,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished;
+  if(dead)return;rf.classList.add('done');
+  await card.animate([{transform:'translateY(0)'},{transform:'translateY(-10%) scale(1.04)'}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+  await flyCard();
+ }
+ const ribbonCv=$('.ribbon'),ribbon=ribbonCv?createRibbon(ribbonCv):null;
+ if(ribbon){requestAnimationFrame(()=>ribbon.redraw());const rs=()=>ribbon.redraw();addEventListener('resize',rs);cleanups.push(()=>removeEventListener('resize',rs))}
 
  function reveal(scrollY=0){
   stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;
@@ -178,13 +324,13 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   const tint=root.classList.contains('theme-bianco-salvia')?['#DCE6D2','#F1F4EC','#E3EADB']:['#EDB9AE','#F2CFC4','#E9C2B4'];
   const petal=t=>{const o=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d');g.translate(32,32);const gr=g.createRadialGradient(-4,6,2,0,0,30);
    gr.addColorStop(0,t);gr.addColorStop(.55,'#FCF6F1');gr.addColorStop(1,'rgba(255,250,240,.9)');g.fillStyle=gr;g.beginPath();g.moveTo(0,26);g.bezierCurveTo(22,14,20,-20,0,-28);g.bezierCurveTo(-20,-20,-22,14,0,26);g.fill();return o};
-  const petals=tint.map(petal),leafSet=atelierAssets(doc.design).leaves.map(src=>{const i=new Image();i.src=src;return i});
+  const QF={light:.5,normal:1,rich:1.8}[root.dataset.amount]||1,petals=tint.map(petal),leafSet=atelierAssets(doc.design).leaves.map(src=>{const i=new Image();i.src=src;return i});
   let parts=[],lastY=scrollY,wind=0;
-  const spawn=top=>{const depth=Math.random(),leaf=mode==='leaves'?Math.random()<.75:Math.random()<.4,img=leaf?leafSet[(Math.random()*3)|0]:petals[(Math.random()*3)|0];
+  const spawn=top=>{const depth=Math.random(),leaf=mode==='petals'?Math.random()<.4:mode==='leaves'?Math.random()<.75:true,img=leaf?leafSet[(Math.random()*leafSet.length)|0]:petals[(Math.random()*3)|0];
    parts.push({img,depth,size:(leaf?22:14)+depth*(leaf?20:16),x:Math.random()*innerWidth,y:top?-40-Math.random()*innerHeight*.6:-40,vy:.35+depth*.6,vx:-.15+Math.random()*.3,ph:Math.random()*6.28,spin:(Math.random()-.5)*.02,rot:Math.random()*6.28,flip:Math.random()*6.28,fs:.02+Math.random()*.03,a:(leaf?.45:.6)+depth*.35})};
-  for(let i=0;i<14;i++)spawn(true);
+  for(let i=0;i<14*QF;i++)spawn(true);
   raf(()=>{const dy=scrollY-lastY;lastY=scrollY;wind+=(Math.min(40,Math.abs(dy))*.012-wind)*.08;
-   if(parts.length<12+Math.min(16,Math.abs(dy)*.6)&&Math.random()<.06+Math.abs(dy)*.01)spawn(false);
+   if(parts.length<(12+Math.min(16,Math.abs(dy)*.6))*QF&&Math.random()<(.06+Math.abs(dy)*.01)*QF)spawn(false);
    fx.clearRect(0,0,innerWidth,innerHeight);
    for(const p of parts){p.ph+=.012;p.flip+=p.fs*(1+wind*3);p.rot+=p.spin*(1+wind*4);
     p.x+=p.vx+Math.sin(p.ph)*.5*(.4+p.depth)+wind*(1.4+p.depth*2);p.y+=p.vy*(1+wind*.6)-dy*(.15+p.depth*.35);
@@ -196,11 +342,10 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  // comparsa allo scroll, parallasse delle illustrazioni, elemento che scende lungo il programma
  function startScroll(){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
-  $$('main section:not(.hero), .step, .divider, .wc:not(.vista), .map-card').forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
-  if(reduce){$$('main section, .step, .divider, .wc, .map-card').forEach(el=>el.classList.add('in'));return}
-  const pars=$$('[data-par]'),tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
+  $$('main section:not(.hero), .step, .divider, .wc:not(.vista), .mapwin').forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
+  if(reduce){$$('main section, .step, .divider, .wc, .mapwin').forEach(el=>el.classList.add('in'));return}
+  const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
   raf(()=>{const vh=innerHeight;
-   for(const el of pars){const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)continue;el.style.setProperty('--py',(((r.top+r.height/2)-vh/2)*-el.dataset.par).toFixed(1)+'px')}
    if(tl){const r=tl.getBoundingClientRect(),target=Math.min(1,Math.max(0,(vh*.62-r.top)/r.height));tCur+=(target-tCur)*.08;const vel=tCur-tPrev;tPrev=tCur;const y=tCur*(r.height-40);
     if(trav)trav.style.transform=`translate(-50%,${y-30}px) rotate(${-14+tCur*40+Math.max(-25,Math.min(25,vel*900))}deg) scale(${.85+Math.sin(tCur*Math.PI)*.2})`;
     tl.style.setProperty('--t',tCur.toFixed(4));steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=y+10))}});
@@ -209,8 +354,8 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   [v.days,v.hours,v.minutes,v.seconds].forEach((n,i)=>{const b=el.children[i]?.querySelector('b');if(b&&b.textContent!==String(n)){b.textContent=n;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}})}
 
  const onClick=e=>{const btn=e.target.closest('[data-action]');if(!btn||!root.contains(btn))return;const act=btn.dataset.action;
-  if(act==='open')open(false);if(act==='skip')open(true);if(act==='music')music.toggle();
-  if(act==='load-map'){const slot=btn.closest('.map-slot'),q=slot.dataset.map;slot.innerHTML=`<iframe title="Mappa: ${h(q)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(q)}&amp;output=embed"></iframe>`}
+  if(act==='open')open(false);if(act==='untie')untie();if(act==='skip')open(true);if(act==='music')music.toggle();
+  if(act==='load-map'){const slot=btn.closest('.map-slot'),q=slot.dataset.map;slot.classList.add('live');slot.innerHTML=`<iframe title="Mappa: ${h(q)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(q)}&amp;output=embed"></iframe>`}
   if(act==='rsvp-open'){btn.animate([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.3,0,.2,1)'});navigator.vibrate?.(12);
    const wrap=$('#rsvp-form');wrap.hidden=false;btn.setAttribute('aria-expanded','true');wrap.classList.add('show');$('.rsvp .tap').hidden=true;timers.push(setTimeout(()=>wrap.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),450))}};
  root.addEventListener('click',onClick);
