@@ -16,8 +16,9 @@ test('studio inspector exposes envelope, paper, embossing, wax and section setti
  for(const x of ['studio-envelope-options','studio-paper-options','studio-emboss-options','studio-wax-options','studio-section-options'])assert.match(app,new RegExp(x));
 });
 
-test('editor uses original mockup artwork as reusable previews',()=>{
- for(const x of ['envelope-closed.webp','envelope-open.webp','floral-corner.webp','collection-botanical.webp']){
-   assert.ok(existsSync(resolve(root,'src/web/assets/mockup',x)),`Missing ${x}`);
- }
+test('galleria e collezioni mostrano le miniature composte dai file veri',()=>{
+ assert.match(app,/import \{atelierThumb\} from '\.\/atelier-thumb\.js'/);
+ assert.match(app,/function templateGallery\(\)[\s\S]*?atelierThumb\(/);
+ assert.match(app,/function studioCollections\([^)]*\)[\s\S]*?atelierThumb\(/);
+ for(const x of ['miniEnvelope(','collection-botanical.webp',"'amalfi-botanico','editorial-film'"])assert.ok(!app.includes(x),x);
 });
