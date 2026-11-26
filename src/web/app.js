@@ -252,6 +252,7 @@ async function handleAction(el){
  if(el.dataset.guestsProject){await flushSave().catch(()=>{});state.lastLink='';navigate(`/guests?id=${el.dataset.guestsProject}`);return}
  if(el.dataset.openLink){window.open(el.dataset.openLink,'_blank','noopener,noreferrer');return}
  if(el.dataset.tab){state.tab=el.dataset.tab;editorPage();return}
+ if(el.dataset.panel==='envelope'){state.inspectorMode='style';state.studioDetail=null;editorPage();return}   // le buste vere stanno nella scheda Stile
  if(el.dataset.panel){state.tab=el.dataset.panel;state.studioDetail=el.dataset.panel;editorPage();return}
  if(el.dataset.replaceIncluded!==undefined){state.undo.push(structuredClone(state.current.document));state.redo=[];state.current.document.design=includedAlternatives(state.current.document.design,projectPlanTier());markModified();editorPage();toast('Elementi sostituiti con alternative incluse nel piano');return}
  if(el.dataset.closeDetail!==undefined){state.studioDetail=null;editorPage();return}

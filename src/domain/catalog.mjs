@@ -78,7 +78,7 @@ export const TEMPLATES = [
   tpl('barocco-pergamena','Barocco in Pergamena','Classico italiano','premium','Pergamena, cornici barocche e sigillo bordeaux',['#f2e6cc','#3b2a1f','#a8823e','#6e2b30','#eadbb9'],'avorio-bordeaux','burgundy','classic','parchment','baroque','tuscany','gold','ginkgo'),
   tpl('foglie-oro','Foglie d\'Oro','Oro e luce','premium','Busta quadrata, foglie d\'oro e cera dorata',['#f6f0e4','#3a3024','#b8923a','#6b5a2e','#efe6d2'],'avorio-bordeaux','gold','square','ivory','goldleaf','tuscany','gold','goldleaf'),
   tpl('spighe-campo','Spighe di Campo','Classico italiano','premium','Bianco cotone, spighe a china e cera nera',['#fbfaf6','#2b2a26','#9a8a62','#4a4636','#f0ede4'],'bianco-salvia','black','square','white-cotton','grass','tuscany','green','leaf'),
-  tpl('velluto-notte','Velluto Notte','Notte','luxury','Busta a due ante, carta blu notte, art déco e polvere d\'oro',['#1f2b38','#efe7d6','#c9a96a','#e8d3a6','#26333f'],'avorio-bordeaux','gold','gate','navy','artdeco','lake','gold','goldleaf'),
+  tpl('velluto-notte','Velluto Notte','Notte','luxury','Busta a due ante, carta blu notte, art déco e polvere d\'oro',['#f4f1ea','#1f2a3a','#c9a96a','#24395c','#ece6da'],'avorio-bordeaux','gold','gate','navy','artdeco','lake','gold','goldleaf'),
   tpl('perle-oro','Perle e Oro','Oro e luce','luxury','Busta a due ante, carta perlata, perle e filigrana d\'oro',['#f7f3ec','#3a3329','#c2a46b','#7a6a4a','#efe8dc'],'avorio-bordeaux','pearl','gate','pearl','pearls','lake','pearls','pearlflower')
 ];
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).

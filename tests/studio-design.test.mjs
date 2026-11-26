@@ -30,3 +30,7 @@ test('galleria e collezioni mostrano le miniature composte dai file veri',()=>{
  assert.match(app,/function studioCollections\([^)]*\)[\s\S]*?atelierThumb\(/);
  for(const x of ['miniEnvelope(','collection-botanical.webp',"'amalfi-botanico','editorial-film'"])assert.ok(!app.includes(x),x);
 });
+
+test('"Busta e apertura" nella barra laterale apre la scheda Stile con le buste vere',()=>{
+ assert.match(app,/el\.dataset\.panel==='envelope'\)\{state\.inspectorMode='style';state\.studioDetail=null;/);
+});

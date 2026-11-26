@@ -28,3 +28,7 @@ test('gli id dei template vecchi portano ai nuovi',()=>{
  const old=makeInvitation('pure-gold');old.templateId='pure-gold';
  assert.equal(validateConfig(old).valid,true);
 });
+
+test('le palette dei template sono per carta chiara: il blu notte schiarisce gli inchiostri da solo',()=>{
+ for(const t of TEMPLATES){const n=parseInt(t.palette.paper.slice(1),16),sum=(n>>16)+(n>>8&255)+(n&255);assert.ok(sum>600,`${t.id}: carta ${t.palette.paper}`)}
+});

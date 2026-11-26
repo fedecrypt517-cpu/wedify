@@ -1,3 +1,14 @@
+# Aggiornamento 26/11/2026 — lo studio segue le scelte reali
+
+Decisione dell'utente: per ottenere effetti e grafiche richiesti, i vincoli sono le nuove grafiche, i template e le animazioni del motore Atelier, anche a costo di allontanarsi dal mockup qui sotto. Lo studio ora:
+- mostra solo scelte che cambiano davvero l'invito (busta, carta, stile e cera, decori, paesaggio, posizioni, effetti);
+- usa miniature composte dagli stessi file dell'invito, non immagini del mockup;
+- ha al centro l'invito reale, al posto di telefoni e scene disegnate;
+- indica il livello richiesto dall'elemento più alto, con "Sostituisci con alternative incluse".
+Restano validi palette, tipografia e struttura generale (barra superiore, barra sinistra, collezioni, pannello a destra). Il resto del documento descrive il mockup storico ed è superato dove contraddice questo aggiornamento.
+
+---
+
 # Design lock — fedeltà obbligatoria al mockup approvato
 
 **Riferimenti prioritari:**

@@ -2,9 +2,9 @@
 
 Obiettivo: completare e pubblicare il SaaS di inviti matrimoniali, preservando **le scelte approvate**. Non riscrivere arbitrariamente template, palette, testi, stile o flusso; non sostituire fotorealismo con cartoon. Verifica prima di dichiarare funzionalità pronte.
 
-## Mockup grafico approvato — fonte vincolante
+## Studio: riflette le scelte reali del motore Atelier (decisione del 26/11/2026)
 
-**LEGGERE PRIMA DI MODIFICARE L’EDITOR:** `docs/DESIGN_PARITY.md` e confrontare le immagini in `docs/reference/`. L'utente ha chiesto espressamente che lo Studio resti identico nello stile, nei layout e nel livello di realismo ai mockup approvati. Il redesign desktop è in `src/web/studio.css` e nel rendering editor di `src/web/app.js`. Non rifare il design generico e non confondere asset ritagliati di anteprima con 3D vero. La busta PBR parametrica è ancora da implementare.
+Lo studio mostra solo ciò che esiste davvero nell'invito: niente scelte senza effetto, miniature composte dai file veri (`src/web/atelier-thumb.js`), invito reale al centro, livello deciso dall'elemento più alto (`src/web/atelier-tiers.js`). La parità con il mockup del 2026-11 è superata: i vincoli ora sono le nuove grafiche, i template e le animazioni (spec `docs/superpowers/specs/2026-11-26-studio-atelier-design.md`). Mantieni lo stile visivo dello studio (colori, tipografia, bordi) quando aggiungi controlli. La busta PBR parametrica è ancora da implementare.
 
 ## Decisioni già approvate (non richiedere nuovamente)
 
@@ -17,7 +17,7 @@ Obiettivo: completare e pubblicare il SaaS di inviti matrimoniali, preservando *
 - Link condivisi manualmente: **niente invii automatici WhatsApp o email**.
 - RSVP sia link generale sia link personali, anche contemporanei.
 - Motore visivo ibrido con materiali realistici, profondità e performance mobile.
-- Preservare 10 template e parametri catalogo, con versioni immutabili dei pubblicati.
+- I 10 template sono preset del motore Atelier (`TEMPLATES` in `src/domain/catalog.mjs`); gli id vecchi restano come alias. Versioni pubblicate immutabili: il renderer vecchio resta solo per loro.
 
 ## Prima di lavorare
 
