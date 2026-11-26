@@ -65,7 +65,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier main[hidden]{display:none}
 .atelier main{animation:at-in .8s ease}
 @keyframes at-in{from{opacity:0}}
-.atelier section{position:relative;z-index:0;min-height:100svh;padding:12svh 9vw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.atelier section{position:relative;z-index:0;background:var(--a-paper) 0 0/384px,var(--paper);min-height:100svh;padding:12svh 9vw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .atelier .k{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 .atelier h1,.atelier h2{font-family:var(--serif);font-weight:400;margin:0}
 .atelier h1{font-family:var(--script);color:var(--ink2);font-size:clamp(58px,17vw,104px);line-height:1.02;margin:3svh 0 2svh}
@@ -106,7 +106,6 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier.no-paint .wc{-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:opacity 1.2s ease}
 .atelier .wc img{display:block;width:100%;height:100%;object-fit:cover;transform:translateY(var(--py,0)) scale(1.06);will-change:transform}
 .atelier .wc::after{content:"";position:absolute;inset:0;background:var(--a-paper) 0 0/384px;mix-blend-mode:multiply;opacity:.55}
-.atelier .wc.own-photo img{filter:grayscale(.45) sepia(.35) saturate(.75) contrast(.9) brightness(1.08)}
 .atelier .vista{z-index:1;width:calc(100% + 16vw);margin:auto -8vw 0;aspect-ratio:1100/714;--m:var(--a-m-vista);-webkit-mask-position:center bottom;mask-position:center bottom}
 .atelier .vista.top{margin:0 -8vw 2svh;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
 .atelier .hero.in .vista{transition-delay:.9s}
