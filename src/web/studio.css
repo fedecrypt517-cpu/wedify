@@ -241,3 +241,4 @@ body.studio-mode #app{min-height:100vh}
 .tier-badge{position:absolute;top:4px;right:4px;font-style:normal;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:9px;background:#2b2420;color:#f4e6c8}
 .tier-summary{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fbf1df;border:1px solid #e2c98f;font-size:12.5px;line-height:1.45;color:#4a3b22}
 .tier-summary button{display:block;margin-top:8px;border:1px solid #a68453;background:#fff;border-radius:16px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.convert-notice{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#eef2ea;border:1px solid #b9c7ad;font-size:12.5px;line-height:1.45;color:#2f3a33}

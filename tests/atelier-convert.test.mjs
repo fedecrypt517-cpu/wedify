@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeInvitation,convertToAtelier,validateConfig} from '../src/domain/catalog.mjs';
+import {requiredTier} from '../src/web/atelier-tiers.js';
 
 const oldClassic=()=>{const d=makeInvitation('velluto-notte');d.templateId='noir-velvet';d.design.engine='classic';
  d.couple.one='Anna';d.couple.two='Luca';d.schedule=[{time:'11:00',title:'Rito civile',detail:'Sala consiliare'}];d.design.monogram='A · L';return d};
 
-test('una bozza del vecchio motore diventa Atelier mantenendo i contenuti',()=>{
+test('una bozza del vecchio motore diventa Limoni di Toscana (Essential) mantenendo i contenuti',()=>{
  const {doc,changed}=convertToAtelier(oldClassic());
- assert.equal(changed,true);assert.equal(doc.templateId,'velluto-notte');
- assert.equal(doc.design.engine,'atelier');assert.equal(doc.design.art.envelope,'gate');assert.equal(doc.design.monogram,'A · L');
+ assert.equal(changed,true);assert.equal(doc.templateId,'limoni-toscana');
+ assert.equal(doc.design.engine,'atelier');assert.equal(doc.design.art.envelope,'classic');assert.equal(doc.design.monogram,'A · L');
+ assert.equal(requiredTier(doc.design).tier,'essential','la conversione non deve chiedere un piano più alto');
  assert.equal(doc.couple.one,'Anna');assert.deepEqual(doc.schedule,[{time:'11:00',title:'Rito civile',detail:'Sala consiliare'}]);
  assert.equal(validateConfig(doc).valid,true);
 });
@@ -38,4 +40,9 @@ test('il server consegna già convertita una bozza vecchia, senza modificarla ne
   assert.equal(got.converted,true);assert.equal(got.document.design.engine,'atelier');assert.equal(got.document.couple.one,'Anna');
   assert.equal((await inner.getProject(p.id,'user-a')).document.design.engine,'classic');
  }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
+});
+
+test('lo studio avvisa in modo visibile quando un invito online con la grafica vecchia viene convertito',async()=>{
+ const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
+ assert.match(app,/class="convert-notice"/);assert.match(app,/ripubblicando/i);
 });

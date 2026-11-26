@@ -130,7 +130,7 @@ function studioInspector(){
  }else{
   body=`<div class="studio-section-options">${studioAccordion('Marchio e White Label','Opzione aggiuntiva','branding','♢')}${studioAccordion('Gestione progetto','Duplica, licenze, scadenza','management','⚙')}${studioAccordion('Sezioni pubblicate','Attiva e riordina','sections','▤')}</div>`;
  }
- return `<aside class="studio-properties">${tierSummary(doc)}<div class="studio-properties-tabs">${tabs.map(([id,label,art])=>`<button data-inspector-mode="${id}" class="${mode===id&&!state.studioDetail?'active':''}"><span>${art}</span>${label}</button>`).join('')}</div><div class="studio-properties-body">${body}</div></aside>`;
+ return `<aside class="studio-properties">${state.convertNotice?'<div class="convert-notice" role="status">Questo invito è online con la grafica precedente: gli invitati continuano a vederla finché non ripubblichi. Ripubblicando, passerà allo stile illustrato.</div>':''}${tierSummary(doc)}<div class="studio-properties-tabs">${tabs.map(([id,label,art])=>`<button data-inspector-mode="${id}" class="${mode===id&&!state.studioDetail?'active':''}"><span>${art}</span>${label}</button>`).join('')}</div><div class="studio-properties-body">${body}</div></aside>`;
 }
 function editorPage(){
  const p=state.current;
@@ -199,8 +199,8 @@ async function route(){
   else if(page==='editor'){
    const id=query().get('id')||state.current?.id||state.projects[0]?.id;
    if(id)state.current=await api(`/api/projects/${id}`);else state.current=null;
-   state.undo=[];state.redo=[];state.dirty=false;editorPage();
-   if(state.current?.converted){delete state.current.converted;markModified();toast('Invito aggiornato allo stile illustrato')}   // bozza vecchia: salva la conversione
+   state.undo=[];state.redo=[];state.dirty=false;state.convertNotice=false;editorPage();
+   if(state.current?.converted){delete state.current.converted;state.convertNotice=state.current.status==='published';markModified();toast('Invito aggiornato allo stile illustrato');if(state.convertNotice)editorPage()}   // bozza vecchia: salva la conversione
   }
  }catch(e){if(e.auth)return authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
 }

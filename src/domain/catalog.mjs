@@ -125,12 +125,13 @@ function templateDesign(t){
   monogram:'S · L',typography:'serif',style:'botanical',...base,wax:t.atelier.wax,palette:{...t.palette},
   art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}};
 }
-/** Bozze vecchie → Atelier. Contenuti intatti; grafica dal template nuovo corrispondente (solo se il motore era il vecchio). */
+/** Bozze vecchie → Atelier. Contenuti intatti; grafica di "Limoni di Toscana" se il motore era il vecchio, scelte Atelier conservate altrimenti. */
 export function convertToAtelier(doc){
  const t=templateById(doc?.templateId),atelier=doc?.design?.engine==='atelier';
  if(!t||(atelier&&doc.templateId===t.id))return{doc,changed:false};
  if(atelier)return{doc:{...doc,templateId:t.id},changed:true};
- return{doc:{...doc,templateId:t.id,design:{...templateDesign(t),monogram:doc.design?.monogram??'S · L'}},changed:true};
+ const base=templateById('limoni-toscana');   // spec: grafica Essential, così la conversione non chiede un piano più alto
+ return{doc:{...doc,templateId:base.id,design:{...templateDesign(base),monogram:doc.design?.monogram??'S · L'}},changed:true};
 }
 function atelierErrors(d){
  const e=[],inList=(v,l)=>l.includes(v);
