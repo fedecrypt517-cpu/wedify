@@ -125,6 +125,13 @@ function templateDesign(t){
   monogram:'S · L',typography:'serif',style:'botanical',...base,wax:t.atelier.wax,palette:{...t.palette},
   art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}};
 }
+/** Bozze vecchie → Atelier. Contenuti intatti; grafica dal template nuovo corrispondente (solo se il motore era il vecchio). */
+export function convertToAtelier(doc){
+ const t=templateById(doc?.templateId),atelier=doc?.design?.engine==='atelier';
+ if(!t||(atelier&&doc.templateId===t.id))return{doc,changed:false};
+ if(atelier)return{doc:{...doc,templateId:t.id},changed:true};
+ return{doc:{...doc,templateId:t.id,design:{...templateDesign(t),monogram:doc.design?.monogram??'S · L'}},changed:true};
+}
 function atelierErrors(d){
  const e=[],inList=(v,l)=>l.includes(v);
  if(!inList(d.engine,ATELIER.engines))return['Motore invito non valido'];

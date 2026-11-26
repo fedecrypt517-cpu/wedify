@@ -217,6 +217,7 @@ async function route(){
    const id=query().get('id')||state.current?.id||state.projects[0]?.id;
    if(id)state.current=await api(`/api/projects/${id}`);else state.current=null;
    state.undo=[];state.redo=[];state.dirty=false;editorPage();
+   if(state.current?.converted){delete state.current.converted;markModified();toast('Invito aggiornato allo stile illustrato')}   // bozza vecchia: salva la conversione
   }
  }catch(e){if(e.auth)return authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
 }

@@ -5,7 +5,7 @@ import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter} from './auth-routes.mjs';
-import {CATALOG,TEMPLATES,makeInvitation,validateConfig,templateById} from '../domain/catalog.mjs';
+import {CATALOG,TEMPLATES,makeInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json'};
@@ -137,7 +137,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    const projMatch=/^\/api\/projects\/([a-f0-9-]+)(?:\/(.*))?$/.exec(pathname);
    if(projMatch){
     const a=await actor(req),id=projMatch[1],sub=projMatch[2]||'';
-    if(method==='GET'&&!sub)return send(res,200,await S(a).getProject(id,a.id));
+    if(method==='GET'&&!sub){const p=await S(a).getProject(id,a.id),c=convertToAtelier(p.document);return send(res,200,c.changed?{...p,document:c.doc,converted:true}:p)}   // bozze vecchie aperte già convertite
     if(method==='PUT'&&!sub){const b=await jsonBody(req);const p=await S(a).updateProject(id,a.id,b.document,b.revision);return send(res,200,p);}
     if(method==='DELETE'&&!sub){await S(a).deleteProject(id,a.id);return send(res,200,{ok:true});}
     if(method==='POST'&&sub==='duplicate'){
