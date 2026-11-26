@@ -204,3 +204,19 @@ body.studio-mode #app{min-height:100vh}
 .atelier-themes button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1px solid #e3d6c4;background:#fffaf3;border-radius:10px;font-size:12px;cursor:pointer}
 .atelier-themes button span{width:100%;height:34px;border-radius:6px;background:linear-gradient(135deg,var(--a) 55%,var(--c) 55% 72%,var(--b) 72%);box-shadow:inset 0 0 0 1px #0001}
 .atelier-themes button.active{border-color:#a68453;box-shadow:0 0 0 2px #a6845333}
+
+/* Miniature Atelier composte dai file veri (atelier-thumb.js) */
+.at-thumb{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:10px;background:var(--t-paper) center/180px,#f3ece0;isolation:isolate}
+.at-thumb.dark{background-color:#1f2b38}
+.at-thumb .at-corner{position:absolute;left:-6%;top:-4%;width:52%;z-index:1;pointer-events:none}
+.at-thumb.wc .at-corner{mix-blend-mode:multiply}
+.at-thumb .at-env{position:absolute;left:50%;top:54%;width:72%;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(-3px 8px 8px rgba(40,25,15,.28))}
+.at-thumb .at-env img{display:block;width:100%}
+.at-thumb .at-classic{aspect-ratio:560/797}.at-thumb .at-classic img,.at-thumb .at-square img{position:absolute;left:0;top:0}
+.at-thumb .at-square{aspect-ratio:1}
+.at-thumb.env-gate .at-env{inset:0;left:0;top:0;width:100%;height:100%;transform:none}.at-thumb .at-gate-img{height:100%;object-fit:cover}
+.at-thumb.env-folder .at-env{width:62%}
+.at-thumb .at-seal{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(-1px 3px 3px rgba(40,10,10,.35))}
+.at-thumb.env-classic .at-seal{top:58%}.at-thumb.env-square .at-seal{top:55%}
+.at-thumb .at-label{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 10px;font-size:12px;color:#2b2420;background:linear-gradient(transparent,rgba(255,252,246,.92))}
+.at-thumb.dark .at-label{color:#efe7d6;background:linear-gradient(transparent,rgba(20,28,38,.9))}
