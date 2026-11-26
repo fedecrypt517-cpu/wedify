@@ -1,4 +1,4 @@
-# VÉLORA — Wedding Invitation Studio
+# Wedify — studio per inviti di matrimonio
 
 Piattaforma web **mobile-first** per creare inviti matrimoniali animati. Editor parametrico per sposi e professionisti, busta con sigillo interattivo, musica avviata al tocco, scorrimento narrativo, QR album, link generali/personali, RSVP e gestione progetti. Modalità demo offline, senza servizi esterni obbligatori.
 

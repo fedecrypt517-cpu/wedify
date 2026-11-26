@@ -13,7 +13,7 @@ if(demo&&!['127.0.0.1','::1','localhost'].includes(host)){
 const providers=await loadProviders({demo});
 const server=await createServer({dataPath:resolve(process.env.DATA_PATH||'data/local-dev.json'),root:process.cwd(),demo,appOrigin:demo?null:process.env.APP_ORIGIN,trustProxy:process.env.TRUST_PROXY==='true',...providers});
 server.listen(port,host,()=>{
- console.log(`VELORA Studio ${demo?'DEMO locale':'runtime'}: http://${host}:${port}`);
+ console.log(`Wedify Studio ${demo?'DEMO locale':'runtime'}: http://${host}:${port}`);
  if(demo)console.log('DEMO MODE: utenti di prova e acquisti simulati. NON ESPORRE PUBBLICAMENTE.');
  else console.log('Produzione: configura Auth, Billing, Storage e Database nel server prima di abilitare lo studio.');
 });

@@ -145,7 +145,7 @@ export function renderAtelier(doc,ctx={}){
     <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`)}
   <div class="hint">${a.envelope==='folder'?'Tocca il fiocco':'Tocca il sigillo'}</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
  <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
- <main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON VÉLORA</footer>'}</main>
+ <main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
  <button class="music" type="button" data-action="music" hidden aria-label="Attiva o disattiva musica">♫ <span>Musica</span></button>
  <div class="audio-warning" hidden role="status">La musica non è partita automaticamente. <button type="button" data-action="music">Attiva musica</button></div>
  ${ctx.preview?'<div class="preview-ribbon">ANTEPRIMA · DATI DIMOSTRATIVI</div>':''}</div>`;

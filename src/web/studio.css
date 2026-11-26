@@ -1,4 +1,4 @@
-/* VÉLORA Invitation Studio — faithful, functioning reconstruction of the approved visual mockup.
+/* Wedify Invitation Studio — faithful, functioning reconstruction of the approved visual mockup.
    The standalone invite runtime remains separate from the editor preview. */
 body.studio-mode{background:#f7f2eb;color:#392b21;font-family:'Inter',Arial,sans-serif;font-size:13px}
 body.studio-mode #app{min-height:100vh}
