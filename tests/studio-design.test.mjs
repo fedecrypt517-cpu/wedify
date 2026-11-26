@@ -7,8 +7,9 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const app=readFileSync(resolve(root,'src/web/app.js'),'utf8');
 const css=readFileSync(resolve(root,'src/web/studio.css'),'utf8');
 
-test('studio editor presents carousel, three invitation stages and scene filmstrip',()=>{
-  for(const x of ['studio-collections','studio-preview-stage','studio-phone--closed','studio-phone--open','studio-phone--invite','studio-filmstrip'])assert.match(app,new RegExp(x));
+test("al centro dello studio c'è sempre l'invito reale, niente scene del mockup",()=>{
+  for(const x of ['studio-collections','studio-preview-stage','studio-live-phone','invite-preview','Riproduci dalla busta'])assert.ok(app.includes(x),x);
+  for(const x of ['studio-filmstrip','STUDIO_SCENES','studio-phone--closed','studioPhoneContent(','studio-live-preview-head'])assert.ok(!app.includes(x),x);
   assert.match(css,/\.studio-layout/);
 });
 
