@@ -16,9 +16,9 @@ test('i nuovi inviti usano il motore Atelier con default completi', () => {
   const d = makeInvitation('lago-sereno');
   assert.equal(d.design.engine, 'atelier');
   assert.equal(d.design.theme, 'bianco-salvia');
-  assert.deepEqual(d.design.art, { landscape: 'lake', florals: 'hydrangea', envelope: 'classic', paper: 'theme' });
+  assert.deepEqual(d.design.art, { landscape: 'lake', florals: 'hydrangea', envelope: 'square', paper: 'theme' });
   assert.deepEqual(d.design.layout, { hero: 'bottom', countdown: 'above', location: 'oval' });
-  assert.equal(d.design.effects.falling, 'petals');
+  assert.equal(d.design.effects.falling, 'leaves');
   assert.equal(makeInvitation('amalfi-botanico').design.theme, 'avorio-bordeaux');
   assert.equal(validateConfig(d).valid, true);
 });

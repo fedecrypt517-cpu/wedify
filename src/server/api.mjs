@@ -105,7 +105,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}
    if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){
-    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a);const templateId=b.templateId||'amalfi-botanico';if(!templateById(templateId))throw invalid('Template non disponibile');const doc=makeInvitation(templateId);
+    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a);const templateId=b.templateId||'limoni-toscana';if(!templateById(templateId))throw invalid('Template non disponibile');const doc=makeInvitation(templateId);
     const p=await S(a).createProject(a.id,doc);return send(res,201,p);
    }
    if(method==='GET'&&pathname.startsWith('/api/public/')){

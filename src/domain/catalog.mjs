@@ -60,25 +60,30 @@ export const ATELIER = {
   travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','none'],
   amount:['light','normal','rich']
 };
-const THEME_BY_STYLE={lake:'bianco-salvia',mountain:'bianco-salvia',editorial:'bianco-salvia',minimal:'bianco-salvia'};
 export function atelierDefaults(themeId){
  const th=CATALOG.themes.find(x=>x.id===themeId)||CATALOG.themes[0];
  return {engine:'atelier',theme:th.id,wax:th.wax,palette:{...th.palette},art:{landscape:th.landscape,florals:th.florals,envelope:'classic',paper:'theme'},
   layout:{hero:'bottom',countdown:'above',location:'oval'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true,travelerArt:'set',amount:'normal'}};
 }
 const palette = (paper,ink,accent,accentSoft,background)=>({paper,ink,accent,accentSoft,background});
+// I 10 template sono preset del motore Atelier (spec 2026-11-26-studio-atelier-design): punto di partenza, ogni elemento resta modificabile.
+const tpl=(id,name,collection,tier,description,pal,theme,wax,envelope,paper,florals,landscape,falling,travelerArt)=>
+ ({id,name,collection,tier,description,palette:palette(...pal),atelier:{theme,wax,art:{landscape,florals,envelope,paper},effects:{falling,travelerArt}}});
 export const TEMPLATES = [
-  {id:'amalfi-botanico',name:'Amalfi Botanico',collection:'Acquerello botanico',tier:'essential',description:'Cotone artigianale, fogliame dipinto e sigillo bordeaux',style:'botanical',design:{envelope:'classic',paper:'cotton-ivory',flap:'v-classic',wax:'burgundy',stamp:'laurel',liner:'watercolor',emboss:'floral',opening:'soft',reveal:'watercolor'},palette:palette('#f4eddf','#382b27','#8b5746','#d2b69a','#ede7dc')},
-  {id:'editorial-film',name:'Editorial Film',collection:'Editoriale fotografico',tier:'premium',description:'Carta bianca, impaginazione fotografica e tipografia modernista',style:'editorial',design:{envelope:'tall',paper:'cotton-silk',flap:'straight',wax:'black',stamp:'initials',liner:'photographic',emboss:'fine-border',opening:'cinematic',reveal:'editorial'},palette:palette('#eeeae5','#262422','#766f6a','#cac1b4','#e7e5e2')},
-  {id:'modern-classic',name:'Modern Classic',collection:'Modern classic',tier:'essential',description:'Architettura essenziale, oro caldo e micro-rilievi',style:'classic',design:{envelope:'classic',paper:'cotton-ivory',flap:'v-classic',wax:'champagne',stamp:'initials',liner:'minimal',emboss:'fine-border',opening:'soft',reveal:'rise'},palette:palette('#fff9ec','#39312b','#a38253','#d9c9ab','#f5efe4')},
-  {id:'romantic-garden',name:'Romantic Garden',collection:'Romantic garden',tier:'premium',description:'Peonie, rosa antico, petali e porcellana',style:'garden',design:{envelope:'pocket',paper:'cotton-blush',flap:'petal',wax:'rose',stamp:'rose',liner:'garden',emboss:'peonies',opening:'petals',reveal:'watercolor'},palette:palette('#fcf0eb','#5a3c42','#ac7f86','#e4c2bd','#f7e7e3')},
-  {id:'noir-velvet',name:'Noir Velvet',collection:'Noir & velvet',tier:'luxury',description:'Velluto nero, incisioni oro e apertura cinematica',style:'noir',design:{envelope:'gate',paper:'velvet-noir',flap:'double',wax:'gold',stamp:'crest',liner:'midnight',emboss:'scrollwork',opening:'cinematic',reveal:'shimmer'},palette:palette('#232022','#f3e8d1','#c4a276','#806346','#171516')},
-  {id:'heritage-italiano',name:'Heritage Italiano',collection:'Heritage',tier:'luxury',description:'Stemma araldico, pergamena e incisioni classiche',style:'heritage',design:{envelope:'folio',paper:'vellum',flap:'straight',wax:'burgundy',stamp:'crest',liner:'renaissance',emboss:'crest',opening:'heritage',reveal:'ink'},palette:palette('#eee0c8','#493927','#986b46','#bfaa84','#e6d6bc')},
-  {id:'mediterraneo',name:'Mediterraneo',collection:'Paesaggi mediterranei',tier:'essential',description:'Carta lino, acquerello marino, ulivi e agrumi',style:'coastal',design:{envelope:'square',paper:'linen',flap:'straight',wax:'terracotta',stamp:'olive',liner:'coastal',emboss:'olive',opening:'soft',reveal:'fade'},palette:palette('#f7f1df','#234b51','#bc8862','#d7c7ab','#e7f0ed')},
-  {id:'lago-sereno',name:'Lago Sereno',collection:'Lakeside',tier:'premium',description:'Acque quiete, montagne e vellum satinato',style:'lake',design:{envelope:'arch',paper:'pearl',flap:'arch',wax:'sage',stamp:'botanical',liner:'lake',emboss:'arch',opening:'cinematic',reveal:'parallax'},palette:palette('#ecf1eb','#34464c','#8c9d8a','#bdcfc2','#e8eeec')},
-  {id:'alpine-promise',name:'Alpine Promise',collection:'Montagna',tier:'premium',description:'Carta cotone naturale, rilievi montani e rame',style:'mountain',design:{envelope:'deckle',paper:'cotton-ink',flap:'straight',wax:'copper',stamp:'star',liner:'mountain',emboss:'branches',opening:'cinematic',reveal:'parallax'},palette:palette('#eae4d8','#2a3d40','#a77758','#d2baa0','#e5e9e5')},
-  {id:'pure-gold',name:'Pure Gold',collection:'Minimal luxury',tier:'luxury',description:'Geometrie couture e finiture madreperla',style:'minimal',design:{envelope:'folio',paper:'marble',flap:'straight',wax:'gold',stamp:'custom',liner:'gold-filigree',emboss:'ornate',opening:'heritage',reveal:'shimmer'},palette:palette('#f4f0ea','#3b312d','#b28b53','#ded0bd','#f6f2ed')}
+  tpl('limoni-toscana','Limoni di Toscana','Acquerello botanico','essential','Colline toscane, limoni e zagara, sigillo bordeaux',['#f3ece0','#3a2c26','#b08d57','#6e2b30','#ede3d4'],'avorio-bordeaux','burgundy','classic','theme','lemons','tuscany','petals','set'),
+  tpl('ortensie-lago','Ortensie sul Lago','Acquerello botanico','essential','Lago e montagne, ortensie e salvia, busta quadrata',['#fafaf7','#2f3a33','#7d8c6e','#4e6150','#eef2ea'],'bianco-salvia','sage','square','theme','hydrangea','lake','leaves','set'),
+  tpl('rose-acquerello','Rose d\'Acquerello','Giardino','essential','Rose dipinte su cotone avorio, petali che cadono',['#f8efe9','#4a3436','#c2a06b','#9a5b5e','#f1e4de'],'avorio-bordeaux','rose','classic','ivory','roses','tuscany','petals','rosebud'),
+  tpl('giardino-peonie','Giardino di Peonie','Giardino','premium','Cartella con nastro di raso, carta cipria e peonie',['#f8eeea','#4a3436','#c2a06b','#9a5b5e','#f3e3de'],'avorio-bordeaux','rose','folder','blush','peony','tuscany','peony','peonybud'),
+  tpl('stella-alpina','Stella Alpina','Montagna','premium','Cartella con nastro, carta a mano, stella alpina e pino',['#f5f1e8','#2f3a33','#8a7a5c','#4e6150','#ece6d8'],'bianco-salvia','copper','folder','handmade','edelweiss','lake','edelweiss','edelweiss'),
+  tpl('barocco-pergamena','Barocco in Pergamena','Classico italiano','premium','Pergamena, cornici barocche e sigillo bordeaux',['#f2e6cc','#3b2a1f','#a8823e','#6e2b30','#eadbb9'],'avorio-bordeaux','burgundy','classic','parchment','baroque','tuscany','gold','ginkgo'),
+  tpl('foglie-oro','Foglie d\'Oro','Oro e luce','premium','Busta quadrata, foglie d\'oro e cera dorata',['#f6f0e4','#3a3024','#b8923a','#6b5a2e','#efe6d2'],'avorio-bordeaux','gold','square','ivory','goldleaf','tuscany','gold','goldleaf'),
+  tpl('spighe-campo','Spighe di Campo','Classico italiano','premium','Bianco cotone, spighe a china e cera nera',['#fbfaf6','#2b2a26','#9a8a62','#4a4636','#f0ede4'],'bianco-salvia','black','square','white-cotton','grass','tuscany','green','leaf'),
+  tpl('velluto-notte','Velluto Notte','Notte','luxury','Busta a due ante, carta blu notte, art déco e polvere d\'oro',['#1f2b38','#efe7d6','#c9a96a','#e8d3a6','#26333f'],'avorio-bordeaux','gold','gate','navy','artdeco','lake','gold','goldleaf'),
+  tpl('perle-oro','Perle e Oro','Oro e luce','luxury','Busta a due ante, carta perlata, perle e filigrana d\'oro',['#f7f3ec','#3a3329','#c2a46b','#7a6a4a','#efe8dc'],'avorio-bordeaux','pearl','gate','pearl','pearls','lake','pearls','pearlflower')
 ];
+// Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
+export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
+ 'noir-velvet':'velluto-notte','heritage-italiano':'barocco-pergamena','lago-sereno':'ortensie-lago','alpine-promise':'stella-alpina','pure-gold':'perle-oro'};
 const allowedSections=['hero','countdown','location','map','schedule','photoAlbum','rsvp','thankYou'];
 const validDate=(value,withTime=false)=>{
  if(typeof value!=='string')return false;
@@ -89,7 +94,7 @@ const validDate=(value,withTime=false)=>{
  const daysInMonth=new Date(Date.UTC(year,month,0)).getUTCDate();
  return day>=1&&day<=daysInMonth;
 };
-export const templateById=(id)=>TEMPLATES.find(t=>t.id===id);
+export const templateById=(id)=>TEMPLATES.find(t=>t.id===(LEGACY_TEMPLATES[id]||id));
 export const findOption=(category,id)=>CATALOG[category]?.find(o=>o.id===id);
 export function isSafeURL(s,{allowLocal=true}={}) {
  if(!s)return true;
@@ -97,7 +102,7 @@ export function isSafeURL(s,{allowLocal=true}={}) {
  if(allowLocal && (/^\/(?:media|assets)\/[a-zA-Z0-9._-]+$/.test(s)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(?:png|jpg|webp|mp3|wav|ogg)$/.test(s))) return true;
  try{const u=new URL(s);return ['https:','http:'].includes(u.protocol) && !!u.hostname && !u.username && !u.password;}catch{return false}
 }
-export function makeInvitation(templateId='amalfi-botanico') {
+export function makeInvitation(templateId='limoni-toscana') {
  const t=templateById(templateId);if(!t)throw new Error('Template non disponibile');
  return {
    schemaVersion:1,templateId:t.id,templateVersion:1,title:`Invito ${t.name}`,
@@ -109,8 +114,16 @@ export function makeInvitation(templateId='amalfi-botanico') {
    music:{src:'/assets/demo-original.wav',volume:0.65,startAtSeconds:0,fadeInMs:1400,loop:true},
    branding:{whiteLabel:false,brandName:'',logoUrl:'',customDomain:''},
    sections:[...allowedSections],
-   design:{...t.design,palette:{...t.palette},monogram:'S · L',typography:t.style==='editorial'?'editorial':'serif',style:t.style,...atelierDefaults(THEME_BY_STYLE[t.style])}
+   design:templateDesign(t)
  };
+}
+// Design di un template: campi del vecchio motore con valori base validi (servono solo a validazione e renderer
+// dei pubblicati), poi il preset Atelier del template.
+function templateDesign(t){
+ const base=atelierDefaults(t.atelier.theme);
+ return{envelope:'classic',paper:'cotton-ivory',flap:'v-classic',stamp:'laurel',liner:'watercolor',emboss:'floral',opening:'soft',reveal:'watercolor',
+  monogram:'S · L',typography:'serif',style:'botanical',...base,wax:t.atelier.wax,palette:{...t.palette},
+  art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}};
 }
 function atelierErrors(d){
  const e=[],inList=(v,l)=>l.includes(v);

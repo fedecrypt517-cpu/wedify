@@ -55,8 +55,8 @@ export async function createStore(filePath,{seed=false}={}){
  async function extendProject(id,owner,months){const p=access(id,owner);if(![6,12].includes(months))throw Object.assign(new Error('Estensione non valida'),{status:400});p.extraMonths+=months;await persist();return clone(p)}
  async function deleteProject(id,owner){access(id,owner);db.projects=db.projects.filter(x=>x.id!==id);db.rsvps=db.rsvps.filter(x=>x.projectId!==id);db.guestLinks=db.guestLinks.filter(x=>x.projectId!==id);await persist();}
  if(fresh&&seed){
-  const couple=await createProject('couple-demo',makeInvitation('amalfi-botanico'));await activatePrivatePlan(couple.id,'couple-demo','premium');
-  const proDoc=makeInvitation('noir-velvet');proDoc.couple.one='Giulia';proDoc.couple.two='Riccardo';proDoc.title='Giulia & Riccardo — Noir Velvet';
+  const couple=await createProject('couple-demo',makeInvitation('limoni-toscana'));await activatePrivatePlan(couple.id,'couple-demo','premium');
+  const proDoc=makeInvitation('velluto-notte');proDoc.couple.one='Giulia';proDoc.couple.two='Riccardo';proDoc.title='Giulia & Riccardo — Noir Velvet';
   await createProject('studio-demo',proDoc);
  }
  if(fresh)await persist();

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {TEMPLATES,templateById,makeInvitation,validateConfig} from '../src/domain/catalog.mjs';
+import {requiredTier} from '../src/web/atelier-tiers.js';
+import {renderAtelier} from '../src/web/atelier.js';
+
+const IDS=['limoni-toscana','ortensie-lago','rose-acquerello','giardino-peonie','stella-alpina','barocco-pergamena','foglie-oro','spighe-campo','velluto-notte','perle-oro'];
+const ENV={'limoni-toscana':'classic','ortensie-lago':'square','rose-acquerello':'classic','giardino-peonie':'folder','stella-alpina':'folder','barocco-pergamena':'classic','foglie-oro':'square','spighe-campo':'square','velluto-notte':'gate','perle-oro':'gate'};
+
+test('il catalogo offre i 10 template Atelier nuovi',()=>{
+ assert.deepEqual(TEMPLATES.map(t=>t.id),IDS);
+});
+
+test('ogni template è valido, ha il livello del suo elemento più alto e mostra la sua busta',()=>{
+ for(const id of IDS){
+  const d=makeInvitation(id),t=templateById(id);
+  assert.equal(validateConfig(d).valid,true,`${id}: ${validateConfig(d).errors}`);
+  assert.equal(t.tier,requiredTier(d.design).tier,id);
+  assert.equal(d.design.engine,'atelier');
+  assert.match(renderAtelier(d),new RegExp(`env-${ENV[id]}`),id);
+ }
+});
+
+test('gli id dei template vecchi portano ai nuovi',()=>{
+ assert.equal(templateById('amalfi-botanico').id,'limoni-toscana');
+ assert.equal(makeInvitation('noir-velvet').templateId,'velluto-notte');
+ assert.equal(makeInvitation().templateId,'limoni-toscana');
+ const old=makeInvitation('pure-gold');old.templateId='pure-gold';
+ assert.equal(validateConfig(old).valid,true);
+});

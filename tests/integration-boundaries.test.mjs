@@ -16,7 +16,7 @@ test('authenticated production account may create a draft with a default entitle
  const f=await fixture({authProvider:{verifyRequest:async()=>({id:'user-prod-001'})}});
  try {
   const r=await fetch(f.base+'/api/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({templateId:'modern-classic'})});
-  assert.equal(r.status,201);const p=await r.json();assert.equal(p.document.templateId,'modern-classic');
+  assert.equal(r.status,201);const p=await r.json();assert.equal(p.document.templateId,'foglie-oro');
   const l=await fetch(f.base+'/api/projects');assert.equal((await l.json()).projects.length,1);
  }finally{await f.close()}
 });
