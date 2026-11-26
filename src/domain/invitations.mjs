@@ -1,15 +1,21 @@
 import {createHash,randomBytes} from 'node:crypto';
 import {CATALOG,TIERS,findOption,templateById} from './catalog.mjs';
+import {requiredTier,planTier,OPTION_LABELS} from '../web/atelier-tiers.js';
 
 const plans={essential:{tier:'essential',durationMonths:6,projects:1},premium:{tier:'premium',durationMonths:12,projects:1},luxury:{tier:'luxury',durationMonths:24,projects:1},studio:{tier:'premium',durationMonths:12,projects:25},agency:{tier:'luxury',durationMonths:12,projects:150}};
 export function planLimits(plan){return plans[plan]||plans.essential}
 export function canPublish(doc,entitlement={kind:'private',plan:'essential'}){
  const problems=[];const limit=planLimits(entitlement.plan),tierRank=t=>TIERS.indexOf(t);
+ if(doc.design?.engine==='atelier'){   // decide l'elemento più alto; template e campi del vecchio motore non contano
+  const allowed=tierRank(planTier(entitlement.plan));
+  for(const it of requiredTier(doc.design).items)if(tierRank(it.tier)>allowed)problems.push(`${OPTION_LABELS[it.field][it.id]}: richiede ${it.tier}`);
+ }else{
  const template=templateById(doc.templateId);
  if(template && tierRank(template.tier)>tierRank(limit.tier))problems.push(`Il template ${template.name} richiede il piano ${template.tier}`);
  for(const [field,cat] of [['envelope','envelopes'],['paper','papers'],['flap','flaps'],['wax','waxes'],['stamp','stamps'],['liner','liners'],['emboss','embossings'],['opening','openings'],['reveal','reveals']]){
   const option=findOption(cat,doc.design?.[field]);
   if(option&&tierRank(option.tier)>tierRank(limit.tier))problems.push(`${option.label}: richiede ${option.tier}`);
+ }
  }
  if(doc.branding?.whiteLabel&&!entitlement.whiteLabelEvent&&!entitlement.whiteLabel)problems.push('White Label Plus non attivo');
  if(!entitlement.active && entitlement.active!==undefined)problems.push('Licenza non attiva');

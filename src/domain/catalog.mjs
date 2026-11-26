@@ -48,7 +48,9 @@ export const CATALOG = {
     ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco']])
 };
 // Liste chiuse per posizioni ed effetti del motore Atelier (validate qui, usate da editor e runtime).
+import {OPTION_TIERS} from '../web/atelier-tiers.js';
 export const ATELIER = {
+  tiers:OPTION_TIERS,
   engines:['atelier','classic'],
   layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
   falling:['petals','leaves','gold','green','peony','edelweiss','pearls','none'],

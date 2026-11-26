@@ -4,7 +4,7 @@ import { canPublish, expiryDate, normalizeRSVP, guestView, generateToken, tokenH
 import { makeInvitation } from '../src/domain/catalog.mjs';
 
 test('premium assets in Essential show upgrade barrier',()=>{
- const doc=makeInvitation('noir-velvet');
+ const doc=makeInvitation('noir-velvet');doc.design.art.paper='navy';
  assert.equal(canPublish(doc,{kind:'private',plan:'essential'}).allowed,false);
  assert.equal(canPublish(doc,{kind:'private',plan:'luxury'}).allowed,true);
 });
