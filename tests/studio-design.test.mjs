@@ -8,9 +8,9 @@ const app=readFileSync(resolve(root,'src/web/app.js'),'utf8');
 const css=readFileSync(resolve(root,'src/web/studio.css'),'utf8');
 
 test("al centro dello studio c'è sempre l'invito reale, niente scene del mockup",()=>{
-  for(const x of ['studio-collections','studio-preview-stage','studio-live-phone','invite-preview','Riproduci dalla busta'])assert.ok(app.includes(x),x);
+  for(const x of ['data-select-template','studio-preview-stage','studio-live-phone','invite-preview','Riproduci dalla busta','data-replay'])assert.ok(app.includes(x),x);
   for(const x of ['studio-filmstrip','STUDIO_SCENES','studio-phone--closed','studioPhoneContent(','studio-live-preview-head'])assert.ok(!app.includes(x),x);
-  assert.match(css,/\.studio-layout/);
+  assert.match(css,/\.editor-body/);
 });
 
 test('il pannello mostra solo le scelte reali, con bollini e riepilogo del livello',()=>{
@@ -27,10 +27,10 @@ test('cambiare stile non azzera busta, carta e decori scelti',()=>{
 test('galleria e collezioni mostrano le miniature composte dai file veri',()=>{
  assert.match(app,/import \{atelierThumb\} from '\.\/atelier-thumb\.js'/);
  assert.match(app,/function templateGallery\(\)[\s\S]*?atelierThumb\(/);
- assert.match(app,/function studioCollections\([^)]*\)[\s\S]*?atelierThumb\(/);
+ assert.match(app,/function templatePicker\([^)]*\)[\s\S]*?atelierThumb\(/);
  for(const x of ['miniEnvelope(','collection-botanical.webp',"'amalfi-botanico','editorial-film'"])assert.ok(!app.includes(x),x);
 });
 
-test('"Busta e apertura" nella barra laterale apre la scheda Stile con le buste vere',()=>{
- assert.match(app,/el\.dataset\.panel==='envelope'\)\{state\.inspectorMode='style';state\.studioDetail=null;/);
+test('le scorciatoie verso "Busta e apertura" portano al passo Stile con le buste vere',()=>{
+ assert.match(app,/PANEL_STEP=\{envelope:'style'/);
 });
