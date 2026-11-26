@@ -13,8 +13,15 @@ test("al centro dello studio c'è sempre l'invito reale, niente scene del mockup
   assert.match(css,/\.studio-layout/);
 });
 
-test('studio inspector exposes envelope, paper, embossing, wax and section settings',()=>{
- for(const x of ['studio-envelope-options','studio-paper-options','studio-emboss-options','studio-wax-options','studio-section-options'])assert.match(app,new RegExp(x));
+test('il pannello mostra solo le scelte reali, con bollini e riepilogo del livello',()=>{
+ for(const x of ['tier-summary','data-replace-included','tier-badge','design.art.envelope','design.art.paper','design.art.florals','design.art.landscape','design.wax','design.theme','design.monogram',
+  'design.effects.falling','design.effects.amount','design.effects.travelerArt','Sostituisci con alternative incluse'])assert.ok(app.includes(x),x);
+ assert.match(app,/function studioStylePane\([^)]*\)[\s\S]*?atelierThumb\(/);
+ for(const x of ['studio-emboss-options','studio-envelope-options','data-enable-atelier',"['arch','Arco'","selectControl('Forma busta'","case 'seal'","'Animazione apertura'","'Materiali e patte'"])assert.ok(!app.includes(x),x);
+});
+
+test('cambiare stile non azzera busta, carta e decori scelti',()=>{
+ assert.match(app,/path==='design\.theme'\)\{[^}]*d\.palette=def\.palette;d\.wax=def\.wax\}/);
 });
 
 test('galleria e collezioni mostrano le miniature composte dai file veri',()=>{

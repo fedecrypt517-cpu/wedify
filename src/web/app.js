@@ -1,6 +1,6 @@
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
-import {TIER_LABEL} from './atelier-tiers.js';
+import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
 
 const app=document.getElementById('app');
@@ -55,46 +55,18 @@ function templateGallery(){
 }
 const fields=(title,path,value,type='text',extras='')=>`<label class="prop-field"><span>${h(title)}</span>${type==='textarea'?`<textarea data-field="${escapeAttr(path)}" rows="3" ${extras}>${h(value)}</textarea>`:`<input data-field="${escapeAttr(path)}" type="${type}" value="${escapeAttr(value)}" ${extras}/>`}</label>`;
 const checkbox=(title,path,value,note='')=>`<label class="prop-check"><span><strong>${h(title)}</strong>${note?`<small>${h(note)}</small>`:''}</span><input data-field="${escapeAttr(path)}" type="checkbox" ${value?'checked':''}/></label>`;
-function selectControl(title,path,category){const doc=state.current.document,options=state.catalog[category];
- return `<label class="prop-field"><span>${h(title)}</span><select data-field="${path}">${options.map(o=>`<option value="${o.id}" ${getByPath(doc,path)===o.id?'selected':''}>${h(o.label)}${o.tier==='essential'?'':' · '+o.tier.toUpperCase()}</option>`).join('')}</select></label>`;
-}
 function sectionToggle(name,label){const a=state.current.document.sections.includes(name);return `<div class="section-control"><label><input type="checkbox" data-section="${name}" ${a?'checked':''}/> ${label}</label><div><button type="button" data-section-move="${name}:up" title="Sposta su">↑</button><button type="button" data-section-move="${name}:down" title="Sposta giù">↓</button></div></div>`}
-const THEME_FOR={lake:'bianco-salvia',mountain:'bianco-salvia',editorial:'bianco-salvia',minimal:'bianco-salvia'};
 function editorTabs(){return [
-  ['content','Testi','✒'],['atelier','Stile illustrato','❀'],['envelope','Buste & carte','▱'],['seal','Ceralacca','◉'],['style','Stili & animazioni','✧'],
+  ['content','Testi','✒'],
   ['location','Location','⌖'],['schedule','Programma','☷'],['album','Album e QR','▦'],['music','Musica','♫'],
   ['rsvp','RSVP','♧'],['branding','Marchio','◇'],['sections','Sezioni','▤'],['management','Gestione','⚙']
  ];}
 const listSelect=(title,path,options)=>{const v=getByPath(state.current.document,path);return `<label class="prop-field"><span>${h(title)}</span><select data-field="${path}">${options.map(([id,label])=>`<option value="${id}" ${v===id?'selected':''}>${h(label)}</option>`).join('')}</select></label>`};
 function atelierDefaults(themeId){const th=state.catalog.themes.find(x=>x.id===themeId)||state.catalog.themes[0];
  return{engine:'atelier',theme:th.id,wax:th.wax,palette:{...th.palette},art:{landscape:th.landscape,florals:th.florals,envelope:'classic',paper:'theme'},layout:{hero:'bottom',countdown:'above',location:'oval'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true,travelerArt:'set',amount:'normal'}}}
-function atelierPanel(doc){const d=doc.design;
- if(d.engine!=='atelier')return `<h3>Stile illustrato</h3><p class="inspector-note">Busta fotorealistica, illustrazioni ad acquerello fuse nella carta, petali che cadono ed effetti allo scorrimento. Ogni scelta si vede subito nell'anteprima.</p><button class="primary-button" data-enable-atelier>Attiva lo stile illustrato</button><p class="property-footnote">Gli inviti già pubblicati non cambiano: la nuova versione vale solo dopo la prossima pubblicazione.</p>`;
- return `<h3>Stile illustrato</h3><p class="inspector-note">Stile, illustrazioni, posizioni ed effetti: l'anteprima si aggiorna mentre scegli.</p>
- <div class="studio-group"><div class="studio-field-caption">Stile</div><div class="atelier-themes">${state.catalog.themes.map(th=>`<button data-choose="design.theme" data-value="${th.id}" class="${d.theme===th.id?'active':''}" aria-pressed="${d.theme===th.id}" style="--a:${th.palette.paper};--b:${th.palette.accentSoft};--c:${th.palette.accent}"><span></span>${h(th.label)}</button>`).join('')}</div></div>
- ${listSelect('Busta','design.art.envelope',[['classic','Classica a punta'],['gate','Due ante a schermo intero'],['square','Quadrata con patta'],['folder','Cartella con nastro']])}
- ${listSelect('Carta','design.art.paper',[['theme',"Carta dello stile"],['ivory','Avorio cotone'],['handmade','Carta a mano'],['cream-fiber','Crema fibrosa'],['white-cotton','Bianco cotone'],['blush','Cipria'],['pearl','Perlata'],['parchment','Pergamena'],['linen','Lino'],['kraft','Kraft'],['lace','Pizzo'],['navy','Blu notte'],['stars-embossed','Stelle in rilievo']])}
- ${selectControl('Paesaggio','design.art.landscape','landscapes')}${selectControl('Fiori e decori','design.art.florals','florals')}
- <div class="studio-field-caption">Posizione delle illustrazioni</div>
- ${listSelect('Prima pagina','design.layout.hero',[['bottom','Paesaggio in basso'],['top','Paesaggio in alto'],['none','Solo fiori agli angoli']])}
- ${listSelect('Conto alla rovescia','design.layout.countdown',[['above','Illustrazione sopra i numeri'],['below','Illustrazione sotto i numeri'],['none','Senza illustrazione']])}
- ${listSelect('Location','design.layout.location',[['oval','Ovale sfumato'],['wide','Panoramica'],['none','Senza immagine']])}
- <div class="studio-field-caption">Effetti</div>
- ${listSelect('Cosa cade allo scorrimento','design.effects.falling',[['petals','Petali e foglie'],['leaves','Foglie del set di decori'],['green','Foglie verdi'],['gold',"Foglie d'oro"],['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['pearls','Perle e ginkgo'],['none','Nessuno']])}
- ${listSelect('Quantità','design.effects.amount',[['normal','Normale'],['light','Leggera'],['rich','Abbondante']])}
- ${checkbox('Elemento lungo il programma','design.effects.traveler',d.effects.traveler,'Scende seguendo lo scorrimento')}
- ${listSelect('Quale elemento','design.effects.travelerArt',[['set','Quello del set di decori'],['rosebud','Bocciolo di rosa'],['peonybud','Bocciolo di peonia'],['rose','Rosa'],['wildrose','Rosa canina'],['edelweiss','Stella alpina'],['pearlflower','Fiore di perle'],['goldleaf',"Foglia d'oro"],['ginkgo','Ginkgo'],['jasmine','Gelsomino'],['leaf','Foglia'],['none','Nessuno']])}
- ${checkbox('Grana pellicola','design.effects.grain',d.effects.grain)}
- ${checkbox('Fogli con bordi strappati','design.effects.torn',d.effects.torn)}
- ${checkbox('Illustrazioni che si dipingono','design.effects.paintReveal',d.effects.paintReveal,'Compaiono come colore che si spande')}
- <p class="property-footnote">Le foto caricate nella location vengono stampate sulla carta con toni coordinati.</p>`}
 function editorInspector(){const doc=state.current.document;
  switch(state.tab){
-  case 'atelier':return atelierPanel(doc);
   case 'content':return `<h3>Il vostro invito</h3><p class="inspector-note">Ogni testo compare nella pagina interattiva.</p>${fields('Nome partner 1','couple.one',doc.couple.one)}${fields('Nome partner 2','couple.two',doc.couple.two)}${fields('Titolo del progetto','title',doc.title)}${fields('Data e ora','couple.dateLocal',doc.couple.dateLocal,'datetime-local')}${fields('Fuso orario','couple.timezone',doc.couple.timezone)}${fields('Testo introduttivo','couple.intro',doc.couple.intro,'textarea')}${fields('Testo finale','couple.closing',doc.couple.closing,'textarea')}${fields('Ringraziamenti','thankYou',doc.thankYou,'textarea')}`;
-  case 'envelope':return `<h3>Buste e materiali</h3><p class="inspector-note">Struttura parametrica · 8 forme · 12 materiali · 6 patte.</p>${selectControl('Forma busta','design.envelope','envelopes')}${selectControl('Materiale carta','design.paper','papers')}${selectControl('Geometria patta','design.flap','flaps')}${selectControl('Rivestimento interno','design.liner','liners')}<div class="help-panel">Le combinazioni non compatibili vengono corrette automaticamente prima del salvataggio.</div>`;
-  case 'seal':return `<h3>Sigillo in ceralacca</h3><p class="inspector-note">Rilievo, ombre, frattura e luce fanno parte dell'animazione.</p>${fields('Monogramma','design.monogram',doc.design.monogram)}${selectControl('Colore della ceralacca','design.wax','waxes')}${selectControl('Timbro','design.stamp','stamps')}${selectControl('Motivo in rilievo','design.emboss','embossings')}`;
-  case 'style':return `<h3>Direzione artistica</h3><p class="inspector-note">Texture, palette e movimenti devono restare coerenti.</p>${['paper','background','ink','accent','accentSoft'].map(x=>fields(({paper:'Colore carta',background:'Colore ambientazione',ink:'Colore testo',accent:'Colore accenti',accentSoft:'Dettagli'}[x]),'design.palette.'+x,doc.design.palette[x],'color')).join('')}${selectControl('Apertura','design.opening','openings')}${selectControl('Animazione reveal','design.reveal','reveals')}<div class="help-panel">Le animazioni sono ottimizzate per smartphone e rispettano la modalità «riduci movimento».</div>`;
   case 'location':return `<h3>Luogo della cerimonia</h3>${fields('Nome location','venue.name',doc.venue.name)}${fields('Indirizzo','venue.address',doc.venue.address)}${fields('Descrizione','venue.description',doc.venue.description,'textarea')}${fields('Link Google Maps','venue.mapsUrl',doc.venue.mapsUrl,'url')}<label class="prop-field"><span>Fotografie (JPG, PNG, WEBP)</span><input type="file" data-upload="venue" accept="image/jpeg,image/png,image/webp"/></label><div class="upload-stack">${doc.venue.images.map((img,i)=>`<div class="upload-item"><img src="${h(safeLink(img))}" alt="Foto ${i+1}"/><button data-remove-image="${i}">×</button></div>`).join('')}</div>`;
   case 'schedule':return `<h3>Timeline matrimonio</h3><p class="inspector-note">Ogni momento appare progressivamente durante lo scorrimento.</p><div class="event-editor">${doc.schedule.map((x,i)=>`<div class="event-edit-card"><div class="event-edit-head"><strong>Momento ${i+1}</strong><button type="button" data-remove-event="${i}" title="Elimina">×</button></div>${fields('Orario',`schedule.${i}.time`,x.time,'time')}${fields('Titolo',`schedule.${i}.title`,x.title)}${fields('Descrizione',`schedule.${i}.detail`,x.detail)}</div>`).join('')}</div><button class="secondary-button full" data-add-event>＋ Aggiungi momento</button>`;
   case 'album':return `<h3>Album fotografico</h3><p class="inspector-note">Collega un album Google Foto condiviso e genera automaticamente il QR sulla pagina dell'invito.</p>${fields('Link album Google Foto','albumUrl',doc.albumUrl,'url')}<div class="help-panel">Il QR è scansionabile per collegamenti brevi (massimo 106 byte). La possibilità di caricare foto dipende dai permessi dell'album Google.</div>`;
@@ -110,13 +82,39 @@ function studioCollections(doc){
  const ids=state.templates.map(t=>t.id);
  return `<section class="studio-collections" aria-label="Collezioni di template"><div class="studio-collection-heading"><strong>Collezioni di template</strong><button data-nav="/templates" aria-label="Apri tutte le collezioni">Mostra tutte ↗</button></div><div class="studio-collection-list"><button class="studio-collection-chevron" data-collection-scroll="prev" aria-label="Scorri verso sinistra">‹</button><div class="studio-collection-track" id="studio-collection-track">${ids.map(id=>{const t=selectedTemplate(id);return `<button class="studio-collection-card ${doc.templateId===id?'selected':''}" data-select-template="${id}" title="${h(t.name)}" aria-label="Seleziona ${h(t.name)}" aria-pressed="${doc.templateId===id}">${atelierThumb(templatePreview(t),{label:t.name})}</button>`}).join('')}</div><button class="studio-collection-chevron" data-collection-scroll="next" aria-label="Scorri verso destra">›</button></div></section>`;
 }
-function studioTile(path,id,label,art=''){
- const active=getByPath(state.current.document,path)===id;
- return `<button class="studio-choice ${active?'active':''}" data-choose="${escapeAttr(path)}" data-value="${escapeAttr(id)}" aria-pressed="${active}" title="${h(label)}"><span class="studio-choice-art ${art||''}" aria-hidden="true"></span><small>${h(label)}</small></button>`;
-}
 function studioAccordion(label,description,detail,icon='◉'){
  return `<button class="studio-accordion" data-panel="${detail}"><span>${icon} &nbsp; <strong>${label}</strong></span><span><small>${h(description)}</small> ›</span></button>`;
 }
+// Livello concesso al progetto: abbonamento professionista oppure licenza privata dell'evento.
+function projectPlanTier(){return planTier(isPro()?state.me?.entitlement?.plan:state.current?.privateLicense?.plan)}
+const tierBadge=(field,id)=>{const t=OPTION_TIERS[field]?.[id]||'essential';return tierRank(t)>tierRank(projectPlanTier())?`<i class="tier-badge">${TIER_LABEL[t]}</i>`:''};
+function realTile(path,id,label,inner,badge=''){const active=getByPath(state.current.document,path)===id;
+ return `<button class="real-tile ${active?'active':''}" data-choose="${escapeAttr(path)}" data-value="${escapeAttr(id)}" aria-pressed="${active}"><span class="real-art">${inner}</span><small>${h(label)}</small>${badge}</button>`}
+function tierSummary(doc){const r=requiredTier(doc.design);if(tierRank(r.tier)<=tierRank(projectPlanTier()))return'';
+ return `<div class="tier-summary" role="status">Questo invito richiede <strong>${TIER_LABEL[r.tier]}</strong> per: ${r.items.filter(i=>tierRank(i.tier)>tierRank(projectPlanTier())).map(i=>h(OPTION_LABELS[i.field][i.id])).join(', ')}.
+  <button data-replace-included>Sostituisci con alternative incluse</button></div>`}
+function studioStylePane(doc){const d=doc.design,th=d.theme||'avorio-bordeaux',A='/assets/atelier';
+ const group=(title,body,cls='')=>`<div class="studio-group"><div class="studio-field-caption">${title}</div><div class="real-tiles ${cls}">${body}</div></div>`;
+ return `<div class="studio-pane">
+  ${group('Busta',Object.keys(OPTION_TIERS.envelope).map(id=>realTile('design.art.envelope',id,OPTION_LABELS.envelope[id],atelierThumb({...d,art:{...d.art,envelope:id}}),tierBadge('envelope',id))).join(''))}
+  ${group('Carta',Object.keys(OPTION_TIERS.paper).map(id=>realTile('design.art.paper',id,OPTION_LABELS.paper[id].replace(/^Carta /,''),`<span class="swatch" style="background-image:url(${id==='theme'?`${A}/${th}/paper.webp`:`${A}/papers/${id}.webp`})"></span>`,tierBadge('paper',id))).join(''),'small')}
+  <div class="studio-group"><div class="studio-field-caption">Stile e colori</div><div class="atelier-themes">${state.catalog.themes.map(t=>`<button data-choose="design.theme" data-value="${t.id}" class="${th===t.id?'active':''}" aria-pressed="${th===t.id}" style="--a:${t.palette.paper};--b:${t.palette.accentSoft};--c:${t.palette.accent}"><span></span>${h(t.label)}</button>`).join('')}</div></div>
+  ${group('Ceralacca',state.catalog.waxes.map(w=>realTile('design.wax',w.id,w.label,`<img src="${waxSealAsset(w.id)}" alt="" loading="lazy">`)).join(''),'small')}
+  ${fields('Monogramma del sigillo','design.monogram',d.monogram)}
+  ${group('Fiori e decori',state.catalog.florals.map(f=>realTile('design.art.florals',f.id,f.label,`<img src="${A}/florals/${f.id}/corner-tl.webp" alt="" loading="lazy">`,tierBadge('florals',f.id))).join(''))}
+  ${group('Paesaggio',state.catalog.landscapes.map(l=>realTile('design.art.landscape',l.id,l.label,`<img src="${A}/${th}/vista-${l.id}.webp" alt="" loading="lazy">`)).join(''))}
+  <div class="studio-field-caption">Posizione delle illustrazioni</div>
+  ${listSelect('Prima pagina','design.layout.hero',[['bottom','Paesaggio in basso'],['top','Paesaggio in alto'],['none','Solo fiori agli angoli']])}
+  ${listSelect('Conto alla rovescia','design.layout.countdown',[['above','Illustrazione sopra i numeri'],['below','Illustrazione sotto i numeri'],['none','Senza illustrazione']])}
+  ${listSelect('Location','design.layout.location',[['oval','Ovale sfumato'],['wide','Panoramica'],['none','Senza immagine']])}</div>`}
+function studioEffectsPane(doc){const e=doc.design.effects||{};
+ return `<div class="studio-group"><div class="studio-field-caption">Effetti allo scorrimento</div>
+  ${listSelect('Cosa cade allo scorrimento','design.effects.falling',[['petals','Petali e foglie'],['leaves','Foglie del set di decori'],['green','Foglie verdi'],['gold',"Foglie d'oro"],['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['pearls','Perle e ginkgo'],['none','Nessuno']])}
+  ${listSelect('Quantità','design.effects.amount',[['normal','Normale'],['light','Leggera'],['rich','Abbondante']])}
+  ${checkbox('Elemento lungo il programma','design.effects.traveler',e.traveler,'Scende seguendo lo scorrimento')}
+  ${listSelect('Quale elemento','design.effects.travelerArt',[['set','Quello del set di decori'],['rosebud','Bocciolo di rosa'],['peonybud','Bocciolo di peonia'],['rose','Rosa'],['wildrose','Rosa canina'],['edelweiss','Stella alpina'],['pearlflower','Fiore di perle'],['goldleaf',"Foglia d'oro"],['ginkgo','Ginkgo'],['jasmine','Gelsomino'],['leaf','Foglia'],['none','Nessuno']])}
+  ${checkbox('Grana pellicola','design.effects.grain',e.grain)}${checkbox('Fogli con bordi strappati','design.effects.torn',e.torn)}
+  ${checkbox('Illustrazioni che si dipingono','design.effects.paintReveal',e.paintReveal,'Compaiono come colore che si spande')}</div>`}
 function studioInspector(){
  const doc=state.current.document;
  const mode=state.inspectorMode;
@@ -124,15 +122,15 @@ function studioInspector(){
  let body='';
  if(state.studioDetail){body=`<div class="studio-detail"><button data-close-detail class="studio-back-detail">← Tutte le impostazioni</button>${editorInspector()}</div>`;}
  else if(mode==='style'){
-  body=`<div class="studio-pane"><div class="studio-pane-head"><span>◉ &nbsp; <strong>Busta</strong></span><span>⌃</span></div><div class="studio-group"><div class="studio-field-caption">Forma</div><div class="studio-envelope-options">${[['classic','Classica','env-v'],['arch','Arco','env-arch'],['pocket','Pocket','env-pocket'],['square','Quadrata','env-square'],['tall','Verticale','env-tall']].map(([id,label,art])=>studioTile('design.envelope',id,label,art)).join('')}</div>${selectControl('Altre forme di busta','design.envelope','envelopes')}</div><div class="studio-group"><div class="studio-field-caption">Materiale carta</div><div class="studio-paper-options">${[['cotton-ivory','Cotone','swatch-cotton'],['amalfi','Amalfi','swatch-amalfi'],['velvet-rose','Velluto','swatch-velvet']].map(([id,label,art])=>studioTile('design.paper',id,label,art)).join('')}</div>${selectControl('Tutti i materiali','design.paper','papers')}</div><div class="studio-group"><div class="studio-field-caption">Rilievo</div><div class="studio-emboss-options">${[['none','Nessuno','emb-none'],['floral','Floreale','emb-floral'],['monogram','Monogramma','emb-monogram'],['fine-border','Cornice','emb-border']].map(([id,label,art])=>studioTile('design.emboss',id,label,art)).join('')}<button class="studio-choice" data-panel="seal"><span class="studio-choice-art emb-more">＋</span><small>Altri</small></button></div>${selectControl('Tutti i rilievi','design.emboss','embossings')}</div></div><div class="studio-pane studio-wax-pane"><div class="studio-pane-head"><span>◉ &nbsp; <strong>Sigillo in ceralacca</strong></span><span>⌃</span></div><div class="studio-wax-options"><div class="studio-wax-preview" style="--wax-art:url('${waxSealAsset(doc.design.wax)}');--wax-ink:${waxMonogramTone(doc.design.wax)==='light'?'#efd8ba':'#674a2c'};--waxTone:${({burgundy:'#874742',champagne:'#b48b4a',rose:'#be8a87',pearl:'#d7c4a1',black:'#44382f',gold:'#b88d42',sage:'#8b9479',copper:'#a87652',ink:'#413448',terracotta:'#ad745e',silver:'#aaa9a8',ivory:'#ece0c8'})[doc.design.wax]||'#b48b4a'}">${h(doc.design.monogram)}</div><div class="studio-wax-field">${fields('Monogramma','design.monogram',doc.design.monogram)}</div><div class="studio-wax-field">${selectControl('Timbro','design.stamp','stamps')}</div></div><div class="studio-wax-colors"><span>Colore</span>${[['champagne','#b9924d'],['burgundy','#82413c'],['rose','#bf8583'],['pearl','#e9d5b7'],['black','#403431']].map(([id,col])=>`<button data-choose="design.wax" data-value="${id}" class="${doc.design.wax===id?'active':''}" style="--swatch:${col}" aria-label="Ceralacca ${id}" aria-pressed="${doc.design.wax===id}"></button>`).join('')}</div></div><div class="studio-section-options">${studioAccordion('Tipografia','Stile editoriale / calligrafico','style','Aa')}${studioAccordion('Animazioni','Apertura · fade · parallax','style','◴')}${studioAccordion('Countdown',doc.sections.includes('countdown')?'Attivo':'Disattivo','sections','◷')}${studioAccordion('Galleria location',`${doc.venue.images.length} immagini`,'location','▧')}${studioAccordion('Mappa',doc.venue.name,'location','⌖')}${studioAccordion('Timeline',`${doc.schedule.length} momenti`,'schedule','▤')}${studioAccordion('QR Code',doc.albumUrl?'Collegato':'Da configurare','album','▦')}${studioAccordion('RSVP con sigillo',doc.rsvp.enabled?'Attivo':'Disattivo','rsvp','◉')}${studioAccordion('Ringraziamenti','Testo personalizzato','content','♡')}${studioAccordion('Stile illustrato',doc.design.engine==='atelier'?(state.catalog.themes.find(x=>x.id===doc.design.theme)?.label||''):'Da attivare','atelier','❀')}</div>`;
+  body=studioStylePane(doc);
  }else if(mode==='content'){
   body=`<div class="studio-group"><p class="studio-info">Personalizza testi e informazioni dell'invito.</p></div><div class="studio-detail">${editorInspector()}</div>`;
  }else if(mode==='interaction'){
-  body=`<div class="studio-section-options">${studioAccordion('Animazione apertura','Luce e sigillo','style','✧')}${studioAccordion('Musica di sottofondo','Una traccia continua','music','♫')}${studioAccordion('RSVP interattivo','Link generali e personali','rsvp','◉')}${studioAccordion('Countdown','Data del matrimonio','sections','◷')}${studioAccordion('Timeline','Programma della giornata','schedule','▤')}${studioAccordion('Album e QR','Condivisione foto','album','▦')}</div>`;
+  body=`${studioEffectsPane(doc)}<div class="studio-section-options">${studioAccordion('Musica di sottofondo','Una traccia continua','music','♫')}${studioAccordion('RSVP interattivo','Link generali e personali','rsvp','◉')}${studioAccordion('Countdown','Data del matrimonio','sections','◷')}${studioAccordion('Timeline','Programma della giornata','schedule','▤')}${studioAccordion('Album e QR','Condivisione foto','album','▦')}</div>`;
  }else{
-  body=`<div class="studio-section-options">${studioAccordion('Marchio e White Label','Opzione aggiuntiva','branding','♢')}${studioAccordion('Gestione progetto','Duplica, licenze, scadenza','management','⚙')}${studioAccordion('Sezioni pubblicate','Attiva e riordina','sections','▤')}${studioAccordion('Materiali e patte','12 carte · 6 geometrie','envelope','✉')}</div>`;
+  body=`<div class="studio-section-options">${studioAccordion('Marchio e White Label','Opzione aggiuntiva','branding','♢')}${studioAccordion('Gestione progetto','Duplica, licenze, scadenza','management','⚙')}${studioAccordion('Sezioni pubblicate','Attiva e riordina','sections','▤')}</div>`;
  }
- return `<aside class="studio-properties"><div class="studio-properties-tabs">${tabs.map(([id,label,art])=>`<button data-inspector-mode="${id}" class="${mode===id&&!state.studioDetail?'active':''}"><span>${art}</span>${label}</button>`).join('')}</div><div class="studio-properties-body">${body}</div></aside>`;
+ return `<aside class="studio-properties">${tierSummary(doc)}<div class="studio-properties-tabs">${tabs.map(([id,label,art])=>`<button data-inspector-mode="${id}" class="${mode===id&&!state.studioDetail?'active':''}"><span>${art}</span>${label}</button>`).join('')}</div><div class="studio-properties-body">${body}</div></aside>`;
 }
 function editorPage(){
  const p=state.current;
@@ -210,7 +208,7 @@ function markModified(){state.dirty=true;const status=document.getElementById('s
 function updateDocField(path,value){if(!state.current)return;const old=getByPath(state.current.document,path);if(old===value)return;
  state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
  setByPath(state.current.document,path,value);
- if(path==='design.theme'){const def=atelierDefaults(value),d=state.current.document.design;d.palette=def.palette;d.wax=def.wax;d.art=def.art}
+ if(path==='design.theme'){const def=atelierDefaults(value),d=state.current.document.design;d.palette=def.palette;d.wax=def.wax}
  if(path==='design.envelope'){
   if(value==='arch')state.current.document.design.flap='arch';
   if(value==='gate')state.current.document.design.flap='double';
@@ -255,7 +253,7 @@ async function handleAction(el){
  if(el.dataset.openLink){window.open(el.dataset.openLink,'_blank','noopener,noreferrer');return}
  if(el.dataset.tab){state.tab=el.dataset.tab;editorPage();return}
  if(el.dataset.panel){state.tab=el.dataset.panel;state.studioDetail=el.dataset.panel;editorPage();return}
- if(el.dataset.enableAtelier!==undefined){state.undo.push(structuredClone(state.current.document));state.redo=[];Object.assign(state.current.document.design,atelierDefaults(THEME_FOR[state.current.document.design.style]));state.previewMode=true;markModified();editorPage();return}
+ if(el.dataset.replaceIncluded!==undefined){state.undo.push(structuredClone(state.current.document));state.redo=[];state.current.document.design=includedAlternatives(state.current.document.design,projectPlanTier());markModified();editorPage();toast('Elementi sostituiti con alternative incluse nel piano');return}
  if(el.dataset.closeDetail!==undefined){state.studioDetail=null;editorPage();return}
  if(el.dataset.inspectorMode){state.inspectorMode=el.dataset.inspectorMode;state.studioDetail=null;state.tab=el.dataset.inspectorMode==='content'?'content':'style';editorPage();return}
  if(el.dataset.device){state.deviceMode=el.dataset.device;editorPage();return}
@@ -283,7 +281,7 @@ async function handleAction(el){
  if(el.dataset.demoPlan){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:el.dataset.demoPlan,whiteLabel:state.me.entitlement.whiteLabel}});await route();toast('Piano simulato: nessun pagamento effettuato')}catch(e){toast(e.message,'error')}return}
  if(el.dataset.demoLabel!==undefined){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:state.me.entitlement.plan,whiteLabel:!state.me.entitlement.whiteLabel}});await route();toast('Add-on account simulato')}catch(e){toast(e.message,'error')}return}
 }
-app.addEventListener('click',async e=>{const el=e.target.closest('button[data-nav],button[data-panel],button[data-close-detail],button[data-inspector-mode],button[data-device],button[data-collection-scroll],button[data-choose],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-tab],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
+app.addEventListener('click',async e=>{const el=e.target.closest('button[data-nav],button[data-panel],button[data-close-detail],button[data-inspector-mode],button[data-device],button[data-collection-scroll],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-tab],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
 app.addEventListener('change',async e=>{
  const target=e.target;
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}
