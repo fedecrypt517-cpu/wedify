@@ -193,3 +193,7 @@ body.studio-mode #app{min-height:100vh}
 .envc-row button{display:flex;align-items:center;gap:6px;border:1px solid #e3d8cc;background:#fffdf9;border-radius:999px;padding:5px 11px 5px 6px;font:12px Georgia,serif;color:#5a4738;cursor:pointer}
 .envc-row button.active{border-color:#7a5535;box-shadow:0 0 0 1px #7a5535}
 .envc-row i{width:18px;height:18px;border-radius:50%;border:1px solid #0002;background:var(--c)}
+.tb-stepper{display:flex;align-items:center;gap:8px}
+.tb-stepper .icon-button{width:38px;height:38px;font-size:20px;line-height:1;flex:none}
+.tb-stepper input{width:80px;text-align:center;padding:8px 6px}
+.tb-unit{color:#7a6a5c;margin-left:-4px}

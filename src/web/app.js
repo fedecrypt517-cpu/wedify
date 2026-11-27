@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox} from './text-boxes.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
 const app=document.getElementById('app');
@@ -126,12 +126,13 @@ function stepBody(step,doc){
  return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pronto a pubblicare?'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Pubblicando l’invito si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'));
 }
 // Casella di testo selezionata nell'anteprima: carattere, dimensione, rotazione, colore e ripristino della sola casella.
+const stepper=(label,f,v,min,max,unit)=>`<div class="prop-field"><span>${label}</span><div class="tb-stepper"><button type="button" class="icon-button" data-tb-step="${f}" data-delta="5" aria-label="${label}: più">+</button><input type="number" min="${min}" max="${max}" step="5" value="${v}" data-tb-num="${f}" aria-label="${label} in ${unit==='%'?'percentuale':'gradi'}"><span class="tb-unit">${unit}</span><button type="button" class="icon-button" data-tb-step="${f}" data-delta="-5" aria-label="${label}: meno">−</button></div></div>`;
 function textBoxPanel(doc){
  const boxes=doc.design.textBoxes||{},k=state.selectedBox,b=boxes[k]||{},label=TEXT_BOXES.find(([id])=>id===k)?.[1];
  const sel=label?`<div class="tb-panel"><div class="studio-field-caption">${h(label)}</div>
   <label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
-  <label class="prop-field"><span>Dimensione</span><input type="range" min="40" max="300" step="5" value="${Math.round((b.scale??1)*100)}" data-field="design.textBoxes.${k}.scale"></label>
-  <label class="prop-field"><span>Rotazione</span><input type="range" min="-180" max="180" value="${b.rot??0}" data-raw data-field="design.textBoxes.${k}.rot"></label>
+  ${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}
+  ${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}
   <label class="prop-field"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label>
   <button class="outline-button full" data-tb-reset="${k}"${boxes[k]?'':' disabled'}>↺ Rimetti al suo posto</button></div>`
   :'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo e usa ↻ per ruotarlo.</p>';
@@ -332,6 +333,7 @@ async function handleAction(el){
  if(el.dataset.removeImage!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.venue.images.splice(Number(el.dataset.removeImage),1);markModified();editorPage();return}
  if(el.dataset.undo!==undefined){if(state.undo.length){state.redo.push(structuredClone(state.current.document));state.current.document=state.undo.pop();markModified();editorPage()}return}
  if(el.dataset.styleTab){state.styleTab=el.dataset.styleTab;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('style',state.current.document);return}
+ if(el.dataset.tbStep){const k=state.selectedBox,b=state.current?.document.design.textBoxes?.[k];applyTextBox(k,{[el.dataset.tbStep]:stepBox(b,el.dataset.tbStep,Number(el.dataset.delta))});return}
  if(el.dataset.tbSelect){state.selectedBox=el.dataset.tbSelect;editorPage();return}
  if(el.dataset.tbReset){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));state.redo=[];if(d.textBoxes)delete d.textBoxes[el.dataset.tbReset];markModified();editorPage();return}
  if(el.dataset.redo!==undefined){if(state.redo.length){state.undo.push(structuredClone(state.current.document));state.current.document=state.redo.pop();markModified();editorPage()}return}
@@ -345,12 +347,13 @@ async function handleAction(el){
  if(el.dataset.demoPlan){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:el.dataset.demoPlan,whiteLabel:state.me.entitlement.whiteLabel}});await route();toast('Piano simulato: nessun pagamento effettuato')}catch(e){toast(e.message,'error')}return}
  if(el.dataset.demoLabel!==undefined){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:state.me.entitlement.plan,whiteLabel:!state.me.entitlement.whiteLabel}});await route();toast('Add-on account simulato')}catch(e){toast(e.message,'error')}return}
 }
-app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
+app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-step],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
 app.addEventListener('change',async e=>{
  const target=e.target;
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}
  if(target.id==='guest-project-select'){state.lastLink='';navigate('/guests?id='+target.value);return}
  if(target.dataset.upload){await uploadFile(target);return}
+ if(target.dataset.tbNum){const k=state.selectedBox,f=target.dataset.tbNum,v=Number(target.value);applyTextBox(k,{[f]:stepBox(state.current?.document.design.textBoxes?.[k],f,0,Number.isFinite(v)&&target.value!==''?v:undefined)});return}
  if(target.dataset.section){changeActiveSection(target.dataset.section,target.checked);return}
  if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){editorPage()}return}
 });

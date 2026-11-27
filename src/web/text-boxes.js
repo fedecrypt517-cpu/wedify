@@ -44,3 +44,8 @@ export function textBoxErrors(boxes){
  }
  return [];
 }
+/** Nuovo valore di dimensione (scale) o rotazione (rot) dopo un passo ±delta, oppure da un valore scritto (abs, in % per la dimensione). */
+export function stepBox(b,field,delta,abs){
+ if(field==='scale'){const cur=Number.isFinite(abs)?abs:Math.round((b?.scale??1)*100)+delta;return clamp(cur,[40,300])/100}
+ return clamp(Number.isFinite(abs)?abs:(b?.rot??0)+delta,LIMITS.rot);
+}
