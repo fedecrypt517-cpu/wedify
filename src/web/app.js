@@ -184,6 +184,7 @@ async function route(){
  try{
   if(await consumeAuthLink())return;
   if(currentPage()==='demo')return await guestEditor();
+  if(state.guest||state.current?.id==='guest'){clearTimeout(state.saveTimer);state.dirty=false;state.current=null}
   state.guest=false;
   await loadBase();const page=currentPage();state.activePage=page;
   if(!state.importTried&&localStorage.getItem(GUEST_KEY)){state.importTried=true;if(await importGuestDraft())return}
@@ -196,26 +197,29 @@ async function route(){
   }
  }catch(e){if(e.auth)return authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
 }
+const looksLikeDraft=d=>!!(d&&typeof d==='object'&&d.design&&d.couple&&d.venue&&Array.isArray(d.venue.images)&&d.music&&Array.isArray(d.sections)&&Array.isArray(d.schedule)&&d.rsvp&&d.branding);
 async function guestEditor(){
  state.guest=true;state.activePage='demo';state.me=null;
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;
  let doc=null;try{doc=JSON.parse(localStorage.getItem(GUEST_KEY)||'null')}catch{}
  const t=query().get('template');
- if(!doc?.design||t)doc=(await api(`/api/demo-document?template=${encodeURIComponent(t||'limoni-toscana')}`)).document;
+ if(!looksLikeDraft(doc)||t)doc=(await api(`/api/demo-document?template=${encodeURIComponent(t||'limoni-toscana')}`)).document;
  state.current={id:'guest',document:doc,status:'draft'};state.undo=[];state.redo=[];state.dirty=false;
- localStorage.setItem(GUEST_KEY,JSON.stringify(doc));editorPage();
+ // Bozza illeggibile (manomessa o di uno schema vecchio): la si scarta e si riparte dal template.
+ try{editorPage()}catch(e){if(t||!localStorage.getItem(GUEST_KEY))throw e;localStorage.removeItem(GUEST_KEY);return guestEditor()}
 }
 // Ospite: le azioni che pubblicano o salvano sul server portano all'iscrizione.
 function guestGate(what){if(!state.guest)return false;state.step='share';editorPage();toast(`Per ${what} crea un account gratuito: la bozza resta con te.`);return true}
 async function importGuestDraft(){
  let doc=null;try{doc=JSON.parse(localStorage.getItem(GUEST_KEY)||'null')}catch{}
- if(!doc?.templateId){localStorage.removeItem(GUEST_KEY);return false}
+ if(!looksLikeDraft(doc)||!doc.templateId){localStorage.removeItem(GUEST_KEY);return false}
+ if(!confirm('Hai una bozza creata nella prova senza account. Vuoi aggiungerla ai tuoi inviti?')){localStorage.removeItem(GUEST_KEY);return false}
  let created;
  try{created=await api('/api/projects',{method:'POST',body:{templateId:doc.templateId}})}catch(e){toast('La bozza della prova è ancora nel browser: '+e.message,'error');return false}
  try{await api(`/api/projects/${created.id}`,{method:'PUT',body:{document:doc,revision:created.revision}});localStorage.removeItem(GUEST_KEY);toast('La bozza della prova ora è nel tuo account')}
  catch(e){
   // Dati non validi: resta l'invito creato dal template. Errore temporaneo: si annulla e si riprova al prossimo accesso.
-  if(e.status===400||e.status===422){localStorage.removeItem(GUEST_KEY);toast('Alcuni dati della prova non erano validi: abbiamo creato l’invito dal template scelto.','error')}
+  if(e.status>=400&&e.status<500){localStorage.removeItem(GUEST_KEY);toast('Alcuni dati della prova non erano validi: abbiamo creato l’invito dal template scelto.','error')}
   else{await api(`/api/projects/${created.id}`,{method:'DELETE'}).catch(()=>{});toast('Non è stato possibile importare la bozza: riproveremo al prossimo accesso.','error');return false}
  }
  navigate(`/editor?id=${created.id}`);return true;
@@ -235,7 +239,7 @@ function updateDocField(path,value){if(!state.current)return;const old=getByPath
 }
 async function saveCurrent(){
  if(!state.current||state.saving||!state.dirty)return;
- if(state.guest){localStorage.setItem(GUEST_KEY,JSON.stringify(state.current.document));state.dirty=false;const el=document.getElementById('save-status');if(el)el.textContent='Bozza nel browser ✓';return}
+ if(state.guest){try{localStorage.setItem(GUEST_KEY,JSON.stringify(state.current.document))}catch{toast('Spazio del browser esaurito: la bozza non è stata salvata','error')}history.replaceState({},'','/prova');state.dirty=false;const el=document.getElementById('save-status');if(el)el.textContent='Bozza nel browser ✓';return}
  state.saving=true;const doc=structuredClone(state.current.document),revision=state.current.revision;state.dirty=false;
  const el=document.getElementById('save-status');if(el)el.textContent='Salvataggio…';
  try{const p=await api(`/api/projects/${state.current.id}`,{method:'PUT',body:{document:doc,revision}});
@@ -262,7 +266,7 @@ async function uploadFile(input){if(guestGate('caricare foto, musica o logo')){i
 }
 async function handleAction(el){
  if(el.dataset.menuToggle!==undefined){const open=document.body.classList.toggle('menu-open');document.querySelectorAll('button[data-menu-toggle]').forEach(b=>b.setAttribute('aria-expanded',open));return}
- if(el.dataset.signup!==undefined){await flushSave().catch(()=>{});authPage('signup','Crea il tuo account gratuito per salvare, pubblicare e scaricare l’invito: la bozza resta con te.');return}
+ if(el.dataset.signup!==undefined){await flushSave().catch(()=>{});if(currentPage()==='demo')history.replaceState({},'','/');authPage('signup','Crea il tuo account gratuito per salvare, pubblicare e scaricare l’invito: la bozza resta con te.');return}
  if(el.dataset.nav){await flushSave().catch(()=>{});navigate(el.dataset.nav);return}
  if(el.dataset.actor){await changeActor(el.dataset.actor);return}
  if(el.dataset.filter){state.filter=el.dataset.filter;templateGallery();return}
