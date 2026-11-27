@@ -136,3 +136,5 @@ body.landing .topbar{height:92px;padding:0 52px 0 80px}.guest-nav{gap:37px;paddi
 .lp-leaf-a{top:40px;width:170px}.lp-leaf-c{top:370px;width:152px}.lp-leaf-b{top:640px;width:236px}
 .lp-benefits li{font-size:20px}.lp-collections{padding:52px 147px 80px}.lp-collections h2{font-size:57px}.lp-prev{left:-101px}.lp-next{right:-101px}
 .lp-collections .lp-eyebrow::before,.lp-collections .lp-eyebrow::after{width:315px}.lp-footer{padding:48px 147px 64px}}
+.home-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;flex:none;border:1px solid #cbbb9e;border-radius:999px;background:#fffdf8;color:#4a3a28;font:500 14px Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}.home-btn:hover{background:#f4ece0;border-color:#91734e}.content>.home-btn,.fatal-error>.home-btn{margin-bottom:22px}
+@media(max-width:760px){.topbar .home-btn{width:38px;padding:0;justify-content:center}.topbar .home-btn-label{display:none}}
