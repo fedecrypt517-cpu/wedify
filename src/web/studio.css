@@ -188,3 +188,8 @@ body.studio-mode #app{min-height:100vh}
 .style-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:12px;border-bottom:1px solid #e3d8cc;scrollbar-width:thin}
 .style-tabs button{flex:none;border:1px solid #e3d8cc;background:#fffdf9;color:#5a4738;border-radius:999px;padding:7px 14px;font:13px Georgia,serif;cursor:pointer}
 .style-tabs button.active{background:#7a5535;border-color:#7a5535;color:#fff}
+.at-thumb[data-envc] .at-env img{filter:var(--envc)}
+.envc-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.envc-row button{display:flex;align-items:center;gap:6px;border:1px solid #e3d8cc;background:#fffdf9;border-radius:999px;padding:5px 11px 5px 6px;font:12px Georgia,serif;color:#5a4738;cursor:pointer}
+.envc-row button.active{border-color:#7a5535;box-shadow:0 0 0 1px #7a5535}
+.envc-row i{width:18px;height:18px;border-radius:50%;border:1px solid #0002;background:var(--c)}

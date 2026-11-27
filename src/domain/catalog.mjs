@@ -1,4 +1,5 @@
 import {textBoxErrors} from '../web/text-boxes.js';
+import {isEnvelopeColor} from '../web/envelope-colors.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
 const entries = (values) => values.map(([id,label,tier='essential',extra={}])=>({id,label,tier,...extra}));
@@ -147,8 +148,8 @@ function atelierErrors(d){
  if(d.engine==='classic')return e;
  if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
  const opt=(v,l)=>v===undefined||inList(v,l);   // campi aggiunti dopo: i progetti salvati prima restano validi
- if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers))e.push('Illustrazioni non valide');
- if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l)))e.push('Posizioni non valide');
+ if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor)))e.push('Illustrazioni non valide');
+ if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame)))e.push('Posizioni non valide');
  if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean')||!opt(d.effects.travelerArt,ATELIER.travelerArt)||!opt(d.effects.amount,ATELIER.amount))e.push('Effetti non validi');
  return e;
 }

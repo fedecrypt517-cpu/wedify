@@ -3,6 +3,7 @@ import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
 import {TEXT_BOXES,FONT_LABELS} from './text-boxes.js';
+import {ENVELOPE_COLORS} from './envelope-colors.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'phone',selectedScene:3};
@@ -86,16 +87,18 @@ function tierSummary(doc){const r=requiredTier(doc.design);if(tierRank(r.tier)<=
   <button data-replace-included>Sostituisci con alternative incluse</button></div>`}
 // Passo Stile: elenco orizzontale degli elementi dell'invito, si mostra solo quello scelto.
 const STYLE_TABS=[['template','Template'],['envelope','Busta'],['paper','Carta'],['colors','Colori'],['seal','Sigillo'],['florals','Decori'],['landscape','Paesaggio'],['layout','Disposizione']];
+// Colore della busta, sotto la scelta della busta.
+const envelopeColorPicker=d=>{const v=d.art?.envelopeColor||'natural';return `<div class="studio-group"><div class="studio-field-caption">Colore della busta</div><div class="envc-row">${ENVELOPE_COLORS.map(([id,l,hex])=>`<button data-choose="design.art.envelopeColor" data-value="${id}" class="${v===id?'active':''}" aria-pressed="${v===id}"><i style="--c:${hex||'linear-gradient(135deg,#f6efe2,#e4d6bf)'}"></i>${l}</button>`).join('')}</div></div>`};
 function studioStylePane(doc){const d=doc.design,th=d.theme||'avorio-bordeaux',A='/assets/atelier';
  const group=(title,body,cls='')=>`<div class="studio-group"><div class="studio-field-caption">${title}</div><div class="real-tiles ${cls}">${body}</div></div>`;
  const parts={template:()=>templatePicker(doc),
-  envelope:()=>group('Busta',Object.keys(OPTION_TIERS.envelope).map(id=>realTile('design.art.envelope',id,OPTION_LABELS.envelope[id],atelierThumb({...d,art:{...d.art,envelope:id}}),tierBadge('envelope',id))).join('')),
+  envelope:()=>group('Busta',Object.keys(OPTION_TIERS.envelope).map(id=>realTile('design.art.envelope',id,OPTION_LABELS.envelope[id],atelierThumb({...d,art:{...d.art,envelope:id}}),tierBadge('envelope',id))).join(''))+envelopeColorPicker(d),
   paper:()=>group('Carta',Object.keys(OPTION_TIERS.paper).map(id=>realTile('design.art.paper',id,OPTION_LABELS.paper[id].replace(/^Carta /,''),`<span class="swatch" style="background-image:url(${id==='theme'?`${A}/${th}/paper.webp`:`${A}/papers/${id}.webp`})"></span>`,tierBadge('paper',id))).join(''),'small'),
   colors:()=>`<div class="studio-group"><div class="studio-field-caption">Stile e colori</div><div class="atelier-themes">${state.catalog.themes.map(t=>`<button data-choose="design.theme" data-value="${t.id}" class="${th===t.id?'active':''}" aria-pressed="${th===t.id}" style="--a:${t.palette.paper};--b:${t.palette.accentSoft};--c:${t.palette.accent}"><span></span>${h(t.label)}</button>`).join('')}</div></div>`,
   seal:()=>group('Ceralacca',state.catalog.waxes.map(w=>realTile('design.wax',w.id,w.label,`<img src="${waxSealAsset(w.id)}" alt="" loading="lazy">`)).join(''),'small')+fields('Monogramma del sigillo','design.monogram',d.monogram),
   florals:()=>group('Fiori e decori',state.catalog.florals.map(f=>realTile('design.art.florals',f.id,f.label,`<img src="${A}/florals/${f.id}/corner-tl.webp" alt="" loading="lazy">`,tierBadge('florals',f.id))).join('')),
   landscape:()=>group('Paesaggio',state.catalog.landscapes.map(l=>realTile('design.art.landscape',l.id,l.label,`<img src="${A}/${th}/vista-${l.id}.webp" alt="" loading="lazy">`)).join('')),
-  layout:()=>`<div class="studio-field-caption">Posizione delle illustrazioni</div>
+  layout:()=>`${listSelect('Cornice della prima pagina','design.layout.frame',[['gold','Cornice dorata'],['none','Senza cornice']])}<div class="studio-field-caption">Posizione delle illustrazioni</div>
   ${listSelect('Prima pagina','design.layout.hero',[['bottom','Paesaggio in basso'],['top','Paesaggio in alto'],['none','Solo fiori agli angoli']])}
   ${listSelect('Conto alla rovescia','design.layout.countdown',[['above','Illustrazione sopra i numeri'],['below','Illustrazione sotto i numeri'],['none','Senza illustrazione']])}
   ${listSelect('Location','design.layout.location',[['oval','Ovale sfumato'],['wide','Panoramica'],['none','Senza immagine']])}`};

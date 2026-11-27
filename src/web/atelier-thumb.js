@@ -1,6 +1,7 @@
 // Miniatura di un invito Atelier composta dagli stessi file che vedrà l'invitato: carta, busta chiusa, sigillo, decoro.
 import {atelierAssets} from './atelier.js';
 import {escapeHtml as h} from './shared.js';
+import {envTint} from './envelope-colors.js';
 
 const img=(cls,src)=>`<img class="${cls}" src="${src}" alt="" loading="lazy">`;
 
@@ -14,5 +15,6 @@ export function atelierThumb(design={},{label=''}={}){
   folder:`<div class="at-env at-folder">${img('at-folder-img','/assets/atelier/envelopes/folder-closed.webp')}</div>`
  }[a.envelope];
  const seal=a.envelope==='folder'?'':img('at-seal',a.seal);
- return `<div class="at-thumb env-${a.envelope}${a.dark?' dark':''}${a.wc?' wc':''}" style="--t-paper:url(${a.paper})">${img('at-corner',a.cornerTl)}${env}${seal}${label?`<span class="at-label">${h(label)}</span>`:''}</div>`;
+ const tint=envTint(design?.art?.envelopeColor);
+ return `<div class="at-thumb env-${a.envelope}${a.dark?' dark':''}${a.wc?' wc':''}" style="--t-paper:url(${a.paper})${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''}>${tint?tint.svg:''}${img('at-corner',a.cornerTl)}${env}${seal}${label?`<span class="at-label">${h(label)}</span>`:''}</div>`;
 }
