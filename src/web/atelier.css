@@ -260,8 +260,9 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier [data-tb]{translate:calc(var(--dx,0)*1cqw) calc(var(--dy,0)*1cqw)}
 .atelier [data-tb][style*="color"] *{color:inherit}
 /* Solo nell'anteprima dello studio */
-.tb-editing .atelier [data-tb]{cursor:move;touch-action:none;outline:1px dashed transparent;outline-offset:4px;transition:outline-color .2s}
+.tb-editing .atelier [data-tb]{cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;outline:1px dashed transparent;outline-offset:4px;transition:outline-color .2s}
 .tb-editing .atelier [data-tb]:hover{outline-color:rgba(145,115,78,.45)}
+.tb-editing .atelier [data-tb].tb-armed{cursor:move;outline:1.5px solid #45401a}
 .tb-editing .atelier [data-tb].tb-selected{outline:1.5px dashed #91734e}
 .tb-rotate{position:fixed;z-index:310;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:1.5px solid #91734e;background:#fffdfa;color:#91734e;font:15px/22px sans-serif;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 

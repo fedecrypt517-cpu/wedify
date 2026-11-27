@@ -96,12 +96,23 @@ function editTextBoxes(root){
   const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h;d.hidden=false;d.style.left=(p.length===2?X[p[1]]:X[p])+'px';d.style.top=(p.length===2?Y[p[0]]:r.top+r.height/2)+'px'}};
  const width=t=>{const s=t.closest('section'),cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
  const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ const HOLD_MS=450;let hold=null,lastDown={k:null,t:0};
+ const arm=(t,e)=>{t.classList.add('tb-armed');const b=doc?.design?.textBoxes?.[key]||{};drag={mode:'move',t,x:e.clientX,y:e.clientY,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}};try{t.setPointerCapture(e.pointerId)}catch{}};
  root.addEventListener('pointerdown',e=>{
   const t=e.target.closest('[data-tb]');
   if(!t){if(key){key=null;place();post(null)}return}
   e.preventDefault();key=t.dataset.tb;place();
-  const b=doc?.design?.textBoxes?.[key]||{};drag={mode:'move',t,x:e.clientX,y:e.clientY,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}};t.setPointerCapture(e.pointerId);
+  // Un tocco seleziona soltanto; lo spostamento parte con doppio clic (mouse) o pressione prolungata (dito/penna), così lo scorrimento resta libero.
+  // PointerEvent.detail vale sempre 0: il doppio clic si riconosce da due pressioni sullo stesso testo entro 400 ms.
+  const dbl=e.pointerType==='mouse'&&lastDown.k===key&&e.timeStamp-lastDown.t<400;lastDown={k:key,t:e.timeStamp};
+  if(dbl)return arm(t,e);
+  if(e.pointerType!=='mouse'){clearTimeout(hold?.id);const p={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};hold={x:p.clientX,y:p.clientY,id:setTimeout(()=>{hold=null;arm(t,p);navigator.vibrate?.(15)},HOLD_MS)}}
  });
+ root.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8){clearTimeout(hold.id);hold=null}});
+ root.addEventListener('pointercancel',()=>{clearTimeout(hold?.id);hold=null;end()});
+ root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tb]'))e.preventDefault()});
+ // Durante lo spostamento col dito la pagina non deve scorrere.
+ document.addEventListener('touchmove',e=>{if(drag?.mode==='move')e.preventDefault()},{passive:false});
  knob.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();drag={mode:'rot',t,cx:r.left+r.width/2,cy:r.top+r.height/2,patch:{}};knob.setPointerCapture(e.pointerId)});
  for(const d of handles)d.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),b=doc?.design?.textBoxes?.[key]||{},p=d.dataset.h;
   drag=p.length===2?{mode:'scale',t,cx:r.left+r.width/2,cy:r.top+r.height/2,s:b.scale||1,patch:{}}:{mode:'width',t,x:e.clientX,side:p==='e'?1:-1,ow:t.offsetWidth,dx:b.dx||0,w:width(t),patch:{}};
@@ -115,7 +126,7 @@ function editTextBoxes(root){
   else if(drag.mode==='width'){patch.w=r1(clamp((drag.ow+drag.side*(e.clientX-drag.x))/drag.w*100,10,150));const dw=patch.w*drag.w/100-drag.ow;patch.dx=r1(clamp(drag.dx+drag.side*dw/2/drag.w*100,-100,100));t.style.width=patch.w+'cqw';t.style.marginInline=`calc(50% - ${patch.w/2}cqw)`;t.style.maxWidth='none';t.style.setProperty('--dx',patch.dx)}
   else{let a=Math.round(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90);if(a>180)a-=360;patch.rot=a;t.style.rotate=a+'deg'}
   place()};
- const end=()=>{if(!drag)return;const {patch}=drag;drag=null;delete patch.moved;post(key,patch)};
+ const end=()=>{clearTimeout(hold?.id);hold=null;if(!drag)return;const {patch,t}=drag;t.classList.remove('tb-armed');drag=null;delete patch.moved;post(key,patch)};
  document.addEventListener('mouseout',e=>{if(!e.relatedTarget)end()});
  for(const x of [root,knob,...handles]){x.addEventListener('pointermove',move);x.addEventListener('pointerup',end)}
  addEventListener('scroll',place,{passive:true,capture:true});addEventListener('resize',place);

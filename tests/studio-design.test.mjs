@@ -8,7 +8,7 @@ const app=readFileSync(resolve(root,'src/web/app.js'),'utf8');
 const css=readFileSync(resolve(root,'src/web/studio.css'),'utf8');
 
 test("al centro dello studio c'è sempre l'invito reale, niente scene del mockup",()=>{
-  for(const x of ['data-select-template','studio-preview-stage','studio-live-phone','invite-preview','Riproduci dalla busta','data-replay'])assert.ok(app.includes(x),x);
+  for(const x of ['data-select-template','studio-preview-stage','studio-live-phone','invite-preview','Rivedi l’apertura della busta','data-replay'])assert.ok(app.includes(x),x);
   for(const x of ['studio-filmstrip','STUDIO_SCENES','studio-phone--closed','studioPhoneContent(','studio-live-preview-head'])assert.ok(!app.includes(x),x);
   assert.match(css,/\.editor-body/);
 });
