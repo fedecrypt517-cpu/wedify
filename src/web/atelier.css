@@ -182,7 +182,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .music.is-on{background:var(--ink2);color:var(--paper)}
 .atelier .audio-warning{position:fixed;z-index:71;left:50%;bottom:80px;transform:translateX(-50%);background:var(--paper);border:1px solid var(--gold);padding:16px;font-size:12px;text-align:center;width:min(330px,90vw)}
 .atelier .audio-warning button{display:block;margin:8px auto 0;border:0;background:var(--ink2);color:var(--paper);padding:8px 12px}
-.atelier .preview-ribbon{position:fixed;top:12px;left:12px;z-index:80;background:#333;color:#fff;padding:7px 10px;font:9px Arial,sans-serif;letter-spacing:1px}
+/* Anteprima nello studio: niente indicazioni sopra l'invito (lo studio ha già "Riproduci"). */
+.atelier.in-studio .hint,.atelier.in-studio .skip{display:none}
 @media (prefers-reduced-motion:reduce){.atelier *{animation:none!important;transition:none!important}.atelier .fall,.atelier .grain{display:none}
  .atelier .rise>*,.atelier .wc,.atelier h1 .ch{opacity:1!important;transform:none!important;filter:none!important}.atelier .wc{-webkit-mask-size:100% 100%;mask-size:100% 100%}.atelier .hero .frame,.atelier .divider{clip-path:none}}
 

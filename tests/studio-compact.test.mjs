@@ -23,3 +23,12 @@ test('il passo Stile ha un elenco orizzontale di elementi e mostra solo quello s
  assert.ok(!app.includes('<h3>Componi il tuo invito</h3>'));
  assert.match(css,/\.style-tabs\{[^}]*display:flex[^}]*overflow-x:auto/);
 });
+
+test('nell\'anteprima dello studio niente etichetta "dati dimostrativi", né "Tocca il sigillo" e "Salta animazione"',async()=>{
+ const {renderAtelier}=await import('../src/web/atelier.js');const {makeInvitation}=await import('../src/domain/catalog.mjs');
+ const prev=renderAtelier(makeInvitation('limoni-toscana'),{preview:true}),live=renderAtelier(makeInvitation('limoni-toscana'),{});
+ assert.ok(!prev.includes('preview-ribbon'));
+ assert.match(prev,/class="atelier [^"]*\bin-studio\b/);
+ assert.doesNotMatch(live,/\bin-studio\b/);
+ assert.match(read('atelier.css'),/\.atelier\.in-studio \.hint,\.atelier\.in-studio \.skip\{display:none\}/);
+});
