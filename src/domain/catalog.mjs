@@ -1,4 +1,4 @@
-import {textBoxErrors,customTextErrors} from '../web/text-boxes.js';
+import {textBoxErrors,customTextErrors,decorationErrors} from '../web/text-boxes.js';
 import {isEnvelopeColor} from '../web/envelope-colors.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
@@ -149,7 +149,7 @@ function atelierErrors(d){
  if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
  const opt=(v,l)=>v===undefined||inList(v,l);   // campi aggiunti dopo: i progetti salvati prima restano validi
  if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor)))e.push('Illustrazioni non valide');
- if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame)))e.push('Posizioni non valide');
+ if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||(d.layout.timeline!==undefined&&!['left','right','path','oblique'].includes(d.layout.timeline)))e.push('Posizioni non valide');
  if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean')||!opt(d.effects.travelerArt,ATELIER.travelerArt)||!opt(d.effects.amount,ATELIER.amount))e.push('Effetti non validi');
  return e;
 }
@@ -168,7 +168,7 @@ export function validateConfig(doc) {
  if(doc.design?.envelope==='gate' && doc.design?.flap!=='double')errors.push('La busta a doppia anta richiede patta doppia');
  if(doc.design?.envelope==='folio' && !['straight','double'].includes(doc.design?.flap))errors.push('Patta incompatibile con folio');
  if(doc.design&&doc.design.engine!==undefined)errors.push(...atelierErrors(doc.design));
- errors.push(...textBoxErrors(doc.design?.textBoxes),...customTextErrors(doc.design?.customTexts));
+ errors.push(...textBoxErrors(doc.design?.textBoxes),...customTextErrors(doc.design?.customTexts),...decorationErrors(doc.design?.decorations));
  if(typeof doc.design?.monogram!=='string'||[...doc.design.monogram].length>16)errors.push('Monogramma non valido');
  if(typeof doc.couple?.one!=='string'||!doc.couple.one.trim()||typeof doc.couple?.two!=='string'||!doc.couple.two.trim())errors.push('Nomi richiesti');
  if(!validDate(doc.couple?.dateLocal,true))errors.push('Data matrimonio non valida');

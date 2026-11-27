@@ -69,3 +69,19 @@ export function customTextErrors(list){
  }
  return [];
 }
+// Decori aggiunti dall'utente: un pezzo del set scelto (anche speculare) in una parte dell'invito, poi posizionato come le caselle di testo.
+export const DECO_PIECES=[['cornerTl','Angolo in alto'],['cornerBr','Angolo in basso'],['divider','Divisorio'],['border','Bordo'],['traveler','Elemento del programma'],['leaf0','Foglia 1'],['leaf1','Foglia 2'],['leaf2','Foglia 3']];
+const PIECE_IDS=new Set(DECO_PIECES.map(([k])=>k));
+/** URL del pezzo nel set corrente (da atelierAssets), oppure null se il set non lo ha. */
+export const decoSrc=(a,piece)=>!PIECE_IDS.has(piece)?null:piece.startsWith('leaf')?a.leaves?.[Number(piece.slice(4))]||null:a[piece]||null;
+export function decorationErrors(list){
+ if(list===undefined)return [];
+ const bad=['Decori aggiunti non validi'];
+ if(!Array.isArray(list)||list.length>20)return bad;
+ const ids=new Set();
+ for(const c of list){
+  if(!c||typeof c!=='object'||!CUSTOM_ID.test(c.id)||ids.has(c.id)||!PIECE_IDS.has(c.piece)||typeof c.mirror!=='boolean'||!SECTION_IDS.has(c.section))return bad;
+  ids.add(c.id);
+ }
+ return [];
+}

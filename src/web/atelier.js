@@ -1,7 +1,7 @@
 // Motore invito "Atelier": busta fotorealistica a strati, illustrazioni ad acquerello fuse nella carta,
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
-import {tbAttr} from './text-boxes.js';
+import {tbAttr,decoSrc} from './text-boxes.js';
 import {envTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
@@ -65,12 +65,29 @@ const MAP_ART=`<svg class="mapart" viewBox="0 0 400 300" preserveAspectRatio="xM
 <div class="pin" aria-hidden="true"><svg viewBox="0 0 34 48"><path d="M17 47C17 47 2 28 2 17A15 15 0 0 1 32 17C32 28 17 47 17 47Z" fill="#C5403A" stroke="#8E2A25" stroke-width="1.2"/><circle cx="17" cy="17" r="6" fill="#7A211D"/></svg></div>
 <div class="zoom" aria-hidden="true"><span>+</span><span>−</span></div>`;
 
-// Testi aggiunti dall'utente in fondo alla loro parte dell'invito.
+const TL=['left','right','path','oblique'];
+// Testi e decori aggiunti dall'utente in fondo alla loro parte dell'invito.
 function section(name,doc,ctx,a,o){
- const html=sectionBody(name,doc,ctx,a,o),extra=(doc.design?.customTexts||[]).filter(c=>c.section===name);
- if(!extra.length||!html)return html;
+ const html=sectionBody(name,doc,ctx,a,o),D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece));
+ if(!(extra.length||decos.length)||!html)return html;
  const i=html.lastIndexOf('</section>');
- return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,doc.design?.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')+html.slice(i);
+ return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
+  +decos.map(c=>`<img class="deco-free${c.mirror?' mirror':''}"${tbAttr(c.id,D.textBoxes?.[c.id])} src="${decoSrc(a,c.piece)}" alt="">`).join('')+html.slice(i);
+}
+// Sentiero del programma: curva che passa accanto a ogni tappa, tappe alternate a sinistra e a destra (obliquo: la curva scende di traverso).
+function layoutPath(tl){
+ const svg=tl.querySelector('.tl-svg');if(!svg)return;
+ const ob=tl.classList.contains('tl-oblique'),steps=[...tl.querySelectorAll('.step')],W=tl.clientWidth,amp=Math.min(60,W*.12);
+ for(let pass=0;pass<2;pass++){
+  const H=tl.offsetHeight||1,pts=[[ob?W*.3:W/2,0]];
+  steps.forEach((s,i)=>{const left=i%2===0,y=s.offsetTop+14,base=ob?W*(.35+.3*y/H):W/2,x=base+(left?amp:-amp);
+   s.classList.toggle('side-l',left);s.classList.toggle('side-r',!left);s.style.setProperty('--x',x.toFixed(1));
+   s.style.paddingLeft=left?'0':(x+22)+'px';s.style.paddingRight=left?(W-x+22)+'px':'0';pts.push([x,y])});
+  pts.push([pts[pts.length-1][0],H]);
+  let d=`M${pts[0][0].toFixed(1)} 0`;for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x1,y1]=pts[k],m=((y0+y1)/2).toFixed(1);d+=` C${x0.toFixed(1)} ${m} ${x1.toFixed(1)} ${m} ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
+ }
+ const lit=svg.querySelector('.tl-lit'),L=lit.getTotalLength();lit.style.strokeDasharray=L;lit.style.strokeDashoffset=L;tl._path={lit,L};tl._w=W;
 }
 function sectionBody(name,doc,ctx,a,o){
  const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]);
@@ -99,7 +116,7 @@ function sectionBody(name,doc,ctx,a,o){
    <p class="mapnote">La mappa di Google si carica solo quando la tocchi.</p></section>`;
  case 'schedule':
   return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a)}
-   <div class="timeline"><div class="rail"><i></i></div>${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
+   <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map(s=>`<div class="step rise"><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
   return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>I nostri ricordi</div><h2${T('album-title')}>Condividi un momento</h2><p class="lead"${T('album-lead')}>Durante la giornata raccogliamo insieme fotografie e ricordi.</p></div>
@@ -352,12 +369,15 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  function startScroll(){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
   $$('main section:not(.hero), .step, .divider, .wc:not(.vista), .mapwin').forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
-  if(reduce){$$('main section, .step, .divider, .wc, .mapwin').forEach(el=>el.classList.add('in'));return}
   const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
+  if(tl?.querySelector('.tl-svg')){layoutPath(tl);document.fonts?.ready.then(()=>!dead&&layoutPath(tl));const ro=new ResizeObserver(()=>{if(tl.clientWidth!==tl._w)layoutPath(tl)});ro.observe(tl);cleanups.push(()=>ro.disconnect())}
+  if(reduce){$$('main section, .step, .divider, .wc, .mapwin').forEach(el=>el.classList.add('in'));if(tl?._path)tl._path.lit.style.strokeDashoffset=0;return}
   raf(()=>{const vh=innerHeight;
    if(tl){const r=tl.getBoundingClientRect(),target=Math.min(1,Math.max(0,(vh*.62-r.top)/r.height));tCur+=(target-tCur)*.08;const vel=tCur-tPrev;tPrev=tCur;const y=tCur*(r.height-40);
-    if(trav)trav.style.transform=`translate(-50%,${y-30}px) rotate(${-14+tCur*40+Math.max(-25,Math.min(25,vel*900))}deg) scale(${.85+Math.sin(tCur*Math.PI)*.2})`;
-    tl.style.setProperty('--t',tCur.toFixed(4));steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=y+10))}});
+    const rot=`rotate(${-14+tCur*40+Math.max(-25,Math.min(25,vel*900))}deg) scale(${.85+Math.sin(tCur*Math.PI)*.2})`,P=tl._path;
+    if(P){const p=P.lit.getPointAtLength(P.L*tCur);P.lit.style.strokeDashoffset=(P.L*(1-tCur)).toFixed(1);if(trav)trav.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%) ${rot}`;steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=p.y+10))}
+    else{if(trav)trav.style.transform=`translate(-50%,${y-30}px) ${rot}`;steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=y+10))}
+    tl.style.setProperty('--t',tCur.toFixed(4))}});
  }
  function updateClock(){const el=$('[data-countdown]');if(!el)return;const v=formatDuration(zonedTimestamp(doc.couple.dateLocal,doc.couple.timezone)-Date.now());
   [v.days,v.hours,v.minutes,v.seconds].forEach((n,i)=>{const b=el.children[i]?.querySelector('b');if(b&&b.textContent!==String(n)){b.textContent=n;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}})}

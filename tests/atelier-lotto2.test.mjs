@@ -40,7 +40,7 @@ test('carta, decori, elemento del programma e cosa cade seguono le scelte',()=>{
  assert.match(n,/florals\/peony\/border\.webp/);assert.match(n,/pieces\/edelweiss-2\.webp/);
  assert.match(n,/data-falling="gold"/);assert.match(n,/data-amount="rich"/);
  assert.doesNotMatch(n,/data-par=/,'le illustrazioni non devono scorrere con la pagina');
- assert.match(renderAtelier(doc({effects:{travelerArt:'none'}})),/class="timeline"/);
+ assert.match(renderAtelier(doc({effects:{travelerArt:'none'}})),/class="timeline tl-left"/);
  assert.doesNotMatch(renderAtelier(doc({effects:{travelerArt:'none'}})),/class="traveler"/);
 });
 

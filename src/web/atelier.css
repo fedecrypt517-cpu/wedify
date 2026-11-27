@@ -141,7 +141,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .timeline{position:relative;margin-top:4svh;width:100%;max-width:420px;text-align:left}
 .atelier .rail{position:absolute;left:18px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .atelier .rail i{position:absolute;inset:0;background:var(--gold);transform-origin:top;transform:scaleY(var(--t,0))}
-.atelier .traveler{position:absolute;left:18px;top:0;width:92px;z-index:2;pointer-events:none;will-change:transform;filter:drop-shadow(-3px 8px 6px rgba(60,40,25,.22))}
+.atelier .traveler{position:absolute;left:18px;top:0;width:64px;z-index:2;pointer-events:none;will-change:transform;filter:drop-shadow(-3px 8px 6px rgba(60,40,25,.22))}
 .atelier .traveler img{width:100%;display:block}
 .atelier .step{position:relative;padding:0 0 6svh 64px}
 .atelier .step::before{content:"";position:absolute;left:13px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:1px solid var(--gold);transition:background .8s,box-shadow .8s,transform .8s var(--expo)}
@@ -272,5 +272,16 @@ html:has(.atelier){scroll-behavior:auto}
 .tb-h-nw,.tb-h-se{cursor:nwse-resize}.tb-h-ne,.tb-h-sw{cursor:nesw-resize}.tb-h-w,.tb-h-e{cursor:ew-resize;height:20px;margin-top:-10px;width:8px;margin-left:-4px;border-radius:4px}
 .atelier .custom-text{--fs0:15px;position:relative;z-index:3;margin:12px auto;max-width:88%;text-align:center;font:400 15px/1.5 var(--serif);color:var(--ink);white-space:pre-line}
 /* Dimensione dei testi: --fs0 è la misura di base della singola casella (non ereditata), --fs il fattore scelto. Resta l'ultima regola. */
+/* Timeline a destra e sentieri curvi */
+.atelier .tl-right{text-align:right}.atelier .tl-right .rail{left:auto;right:18px}.atelier .tl-right .step{padding:0 64px 6svh 0}.atelier .tl-right .step::before{left:auto;right:13px}.atelier .tl-right .traveler{left:calc(100% - 18px)}
+.atelier :is(.tl-path,.tl-oblique) .rail{display:none}.atelier :is(.tl-path,.tl-oblique) .traveler{left:0}.atelier :is(.tl-path,.tl-oblique) .step{padding-bottom:7svh}
+.atelier :is(.tl-path,.tl-oblique) .step::before{left:calc(var(--x,18)*1px - 6px)}.atelier .step.side-l{text-align:right}
+.atelier .tl-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.atelier .tl-svg path{fill:none;stroke-linecap:round}.atelier .tl-base{stroke:color-mix(in srgb,var(--gold) 28%,transparent);stroke-width:1.5;stroke-dasharray:2 6}.atelier .tl-lit{stroke:var(--gold);stroke-width:1.6}
+/* Decori aggiunti: liberi come i testi, anche speculari */
+.atelier section:has(>.deco-free){position:relative}
+.atelier .deco-free{position:absolute;left:calc(50% - 55px*var(--fs,1));top:30%;width:calc(110px*var(--fs,1));height:auto;z-index:3;pointer-events:none}
+.atelier .deco-free.mirror{transform:scaleX(-1)}
+.tb-editing .atelier .deco-free{pointer-events:auto}
 @property --fs0{syntax:'*';inherits:false}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}
