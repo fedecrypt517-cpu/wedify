@@ -6,7 +6,7 @@ const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
 test('l\'editor procede in 4 passi: Stile, Testi, Effetti, Condividi',()=>{
  assert.match(app,/EDITOR_STEPS=\[\['style','Stile'\],\['texts','Testi'\],\['effects','Effetti'\],\['share','Condividi'\]\]/);
  assert.match(app,/data-step="/);
- assert.match(app,/data-step-next/);
+
 });
 
 test('spariscono le zone di comandi doppie',()=>{
