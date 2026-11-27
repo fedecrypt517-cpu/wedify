@@ -5,7 +5,7 @@ import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter} from './auth-routes.mjs';
-import {CATALOG,TEMPLATES,makeInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
+import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json'};
@@ -103,7 +103,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
    // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
-   if(method==='GET'&&pathname==='/api/demo-document'){const t=templateById(u.searchParams.get('template')||'limoni-toscana');if(!t)throw invalid('Template non disponibile');return send(res,200,{document:makeInvitation(t.id)})}
+   if(method==='GET'&&pathname==='/api/demo-document'){const t=templateById(u.searchParams.get('template')||'limoni-toscana');if(!t)throw invalid('Template non disponibile');return send(res,200,{document:u.searchParams.get('start')==='zero'?blankInvitation():makeInvitation(t.id)})}
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}
    if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){
@@ -219,7 +219,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'));
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/plans','/settings','/templates','/prova','/accedi'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
+   if(method==='GET'&&['/','/studio','/editor','/guests','/plans','/settings','/templates','/prova','/accedi','/crea'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}

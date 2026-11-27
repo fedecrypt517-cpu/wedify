@@ -118,6 +118,13 @@ export function makeInvitation(templateId='limoni-toscana') {
    design:templateDesign(t)
  };
 }
+// Invito "da zero": base sobria (carta avorio, niente paesaggi né effetti) da cui l'utente sceglie ogni componente.
+export function blankInvitation(){
+ const d=makeInvitation('limoni-toscana');
+ Object.assign(d.design.art,{paper:'ivory'});d.design.layout={hero:'none',countdown:'none',location:'none'};
+ Object.assign(d.design.effects,{falling:'none',traveler:false,travelerArt:'none'});d.title='Il mio invito';
+ return d;
+}
 // Design di un template: campi del vecchio motore con valori base validi (servono solo a validazione e renderer
 // dei pubblicati), poi il preset Atelier del template.
 function templateDesign(t){

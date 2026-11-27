@@ -6,7 +6,7 @@ import {TEXT_BOXES,FONT_LABELS} from './text-boxes.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'phone',selectedScene:3};
-const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi'};
+const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
 const isPro=()=>state.me?.entitlement?.kind==='pro';
@@ -112,7 +112,7 @@ const PANEL_STEP={envelope:'style',content:'texts',location:'texts',schedule:'te
 const fold=(id,title,body,open=false)=>{const o=state.openGroups[id]??open;return `<details class="step-group" data-group="${id}"${o?' open':''}><summary>${title}</summary><div class="step-group-body">${body}</div></details>`};
 function templatePicker(doc){return `<div class="studio-group"><div class="studio-field-caption">Template di partenza</div><div class="real-tiles">${state.templates.map(t=>`<button class="real-tile ${doc.templateId===t.id?'active':''}" data-select-template="${t.id}" aria-pressed="${doc.templateId===t.id}"><span class="real-art">${atelierThumb(templatePreview(t))}</span><small>${h(t.name)}</small></button>`).join('')}</div><p class="inspector-note">Cambiare template sostituisce busta, carta e decori; i testi restano.</p></div>`}
 function stepBody(step,doc){
- if(step==='style')return templatePicker(doc)+studioStylePane(doc);
+ if(step==='style')return (state.fromScratch?'<div class="share-card"><h3>Componi il tuo invito</h3><p class="inspector-note">Scegli uno per uno busta, carta, decori, sigillo e colori: l’anteprima cambia mentre scegli. Poi passa ai testi.</p></div>':templatePicker(doc))+studioStylePane(doc);
  if(step==='texts')return textBoxPanel(doc)+fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'))+fold('album','Album foto e QR',editorInspector('album'))+fold('sections','Sezioni dell’invito',editorInspector('sections'));
  if(step==='effects')return studioEffectsPane(doc)+fold('music','Musica',editorInspector('music'))+fold('rsvp','Conferme RSVP',editorInspector('rsvp'));
  if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/accedi">Ho già un account · Accedi</button></div>`;
@@ -206,9 +206,10 @@ async function route(){
  try{
   if(await consumeAuthLink())return;
   if(currentPage()==='login')return authPage('login');
+  if(currentPage()==='create')return await createPage();
   if(currentPage()==='demo')return await guestEditor();
   if(state.guest||state.current?.id==='guest'){clearTimeout(state.saveTimer);state.dirty=false;state.current=null}
-  state.guest=false;
+  state.guest=false;state.fromScratch=false;
   await loadBase();const page=currentPage();state.activePage=page;
   if(!state.importTried&&localStorage.getItem(GUEST_KEY)){state.importTried=true;if(await importGuestDraft())return}
   if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();
@@ -224,17 +225,23 @@ const looksLikeDraft=d=>!!(d&&typeof d==='object'&&d.design&&d.couple&&d.venue&&
 // Prima pagina per chi non ha fatto l'accesso: i template veri, provabili subito senza account.
 async function homePage(){
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;state.guest=true;state.activePage='studio';
- shell(`<section class="page-head home-head"><div><p class="kicker">INVITI DI MATRIMONIO DIGITALI</p><h1>Il vostro invito, aperto come una lettera vera<span class="gold-point">.</span></h1><p class="lead">Scegli un template, personalizza testi, colori e sigillo e guarda l’anteprima dal vivo. Senza account: serve solo quando vorrai pubblicarlo o scaricarlo.</p></div><div class="home-cta"><button class="primary-button" data-nav="/prova">Inizia senza account</button><button class="simple-button" data-nav="/accedi">Hai già un account? Accedi</button></div></section><div class="template-grid">${state.templates.map(t=>`<article class="template-card">${atelierThumb(templatePreview(t))}<div class="template-details"><div class="template-row"><span class="kicker">${h(t.collection)}</span><span class="tier-label ${t.tier}">${h(TIER_LABEL[t.tier])}</span></div><h3>${h(t.name)}</h3><p>${h(t.description)}</p><button class="outline-button" data-nav="/prova?template=${t.id}">Prova questo invito ↗</button></div></article>`).join('')}</div>`);
+ shell(`<section class="page-head home-head"><div><p class="kicker">INVITI DI MATRIMONIO DIGITALI</p><h1>Il vostro invito, aperto come una lettera vera<span class="gold-point">.</span></h1><p class="lead">Scegli un template, personalizza testi, colori e sigillo e guarda l’anteprima dal vivo. Senza account: serve solo quando vorrai pubblicarlo o scaricarlo.</p></div><div class="home-cta"><button class="primary-button" data-nav="/crea">Crea il tuo invito</button><button class="simple-button" data-nav="/accedi">Hai già un account? Accedi</button></div></section><div class="template-grid">${state.templates.map(t=>`<article class="template-card">${atelierThumb(templatePreview(t))}<div class="template-details"><div class="template-row"><span class="kicker">${h(t.collection)}</span><span class="tier-label ${t.tier}">${h(TIER_LABEL[t.tier])}</span></div><h3>${h(t.name)}</h3><p>${h(t.description)}</p><button class="outline-button" data-nav="/prova?template=${t.id}">Prova questo invito ↗</button></div></article>`).join('')}</div>`);
+}
+// "Crea il tuo invito": da zero (si sceglie ogni componente) oppure da un template da personalizzare.
+async function createPage(){
+ const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;state.guest=true;state.activePage='create';
+ if(query().get('da')==='template')return shell(`<section class="page-head"><div><p class="kicker">CREA IL TUO INVITO</p><h1>Scegli il template di partenza<span class="gold-point">.</span></h1><p class="lead">Ogni elemento resta modificabile: busta, carta, decori, sigillo, testi ed effetti.</p></div><button class="simple-button" data-nav="/crea">← Indietro</button></section><div class="template-grid">${state.templates.map(t=>`<article class="template-card">${atelierThumb(templatePreview(t))}<div class="template-details"><div class="template-row"><span class="kicker">${h(t.collection)}</span><span class="tier-label ${t.tier}">${h(TIER_LABEL[t.tier])}</span></div><h3>${h(t.name)}</h3><p>${h(t.description)}</p><button class="outline-button" data-nav="/prova?template=${t.id}">Personalizza questo ↗</button></div></article>`).join('')}</div>`);
+ shell(`<section class="page-head"><div><p class="kicker">CREA IL TUO INVITO</p><h1>Come vuoi iniziare?</h1><p class="lead">Puoi cambiare idea in qualsiasi momento: l’account serve solo per pubblicare o scaricare.</p></div></section><div class="create-choice"><button class="choice-card" data-nav="/prova?start=zero"><span class="choice-icon">✎</span><strong>Da zero</strong><span>Componi il tuo invito scegliendo uno per uno busta, carta, decori, sigillo, colori ed effetti.</span></button><button class="choice-card" data-nav="/crea?da=template"><span class="choice-icon">▦</span><strong>Da un template</strong><span>Parti da una delle 10 collezioni già abbinate e personalizzala come vuoi.</span></button></div>`);
 }
 async function guestEditor(){
  state.guest=true;state.activePage='demo';state.me=null;
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;
  let doc=null;try{doc=JSON.parse(localStorage.getItem(GUEST_KEY)||'null')}catch{}
- const t=query().get('template');
- if(!looksLikeDraft(doc)||t)doc=(await api(`/api/demo-document?template=${encodeURIComponent(t||'limoni-toscana')}`)).document;
+ const t=query().get('template');state.fromScratch=query().get('start')==='zero'||(!!state.fromScratch&&!t);
+ if(!looksLikeDraft(doc)||t||query().get('start')==='zero')doc=(await api(query().get('start')==='zero'?'/api/demo-document?start=zero':`/api/demo-document?template=${encodeURIComponent(t||'limoni-toscana')}`)).document;
  state.current={id:'guest',document:doc,status:'draft'};state.undo=[];state.redo=[];state.dirty=false;
  // Bozza illeggibile (manomessa o di uno schema vecchio): la si scarta e si riparte dal template.
- try{editorPage()}catch(e){if(t||!localStorage.getItem(GUEST_KEY))throw e;localStorage.removeItem(GUEST_KEY);return guestEditor()}
+ try{editorPage()}catch(e){if(t||query().get('start')||!localStorage.getItem(GUEST_KEY))throw e;localStorage.removeItem(GUEST_KEY);return guestEditor()}
 }
 // Ospite: le azioni che pubblicano o salvano sul server portano all'iscrizione.
 function guestGate(what){if(!state.guest)return false;state.step='share';editorPage();toast(`Per ${what} crea un account gratuito: la bozza resta con te.`);return true}

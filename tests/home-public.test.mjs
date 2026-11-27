@@ -19,5 +19,5 @@ test('l\'accesso vive su /accedi e dopo il login si torna allo studio',()=>{
  assert.match(fn('async function route('),/currentPage\(\)==='login'\)return authPage\('login'\)/);
  assert.match(fn('async function submitAuth('),/if\(currentPage\(\)==='login'\)history\.replaceState\(\{\},'','\/'\)/);
  assert.doesNotMatch(app,/data-nav="\/">Ho già un account/);
- assert.match(api,/'\/accedi'\]\.includes\(pathname\)/);
+ assert.match(api,/'\/accedi'[,\]]/);
 });

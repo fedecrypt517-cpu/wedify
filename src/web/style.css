@@ -9,3 +9,10 @@
 /* Home pubblica */
 .home-cta{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 @media (max-width:690px){.home-head{flex-direction:column;align-items:flex-start}}
+/* Crea il tuo invito: da zero o da template */
+.create-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:880px}
+.choice-card{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.choice-card:hover,.choice-card:focus-visible{border-color:var(--accent);box-shadow:0 10px 30px rgba(80,60,40,.12)}
+.choice-card strong{font-size:22px;font-family:Georgia,serif;font-weight:400}
+.choice-card span:last-child{color:var(--muted);line-height:1.5}
+.choice-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--accent-dark);font-size:20px}
