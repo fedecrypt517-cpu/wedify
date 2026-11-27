@@ -7,8 +7,9 @@ import {renderAtelier} from '../src/web/atelier.js';
 const read=f=>readFileSync(new URL('../src/web/'+f,import.meta.url),'utf8');
 
 test('larghezza della casella e testo nascosto',()=>{
- assert.ok(boxStyle({w:60}).includes('width:60cqw'));
- assert.ok(boxStyle({w:500}).includes('width:100cqw'));
+ assert.ok(boxStyle({w:60}).includes('width:60cqw;margin-inline:calc(50% - 30cqw)'));
+ assert.ok(boxStyle({w:500}).includes('width:150cqw'));
+ assert.ok(!boxStyle({scale:.8}).includes('scale:'),'la dimensione cambia il carattere, non la casella');
  assert.ok(boxStyle({hidden:true}).includes('display:none'));
  assert.ok(!boxStyle({hidden:'yes'}).includes('display'));
  assert.deepEqual(textBoxErrors({'hero-names':{w:50,hidden:true}}),[]);
@@ -41,6 +42,11 @@ test('nell\'anteprima maniglie su angoli (dimensione) e lati (larghezza)',()=>{
  const inv=read('invite.js');
  for(const p of ['nw','ne','sw','se','w','e'])assert.ok(inv.includes(`'${p}'`),p);
  assert.match(inv,/mode:'scale'/);assert.match(inv,/mode:'width'/);
+ assert.match(inv,/setProperty\('--fs'/);assert.ok(!inv.includes('t.style.scale'));
+ const css=read('atelier.css');
+ assert.match(css,/@property --fs0\{syntax:'\*';inherits:false\}/);
+ assert.match(css,/\.atelier \[data-tb\]\{font-size:calc\(var\(--fs0,1em\)\*var\(--fs,1\)\)\}\s*$/);
+ for(const sel of ['.atelier h1{','.atelier h2{','.atelier .k{','.atelier .lead{','.atelier .date{','.atelier .place,.atelier .address{','.atelier .sign{'])assert.match(css.slice(css.indexOf('\n'+sel)+1).split('}')[0],/--fs0:/,sel);
  assert.match(read('atelier.css'),/\.tb-handle\{/);
 });
 
@@ -51,4 +57,10 @@ test('pannello compatto: carattere e colore affiancati, colore piccolo, aggiungi
  assert.match(app,/data-tb-add/);assert.match(app,/data-tb-hide=/);assert.match(app,/data-tb-delete=/);
  assert.match(app,/design\.customTexts\.\$\{ci\}\.text/);
  assert.match(app,/button\[data-tb-add\],button\[data-tb-hide\],button\[data-tb-delete\]/);
+});
+
+test('il trascinamento si chiude anche se il rilascio avviene fuori dall\'anteprima',()=>{
+ const inv=read('invite.js');
+ assert.match(inv,/const move=e=>\{if\(!drag\)return;if\(!e\.buttons\)\{end\(\);return\}/);
+ assert.match(inv,/addEventListener\('mouseout',e=>\{if\(!e\.relatedTarget\)end\(\)\}\)/);
 });

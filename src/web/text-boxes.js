@@ -13,7 +13,7 @@ export const TEXT_BOXES=[
 export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(--sans)',classic:'Georgia,serif'};
 export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico'};
 const KEYS=new Set(TEXT_BOXES.map(([k])=>k));
-const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,100]};
+const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,150]};
 const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const clamp=(v,[a,b])=>Math.round(Math.min(b,Math.max(a,v))*100)/100;
@@ -25,10 +25,12 @@ export function boxStyle(b){
  if(num(b.dx))out.push(`--dx:${clamp(b.dx,LIMITS.dx)}`);
  if(num(b.dy))out.push(`--dy:${clamp(b.dy,LIMITS.dy)}`);
  if(num(b.rot))out.push(`rotate:${clamp(b.rot,LIMITS.rot)}deg`);
- if(num(b.scale))out.push(`scale:${clamp(b.scale,LIMITS.scale)}`);
+ // Dimensione = solo il carattere (il testo va a capo dentro la casella), vedi --fs0 in atelier.css.
+ if(num(b.scale))out.push(`--fs:${clamp(b.scale,LIMITS.scale)}`);
  if(typeof b.color==='string'&&HEX.test(b.color))out.push(`color:${b.color}`);
  if(Object.hasOwn(TEXT_FONTS,b.font))out.push(`font-family:${TEXT_FONTS[b.font]}`);
- if(num(b.w))out.push(`width:${clamp(b.w,LIMITS.w)}cqw;margin-inline:auto;max-width:none`);
+ // Centrata nel suo contenitore anche se più larga (margini negativi), a blocco o in colonna flex.
+ if(num(b.w)){const w=clamp(b.w,LIMITS.w);out.push(`width:${w}cqw;margin-inline:calc(50% - ${w/2}cqw);max-width:none`)}
  if(b.hidden===true)out.push('display:none');
  return out.join(';');
 }

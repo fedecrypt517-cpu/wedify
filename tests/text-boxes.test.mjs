@@ -12,9 +12,9 @@ test('le chiavi delle caselle non contengono punti (servono nei percorsi data-fi
 
 test('lo stile usa solo numeri limitati, colori esadecimali e caratteri in lista',()=>{
  const s=boxStyle({dx:10,dy:-5,rot:15,scale:1.5,color:'#aa0000',font:'script'});
- for(const part of ['--dx:10','--dy:-5','rotate:15deg','scale:1.5','color:#aa0000','font-family:var(--script)'])assert.ok(s.includes(part),part);
+ for(const part of ['--dx:10','--dy:-5','rotate:15deg','--fs:1.5','color:#aa0000','font-family:var(--script)'])assert.ok(s.includes(part),part);
  const bad=boxStyle({dx:999,dy:'x',rot:-500,scale:99,color:'red;background:url(x)',font:'evil'});
- assert.ok(bad.includes('--dx:100')&&bad.includes('rotate:-180deg')&&bad.includes('scale:3'));
+ assert.ok(bad.includes('--dx:100')&&bad.includes('rotate:-180deg')&&bad.includes('--fs:3'));
  assert.doesNotMatch(bad,/url|red|evil|NaN/);
  assert.equal(boxStyle(undefined),'');
 });

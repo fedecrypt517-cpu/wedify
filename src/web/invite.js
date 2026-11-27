@@ -104,16 +104,19 @@ function editTextBoxes(root){
  });
  knob.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();drag={mode:'rot',t,cx:r.left+r.width/2,cy:r.top+r.height/2,patch:{}};knob.setPointerCapture(e.pointerId)});
  for(const d of handles)d.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),b=doc?.design?.textBoxes?.[key]||{},p=d.dataset.h;
-  drag=p.length===2?{mode:'scale',t,cx:r.left+r.width/2,cy:r.top+r.height/2,s:b.scale||1,patch:{}}:{mode:'width',t,x:e.clientX,side:p==='e'?1:-1,ow:t.offsetWidth,s:b.scale||1,w:width(t),patch:{}};
+  drag=p.length===2?{mode:'scale',t,cx:r.left+r.width/2,cy:r.top+r.height/2,s:b.scale||1,patch:{}}:{mode:'width',t,x:e.clientX,side:p==='e'?1:-1,ow:t.offsetWidth,dx:b.dx||0,w:width(t),patch:{}};
   if(drag.mode==='scale')drag.d0=Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)||1;d.setPointerCapture(e.pointerId)});
- const move=e=>{if(!drag)return;const {t,patch}=drag;
+ // Rilascio fuori dall'anteprima: l'iframe non riceve pointerup, quindi si chiude al primo movimento senza tasto premuto o all'uscita.
+ const move=e=>{if(!drag)return;if(!e.buttons){end();return}const {t,patch}=drag;
   if(drag.mode==='move'){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3&&!patch.moved)return;patch.moved=true;
    patch.dx=r1(clamp(drag.dx+(e.clientX-drag.x)/drag.w*100,-100,100));patch.dy=r1(clamp(drag.dy+(e.clientY-drag.y)/drag.w*100,-100,100));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
-  else if(drag.mode==='scale'){patch.scale=Math.round(clamp(drag.s*Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)/drag.d0,.4,3)*100)/100;t.style.scale=patch.scale}
-  else if(drag.mode==='width'){patch.w=r1(clamp((drag.ow+drag.side*2*(e.clientX-drag.x)/drag.s)/drag.w*100,10,100));t.style.width=patch.w+'cqw';t.style.marginInline='auto';t.style.maxWidth='none'}
+  else if(drag.mode==='scale'){patch.scale=Math.round(clamp(drag.s*Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)/drag.d0,.4,3)*100)/100;t.style.setProperty('--fs',patch.scale)}
+  // Si muove solo il lato trascinato: la casella si allarga da quella parte e il centro segue di metà.
+  else if(drag.mode==='width'){patch.w=r1(clamp((drag.ow+drag.side*(e.clientX-drag.x))/drag.w*100,10,150));const dw=patch.w*drag.w/100-drag.ow;patch.dx=r1(clamp(drag.dx+drag.side*dw/2/drag.w*100,-100,100));t.style.width=patch.w+'cqw';t.style.marginInline=`calc(50% - ${patch.w/2}cqw)`;t.style.maxWidth='none';t.style.setProperty('--dx',patch.dx)}
   else{let a=Math.round(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90);if(a>180)a-=360;patch.rot=a;t.style.rotate=a+'deg'}
   place()};
  const end=()=>{if(!drag)return;const {patch}=drag;drag=null;delete patch.moved;post(key,patch)};
+ document.addEventListener('mouseout',e=>{if(!e.relatedTarget)end()});
  for(const x of [root,knob,...handles]){x.addEventListener('pointermove',move);x.addEventListener('pointerup',end)}
  addEventListener('scroll',place,{passive:true,capture:true});addEventListener('resize',place);
  return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(place)}};
