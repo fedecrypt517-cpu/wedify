@@ -124,8 +124,8 @@ function editTextBoxes(root){
 async function boot(){
  const root=document.getElementById('invitation-root');if(!root)return;
  if(location.pathname==='/preview'){
-  const boxes=editTextBoxes(root);
-  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='VELORA_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2});boxes.update(e.data.document,e.data.selected);
+  const demo=new URLSearchParams(location.search).has('demo');const boxes=demo?null:editTextBoxes(root);
+  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='VELORA_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2});boxes?.update(e.data.document,e.data.selected);
    // Prova senza account: filigrana sopra l'invito, fuori dal contenuto che mountInvitation ridisegna.
    let wm=document.querySelector('.preview-watermark');if(e.data.watermark&&!wm){wm=document.createElement('div');wm.className='preview-watermark';wm.setAttribute('aria-hidden','true');document.body.append(wm)}else if(!e.data.watermark)wm?.remove()});
   window.parent.postMessage({type:'VELORA_PREVIEW_READY'},location.origin);

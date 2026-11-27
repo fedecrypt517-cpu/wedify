@@ -11,7 +11,7 @@ test('senza sessione la prima pagina è la home con le anteprime dei template',(
  assert.match(home,/api\('\/api\/catalog'\)/);
  assert.match(home,/atelierThumb\(templatePreview\(t\)\)/);
  assert.match(home,/data-nav="\/prova\?template=\$\{t\.id\}"/);
- assert.match(home,/data-nav="\/accedi"/);
+ assert.match(fn('function shell('),/data-nav="\/accedi"/);
 });
 
 test('l\'accesso vive su /accedi e dopo il login si torna allo studio',()=>{

@@ -9,7 +9,7 @@ test('nell\'anteprima i testi si selezionano, spostano e ruotano e lo studio ric
  const f=fn(invite,'function editTextBoxes(');
  assert.match(f,/type:'VELORA_TEXTBOX'/);
  assert.match(f,/patch\.dx=/);assert.match(f,/patch\.rot=/);
- assert.match(invite,/boxes\.update\(e\.data\.document,e\.data\.selected\)/);
+ assert.match(invite,/boxes\?\.update\(e\.data\.document,e\.data\.selected\)/);
  assert.match(fn(app,'function sendPreview('),/selected:state\.selectedBox/);
 });
 
