@@ -65,7 +65,14 @@ const MAP_ART=`<svg class="mapart" viewBox="0 0 400 300" preserveAspectRatio="xM
 <div class="pin" aria-hidden="true"><svg viewBox="0 0 34 48"><path d="M17 47C17 47 2 28 2 17A15 15 0 0 1 32 17C32 28 17 47 17 47Z" fill="#C5403A" stroke="#8E2A25" stroke-width="1.2"/><circle cx="17" cy="17" r="6" fill="#7A211D"/></svg></div>
 <div class="zoom" aria-hidden="true"><span>+</span><span>−</span></div>`;
 
+// Testi aggiunti dall'utente in fondo alla loro parte dell'invito.
 function section(name,doc,ctx,a,o){
+ const html=sectionBody(name,doc,ctx,a,o),extra=(doc.design?.customTexts||[]).filter(c=>c.section===name);
+ if(!extra.length||!html)return html;
+ const i=html.lastIndexOf('</section>');
+ return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,doc.design?.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')+html.slice(i);
+}
+function sectionBody(name,doc,ctx,a,o){
  const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]);
  switch(name){
  case 'hero':{

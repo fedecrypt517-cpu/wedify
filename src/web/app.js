@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS,stepBox} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId} from './text-boxes.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
 const app=document.getElementById('app');
@@ -127,21 +127,25 @@ function stepBody(step,doc){
 }
 // Casella di testo selezionata nell'anteprima: carattere, dimensione, rotazione, colore e ripristino della sola casella.
 const stepper=(label,f,v,min,max,unit)=>`<div class="prop-field"><span>${label}</span><div class="tb-stepper"><button type="button" class="icon-button" data-tb-step="${f}" data-delta="5" aria-label="${label}: più">+</button><input type="number" min="${min}" max="${max}" step="5" value="${v}" data-tb-num="${f}" aria-label="${label} in ${unit==='%'?'percentuale':'gradi'}"><span class="tb-unit">${unit}</span><button type="button" class="icon-button" data-tb-step="${f}" data-delta="-5" aria-label="${label}: meno">−</button></div></div>`;
+// Etichetta di una casella: testi del template oppure testi aggiunti dall'utente.
+const boxLabel=(doc,id)=>TEXT_BOXES.find(([k])=>k===id)?.[1]||((c)=>c&&`Testo aggiunto · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`)((doc.design.customTexts||[]).find(c=>c.id===id));
 function textBoxPanel(doc){
- const boxes=doc.design.textBoxes||{},k=state.selectedBox,b=boxes[k]||{},label=TEXT_BOXES.find(([id])=>id===k)?.[1];
+ const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox,b=boxes[k]||{},label=k&&boxLabel(doc,k),ci=customs.findIndex(c=>c.id===k);
  const sel=label?`<div class="tb-panel"><div class="studio-field-caption">${h(label)}</div>
-  <label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
-  ${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}
-  ${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}
-  <label class="prop-field"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label>
-  <button class="outline-button full" data-tb-reset="${k}"${boxes[k]?'':' disabled'}>↺ Rimetti al suo posto</button></div>`
-  :'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo e usa ↻ per ruotarlo.</p>';
- const moved=TEXT_BOXES.filter(([id])=>boxes[id]&&id!==k);
- const list=moved.length?`<div class="tb-moved"><div class="studio-field-caption">Altri testi modificati</div>${moved.map(([id,l])=>`<div class="tb-row"><button class="simple-button" data-tb-select="${id}">${h(l)}</button><button class="icon-button" data-tb-reset="${id}" title="Rimetti al suo posto" aria-label="Rimetti al suo posto: ${h(l)}">↺</button></div>`).join('')}</div>`:'';
- return fold('textbox','Testo selezionato',sel+list,true);
+  ${ci>=0?`<label class="prop-field"><span>Testo</span><textarea rows="2" maxlength="300" data-field="design.customTexts.${ci}.text">${h(customs[ci].text)}</textarea></label>`:''}
+  <div class="tb-row2"><label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="prop-field tb-color"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label></div>
+  <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
+  <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
+  ${ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':'Nascondi testo'}</button>`}</div></div>`
+  :'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo, usa gli angoli per la dimensione, i lati per la larghezza e ↻ per ruotarlo.</p>';
+ const add=`<div class="tb-add"><div class="studio-field-caption">Aggiungi un testo</div><div class="tb-row2"><select id="tb-add-section" aria-label="Parte dell’invito">${CUSTOM_SECTIONS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select><button class="primary-button" data-tb-add>＋ Aggiungi testo</button></div></div>`;
+ const moved=[...TEXT_BOXES.map(([id])=>id),...customs.map(c=>c.id)].filter(id=>id!==k&&(boxes[id]||customs.some(c=>c.id===id)));
+ const list=moved.length?`<div class="tb-moved"><div class="studio-field-caption">Altri testi modificati o aggiunti</div>${moved.map(id=>{const l=boxLabel(doc,id)+(boxes[id]?.hidden?' (nascosto)':'');return `<div class="tb-row"><button class="simple-button" data-tb-select="${id}">${h(l)}</button><button class="icon-button" data-tb-reset="${id}" title="Rimetti al suo posto" aria-label="Rimetti al suo posto: ${h(l)}">↺</button></div>`}).join('')}</div>`:'';
+ return fold('textbox','Testo selezionato',sel+add+list,true);
 }
 function applyTextBox(key,patch){
- if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)))return;
+ if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)&&!(state.current.document.design.customTexts||[]).some(c=>c.id===key)))return;
  state.selectedBox=key;
  if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};markModified()}
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento.
@@ -334,6 +338,11 @@ async function handleAction(el){
  if(el.dataset.undo!==undefined){if(state.undo.length){state.redo.push(structuredClone(state.current.document));state.current.document=state.undo.pop();markModified();editorPage()}return}
  if(el.dataset.styleTab){state.styleTab=el.dataset.styleTab;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('style',state.current.document);return}
  if(el.dataset.tbStep){const k=state.selectedBox,b=state.current?.document.design.textBoxes?.[k];applyTextBox(k,{[el.dataset.tbStep]:stepBox(b,el.dataset.tbStep,Number(el.dataset.delta))});return}
+ if(el.dataset.tbAdd!==undefined||el.dataset.tbHide||el.dataset.tbDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
+  if(el.dataset.tbAdd!==undefined){d.customTexts??=[];if(d.customTexts.length>=20){toast('Puoi aggiungere al massimo 20 testi','error');state.undo.pop();return}const id=newCustomId();d.customTexts.push({id,section:document.getElementById('tb-add-section')?.value||'hero',text:'Il vostro testo'});state.selectedBox=id}
+  else if(el.dataset.tbHide){const k=el.dataset.tbHide;d.textBoxes??={};const b={...d.textBoxes[k]};if(b.hidden)delete b.hidden;else b.hidden=true;if(Object.keys(b).length)d.textBoxes[k]=b;else delete d.textBoxes[k]}
+  else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
+  markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('texts',state.current.document);return}
  if(el.dataset.tbSelect){state.selectedBox=el.dataset.tbSelect;editorPage();return}
  if(el.dataset.tbReset){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));state.redo=[];if(d.textBoxes)delete d.textBoxes[el.dataset.tbReset];markModified();editorPage();return}
  if(el.dataset.redo!==undefined){if(state.redo.length){state.undo.push(structuredClone(state.current.document));state.current.document=state.redo.pop();markModified();editorPage()}return}
@@ -347,7 +356,7 @@ async function handleAction(el){
  if(el.dataset.demoPlan){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:el.dataset.demoPlan,whiteLabel:state.me.entitlement.whiteLabel}});await route();toast('Piano simulato: nessun pagamento effettuato')}catch(e){toast(e.message,'error')}return}
  if(el.dataset.demoLabel!==undefined){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:state.me.entitlement.plan,whiteLabel:!state.me.entitlement.whiteLabel}});await route();toast('Add-on account simulato')}catch(e){toast(e.message,'error')}return}
 }
-app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-step],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
+app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-step],button[data-tb-add],button[data-tb-hide],button[data-tb-delete],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
 app.addEventListener('change',async e=>{
  const target=e.target;
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}

@@ -267,3 +267,6 @@ html:has(.atelier){scroll-behavior:auto}
 
 /* Colore della busta scelto nello studio: solo le parti della busta, mai il biglietto. */
 .atelier[data-envc] :is(.env img.body,.flap img,.sq-back,.sq-pocket,.sq-flap img,.gate .inner,.gate .face img,.rf .open-img,.rf .lft,.rf .face img){filter:var(--envc)}
+.tb-handle{position:fixed;z-index:310;width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid #91734e;background:#fffdfa;border-radius:2px;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tb-h-nw,.tb-h-se{cursor:nwse-resize}.tb-h-ne,.tb-h-sw{cursor:nesw-resize}.tb-h-w,.tb-h-e{cursor:ew-resize;height:20px;margin-top:-10px;width:8px;margin-left:-4px;border-radius:4px}
+.atelier .custom-text{position:relative;z-index:3;margin:12px auto;max-width:88%;text-align:center;font:400 15px/1.5 var(--serif);color:var(--ink);white-space:pre-line}

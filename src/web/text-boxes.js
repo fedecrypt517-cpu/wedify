@@ -13,7 +13,8 @@ export const TEXT_BOXES=[
 export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(--sans)',classic:'Georgia,serif'};
 export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico'};
 const KEYS=new Set(TEXT_BOXES.map(([k])=>k));
-const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3]};
+const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,100]};
+const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const clamp=(v,[a,b])=>Math.round(Math.min(b,Math.max(a,v))*100)/100;
 const HEX=/^#[0-9a-fA-F]{6}$/;
@@ -27,6 +28,8 @@ export function boxStyle(b){
  if(num(b.scale))out.push(`scale:${clamp(b.scale,LIMITS.scale)}`);
  if(typeof b.color==='string'&&HEX.test(b.color))out.push(`color:${b.color}`);
  if(Object.hasOwn(TEXT_FONTS,b.font))out.push(`font-family:${TEXT_FONTS[b.font]}`);
+ if(num(b.w))out.push(`width:${clamp(b.w,LIMITS.w)}cqw;margin-inline:auto;max-width:none`);
+ if(b.hidden===true)out.push('display:none');
  return out.join(';');
 }
 /** Attributi HTML della casella `key` (data-tb sempre, style solo se modificata). */
@@ -36,9 +39,9 @@ export function textBoxErrors(boxes){
  if(boxes===undefined)return [];
  if(!boxes||typeof boxes!=='object'||Array.isArray(boxes))return ['Caselle di testo non valide'];
  for(const [k,b] of Object.entries(boxes)){
-  if(!KEYS.has(k)||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
+  if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):false;
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'?typeof v==='boolean':false;
    if(!ok)return ['Caselle di testo non valide'];
   }
  }
@@ -48,4 +51,19 @@ export function textBoxErrors(boxes){
 export function stepBox(b,field,delta,abs){
  if(field==='scale'){const cur=Number.isFinite(abs)?abs:Math.round((b?.scale??1)*100)+delta;return clamp(cur,[40,300])/100}
  return clamp(Number.isFinite(abs)?abs:(b?.rot??0)+delta,LIMITS.rot);
+}
+// Testi aggiunti dall'utente: una parte dell'invito e un testo semplice (mai HTML), poi posizionati come le altre caselle.
+export const CUSTOM_SECTIONS=[['hero','Apertura'],['countdown','Countdown'],['location','Luogo'],['map','Mappa'],['schedule','Programma'],['photoAlbum','Album'],['rsvp','RSVP'],['thankYou','Grazie']];
+const SECTION_IDS=new Set(CUSTOM_SECTIONS.map(([s])=>s));
+export const newCustomId=()=>'custom-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'abcdefghijklmnopqrstuvwxyz0123456789'[n%36]).join('');
+export function customTextErrors(list){
+ if(list===undefined)return [];
+ const bad=['Testi aggiunti non validi'];
+ if(!Array.isArray(list)||list.length>20)return bad;
+ const ids=new Set();
+ for(const c of list){
+  if(!c||typeof c!=='object'||!CUSTOM_ID.test(c.id)||ids.has(c.id)||!SECTION_IDS.has(c.section)||typeof c.text!=='string'||c.text.length>300)return bad;
+  ids.add(c.id);
+ }
+ return [];
 }
