@@ -21,11 +21,12 @@ test('il marchio W scontornato sostituisce la W in alto a sinistra in ogni pagin
  assert.match(css,/\.brand-mark\{[^}]*height:/);
 });
 
-test('la hero della home ha la foto della cerimonia, testi e pulsanti a sinistra sulla parte sfumata',()=>{
+test('la hero della home: foto con velatura, gerarchia ordinata, pulsanti affiancati, punti chiave e sezione collezioni',()=>{
  assert.ok(statSync(asset('home-hero.webp')).size<250000);
  const home=app.slice(app.indexOf('async function homePage('),app.indexOf('async function createPage('));
- assert.match(home,/<section class="page-head home-head home-hero"><div class="home-hero-text">[^]*<div class="home-cta">[^]*<\/div><\/div><\/section>/);
+ assert.match(home,/<section class="page-head home-head home-hero"><div class="home-hero-text"><img class="home-logo"[^>]*><p class="kicker">[^<]+<\/p><h1>[^]*<\/h1><p class="lead">[^<]+<\/p><div class="home-cta"><button class="primary-button" data-nav="\/crea">Crea il tuo invito<\/button><a class="outline-button" href="#collezioni">Guarda le collezioni<\/a><\/div><ul class="home-points">(<li>[^<]+<\/li>){3}<\/ul><p class="home-login">[^]*data-nav="\/accedi"[^]*<\/p><\/div><\/section><div class="section-head" id="collezioni">/);
  const rule=css.match(/\.home-hero\{[^}]*\}/)[0];
- assert.match(rule,/url\(\/assets\/home-hero\.webp\)/);
+ assert.match(rule,/linear-gradient\(90deg[^)]*\),url\(\/assets\/home-hero\.webp\)/);
+ assert.match(css,/\.home-hero \.home-cta\{[^}]*flex-direction:row/);
  assert.match(css,/@media\(max-width:690px\)\{\.home-hero\{[^}]*\}/);
 });
