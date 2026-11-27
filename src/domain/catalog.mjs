@@ -1,3 +1,4 @@
+import {textBoxErrors} from '../web/text-boxes.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
 const entries = (values) => values.map(([id,label,tier='essential',extra={}])=>({id,label,tier,...extra}));
@@ -159,6 +160,7 @@ export function validateConfig(doc) {
  if(doc.design?.envelope==='gate' && doc.design?.flap!=='double')errors.push('La busta a doppia anta richiede patta doppia');
  if(doc.design?.envelope==='folio' && !['straight','double'].includes(doc.design?.flap))errors.push('Patta incompatibile con folio');
  if(doc.design&&doc.design.engine!==undefined)errors.push(...atelierErrors(doc.design));
+ errors.push(...textBoxErrors(doc.design?.textBoxes));
  if(typeof doc.design?.monogram!=='string'||[...doc.design.monogram].length>16)errors.push('Monogramma non valido');
  if(typeof doc.couple?.one!=='string'||!doc.couple.one.trim()||typeof doc.couple?.two!=='string'||!doc.couple.two.trim())errors.push('Nomi richiesti');
  if(!validDate(doc.couple?.dateLocal,true))errors.push('Data matrimonio non valida');

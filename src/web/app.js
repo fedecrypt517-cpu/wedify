@@ -2,6 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
+import {TEXT_BOXES,FONT_LABELS} from './text-boxes.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'phone',selectedScene:3};
@@ -28,7 +29,7 @@ const icon=(n)=>{const d={home:'⌂',templates:'▦',editor:'✒',guests:'♧',p
 const statusBadge=(p)=>p.status==='published'?'<span class="status-pill published">● Pubblicato</span>':'<span class="status-pill draft">● Bozza</span>';
 function toast(message,type='success'){let node=document.getElementById('toast');if(node)node.remove();node=document.createElement('div');node.id='toast';node.className='toast '+type;node.textContent=message;document.body.append(node);setTimeout(()=>node.remove(),4500);}
 const getByPath=(o,path)=>path.split('.').reduce((a,b)=>a?.[b],o);
-function setByPath(o,path,value){const bits=path.split('.');let node=o;for(let i=0;i<bits.length-1;i++)node=node[bits[i]];node[bits.at(-1)]=value;}
+function setByPath(o,path,value){const bits=path.split('.');let node=o;for(let i=0;i<bits.length-1;i++)node=node[bits[i]]??={};node[bits.at(-1)]=value;}
 function escapeAttr(s){return h(s).replaceAll('`','&#96;')}
 function currentPage(){return Object.entries(PATH).find(([,v])=>v===location.pathname)?.[0]||'studio'}
 function selectedTemplate(id){return state.templates.find(t=>t.id===id)}
@@ -112,24 +113,45 @@ const fold=(id,title,body,open=false)=>{const o=state.openGroups[id]??open;retur
 function templatePicker(doc){return `<div class="studio-group"><div class="studio-field-caption">Template di partenza</div><div class="real-tiles">${state.templates.map(t=>`<button class="real-tile ${doc.templateId===t.id?'active':''}" data-select-template="${t.id}" aria-pressed="${doc.templateId===t.id}"><span class="real-art">${atelierThumb(templatePreview(t))}</span><small>${h(t.name)}</small></button>`).join('')}</div><p class="inspector-note">Cambiare template sostituisce busta, carta e decori; i testi restano.</p></div>`}
 function stepBody(step,doc){
  if(step==='style')return templatePicker(doc)+studioStylePane(doc);
- if(step==='texts')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'))+fold('album','Album foto e QR',editorInspector('album'))+fold('sections','Sezioni dell’invito',editorInspector('sections'));
+ if(step==='texts')return textBoxPanel(doc)+fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'))+fold('album','Album foto e QR',editorInspector('album'))+fold('sections','Sezioni dell’invito',editorInspector('sections'));
  if(step==='effects')return studioEffectsPane(doc)+fold('music','Musica',editorInspector('music'))+fold('rsvp','Conferme RSVP',editorInspector('rsvp'));
  if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/accedi">Ho già un account · Accedi</button></div>`;
  const p=state.current;
  return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pronto a pubblicare?'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Pubblicando l’invito si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'));
+}
+// Casella di testo selezionata nell'anteprima: carattere, dimensione, rotazione, colore e ripristino della sola casella.
+function textBoxPanel(doc){
+ const boxes=doc.design.textBoxes||{},k=state.selectedBox,b=boxes[k]||{},label=TEXT_BOXES.find(([id])=>id===k)?.[1];
+ const sel=label?`<div class="tb-panel"><div class="studio-field-caption">${h(label)}</div>
+  <label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="prop-field"><span>Dimensione</span><input type="range" min="40" max="300" step="5" value="${Math.round((b.scale??1)*100)}" data-field="design.textBoxes.${k}.scale"></label>
+  <label class="prop-field"><span>Rotazione</span><input type="range" min="-180" max="180" value="${b.rot??0}" data-raw data-field="design.textBoxes.${k}.rot"></label>
+  <label class="prop-field"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label>
+  <button class="outline-button full" data-tb-reset="${k}"${boxes[k]?'':' disabled'}>↺ Rimetti al suo posto</button></div>`
+  :'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo e usa ↻ per ruotarlo.</p>';
+ const moved=TEXT_BOXES.filter(([id])=>boxes[id]&&id!==k);
+ const list=moved.length?`<div class="tb-moved"><div class="studio-field-caption">Altri testi modificati</div>${moved.map(([id,l])=>`<div class="tb-row"><button class="simple-button" data-tb-select="${id}">${h(l)}</button><button class="icon-button" data-tb-reset="${id}" title="Rimetti al suo posto" aria-label="Rimetti al suo posto: ${h(l)}">↺</button></div>`).join('')}</div>`:'';
+ return fold('textbox','Testo selezionato',sel+list,true);
+}
+function applyTextBox(key,patch){
+ if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)))return;
+ state.selectedBox=key;
+ if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};markModified()}
+ // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento.
+ const body=document.querySelector('.step-body');if(body&&state.step==='texts')body.innerHTML=stepBody('texts',state.current.document);else if(key){state.step='texts';editorPage()}
 }
 function editorPage(){
  const p=state.current;
  if(!p){shell('<div class="empty-state">Apri un progetto dalla dashboard o scegli un template.</div>');return;}
  const doc=p.document,step=state.step,i=EDITOR_STEPS.findIndex(([id])=>id===step),prev=EDITOR_STEPS[i-1],next=EDITOR_STEPS[i+1];
  const status=state.guest?'Prova senza account':p.status==='published'?'Pubblicato':'Bozza';
- shell(`<div class="editor-shell"><div class="editor-bar"><div class="editor-project"><strong>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</strong><small>● ${status}</small></div><nav class="editor-steps" aria-label="Passi dell’editor">${EDITOR_STEPS.map(([id,label],n)=>`<button data-step="${id}" class="${id===step?'active':''}" aria-current="${id===step?'step':'false'}"><span>${n+1}</span>${label}</button>`).join('')}</nav><div class="editor-actions"><button class="icon-button" data-undo title="Annulla" aria-label="Annulla">↶</button><button class="icon-button" data-redo title="Ripristina" aria-label="Ripristina">↷</button><span class="studio-sync" id="save-status">${state.guest?'Bozza nel browser':'Salvato'}</span><button class="studio-top-btn" data-replay title="Riproduci dalla busta">↻ <span>Riproduci</span></button><button class="studio-publish" data-publish>➤ Pubblica</button></div></div>
+ shell(`<div class="editor-shell"><div class="editor-bar"><div class="editor-project"><strong>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</strong><small>● ${status}</small></div><nav class="editor-steps" aria-label="Passi dell’editor">${EDITOR_STEPS.map(([id,label],n)=>`<button data-step="${id}" class="${id===step?'active':''}" aria-current="${id===step?'step':'false'}"><span>${n+1}</span>${label}</button>`).join('')}</nav><div class="editor-actions"><button class="studio-top-btn" data-undo title="Annulla l’ultima modifica"${state.undo.length?'':' disabled'}>↶ <span>Indietro</span></button><button class="studio-top-btn" data-redo title="Rifai la modifica annullata"${state.redo.length?'':' disabled'}>↷ <span>Avanti</span></button><span class="studio-sync" id="save-status">${state.guest?'Bozza nel browser':'Salvato'}</span><button class="studio-top-btn" data-replay title="Riproduci dalla busta">↻ <span>Riproduci</span></button><button class="studio-publish" data-publish>➤ Pubblica</button></div></div>
   <div class="editor-body"><section class="studio-canvas"><div class="studio-device-controls" role="group" aria-label="Schermo dell’anteprima"><button data-device="phone" class="${state.deviceMode==='phone'?'active':''}" title="Smartphone" aria-label="Anteprima smartphone">▯</button><button data-device="tablet" class="${state.deviceMode==='tablet'?'active':''}" title="Tablet" aria-label="Anteprima tablet">▣</button><button data-device="desktop" class="${state.deviceMode==='desktop'?'active':''}" title="Computer" aria-label="Anteprima computer">▱</button></div><div class="studio-preview-stage" data-device="${state.deviceMode}"><div class="studio-live-wrap"><div class="studio-live-phone"><iframe id="invite-preview" src="/preview" title="Invito come lo vedranno gli invitati"></iframe></div></div></div></section>
   <aside class="step-panel">${state.convertNotice?'<div class="convert-notice" role="status">Questo invito è online con la grafica precedente: gli invitati continuano a vederla finché non ripubblichi. Ripubblicando, passerà allo stile illustrato.</div>':''}${state.guest?'':tierSummary(doc)}<h2 class="step-title"><span>${i+1}</span>${EDITOR_STEPS[i][1]}</h2><div class="step-body">${stepBody(step,doc)}</div><div class="step-nav">${prev?`<button class="outline-button" data-step="${prev[0]}">← ${prev[1]}</button>`:'<span></span>'}${next?`<button class="primary-button" data-step-next="${next[0]}">${next[1]} →</button>`:''}</div></aside></div></div>`);
  const iframe=document.getElementById('invite-preview');if(iframe)iframe.addEventListener('load',()=>sendPreview());
 }
 
-function sendPreview(){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document,watermark:!!state.guest},location.origin)}catch{}}
+function sendPreview(){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document,watermark:!!state.guest,selected:state.selectedBox},location.origin)}catch{}}
 async function guestsPage(){
  const id=query().get('id')||state.projects[0]?.id,p=state.projects.find(x=>x.id===id);if(!p){shell('<div class="empty-state">Nessun progetto disponibile.</div>');return}
  let links=[],rsvps=[];
@@ -230,7 +252,7 @@ async function importGuestDraft(){
  }
  navigate(`/editor?id=${created.id}`);return true;
 }
-function markModified(){state.dirty=true;const status=document.getElementById('save-status');if(status)status.textContent='Modifiche in corso…';clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>saveCurrent(),1050);sendPreview()}
+function markModified(){state.dirty=true;document.querySelector('[data-undo]')?.toggleAttribute('disabled',!state.undo.length);document.querySelector('[data-redo]')?.toggleAttribute('disabled',!state.redo.length);const status=document.getElementById('save-status');if(status)status.textContent='Modifiche in corso…';clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>saveCurrent(),1050);sendPreview()}
 function updateDocField(path,value){if(!state.current)return;const old=getByPath(state.current.document,path);if(old===value)return;
  state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
  setByPath(state.current.document,path,value);
@@ -296,6 +318,8 @@ async function handleAction(el){
  if(el.dataset.removeEvent!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.schedule.splice(Number(el.dataset.removeEvent),1);markModified();editorPage();return}
  if(el.dataset.removeImage!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.venue.images.splice(Number(el.dataset.removeImage),1);markModified();editorPage();return}
  if(el.dataset.undo!==undefined){if(state.undo.length){state.redo.push(structuredClone(state.current.document));state.current.document=state.undo.pop();markModified();editorPage()}return}
+ if(el.dataset.tbSelect){state.selectedBox=el.dataset.tbSelect;editorPage();return}
+ if(el.dataset.tbReset){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));state.redo=[];if(d.textBoxes)delete d.textBoxes[el.dataset.tbReset];markModified();editorPage();return}
  if(el.dataset.redo!==undefined){if(state.redo.length){state.undo.push(structuredClone(state.current.document));state.current.document=state.redo.pop();markModified();editorPage()}return}
  if(el.dataset.csv){try{const csv=await api(`/api/projects/${el.dataset.csv}/rsvp.csv`);const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rsvp-ospiti.csv';a.click();URL.revokeObjectURL(url)}catch(e){toast(e.message,'error')}return}
  if(el.dataset.revokeLink){const [id,linkId]=el.dataset.revokeLink.split(':');if(!confirm('Revocare questo link? Non sarà più utilizzabile.'))return;try{await api(`/api/projects/${id}/guest-links/${linkId}`,{method:'DELETE'});await guestsPage();toast('Link revocato')}catch(e){toast(e.message,'error')}return}
@@ -307,18 +331,18 @@ async function handleAction(el){
  if(el.dataset.demoPlan){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:el.dataset.demoPlan,whiteLabel:state.me.entitlement.whiteLabel}});await route();toast('Piano simulato: nessun pagamento effettuato')}catch(e){toast(e.message,'error')}return}
  if(el.dataset.demoLabel!==undefined){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:state.me.entitlement.plan,whiteLabel:!state.me.entitlement.whiteLabel}});await route();toast('Add-on account simulato')}catch(e){toast(e.message,'error')}return}
 }
-app.addEventListener('click',async e=>{const el=e.target.closest('[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-step-next],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
+app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-step-next],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
 app.addEventListener('change',async e=>{
  const target=e.target;
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}
  if(target.id==='guest-project-select'){state.lastLink='';navigate('/guests?id='+target.value);return}
  if(target.dataset.upload){await uploadFile(target);return}
  if(target.dataset.section){changeActiveSection(target.dataset.section,target.checked);return}
- if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){editorPage()}return}
+ if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){editorPage()}return}
 });
 app.addEventListener('input',e=>{
  const target=e.target;if(!target.dataset.field||target.tagName==='SELECT'||target.type==='checkbox'||target.type==='file')return;
- let value=target.type==='number'?Number(target.value):target.type==='range'?Number(target.value)/100:target.value;
+ let value=target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;
  updateDocField(target.dataset.field,value);
 });
 app.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-group]'))state.openGroups[d.dataset.group]=d.open},true);
@@ -330,6 +354,6 @@ app.addEventListener('submit',async e=>{
  try{const data=new FormData(form),p=await api(`/api/projects/${form.dataset.project}/guest-links`,{method:'POST',body:{label:data.get('label'),maxGuests:Number(data.get('maxGuests'))}});state.lastLink=location.origin+p.link;await guestsPage();toast('Link personalizzato creato: copialo subito')}catch(err){toast(err.message,'error')}
 });
 window.addEventListener('popstate',route);
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch)});
 window.addEventListener('beforeunload',e=>{if(state.dirty||state.saving){e.preventDefault();e.returnValue='Modifiche in salvataggio'}});
 route();

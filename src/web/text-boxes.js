@@ -1,0 +1,46 @@
+// Testi dell'invito come caselle libere: spostamento (in % della larghezza della sezione), rotazione, dimensione, colore, carattere.
+// Condiviso da invito, studio e backend: lo stile nasce solo da numeri limitati e valori in lista.
+export const TEXT_BOXES=[
+ ['hero-kicker','Apertura · riga sopra i nomi'],['hero-names','Apertura · nomi'],['hero-lead','Apertura · frase'],['hero-date','Apertura · data'],['hero-place','Apertura · luogo'],
+ ['countdown-kicker','Countdown · riga piccola'],['countdown-title','Countdown · titolo'],
+ ['location-kicker','Luogo · riga piccola'],['location-title','Luogo · nome'],['location-lead','Luogo · descrizione'],['location-address','Luogo · indirizzo'],
+ ['map-kicker','Mappa · riga piccola'],['map-title','Mappa · titolo'],['map-lead','Mappa · indirizzo'],
+ ['schedule-kicker','Programma · riga piccola'],['schedule-title','Programma · titolo'],
+ ['album-kicker','Album · riga piccola'],['album-title','Album · titolo'],['album-lead','Album · frase'],
+ ['rsvp-kicker','RSVP · riga piccola'],['rsvp-title','RSVP · titolo'],['rsvp-lead','RSVP · scadenza'],
+ ['thanks-kicker','Grazie · riga piccola'],['thanks-title','Grazie · titolo'],['thanks-lead','Grazie · frase'],['thanks-sign','Grazie · firma']
+];
+export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(--sans)',classic:'Georgia,serif'};
+export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico'};
+const KEYS=new Set(TEXT_BOXES.map(([k])=>k));
+const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3]};
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const clamp=(v,[a,b])=>Math.round(Math.min(b,Math.max(a,v))*100)/100;
+const HEX=/^#[0-9a-fA-F]{6}$/;
+
+export function boxStyle(b){
+ if(!b||typeof b!=='object')return '';
+ const out=[];
+ if(num(b.dx))out.push(`--dx:${clamp(b.dx,LIMITS.dx)}`);
+ if(num(b.dy))out.push(`--dy:${clamp(b.dy,LIMITS.dy)}`);
+ if(num(b.rot))out.push(`rotate:${clamp(b.rot,LIMITS.rot)}deg`);
+ if(num(b.scale))out.push(`scale:${clamp(b.scale,LIMITS.scale)}`);
+ if(typeof b.color==='string'&&HEX.test(b.color))out.push(`color:${b.color}`);
+ if(Object.hasOwn(TEXT_FONTS,b.font))out.push(`font-family:${TEXT_FONTS[b.font]}`);
+ return out.join(';');
+}
+/** Attributi HTML della casella `key` (data-tb sempre, style solo se modificata). */
+export const tbAttr=(key,b)=>{const s=boxStyle(b);return ` data-tb="${key}"${s?` style="${s}"`:''}`};
+
+export function textBoxErrors(boxes){
+ if(boxes===undefined)return [];
+ if(!boxes||typeof boxes!=='object'||Array.isArray(boxes))return ['Caselle di testo non valide'];
+ for(const [k,b] of Object.entries(boxes)){
+  if(!KEYS.has(k)||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
+  for(const [f,v] of Object.entries(b)){
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):false;
+   if(!ok)return ['Caselle di testo non valide'];
+  }
+ }
+ return [];
+}

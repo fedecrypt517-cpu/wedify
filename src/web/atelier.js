@@ -1,6 +1,7 @@
 // Motore invito "Atelier": busta fotorealistica a strati, illustrazioni ad acquerello fuse nella carta,
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
+import {tbAttr} from './text-boxes.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
 
@@ -64,44 +65,44 @@ const MAP_ART=`<svg class="mapart" viewBox="0 0 400 300" preserveAspectRatio="xM
 <div class="zoom" aria-hidden="true"><span>+</span><span>−</span></div>`;
 
 function section(name,doc,ctx,a,o){
- const {couple,venue}=doc;
+ const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]);
  switch(name){
  case 'hero':{
   const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}"><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
   return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}<div class="frame"></div>${corner('tl',a.cornerTl)}${o.hero==='bottom'?'':corner('br',a.cornerBr)}
-   ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k">Per ${h(ctx.greeting)}</div>`:'<div class="k">Insieme alle loro famiglie</div>'}
-   <h1><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
-   <p class="lead">${h(couple.intro)}</p><div class="date">${h(formatWeddingDate(couple))}</div><div class="place">${h(venue.name)}</div>
+   ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
+   <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
+   <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div>
    <div class="mini-seal"><img src="${a.seal}" alt=""><div class="mono">${h(doc.design.monogram)}</div></div></div>${o.hero==='bottom'?vista:''}</section>`;}
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
-  return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k">Mancano</div><h2>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
+  return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count" data-countdown><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   const own=safeLink(venue.images?.[0]);
   const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
-  return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k">Dove</div><h2>${h(venue.name)}</h2><p class="lead">${h(venue.description)}</p></div>${art}<p class="address">${h(venue.address)}</p></section>`;}
+  return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>Dove</div><h2${T('location-title')}>${h(venue.name)}</h2><p class="lead"${T('location-lead')}>${h(venue.description)}</p></div>${art}<p class="address"${T('location-address')}>${h(venue.address)}</p></section>`;}
  case 'map':
-  return `<section class="map-s" data-section="map"><div class="rise"><div class="k">Come arrivare</div><h2>La mappa</h2><p class="lead">${h(venue.address)}</p></div>${divider(a)}
+  return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a)}
    <div class="mapwin rise"><div class="mapbar"><i></i><b>${h(venue.name)}</b><small>Mappa</small></div>
     <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
      <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
    <p class="mapnote">La mappa di Google si carica solo quando la tocchi.</p></section>`;
  case 'schedule':
-  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k">Programma</div><h2>La giornata</h2></div>${divider(a)}
+  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a)}
    <div class="timeline"><div class="rail"><i></i></div>${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map(s=>`<div class="step rise"><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
-  return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k">I nostri ricordi</div><h2>Condividi un momento</h2><p class="lead">Durante la giornata raccogliamo insieme fotografie e ricordi.</p></div>
+  return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>I nostri ricordi</div><h2${T('album-title')}>Condividi un momento</h2><p class="lead"${T('album-lead')}>Durante la giornata raccogliamo insieme fotografie e ricordi.</p></div>
    ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:'<p class="lead soft">Album fotografico disponibile prossimamente.</p>'}</section>`;
  case 'rsvp':
-  return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k">RSVP</div><h2>Ci sarai?</h2>${doc.rsvp?.deadline?`<p class="lead">Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}.</p>`:''}</div>
+  return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>RSVP</div><h2${T('rsvp-title')}>Ci sarai?</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}.</p>`:''}</div>
    <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form"><span class="ring"></span><span class="ring r2"></span><img src="${a.seal}" alt=""><span class="mono">RSVP</span></button>
    <div class="k tap">Tocca il sigillo per confermare</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
  case 'thankYou':
-  return `<section class="end" data-section="thankYou">${vborder(a)}${corner('tl',a.cornerTl)}${corner('br',a.cornerBr)}<div class="rise"><div class="k">Grazie</div><h2>Grazie di cuore</h2><p class="lead">${h(doc.thankYou)}</p><p class="sign">${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
+  return `<section class="end" data-section="thankYou">${vborder(a)}${corner('tl',a.cornerTl)}${corner('br',a.cornerBr)}<div class="rise"><div class="k"${T('thanks-kicker')}>Grazie</div><h2${T('thanks-title')}>Grazie di cuore</h2><p class="lead"${T('thanks-lead')}>${h(doc.thankYou)}</p><p class="sign"${T('thanks-sign')}>${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
  default:return'';
  }
 }

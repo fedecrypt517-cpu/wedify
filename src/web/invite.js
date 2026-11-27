@@ -84,10 +84,37 @@ export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',
  target._veloraCleanup=()=>{destroyed=true;cleanupWax();timers.forEach(t=>clearTimeout(t));clearInterval(clockId);revealObserver?.disconnect();audio.pause();audio.src='';root.removeEventListener('click',onClick);unRsvp()};
  return target._veloraCleanup;
 }
+// Studio: le caselle di testo si selezionano, trascinano e ruotano nell'anteprima; lo studio riceve le modifiche e le salva.
+function editTextBoxes(root){
+ document.body.classList.add('tb-editing');
+ let doc=null,key=null,drag=null;const knob=document.createElement('div');knob.className='tb-rotate';knob.textContent='↻';knob.title='Ruota';knob.hidden=true;document.body.append(knob);
+ const el=()=>key&&root.querySelector(`[data-tb="${key}"]`);
+ const post=(k,patch={})=>window.parent.postMessage({type:'VELORA_TEXTBOX',key:k,patch},location.origin);
+ const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-22)+'px'};
+ const width=t=>{const s=t.closest('section'),cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
+ const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ root.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('[data-tb]');
+  if(!t){if(key){key=null;place();post(null)}return}
+  e.preventDefault();key=t.dataset.tb;place();
+  const b=doc?.design?.textBoxes?.[key]||{};drag={mode:'move',t,x:e.clientX,y:e.clientY,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}};t.setPointerCapture(e.pointerId);
+ });
+ knob.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();drag={mode:'rot',t,cx:r.left+r.width/2,cy:r.top+r.height/2,patch:{}};knob.setPointerCapture(e.pointerId)});
+ const move=e=>{if(!drag)return;const {t,patch}=drag;
+  if(drag.mode==='move'){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3&&!patch.moved)return;patch.moved=true;
+   patch.dx=r1(clamp(drag.dx+(e.clientX-drag.x)/drag.w*100,-100,100));patch.dy=r1(clamp(drag.dy+(e.clientY-drag.y)/drag.w*100,-100,100));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
+  else{let a=Math.round(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90);if(a>180)a-=360;patch.rot=a;t.style.rotate=a+'deg'}
+  place()};
+ const end=()=>{if(!drag)return;const {patch}=drag;drag=null;delete patch.moved;post(key,patch)};
+ root.addEventListener('pointermove',move);knob.addEventListener('pointermove',move);root.addEventListener('pointerup',end);knob.addEventListener('pointerup',end);
+ addEventListener('scroll',place,{passive:true,capture:true});addEventListener('resize',place);
+ return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(place)}};
+}
 async function boot(){
  const root=document.getElementById('invitation-root');if(!root)return;
  if(location.pathname==='/preview'){
-  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='VELORA_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2});
+  const boxes=editTextBoxes(root);
+  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='VELORA_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2});boxes.update(e.data.document,e.data.selected);
    // Prova senza account: filigrana sopra l'invito, fuori dal contenuto che mountInvitation ridisegna.
    let wm=document.querySelector('.preview-watermark');if(e.data.watermark&&!wm){wm=document.createElement('div');wm.className='preview-watermark';wm.setAttribute('aria-hidden','true');document.body.append(wm)}else if(!e.data.watermark)wm?.remove()});
   window.parent.postMessage({type:'VELORA_PREVIEW_READY'},location.origin);
