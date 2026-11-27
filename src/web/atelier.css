@@ -264,6 +264,8 @@ html:has(.atelier){scroll-behavior:auto}
 .tb-editing .atelier [data-tb]:hover{outline-color:rgba(145,115,78,.45)}
 .tb-editing .atelier [data-tb].tb-armed{cursor:move;outline:1.5px solid #45401a}
 .tb-editing .atelier [data-tb].tb-selected{outline:1.5px dashed #91734e}
+.tb-trash{position:fixed;z-index:320;width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;border:2px solid #fff;border-radius:50%;background:#c0392b;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(120,20,10,.35);animation:tb-pop .25s ease-out}.tb-trash[hidden]{display:none}.tb-trash svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tb-trash:hover{background:#a93226}
+@keyframes tb-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .tb-rotate{position:fixed;z-index:310;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:1.5px solid #91734e;background:#fffdfa;color:#91734e;font:15px/22px sans-serif;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 
 /* Colore della busta scelto nello studio: solo le parti della busta, mai il biglietto. */

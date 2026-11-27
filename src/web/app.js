@@ -159,6 +159,15 @@ function textBoxPanel(doc){
  const list=moved.length?`<div class="tb-moved"><div class="studio-field-caption">Altri testi modificati o aggiunti</div>${moved.map(id=>{const l=boxLabel(doc,id)+(boxes[id]?.hidden?' (nascosto)':'');return `<div class="tb-row"><button class="simple-button" data-tb-select="${id}">${h(l)}</button><button class="icon-button" data-tb-reset="${id}" title="Rimetti al suo posto" aria-label="Rimetti al suo posto: ${h(l)}">↺</button></div>`}).join('')}</div>`:'';
  return fold('textbox','Testo selezionato',sel+add+list,true);
 }
+// Cestino dell'anteprima: i decori aggiunti si eliminano, quelli del template si nascondono (si rimostrano da "Altri testi modificati").
+function deleteDeco(key){
+ if(!state.current)return;const doc=state.current.document,d=doc.design;
+ if(!decoOf(doc,key)&&!isStdDeco(key))return;
+ state.undo.push(structuredClone(doc));if(state.undo.length>40)state.undo.shift();state.redo=[];
+ if(decoOf(doc,key)){d.decorations=d.decorations.filter(c=>c.id!==key);if(d.textBoxes)delete d.textBoxes[key]}
+ else{d.textBoxes??={};d.textBoxes[key]={...d.textBoxes[key],hidden:true}}
+ state.selectedBox=null;markModified();editorPage();toast('Decoro eliminato · Indietro per annullare');
+}
 function applyTextBox(key,patch){
  if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)&&!isStdDeco(key)&&!(state.current.document.design.customTexts||[]).some(c=>c.id===key)&&!decoOf(state.current.document,key)))return;
  state.selectedBox=key;
@@ -412,7 +421,7 @@ app.addEventListener('submit',async e=>{
  try{const data=new FormData(form),p=await api(`/api/projects/${form.dataset.project}/guest-links`,{method:'POST',body:{label:data.get('label'),maxGuests:Number(data.get('maxGuests'))}});state.lastLink=location.origin+p.link;await guestsPage();toast('Link personalizzato creato: copialo subito')}catch(err){toast(err.message,'error')}
 });
 window.addEventListener('popstate',route);
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch)});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)});
 window.addEventListener('beforeunload',e=>{if(state.dirty||state.saving){e.preventDefault();e.returnValue='Modifiche in salvataggio'}});
 route();
 // Navbar della home: sfondo pieno appena si scorre; il menu del telefono si chiude scegliendo una voce.
