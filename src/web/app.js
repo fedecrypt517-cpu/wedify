@@ -5,7 +5,7 @@ import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'phone',selectedScene:3};
-const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova'};
+const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
 const isPro=()=>state.me?.entitlement?.kind==='pro';
@@ -39,7 +39,7 @@ function shell(content){
  const p=currentPage(),g=state.guest,editing=p==='editor'||p==='demo';
  document.body.classList.toggle('studio-mode',editing);document.body.classList.remove('menu-open');
  const brand=`<span class="brand-glyph">W</span><span><strong>WEDIFY</strong><small>INVITATION STUDIO</small></span>`;
- const actions=g?`<button class="outline-button" data-nav="/">Accedi</button><button class="primary-button" data-signup>Crea account</button>`
+ const actions=g?`<button class="outline-button" data-nav="/accedi">Accedi</button><button class="primary-button" data-signup>Crea account</button>`
   :`${state.server?.demo?`<div class="server-status"><span class="status-dot"></span> DEMO LOCALE</div><div class="account-toggle"><button data-actor="couple-demo" class="${!isPro()?'selected':''}">Sposi</button><button data-actor="studio-demo" class="${isPro()?'selected':''}">Professionisti</button></div>`:''}<div class="avatar">${isPro()?'P':'S'}</div>`;
  const sidebar=g?'':`<aside class="sidebar" id="studio-menu"><button class="brand" data-nav="/">${brand}</button><div class="sidebar-label">WORKSPACE</div><nav>${NAV_ITEMS.slice(0,4).map(([k,l])=>navItem(k,l)).join('')}</nav><div class="sidebar-label second">ACCOUNT & BUSINESS</div><nav>${NAV_ITEMS.slice(4).map(([k,l])=>navItem(k,l)).join('')}</nav><div class="side-bottom"><div class="plan-info"><span class="tiny-label">PIANO ATTIVO</span><strong>${h(isPro()?state.me?.entitlement?.plan||'—':'PER EVENTO').toUpperCase()}</strong><span> ${state.me?.entitlement?.whiteLabel?'· WHITE LABEL PLUS':''}</span><button data-nav="/plans" class="text-link">Gestisci piano ↗</button></div></div></aside>`;
  app.innerHTML=`<div class="layout ${g?'guest':''}">${sidebar}<div class="body-shell"><header class="topbar">${g?'':`<button class="menu-toggle" data-menu-toggle aria-controls="studio-menu" aria-expanded="false" aria-label="Apri il menu">☰</button>`}<button class="brand top-brand" data-nav="${g?'/prova':'/'}">${brand}</button>${g?'':`<nav class="topnav" aria-label="Sezioni dello studio">${NAV_ITEMS.map(([k,l])=>navItem(k,l)).join('')}</nav>`}<div class="top-actions">${actions}</div></header><main class="content${editing?' content-editor':''}" id="content">${content}</main></div><div class="menu-scrim" data-menu-toggle></div></div>`;
@@ -114,7 +114,7 @@ function stepBody(step,doc){
  if(step==='style')return templatePicker(doc)+studioStylePane(doc);
  if(step==='texts')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'))+fold('album','Album foto e QR',editorInspector('album'))+fold('sections','Sezioni dell’invito',editorInspector('sections'));
  if(step==='effects')return studioEffectsPane(doc)+fold('music','Musica',editorInspector('music'))+fold('rsvp','Conferme RSVP',editorInspector('rsvp'));
- if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/">Ho già un account · Accedi</button></div>`;
+ if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/accedi">Ho già un account · Accedi</button></div>`;
  const p=state.current;
  return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pronto a pubblicare?'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Pubblicando l’invito si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'));
 }
@@ -163,7 +163,7 @@ async function submitAuth(form){
  const button=form.querySelector('button[type=submit]');button.disabled=true;
  try{
   const out=await api(path,{method:'POST',body:data});
-  if(mode==='login'||mode==='reset'){if(mode==='reset')toast('Password aggiornata');await route();return}
+  if(mode==='login'||mode==='reset'){if(mode==='reset')toast('Password aggiornata');if(currentPage()==='login')history.replaceState({},'','/');await route();return}
   authPage('login',out.message||'Fatto.');
  }catch(e){toast(e.message,'error');button.disabled=false}
 }
@@ -183,6 +183,7 @@ async function loadBase(){
 async function route(){
  try{
   if(await consumeAuthLink())return;
+  if(currentPage()==='login')return authPage('login');
   if(currentPage()==='demo')return await guestEditor();
   if(state.guest||state.current?.id==='guest'){clearTimeout(state.saveTimer);state.dirty=false;state.current=null}
   state.guest=false;
@@ -195,9 +196,14 @@ async function route(){
    state.undo=[];state.redo=[];state.dirty=false;state.convertNotice=false;editorPage();
    if(state.current?.converted){delete state.current.converted;state.convertNotice=state.current.status==='published';markModified();toast('Invito aggiornato allo stile illustrato');if(state.convertNotice)editorPage()}   // bozza vecchia: salva la conversione
   }
- }catch(e){if(e.auth)return authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
+ }catch(e){if(e.auth)return currentPage()==='studio'?homePage():authPage('login');app.innerHTML=`<div class="fatal-error"><h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
 }
 const looksLikeDraft=d=>!!(d&&typeof d==='object'&&d.design&&d.couple&&d.venue&&Array.isArray(d.venue.images)&&d.music&&Array.isArray(d.sections)&&Array.isArray(d.schedule)&&d.rsvp&&d.branding);
+// Prima pagina per chi non ha fatto l'accesso: i template veri, provabili subito senza account.
+async function homePage(){
+ const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;state.guest=true;state.activePage='studio';
+ shell(`<section class="page-head home-head"><div><p class="kicker">INVITI DI MATRIMONIO DIGITALI</p><h1>Il vostro invito, aperto come una lettera vera<span class="gold-point">.</span></h1><p class="lead">Scegli un template, personalizza testi, colori e sigillo e guarda l’anteprima dal vivo. Senza account: serve solo quando vorrai pubblicarlo o scaricarlo.</p></div><div class="home-cta"><button class="primary-button" data-nav="/prova">Inizia senza account</button><button class="simple-button" data-nav="/accedi">Hai già un account? Accedi</button></div></section><div class="template-grid">${state.templates.map(t=>`<article class="template-card">${atelierThumb(templatePreview(t))}<div class="template-details"><div class="template-row"><span class="kicker">${h(t.collection)}</span><span class="tier-label ${t.tier}">${h(TIER_LABEL[t.tier])}</span></div><h3>${h(t.name)}</h3><p>${h(t.description)}</p><button class="outline-button" data-nav="/prova?template=${t.id}">Prova questo invito ↗</button></div></article>`).join('')}</div>`);
+}
 async function guestEditor(){
  state.guest=true;state.activePage='demo';state.me=null;
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;
