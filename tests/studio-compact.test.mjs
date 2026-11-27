@@ -14,3 +14,12 @@ test('in vista telefono/tablet l\'anteprima occupa solo lo spazio del dispositiv
  assert.match(css,/\.editor-body:has\(\.studio-preview-stage:not\(\[data-device='desktop'\]\)\)\{grid-template-columns:auto minmax\(360px,1fr\)\}/);
  assert.match(css,/\.studio-live-wrap \.studio-live-phone\{[^}]*aspect-ratio:9\/17/);
 });
+
+test('il passo Stile ha un elenco orizzontale di elementi e mostra solo quello scelto',()=>{
+ const app=read('app.js'),css=read('studio.css');
+ assert.match(app,/STYLE_TABS=\[\['template','Template'\],\['envelope','Busta'\],\['paper','Carta'\],\['colors','Colori'\],\['seal','Sigillo'\],\['florals','Decori'\],\['landscape','Paesaggio'\],\['layout','Disposizione'\]\]/);
+ assert.match(app,/data-style-tab=/);
+ assert.match(app,/button\[data-style-tab\]/);
+ assert.ok(!app.includes('<h3>Componi il tuo invito</h3>'));
+ assert.match(css,/\.style-tabs\{[^}]*display:flex[^}]*overflow-x:auto/);
+});

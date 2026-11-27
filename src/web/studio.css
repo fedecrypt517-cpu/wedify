@@ -141,8 +141,8 @@ body.studio-mode #app{min-height:100vh}
 .studio-live-wrap{display:flex;align-items:center;justify-content:center;width:100%;padding:8px 0}
 .studio-live-wrap .studio-live-phone{width:auto;height:min(74vh,760px);aspect-ratio:393/852;border-width:9px;border-radius:44px}
 /* Pannello Stile: tessere con le immagini vere, bollini e riepilogo del livello */
-.real-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.real-tiles.small{grid-template-columns:repeat(4,1fr)}
+.real-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.real-tiles.small{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
 .real-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border:1px solid #e3d6c4;background:#fffaf3;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
 .real-tile.active{border-color:#a68453;box-shadow:0 0 0 2px #a6845333}
 .real-tile small{font-size:11px;line-height:1.2;text-align:center}
@@ -184,3 +184,7 @@ body.studio-mode #app{min-height:100vh}
 @media(max-width:1000px){.editor-bar{flex-wrap:wrap}.editor-steps{order:3;width:100%;margin:0;overflow-x:auto;justify-content:space-between}.editor-steps button{flex:1;justify-content:center}.editor-actions{margin-left:auto}.editor-body{display:block}.editor-body .studio-canvas{position:static;height:auto}.studio-live-wrap .studio-live-phone{height:min(62vh,620px)}.step-panel{border-left:0;border-top:1px solid #e3d8cc}}
 @media(max-width:690px){.editor-bar{position:static;padding:10px 12px;gap:8px}.editor-project strong{max-width:150px;font-size:15px}.studio-sync{display:none}.studio-top-btn span{display:none}.editor-steps button{padding:8px 6px;font-size:13px;gap:5px}.step-body,.step-title{padding-left:14px;padding-right:14px}.editor-shell{min-height:calc(100vh - 60px)}}
 .project-cover .at-thumb{aspect-ratio:auto;height:100%;border-radius:0}
+
+.style-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:12px;border-bottom:1px solid #e3d8cc;scrollbar-width:thin}
+.style-tabs button{flex:none;border:1px solid #e3d8cc;background:#fffdf9;color:#5a4738;border-radius:999px;padding:7px 14px;font:13px Georgia,serif;cursor:pointer}
+.style-tabs button.active{background:#7a5535;border-color:#7a5535;color:#fff}
