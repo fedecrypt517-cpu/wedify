@@ -17,5 +17,8 @@
 .choice-card span:last-child{color:var(--muted);line-height:1.5}
 .choice-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--accent-dark);font-size:20px}
 
+.home-hero{background:#f3f0e7 url(/assets/home-hero.webp) right center/cover no-repeat;border-radius:20px;padding:44px 48px;min-height:min(560px,44vw);align-items:center;overflow:hidden}.home-hero-text{max-width:min(560px,46%)}.home-hero .home-cta{margin-top:24px}.home-hero .home-logo{max-width:100%}
+@media(max-width:1000px){.home-hero{background-position:right top;background-size:100% auto;padding:32px;min-height:0}.home-hero-text{max-width:44%}}
+@media(max-width:690px){.home-hero{background:#f3f0e7 url(/assets/home-hero.webp) right top/auto 240px no-repeat;padding:252px 20px 28px;min-height:0;border-radius:16px}.home-hero-text{max-width:none}}
 .home-logo{display:block;width:min(460px,80vw);height:auto;margin:0 0 18px}
 .brand-mark{display:block;height:46px;width:auto;flex:none}.top-brand .brand-mark{height:42px}
