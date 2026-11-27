@@ -13,17 +13,17 @@ test('hero: etichetta, titolo con "lettera vera." in corsivo oro, frase, CTA e d
  assert.match(home,/<h1>Il vostro invito,<br>aperto come una<br><em>lettera vera\.<\/em><\/h1>/);
  assert.match(home,/Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono, voi lo create in pochi minuti\./);
  assert.match(home,/<button class="lp-primary" data-nav="\/crea">Crea il tuo invito <span aria-hidden="true">→<\/span><\/button>/);
- assert.match(home,/<button class="lp-play" data-demo>/);
+ assert.match(home,/<button class="lp-play" data-demo>[^]*?Guarda il video<\/button>/);
  assert.match(css,/\.lp-hero h1 em\{[^}]*font-style:italic[^}]*color:var\(--lp-gold\)/);
 });
 
 test('foto a destra con maschera curva e profilo oro, rami botanici ai margini',()=>{
  assert.ok(statSync(asset('home-photo.webp')).size<250000);
  assert.ok(!existsSync(asset('home-hero.webp')));
- for(const f of ['home-leaf-a.webp','home-leaf-b.webp'])assert.ok(statSync(asset(f)).size<120000,f);
+ for(const f of ['home-olive-a.webp','home-olive-b.webp','home-olive-c.webp'])assert.ok(statSync(asset(f)).size<60000,f);
  assert.match(home,/<figure class="lp-photo"><img src="\/assets\/home-photo\.webp" alt="[^"]+"[^>]*><svg class="lp-curve"[^>]*preserveAspectRatio="none"/);
  assert.match(css,/\.lp-photo\{[^}]*mask-image:url\("data:image\/svg\+xml/);
- assert.match(home,/class="lp-leaf lp-leaf-a" src="\/assets\/home-leaf-a\.webp" alt=""/);
+ for(const l of ['a','b','c'])assert.match(home,new RegExp(`class="lp-leaf lp-leaf-${l}" src="/assets/home-olive-${l}\.webp" alt=""`));
 });
 
 test('fascia vantaggi con tre icone lineari e sezione collezioni a carosello collegata ai template',()=>{
@@ -55,4 +55,18 @@ test('la demo apre l\'invito vero in sola lettura: niente maniglie di modifica',
  assert.match(inv,/const demo=new URLSearchParams\(location\.search\)\.has\('demo'\);const boxes=demo\?null:editTextBoxes\(root\)/);
  assert.match(inv,/boxes\?\.update\(/);
  assert.match(app,/src="\/preview\?demo=1"/);
+});
+
+test('caratteri incorporati come nel riferimento: Cormorant Garamond e Inter serviti dal sito',()=>{
+ for(const f of ['cormorant.woff2','cormorant-italic.woff2','inter.woff2']){const b=readFileSync(asset(f));assert.equal(b.subarray(0,4).toString(),'wOF2',f)}
+ assert.match(css,/@font-face\{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url\(\/assets\/cormorant\.woff2\) format\('woff2'\)\}/);
+ assert.match(css,/@font-face\{font-family:'Cormorant Garamond';font-style:italic;[^}]*cormorant-italic\.woff2/);
+ assert.match(css,/@font-face\{font-family:'Inter';[^}]*inter\.woff2/);
+ assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\.woff2':'font\/woff2'/);
+});
+
+test('proporzioni del riferimento: etichetta con due righe, card con nome al centro',()=>{
+ assert.doesNotMatch(css,/\.lp-hero \.lp-eyebrow::after\{display:none\}/);
+ assert.match(css,/\.lp-pill\{[^}]*top:50%/);
+ assert.match(css,/\.lp-card\{[^}]*aspect-ratio:16\/10/);
 });
