@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES} from './text-boxes.js';
 import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
@@ -133,12 +133,13 @@ function stepBody(step,doc){
 const stepper=(label,f,v,min,max,unit)=>`<div class="prop-field"><span>${label}</span><div class="tb-stepper"><button type="button" class="icon-button" data-tb-step="${f}" data-delta="5" aria-label="${label}: più">+</button><input type="number" min="${min}" max="${max}" step="5" value="${v}" data-tb-num="${f}" aria-label="${label} in ${unit==='%'?'percentuale':'gradi'}"><span class="tb-unit">${unit}</span><button type="button" class="icon-button" data-tb-step="${f}" data-delta="-5" aria-label="${label}: meno">−</button></div></div>`;
 // Etichetta di una casella: testi del template oppure testi aggiunti dall'utente.
 const decoOf=(doc,id)=>(doc.design.decorations||[]).find(c=>c.id===id);
-const decoLabel=c=>`Decoro · ${DECO_PIECES.find(([k])=>k===c.piece)?.[1]||''}${c.mirror?' (speculare)':''} · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`;
+const decoLabel=c=>`Decoro · ${[...DECO_PIECES,...EXTRA_PIECES].find(([k])=>k===c.piece)?.[1]||''}${c.mirror?' (speculare)':''} · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`;
 // Decori aggiunti: ogni pezzo del set scelto, normale o speculare, in una parte dell'invito; poi si sposta nell'anteprima come i testi.
 function decoPicker(doc){
  const a=atelierAssets(doc.design),pieces=DECO_PIECES.filter(([k])=>decoSrc(a,k)),list=doc.design.decorations||[];
  return `<div class="share-card deco-add"><div class="studio-field-caption">Aggiungi decori</div><label class="prop-field"><span>Parte dell’invito</span><select id="deco-add-section">${CUSTOM_SECTIONS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select></label>
-  <div class="deco-grid">${pieces.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>
+  <div class="studio-field-caption">Dal set scelto</div>
+  <div class="deco-grid">${pieces.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>  <div class="studio-field-caption">Decori extra</div><div class="deco-grid">${EXTRA_PIECES.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>
   ${list.length?`<div class="tb-moved">${list.map(c=>`<div class="tb-row"><button class="simple-button" data-tb-select="${c.id}">${h(decoLabel(c))}</button><button class="icon-button" data-deco-delete="${c.id}" title="Elimina" aria-label="Elimina ${h(decoLabel(c))}">✕</button></div>`).join('')}</div>`:''}
   <p class="inspector-note">Nell’anteprima: tienilo premuto (o doppio clic) per spostarlo, angoli per la dimensione, ↻ per ruotarlo.</p></div>`;
 }
