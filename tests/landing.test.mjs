@@ -39,7 +39,9 @@ test('navbar ospiti: logo, menu centrale con Collezioni a tendina, Accedi e Crea
  const shell=fn('function shell(');
  assert.match(shell,/<nav class="guest-nav"/);
  assert.match(shell,/<details class="guest-drop"><summary>Collezioni<\/summary>/);
- for(const l of ['Servizi','Chi siamo','Contatti'])assert.ok(shell.includes(`>${l}</a>`),l);
+ for(const l of ['Servizi','Chi siamo'])assert.ok(shell.includes(`>${l}</a>`),l);
+ assert.ok(shell.includes('<span class="guest-plain">Contatti</span>')&&!shell.includes('#contatti'),'Contatti senza collegamento');
+ assert.ok(!home.includes('id="contatti"'));
  assert.match(shell,/data-nav="\/accedi">Accedi/);
  assert.match(css,/body\.menu-open \.guest-nav\{/);
  assert.match(app,/classList\.toggle\('scrolled',scrollY>8\)/);
@@ -69,4 +71,15 @@ test('proporzioni del riferimento: etichetta con due righe, card con nome al cen
  assert.doesNotMatch(css,/\.lp-hero \.lp-eyebrow::after\{display:none\}/);
  assert.match(css,/\.lp-pill\{[^}]*top:50%/);
  assert.match(css,/\.lp-card\{[^}]*aspect-ratio:16\/10/);
+});
+
+test('su computer lo sfondo è quello del riferimento (crema, luci, curva e foto) e i colori sono campionati',()=>{
+ assert.ok(statSync(asset('home-hero-ref.webp')).size<250000);
+ assert.match(css,/@media\(min-width:1101px\)\{body\.landing \.content\{background:url\(\/assets\/home-hero-ref\.webp\) top center\/100% auto no-repeat\}/);
+ assert.match(css,/--lp-ink:#16170c/);assert.match(css,/--lp-olive:#45401a/);assert.match(css,/--lp-gold:#977443/);
+});
+
+test('su computer la pagina è il riferimento a 1536 px scalato in blocco, così testi e sfondo coincidono a ogni larghezza',()=>{
+ assert.match(css,/@media\(min-width:1101px\)\{body\.landing \.layout\.guest\{width:1536px;zoom:var\(--lp-zoom,1\)\}/);
+ assert.match(app,/setProperty\('--lp-zoom',document\.documentElement\.clientWidth\/1536\)/);
 });
