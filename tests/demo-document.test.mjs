@@ -21,3 +21,13 @@ test('la demo senza account riceve un invito dal template, senza login e senza s
   assert.notEqual((await fetch(base+'/api/projects')).status,200);      // gli altri dati restano protetti
  }finally{server.close();await rm(dir,{recursive:true,force:true})}
 });
+
+test('la pagina /prova apre lo studio senza account',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'wedify-prova-'));
+ const server=await createServer({dataPath:join(dir,'db.json'),demo:false,root:process.cwd()});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{
+  const r=await fetch(`http://127.0.0.1:${server.address().port}/prova`);
+  assert.equal(r.status,200);assert.match(await r.text(),/<title>Wedify/);
+ }finally{server.close();await rm(dir,{recursive:true,force:true})}
+});
