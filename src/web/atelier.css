@@ -280,8 +280,10 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .tl-svg path{fill:none;stroke-linecap:round}.atelier .tl-base{stroke:color-mix(in srgb,var(--gold) 28%,transparent);stroke-width:1.5;stroke-dasharray:2 6}.atelier .tl-lit{stroke:var(--gold);stroke-width:1.6}
 /* Decori aggiunti: liberi come i testi, anche speculari */
 .atelier section:has(>.deco-free){position:relative}
-.atelier .deco-free{position:absolute;left:calc(50% - 55px*var(--fs,1));top:30%;width:calc(110px*var(--fs,1));height:auto;z-index:3;pointer-events:none}
-.atelier .deco-free.mirror{transform:scaleX(-1)}
+.atelier .deco-free{position:absolute;left:calc(50% - 55px*var(--fs,1));top:30%;width:calc(110px*var(--fs,1));z-index:3;pointer-events:none}
+.atelier .deco-free img{width:100%;display:block}.atelier .deco-free img.mirror{transform:scaleX(-1)}.atelier .deco-free .sway{transform-origin:50% 0}
 .tb-editing .atelier .deco-free{pointer-events:auto}
+.atelier .corner{width:calc(min(62vw,380px)*var(--fs,1))}.atelier img.divider{width:calc(min(80vw,460px)*var(--fs,1))}.atelier .vborder{scale:var(--fs,1)}
+.tb-editing .atelier :is(.corner,.vborder){pointer-events:auto}
 @property --fs0{syntax:'*';inherits:false}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

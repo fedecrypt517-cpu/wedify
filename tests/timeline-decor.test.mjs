@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {DECO_PIECES,decoSrc,decorationErrors,newCustomId} from '../src/web/text-boxes.js';
+import {DECO_PIECES,decoSrc,decorationErrors,newCustomId,textBoxErrors} from '../src/web/text-boxes.js';
 import {makeInvitation,validateConfig} from '../src/domain/catalog.mjs';
 import {renderAtelier,atelierAssets} from '../src/web/atelier.js';
 const read=f=>readFileSync(new URL('../src/web/'+f,import.meta.url),'utf8');
@@ -33,8 +33,20 @@ test('decori liberi: ogni pezzo del set anche speculare, in una parte dell\'invi
  const d=makeInvitation('limoni-toscana');d.design.decorations=[{id,piece:'cornerTl',mirror:true,section:'countdown'}];d.design.textBoxes={[id]:{dx:5}};
  assert.deepEqual(validateConfig(d).errors,[]);
  const html=renderAtelier(d,{});const cd=html.slice(html.indexOf('data-section="countdown"'),html.indexOf('data-section="location"'));
- assert.ok(cd.includes(`<img class="deco-free mirror" data-tb="${id}" style="--dx:5" src="${a.cornerTl}" alt="">`));
+ assert.ok(cd.includes(`<div class="deco-free rise" data-tb="${id}" style="--dx:5"><div><div class="sway"><img class="mirror" src="${a.cornerTl}" alt=""></div></div></div>`),'animato come i decori standard: comparsa e oscillazione');
  d.design.decorations[0].piece='evil';assert.ok(validateConfig(d).errors.includes('Decori aggiunti non validi'));
- assert.match(css,/\.atelier \.deco-free\.mirror\{transform:scaleX\(-1\)\}/);
+ assert.match(css,/\.atelier \.deco-free img\.mirror\{transform:scaleX\(-1\)\}/);
  assert.match(app,/data-deco-add="\$\{k\}" data-mirror="1"/);assert.match(app,/data-deco-delete=/);
+});
+
+test('anche i decori standard (angoli, divisori, bordi) si spostano, ridimensionano e nascondono come i testi',()=>{
+ const d=makeInvitation('amalfi-botanico');
+ for(const k of ['hero-ctl','hero-cbr','map-div','schedule-div','thanks-ctl','thanks-cbr','thanks-bdl','thanks-bdr'])assert.deepEqual(textBoxErrors({[k]:{dx:3,hidden:true}}),[],k);
+ d.design.textBoxes={'hero-ctl':{dx:-4,scale:.8}};
+ const html=renderAtelier(d,{});
+ assert.match(html,/<div class="corner tl" data-tb="hero-ctl" style="--dx:-4;--fs:0\.8"><div class="sway">/);
+ assert.match(html,/<img class="divider" data-tb="schedule-div"/);
+ assert.match(css,/\.atelier \.corner\{width:calc\(min\(62vw,380px\)\*var\(--fs,1\)\)\}/);
+ assert.match(css,/\.tb-editing \.atelier :is\(\.corner,\.vborder\)\{pointer-events:auto\}/);
+ assert.match(app,/STD_DECOS/);
 });

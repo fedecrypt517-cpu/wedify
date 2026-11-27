@@ -12,7 +12,9 @@ export const TEXT_BOXES=[
 ];
 export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(--sans)',classic:'Georgia,serif'};
 export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico'};
-const KEYS=new Set(TEXT_BOXES.map(([k])=>k));
+// Decori standard del template: si spostano, ridimensionano, ruotano e nascondono come i testi.
+export const STD_DECOS=[['hero-ctl','Apertura · angolo in alto'],['hero-cbr','Apertura · angolo in basso'],['map-div','Mappa · divisorio'],['schedule-div','Programma · divisorio'],['thanks-ctl','Grazie · angolo in alto'],['thanks-cbr','Grazie · angolo in basso'],['thanks-bdl','Grazie · bordo sinistro'],['thanks-bdr','Grazie · bordo destro']];
+const KEYS=new Set([...TEXT_BOXES,...STD_DECOS].map(([k])=>k));
 const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,150]};
 const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
 const num=v=>typeof v==='number'&&Number.isFinite(v);

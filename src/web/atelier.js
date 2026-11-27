@@ -47,10 +47,10 @@ function opts(d){
   falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false};
 }
 const split=s=>[...String(s)].map((c,i)=>`<span class="ch" style="transition-delay:${(.35+i*.07).toFixed(2)}s">${h(c)}</span>`).join('');
-const corner=(pos,src)=>`<div class="corner ${pos}"><div class="sway"><img src="${src}" alt=""></div></div>`;
+const corner=(pos,src,attr='')=>`<div class="corner ${pos}"${attr}><div class="sway"><img src="${src}" alt=""></div></div>`;
 const sheet=o=>o.torn?'<div class="sheet"><i></i></div>':'';
-const vborder=a=>a.border?`<div class="vborder l"><img src="${a.border}" alt=""></div><div class="vborder r"><img src="${a.border}" alt=""></div>`:'';
-const divider=a=>a.divider?`<img class="divider" src="${a.divider}" alt="">`:'';
+const vborder=(a,l='',r='')=>a.border?`<div class="vborder l"${l}><img src="${a.border}" alt=""></div><div class="vborder r"${r}><img src="${a.border}" alt=""></div>`:'';
+const divider=(a,attr='')=>a.divider?`<img class="divider"${attr} src="${a.divider}" alt="">`:'';
 const mapsLink=v=>safeLink(v.mapsUrl)||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address||v.name||'')}`;
 
 // Cartina disegnata (nessuna richiesta a Google finché l'invitato non tocca "Mostra la mappa").
@@ -72,7 +72,7 @@ function section(name,doc,ctx,a,o){
  if(!(extra.length||decos.length)||!html)return html;
  const i=html.lastIndexOf('</section>');
  return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
-  +decos.map(c=>`<img class="deco-free${c.mirror?' mirror':''}"${tbAttr(c.id,D.textBoxes?.[c.id])} src="${decoSrc(a,c.piece)}" alt="">`).join('')+html.slice(i);
+  +decos.map(c=>`<div class="deco-free rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece)}" alt=""></div></div></div>`).join('')+html.slice(i);
 }
 // Sentiero del programma: curva che passa accanto a ogni tappa, tappe alternate a sinistra e a destra (obliquo: la curva scende di traverso).
 function layoutPath(tl){
@@ -94,7 +94,7 @@ function sectionBody(name,doc,ctx,a,o){
  switch(name){
  case 'hero':{
   const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}"><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
-  return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl)}${o.hero==='bottom'?'':corner('br',a.cornerBr)}
+  return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
    ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div>
@@ -108,14 +108,14 @@ function sectionBody(name,doc,ctx,a,o){
   const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
   return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>Dove</div><h2${T('location-title')}>${h(venue.name)}</h2><p class="lead"${T('location-lead')}>${h(venue.description)}</p></div>${art}<p class="address"${T('location-address')}>${h(venue.address)}</p></section>`;}
  case 'map':
-  return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a)}
+  return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a,T('map-div'))}
    <div class="mapwin rise"><div class="mapbar"><i></i><b>${h(venue.name)}</b><small>Mappa</small></div>
     <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
      <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
    <p class="mapnote">La mappa di Google si carica solo quando la tocchi.</p></section>`;
  case 'schedule':
-  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a)}
+  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a,T('schedule-div'))}
    <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map(s=>`<div class="step rise"><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
@@ -127,7 +127,7 @@ function sectionBody(name,doc,ctx,a,o){
    <div class="k tap">Tocca il sigillo per confermare</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
  case 'thankYou':
-  return `<section class="end" data-section="thankYou">${vborder(a)}${corner('tl',a.cornerTl)}${corner('br',a.cornerBr)}<div class="rise"><div class="k"${T('thanks-kicker')}>Grazie</div><h2${T('thanks-title')}>Grazie di cuore</h2><p class="lead"${T('thanks-lead')}>${h(doc.thankYou)}</p><p class="sign"${T('thanks-sign')}>${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
+  return `<section class="end" data-section="thankYou">${vborder(a,T('thanks-bdl'),T('thanks-bdr'))}${corner('tl',a.cornerTl,T('thanks-ctl'))}${corner('br',a.cornerBr,T('thanks-cbr'))}<div class="rise"><div class="k"${T('thanks-kicker')}>Grazie</div><h2${T('thanks-title')}>Grazie di cuore</h2><p class="lead"${T('thanks-lead')}>${h(doc.thankYou)}</p><p class="sign"${T('thanks-sign')}>${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
  default:return'';
  }
 }
