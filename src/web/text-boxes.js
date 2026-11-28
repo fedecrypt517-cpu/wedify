@@ -74,7 +74,7 @@ export function customTextErrors(list){
 // Decori aggiunti dall'utente: un pezzo del set scelto (anche speculare) in una parte dell'invito, poi posizionato come le caselle di testo.
 export const DECO_PIECES=[['cornerTl','Angolo in alto'],['cornerBr','Angolo in basso'],['divider','Divisorio'],['border','Bordo'],['traveler','Elemento del programma'],['leaf0','Foglia 1'],['leaf1','Foglia 2'],['leaf2','Foglia 3']];
 // Decori extra singoli, uguali per ogni template (file in assets/atelier/extra).
-export const EXTRA_PIECES=[['xWreath','Ghirlanda ad arco','wreath'],['xSwans','Cigni','swans'],['xRoses','Composizione di rose','roses'],['xArch','Arco fiorito','arch'],['xGarland','Festone con lucine','garland'],['xWisteria','Glicine','wisteria']];
+export const EXTRA_PIECES=[['xWreath','Ghirlanda ad arco','wreath'],['xSwans','Cigni','swans'],['xSwansLilies','Cigni con ninfee','swans-lilies'],['xRoses','Composizione di rose','roses'],['xArch','Arco con pergolato','arch'],['xArchFull','Arco di fiori','arch-full'],['xGarland','Festone con lucine','garland'],['xWisteria','Glicine','wisteria']];
 const EXTRA_FILE=Object.fromEntries(EXTRA_PIECES.map(([k,,f])=>[k,f]));
 const PIECE_IDS=new Set([...DECO_PIECES,...EXTRA_PIECES].map(([k])=>k));
 /** URL del pezzo nel set corrente (da atelierAssets), oppure null se il set non lo ha. */
