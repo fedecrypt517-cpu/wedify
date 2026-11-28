@@ -135,8 +135,20 @@ function editTextBoxes(root){
  const end=()=>{clearTimeout(hold?.id);hold=null;if(!drag)return;const {patch,t}=drag;t.classList.remove('tb-armed');drag=null;delete patch.moved;post(key,patch)};
  document.addEventListener('mouseout',e=>{if(!e.relatedTarget)end()});
  for(const x of [root,knob,...handles]){x.addEventListener('pointermove',move);x.addEventListener('pointerup',end)}
- addEventListener('scroll',place,{passive:true,capture:true});addEventListener('resize',place);
- return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(place)}};
+ // Parte dell'invito che si sta guardando (la più visibile): lo studio ci aggiunge i decori nuovi.
+ let lastSec='';const reportSection=()=>{const main=root.querySelector('main'),open=!!main&&!main.hidden;let sec='hero',best=0;
+  if(open)for(const s of root.querySelectorAll('[data-section]')){const r=s.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>best){best=v;sec=s.dataset.section}}
+  if(sec+open!==lastSec){lastSec=sec+open;window.parent.postMessage({type:'VELORA_SECTION',section:sec,open},location.origin)}};
+ // Decoro trascinato dal catalogo dello studio: si aggiunge nella sezione e nel punto in cui viene lasciato.
+ const DT='application/x-velora-deco';
+ document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes(DT)){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+ document.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes(DT))return;e.preventDefault();let p;try{p=JSON.parse(e.dataTransfer.getData(DT))}catch{return}
+  const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-section]');let box=null;
+  // Posizione di partenza di un decoro libero (centro orizzontale, 30% dell'altezza, 110px): lo spostamento è in % della larghezza utile.
+  if(s){const r=s.getBoundingClientRect(),cs=getComputedStyle(s),w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1;box={dx:(e.clientX-(r.left+r.width/2))/w*100,dy:(e.clientY-(r.top+r.height*.3+55))/w*100}}
+  window.parent.postMessage({type:'VELORA_DECO_DROP',piece:p?.piece,mirror:!!p?.mirror,section:s?.dataset.section||'hero',box},location.origin)});
+ addEventListener('scroll',()=>{place();reportSection()},{passive:true,capture:true});addEventListener('resize',place);root.addEventListener('click',()=>setTimeout(reportSection,2600));
+ return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(()=>{place();reportSection()})}};
 }
 async function boot(){
  const root=document.getElementById('invitation-root');if(!root)return;

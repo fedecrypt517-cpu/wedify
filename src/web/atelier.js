@@ -345,7 +345,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  function reveal(scrollY=0){
   stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;
   if(sec){const s=$(`[data-section="${sec}"]`);if(s)scrollY=Math.max(0,Math.round(s.getBoundingClientRect().top+pageYOffset-12))}
-  if(store){store.setItem('velora-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('velora-atelier-y',String(Math.round(scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
+  if(store){store.setItem('velora-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('velora-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
   startScroll();if(!reduce)startFall();

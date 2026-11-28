@@ -141,11 +141,24 @@ const decoLabel=c=>`Decoro · ${[...DECO_PIECES,...EXTRA_PIECES].find(([k])=>k==
 // Decori aggiunti: ogni pezzo del set scelto, normale o speculare, in una parte dell'invito; poi si sposta nell'anteprima come i testi.
 function decoPicker(doc){
  const a=atelierAssets(doc.design),pieces=DECO_PIECES.filter(([k])=>decoSrc(a,k)),list=doc.design.decorations||[];
- return `<div class="share-card deco-add"><div class="studio-field-caption">Aggiungi decori</div><label class="prop-field"><span>Parte dell’invito</span><select id="deco-add-section">${CUSTOM_SECTIONS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select></label>
+ return `<div class="share-card deco-add"><div class="studio-field-caption">Aggiungi decori</div><p class="inspector-note deco-where">Si aggiunge in <strong id="deco-add-section">${h(sectionLabel(state.viewSection))}</strong>, la parte che vedi nell’anteprima. Da computer puoi anche trascinarlo nell’anteprima.</p>
   <div class="studio-field-caption">Dal set scelto</div>
-  <div class="deco-grid">${pieces.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>  <div class="studio-field-caption">Decori extra</div><div class="deco-grid">${EXTRA_PIECES.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>
+  <div class="deco-grid">${pieces.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>  <div class="studio-field-caption">Decori extra</div><div class="deco-grid">${EXTRA_PIECES.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>
   ${list.length?`<div class="tb-moved">${list.map(c=>`<div class="tb-row"><button class="simple-button" data-tb-select="${c.id}">${h(decoLabel(c))}</button><button class="icon-button" data-deco-delete="${c.id}" title="Elimina" aria-label="Elimina ${h(decoLabel(c))}">✕</button></div>`).join('')}</div>`:''}
   <p class="inspector-note">Nell’anteprima: tienilo premuto (o doppio clic) per spostarlo, angoli per la dimensione, ↻ per ruotarlo.</p></div>`;
+}
+const sectionLabel=s=>CUSTOM_SECTIONS.find(([id])=>id===s)?.[1]||'Apertura';
+// Decoro nuovo nella parte dell'invito che si sta guardando, o dove è stato lasciato trascinandolo (box: spostamento in cqw).
+function addDeco(piece,mirror,section,box=null){
+ const doc=state.current?.document;if(!doc||![...DECO_PIECES,...EXTRA_PIECES].some(([k])=>k===piece))return;
+ if(!CUSTOM_SECTIONS.some(([s])=>s===section))section='hero';
+ const d=doc.design;d.decorations??=[];if(d.decorations.length>=20){toast('Puoi aggiungere al massimo 20 decori','error');return}
+ state.undo.push(structuredClone(doc));if(state.undo.length>40)state.undo.shift();state.redo=[];
+ const id=newCustomId(),n=v=>Number.isFinite(v)?Math.round(Math.min(100,Math.max(-100,v))*10)/10:0;d.decorations.push({id,piece,mirror:!!mirror,section});
+ if(box){d.textBoxes??={};d.textBoxes[id]={dx:n(box.dx),dy:n(box.dy)}}
+ // Busta ancora chiusa: l'anteprima si apre sulla sezione; altrimenti resta dove si stava guardando.
+ if(!state.viewOpen)state.previewFocus=section;
+ state.selectedBox=id;markModified();editorPage();toast('Decoro aggiunto: spostalo nell’anteprima');
 }
 const isStdDeco=id=>STD_DECOS.some(([k])=>k===id);
 const boxLabel=(doc,id)=>(decoOf(doc,id)&&decoLabel(decoOf(doc,id)))||STD_DECOS.find(([k])=>k===id)?.[1]||TEXT_BOXES.find(([k])=>k===id)?.[1]||((c)=>c&&`Testo aggiunto · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`)((doc.design.customTexts||[]).find(c=>c.id===id));
@@ -394,9 +407,9 @@ async function handleAction(el){
   else if(el.dataset.tbHide){const k=el.dataset.tbHide;d.textBoxes??={};const b={...d.textBoxes[k]};if(b.hidden)delete b.hidden;else b.hidden=true;if(Object.keys(b).length)d.textBoxes[k]=b;else delete d.textBoxes[k]}
   else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
   markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('texts',state.current.document);return}
- if(el.dataset.decoAdd||el.dataset.decoDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.decorations??=[];
-  if(el.dataset.decoAdd){if(d.decorations.length>=20){toast('Puoi aggiungere al massimo 20 decori','error');state.undo.pop();return}const id=newCustomId(),section=document.getElementById('deco-add-section')?.value||'hero';state.previewFocus=section;d.decorations.push({id,piece:el.dataset.decoAdd,mirror:el.dataset.mirror==='1',section});state.selectedBox=id;toast('Decoro aggiunto: spostalo nell’anteprima')}
-  else{const k=el.dataset.decoDelete;d.decorations=d.decorations.filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];if(state.selectedBox===k)state.selectedBox=null}
+ if(el.dataset.decoAdd){addDeco(el.dataset.decoAdd,el.dataset.mirror==='1',state.viewSection);return}
+ if(el.dataset.decoDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.decorations??=[];
+  {const k=el.dataset.decoDelete;d.decorations=d.decorations.filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];if(state.selectedBox===k)state.selectedBox=null}
   markModified();editorPage();return}
  if(el.dataset.tbSelect){state.selectedBox=el.dataset.tbSelect;editorPage();return}
  if(el.dataset.tbReset){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));state.redo=[];if(d.textBoxes)delete d.textBoxes[el.dataset.tbReset];markModified();editorPage();return}
@@ -435,7 +448,11 @@ app.addEventListener('submit',async e=>{
  try{const data=new FormData(form),p=await api(`/api/projects/${form.dataset.project}/guest-links`,{method:'POST',body:{label:data.get('label'),maxGuests:Number(data.get('maxGuests'))}});state.lastLink=location.origin+p.link;await guestsPage();toast('Link personalizzato creato: copialo subito')}catch(err){toast(err.message,'error')}
 });
 window.addEventListener('popstate',route);
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)
+ else if(e.origin===location.origin&&e.data?.type==='VELORA_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection)}
+ else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DROP')addDeco(e.data.piece,e.data.mirror,e.data.section,e.data.box)});
+// Trascinamento dal catalogo decori all'anteprima (computer).
+app.addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-deco-add]');if(!b)return;e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({piece:b.dataset.decoAdd,mirror:b.dataset.mirror==='1'}));e.dataTransfer.effectAllowed='copy'});
 window.addEventListener('beforeunload',e=>{if(state.dirty||state.saving){e.preventDefault();e.returnValue='Modifiche in salvataggio'}});
 route();
 // Navbar della home: sfondo pieno appena si scorre; il menu del telefono si chiude scegliendo una voce.
