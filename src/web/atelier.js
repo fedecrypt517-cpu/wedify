@@ -9,7 +9,7 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
 const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'];
-const ENVELOPES=['classic','gate','square','folder','floral','embossed'],WIDE_ENV=['floral','embossed'],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'];
+const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom'],ENVELOPES=['classic','gate','square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
 const SETS={lemons:{legacy:1},hydrangea:{legacy:1},roses:{wc:1,fall:'petals',trav:'rosebud'},tulips:{wc:1,fall:'petals',trav:'jasmine'},sunflowers:{wc:1,fall:'green',trav:'leaf'},
