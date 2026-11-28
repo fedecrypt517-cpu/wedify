@@ -36,7 +36,7 @@ test('decori liberi: ogni pezzo del set anche speculare, in una parte dell\'invi
  assert.ok(cd.includes(`<div class="deco-free rise" data-tb="${id}" style="--dx:5"><div><div class="sway"><img class="mirror" src="${a.cornerTl}" alt=""></div></div></div>`),'animato come i decori standard: comparsa e oscillazione');
  d.design.decorations[0].piece='evil';assert.ok(validateConfig(d).errors.includes('Decori aggiunti non validi'));
  assert.match(css,/\.atelier \.deco-free img\.mirror\{transform:scaleX\(-1\)\}/);
- assert.match(app,/data-deco-add="\$\{k\}" data-mirror="1"/);assert.match(app,/data-deco-delete=/);
+ assert.match(app,/data-deco-mirror="\$\{k\}"/);assert.match(app,/data-deco-delete=/);
 });
 
 test('anche i decori standard (angoli, divisori, bordi) si spostano, ridimensionano e nascondono come i testi',()=>{

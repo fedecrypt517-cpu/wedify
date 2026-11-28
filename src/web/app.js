@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS,DECO_CATALOG,DECO_CATEGORIES} from './text-boxes.js';
 import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
@@ -137,20 +137,22 @@ function stepBody(step,doc){
 const stepper=(label,f,v,min,max,unit)=>`<div class="prop-field"><span>${label}</span><div class="tb-stepper"><button type="button" class="icon-button" data-tb-step="${f}" data-delta="5" aria-label="${label}: più">+</button><input type="number" min="${min}" max="${max}" step="5" value="${v}" data-tb-num="${f}" aria-label="${label} in ${unit==='%'?'percentuale':'gradi'}"><span class="tb-unit">${unit}</span><button type="button" class="icon-button" data-tb-step="${f}" data-delta="-5" aria-label="${label}: meno">−</button></div></div>`;
 // Etichetta di una casella: testi del template oppure testi aggiunti dall'utente.
 const decoOf=(doc,id)=>(doc.design.decorations||[]).find(c=>c.id===id);
-const decoLabel=c=>`Decoro · ${[...DECO_PIECES,...EXTRA_PIECES].find(([k])=>k===c.piece)?.[1]||''}${c.mirror?' (speculare)':''} · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`;
+const ALL_PIECES=[...DECO_CATALOG,...DECO_PIECES,...EXTRA_PIECES];
+const decoLabel=c=>`Decoro · ${ALL_PIECES.find(([k])=>k===c.piece)?.[1]||''}${c.mirror?' (speculare)':''} · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`;
 // Decori aggiunti: ogni pezzo del set scelto, normale o speculare, in una parte dell'invito; poi si sposta nell'anteprima come i testi.
+// Catalogo unico dei decori, una categoria alla volta; poi si spostano nell'anteprima come i testi.
 function decoPicker(doc){
- const a=atelierAssets(doc.design),pieces=DECO_PIECES.filter(([k])=>decoSrc(a,k)),list=doc.design.decorations||[];
+ const list=doc.design.decorations||[],cat=DECO_CATEGORIES.some(([c])=>c===state.decoCat)?state.decoCat:DECO_CATEGORIES[0][0];
  return `<div class="share-card deco-add"><div class="studio-field-caption">Aggiungi decori</div><p class="inspector-note deco-where">Si aggiunge in <strong id="deco-add-section">${h(sectionLabel(state.viewSection))}</strong>, la parte che vedi nell’anteprima. Da computer puoi anche trascinarlo nell’anteprima.</p>
-  <div class="studio-field-caption">Dal set scelto</div>
-  <div class="deco-grid">${pieces.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>  <div class="studio-field-caption">Decori extra</div><div class="deco-grid">${EXTRA_PIECES.map(([k,l])=>`<div class="deco-item"><span>${h(l)}</span><div><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc(a,k)}" alt="${h(l)}"></button><button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="1" title="Aggiungi ${h(l)} speculare"><img class="mirror" src="${decoSrc(a,k)}" alt="${h(l)} speculare"></button></div></div>`).join('')}</div>
+  <div class="envc-row deco-cats">${DECO_CATEGORIES.map(([c,l])=>`<button data-deco-cat="${c}" class="${c===cat?'active':''}" aria-pressed="${c===cat}">${h(l)}</button>`).join('')}</div>
+  <div class="deco-grid">${DECO_CATALOG.filter(x=>x[2]===cat).map(([k,l])=>`<button class="deco-btn" draggable="true" data-deco-add="${k}" data-mirror="0" title="Aggiungi ${h(l)}"><img src="${decoSrc({},k)}" alt="" loading="lazy"><span>${h(l)}</span></button>`).join('')}</div>
   ${list.length?`<div class="tb-moved">${list.map(c=>`<div class="tb-row"><button class="simple-button" data-tb-select="${c.id}">${h(decoLabel(c))}</button><button class="icon-button" data-deco-delete="${c.id}" title="Elimina" aria-label="Elimina ${h(decoLabel(c))}">✕</button></div>`).join('')}</div>`:''}
-  <p class="inspector-note">Nell’anteprima: tienilo premuto (o doppio clic) per spostarlo, angoli per la dimensione, ↻ per ruotarlo.</p></div>`;
+  <p class="inspector-note">Nell’anteprima: tienilo premuto (o doppio clic) per spostarlo, angoli per la dimensione, ↻ per ruotarlo. Stile, dimensione e verso si cambiano qui sopra quando è selezionato.</p></div>`;
 }
 const sectionLabel=s=>CUSTOM_SECTIONS.find(([id])=>id===s)?.[1]||'Apertura';
 // Decoro nuovo nella parte dell'invito che si sta guardando, o dove è stato lasciato trascinandolo (box: spostamento in cqw).
 function addDeco(piece,mirror,section,box=null){
- const doc=state.current?.document;if(!doc||![...DECO_PIECES,...EXTRA_PIECES].some(([k])=>k===piece))return;
+ const doc=state.current?.document;if(!doc||!ALL_PIECES.some(([k])=>k===piece))return;
  if(!CUSTOM_SECTIONS.some(([s])=>s===section))section='hero';
  const d=doc.design;d.decorations??=[];if(d.decorations.length>=20){toast('Puoi aggiungere al massimo 20 decori','error');return}
  state.undo.push(structuredClone(doc));if(state.undo.length>40)state.undo.shift();state.redo=[];
@@ -173,7 +175,7 @@ function boxEditor(doc,decoOnly=false){
   ${deco?`<div class="studio-field-caption">Stile del decoro</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.look" data-value="${v}" class="${(b.look||'')===v?'active':''}" aria-pressed="${(b.look||'')===v}">${h(l)}</button>`).join('')}</div>`:''}
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
-  ${decoOf(doc,k)?`<button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;
+  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;
 }
 function textBoxPanel(doc){
  const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox;
@@ -407,6 +409,8 @@ async function handleAction(el){
   else if(el.dataset.tbHide){const k=el.dataset.tbHide;d.textBoxes??={};const b={...d.textBoxes[k]};if(b.hidden)delete b.hidden;else b.hidden=true;if(Object.keys(b).length)d.textBoxes[k]=b;else delete d.textBoxes[k]}
   else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
   markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('texts',state.current.document);return}
+ if(el.dataset.decoCat){state.decoCat=el.dataset.decoCat;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody(state.step,state.current.document);return}
+ if(el.dataset.decoMirror){const c=decoOf(state.current.document,el.dataset.decoMirror);if(!c)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];c.mirror=!c.mirror;markModified();editorPage();return}
  if(el.dataset.decoAdd){addDeco(el.dataset.decoAdd,el.dataset.mirror==='1',state.viewSection);return}
  if(el.dataset.decoDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.decorations??=[];
   {const k=el.dataset.decoDelete;d.decorations=d.decorations.filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];if(state.selectedBox===k)state.selectedBox=null}
@@ -424,7 +428,7 @@ async function handleAction(el){
  if(el.dataset.demoPlan){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:el.dataset.demoPlan,whiteLabel:state.me.entitlement.whiteLabel}});await route();toast('Piano simulato: nessun pagamento effettuato')}catch(e){toast(e.message,'error')}return}
  if(el.dataset.demoLabel!==undefined){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:state.me.entitlement.plan,whiteLabel:!state.me.entitlement.whiteLabel}});await route();toast('Add-on account simulato')}catch(e){toast(e.message,'error')}return}
 }
-app.addEventListener('click',async e=>{const el=e.target.closest('button[data-deco-add],button[data-deco-delete],button[data-carousel],button[data-demo],button[data-tb-step],button[data-tb-add],button[data-tb-hide],button[data-tb-delete],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
+app.addEventListener('click',async e=>{const el=e.target.closest('button[data-deco-add],button[data-deco-delete],button[data-deco-cat],button[data-deco-mirror],button[data-carousel],button[data-demo],button[data-tb-step],button[data-tb-add],button[data-tb-hide],button[data-tb-delete],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
 app.addEventListener('change',async e=>{
  const target=e.target;
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}

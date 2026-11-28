@@ -80,9 +80,33 @@ export const DECO_PIECES=[['cornerTl','Angolo in alto'],['cornerBr','Angolo in b
 // Decori extra singoli, uguali per ogni template (file in assets/atelier/extra).
 export const EXTRA_PIECES=[['xWreath','Ghirlanda ad arco','wreath'],['xSwans','Cigni','swans'],['xSwansLilies','Cigni con ninfee','swans-lilies'],['xRoses','Composizione di rose','roses'],['xArch','Arco con pergolato','arch'],['xArchFull','Arco di fiori','arch-full'],['xGarland','Festone con lucine','garland'],['xWisteria','Glicine','wisteria'],['xRings','Fedi','rings'],['xRingsBow','Fedi con fiocco','rings-bow'],['xRingsRibbon','Fedi con nastro','rings-ribbon']];
 const EXTRA_FILE=Object.fromEntries(EXTRA_PIECES.map(([k,,f])=>[k,f]));
-const PIECE_IDS=new Set([...DECO_PIECES,...EXTRA_PIECES].map(([k])=>k));
-/** URL del pezzo nel set corrente (da atelierAssets), oppure null se il set non lo ha. */
-export const decoSrc=(a,piece)=>!PIECE_IDS.has(piece)?null:EXTRA_FILE[piece]?`/assets/atelier/extra/${EXTRA_FILE[piece]}.webp`:piece.startsWith('leaf')?a.leaves?.[Number(piece.slice(4))]||null:a[piece]||null;
+// Catalogo unico dei decori, per categoria: ogni immagine di ogni set e gli extra, uguali con qualsiasi template.
+// Id = percorso del file in assets/atelier (senza .webp) oppure l'id dell'extra. [id, etichetta, categoria]
+export const DECO_CATEGORIES=[['corners','Angoli'],['lines','Bordi e divisori'],['flowers','Fiori'],['leaves','Foglie e rami'],['frames','Cornici e ghirlande'],['arches','Archi'],['love','Fedi e nastri'],['animals','Animali']];
+const SET_NAMES={artdeco:'art déco',baroque:'barocco',edelweiss:'stella alpina',goldleaf:'foglie d’oro',grass:'spighe',hydrangea:'ortensie',lemons:'limoni',pearls:'perle',peony:'peonie',roses:'rose',sunflowers:'girasoli',tulips:'tulipani'};
+const P=(f,l,c)=>[f,l,c];
+export const DECO_CATALOG=[
+ ...Object.entries(SET_NAMES).flatMap(([s,n])=>[P(`florals/${s}/corner-tl`,`Angolo ${n} in alto`,'corners'),P(`florals/${s}/corner-br`,`Angolo ${n} in basso`,'corners')]),
+ ...['artdeco','goldleaf','grass','pearls','peony'].map(s=>P(`florals/${s}/border`,`Bordo ${SET_NAMES[s]}`,'lines')),
+ ...['grass','hydrangea','lemons','pearls'].map(s=>P(`florals/${s}/divider`,`Divisorio ${SET_NAMES[s]}`,'lines')),
+ P('florals/hydrangea/traveler','Ortensie','flowers'),P('florals/hydrangea/leaf-a','Fiore di ortensia','flowers'),P('florals/lemons/traveler','Zagare','flowers'),P('florals/lemons/leaf-c','Zagara con foglie','flowers'),
+ P('pieces/edelweiss-2','Stella alpina','flowers'),P('pieces/edelweiss-4','Stelle alpine','flowers'),P('pieces/pearls-4','Fiore con perle','flowers'),
+ P('pieces/peony-0','Peonia','flowers'),P('pieces/peony-1','Rosa','flowers'),P('pieces/peony-2','Rosa inglese','flowers'),P('pieces/peony-3','Rosa canina','flowers'),
+ P('pieces/peony-5','Bocciolo di peonia','flowers'),P('pieces/peony-7','Bocciolo di rosa','flowers'),P('pieces/sp4','Gelsomino','flowers'),
+ P('xRoses','Composizione di rose','flowers'),P('xWisteria','Glicine','flowers'),
+ P('florals/hydrangea/leaf-b','Foglia di ortensia','leaves'),P('florals/hydrangea/leaf-c','Foglia sottile','leaves'),P('florals/lemons/leaf-a','Foglia di limone','leaves'),P('florals/lemons/leaf-b','Rametto di limone','leaves'),
+ P('pieces/edelweiss-0','Ramo di pino con pigna','leaves'),P('pieces/edelweiss-1','Felce','leaves'),P('pieces/edelweiss-3','Pino con pigne','leaves'),P('pieces/edelweiss-5','Ramo di pino','leaves'),
+ ...[0,1,2,3,4,5].map(i=>P(`pieces/goldleaf-${i}`,`Ramo d’oro ${i+1}`,'leaves')),
+ P('pieces/pearls-2','Rametto con perle','leaves'),P('pieces/pearls-3','Ginkgo d’oro','leaves'),P('pieces/peony-4','Rametto di foglie','leaves'),P('pieces/peony-6','Foglie','leaves'),P('pieces/sp3','Rametto verde','leaves'),P('pieces/sp5','Foglia','leaves'),
+ P('pieces/pearls-0','Corona d’alloro con perle','frames'),P('pieces/pearls-1','Cornice a rombo','frames'),P('pieces/pearls-5','Cornice quadrata','frames'),P('xWreath','Ghirlanda ad arco','frames'),P('xGarland','Festone con lucine','frames'),
+ P('xArch','Arco con pergolato','arches'),P('xArchFull','Arco di fiori','arches'),
+ P('xRings','Fedi','love'),P('xRingsBow','Fedi con fiocco','love'),P('xRingsRibbon','Fedi con nastro','love'),
+ P('xSwans','Cigni','animals'),P('xSwansLilies','Cigni con ninfee','animals'),
+];
+const CATALOG_FILE=new Set(DECO_CATALOG.map(([k])=>k).filter(k=>k.includes('/')));
+const PIECE_IDS=new Set([...DECO_PIECES,...EXTRA_PIECES,...DECO_CATALOG].map(([k])=>k));
+/** URL del decoro: dal catalogo, oppure (documenti già salvati) il pezzo del set corrente da atelierAssets; null se manca. */
+export const decoSrc=(a,piece)=>!PIECE_IDS.has(piece)?null:CATALOG_FILE.has(piece)?`/assets/atelier/${piece}.webp`:EXTRA_FILE[piece]?`/assets/atelier/extra/${EXTRA_FILE[piece]}.webp`:piece.startsWith('leaf')?a.leaves?.[Number(piece.slice(4))]||null:a[piece]||null;
 export function decorationErrors(list){
  if(list===undefined)return [];
  const bad=['Decori aggiunti non validi'];
