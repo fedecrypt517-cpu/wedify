@@ -23,7 +23,7 @@ test('lo studio unisce la modifica alla casella con annulla disponibile',()=>{
 
 test('il passo Testi mostra la casella selezionata con carattere, dimensione, colore, rotazione e ripristino singolo',()=>{
  assert.match(fn(app,'function stepBody('),/if\(step==='texts'\)return textBoxPanel\(doc\)\+/);
- const p=fn(app,'function textBoxPanel(');
+ const p=fn(app,'function boxEditor(');
  for(const f of ['font','color'])assert.ok(p.includes('design.textBoxes.${k}.'+f),f);
  for(const f of ['scale','rot'])assert.ok(p.includes(`'${f}'`),f);
  assert.match(p,/data-tb-reset="\$\{k\}"/);
@@ -45,9 +45,9 @@ test('i campi delle caselle creano gli oggetti mancanti e la rotazione non viene
 
 test('dimensione e rotazione con + [valore] − al posto delle barre',()=>{
  const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
- const panel=app.slice(app.indexOf('function textBoxPanel('),app.indexOf('function applyTextBox('));
+ const panel=app.slice(app.indexOf('function boxEditor('),app.indexOf('function applyTextBox('));
  assert.ok(!/type="range"/.test(panel),'niente barre');
- const st=app.slice(app.indexOf('const stepper='),app.indexOf('function textBoxPanel('));
+ const st=app.slice(app.indexOf('const stepper='),app.indexOf('function boxEditor('));
  assert.match(st,/data-tb-step="\$\{f\}" data-delta="5"[^>]*>\+<\/button><input type="number"[^>]*data-tb-num="\$\{f\}"[^>]*>(<span[^>]*>[^<]*<\/span>)?<button[^>]*data-tb-step="\$\{f\}" data-delta="-5"[^>]*>−<\/button>/);
  assert.match(panel,/stepper\('Dimensione','scale',/);assert.match(panel,/stepper\('Rotazione','rot',/);
  assert.match(app,/button\[data-tb-step\]/);

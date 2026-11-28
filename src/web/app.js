@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS} from './text-boxes.js';
 import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
@@ -103,7 +103,7 @@ function studioStylePane(doc){const d=doc.design,th=d.theme||'avorio-bordeaux',A
   paper:()=>group('Carta',Object.keys(OPTION_TIERS.paper).map(id=>realTile('design.art.paper',id,OPTION_LABELS.paper[id].replace(/^Carta /,''),`<span class="swatch" style="background-image:url(${id==='theme'?`${A}/${th}/paper.webp`:`${A}/papers/${id}.webp`})"></span>`,tierBadge('paper',id))).join(''),'small'),
   colors:()=>`<div class="studio-group"><div class="studio-field-caption">Stile e colori</div><div class="atelier-themes">${state.catalog.themes.map(t=>`<button data-choose="design.theme" data-value="${t.id}" class="${th===t.id?'active':''}" aria-pressed="${th===t.id}" style="--a:${t.palette.paper};--b:${t.palette.accentSoft};--c:${t.palette.accent}"><span></span>${h(t.label)}</button>`).join('')}</div></div>`,
   seal:()=>group('Ceralacca',state.catalog.waxes.map(w=>realTile('design.wax',w.id,w.label,`<img src="${waxSealAsset(w.id)}" alt="" loading="lazy">`)).join(''),'small')+fields('Monogramma del sigillo','design.monogram',d.monogram),
-  florals:()=>decoPicker(doc)+group('Fiori e decori',state.catalog.florals.map(f=>realTile('design.art.florals',f.id,f.label,`<img src="${A}/florals/${f.id}/corner-tl.webp" alt="" loading="lazy">`,tierBadge('florals',f.id))).join('')),
+  florals:()=>boxEditor(doc,true)+decoPicker(doc)+group('Fiori e decori',state.catalog.florals.map(f=>realTile('design.art.florals',f.id,f.label,`<img src="${A}/florals/${f.id}/corner-tl.webp" alt="" loading="lazy">`,tierBadge('florals',f.id))).join('')),
   landscape:()=>group('Paesaggio',state.catalog.landscapes.map(l=>realTile('design.art.landscape',l.id,l.label,`<img src="${A}/${th}/vista-${l.id}.webp" alt="" loading="lazy">`)).join('')),
   layout:()=>`${listSelect('Cornice della prima pagina','design.layout.frame',[['gold','Cornice dorata'],['none','Senza cornice']])}<div class="studio-field-caption">Posizione delle illustrazioni</div>
   ${listSelect('Prima pagina','design.layout.hero',[['bottom','Paesaggio in basso'],['top','Paesaggio in alto'],['none','Solo fiori agli angoli']])}
@@ -149,16 +149,22 @@ function decoPicker(doc){
 }
 const isStdDeco=id=>STD_DECOS.some(([k])=>k===id);
 const boxLabel=(doc,id)=>(decoOf(doc,id)&&decoLabel(decoOf(doc,id)))||STD_DECOS.find(([k])=>k===id)?.[1]||TEXT_BOXES.find(([k])=>k===id)?.[1]||((c)=>c&&`Testo aggiunto · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`)((doc.design.customTexts||[]).find(c=>c.id===id));
-function textBoxPanel(doc){
- const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox,b=boxes[k]||{},label=k&&boxLabel(doc,k),ci=customs.findIndex(c=>c.id===k);
- const sel=label?`<div class="tb-panel"><div class="studio-field-caption">${h(label)}</div>
+// Comandi della casella selezionata; per i decori anche lo stile. decoOnly: solo se è un decoro (scheda Decori).
+function boxEditor(doc,decoOnly=false){
+ const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox,b=boxes[k]||{},label=k&&boxLabel(doc,k),ci=customs.findIndex(c=>c.id===k),deco=!!k&&(!!decoOf(doc,k)||isStdDeco(k));
+ if(!label||decoOnly&&!deco)return '';
+ return `<div class="tb-panel"><div class="studio-field-caption">${h(label)}</div>
   ${ci>=0?`<label class="prop-field"><span>Testo</span><textarea rows="2" maxlength="300" data-field="design.customTexts.${ci}.text">${h(customs[ci].text)}</textarea></label>`:''}
   ${decoOf(doc,k)||isStdDeco(k)?'':`<div class="tb-row2"><label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
   <label class="prop-field tb-color"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label></div>`}
+  ${deco?`<div class="studio-field-caption">Stile del decoro</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.look" data-value="${v}" class="${(b.look||'')===v?'active':''}" aria-pressed="${(b.look||'')===v}">${h(l)}</button>`).join('')}</div>`:''}
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
-  ${decoOf(doc,k)?`<button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`
-  :'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo, usa gli angoli per la dimensione, i lati per la larghezza e ↻ per ruotarlo.</p>';
+  ${decoOf(doc,k)?`<button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;
+}
+function textBoxPanel(doc){
+ const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox;
+ const sel=boxEditor(doc)||'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo, usa gli angoli per la dimensione, i lati per la larghezza e ↻ per ruotarlo.</p>';
  const add=`<div class="tb-add"><div class="studio-field-caption">Aggiungi un testo</div><div class="tb-row2"><select id="tb-add-section" aria-label="Parte dell’invito">${CUSTOM_SECTIONS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select><button class="primary-button" data-tb-add>＋ Aggiungi testo</button></div></div>`;
  const moved=[...TEXT_BOXES.map(([id])=>id),...STD_DECOS.map(([id])=>id),...customs.map(c=>c.id)].filter(id=>id!==k&&(boxes[id]||customs.some(c=>c.id===id)));
  const list=moved.length?`<div class="tb-moved"><div class="studio-field-caption">Altri testi modificati o aggiunti</div>${moved.map(id=>{const l=boxLabel(doc,id)+(boxes[id]?.hidden?' (nascosto)':'');return `<div class="tb-row"><button class="simple-button" data-tb-select="${id}">${h(l)}</button><button class="icon-button" data-tb-reset="${id}" title="Rimetti al suo posto" aria-label="Rimetti al suo posto: ${h(l)}">↺</button></div>`}).join('')}</div>`:'';
@@ -178,8 +184,9 @@ function applyTextBox(key,patch){
  if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)&&!isStdDeco(key)&&!(state.current.document.design.customTexts||[]).some(c=>c.id===key)&&!decoOf(state.current.document,key)))return;
  state.selectedBox=key;
  if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};markModified()}
- // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento.
- const body=document.querySelector('.step-body');if(body&&state.step==='texts')body.innerHTML=stepBody('texts',state.current.document);else if(key&&isTextKey(key)){state.step='texts';editorPage()}
+ // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento. I testi si modificano in Testi, i decori nella scheda Decori.
+ const deco=!!key&&!isTextKey(key),here=deco?state.step==='style'&&state.styleTab==='florals':state.step==='texts',body=document.querySelector('.step-body');
+ if(body&&here)body.innerHTML=stepBody(state.step,state.current.document);else if(key){if(deco){state.step='style';state.styleTab='florals'}else state.step='texts';editorPage()}
 }
 function editorPage(){
  const p=state.current;

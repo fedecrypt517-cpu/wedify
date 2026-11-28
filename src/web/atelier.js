@@ -2,7 +2,7 @@
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
 import {tbAttr,decoSrc} from './text-boxes.js';
-import {envTint} from './envelope-colors.js';
+import {envTint,lumTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
 
@@ -30,7 +30,7 @@ export function atelierAssets(d={}){
  const own=S.legacy?['a','b','c'].map(x=>`${fl}/leaf-${x}.webp`):null;
  const fallSet=k=>FALL[k]?FALL[k].map(pc):own||FALL[S.fall==='petals'||!S.fall?'green':S.fall].map(pc);
  return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
-  paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
+  paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
   vista:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
   traveler:trav==='none'?null:trav==='set'?(S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav])):pc(TRAV[trav]),
@@ -134,7 +134,7 @@ function sectionBody(name,doc,ctx,a,o){
 // Su carta blu notte gli inchiostri diventano chiari.
 const DARK_INK={paper:'#1f2b38',ink:'#efe7d6',accent:'#c9a96a',accentSoft:'#e8d3a6',background:'#26333f'};
 /** Scena della busta chiusa: classica a punta, due ante a schermo intero, quadrata con patta, cartella con nastro. */
-function stageScene(a,mono,seal){
+function stageScene(a,mono,seal,tinted=false){
  const e=a.env;
  if(a.envelope==='gate')return `<div class="gate"><img class="inner" src="${e.gateInner}" alt=""><div class="inner-light"></div><img class="card" src="${a.card}" alt="">
   ${['l','r'].map(x=>`<div class="panel ${x}"><div class="face front"><img src="${e.gateClosed}" alt=""><div class="shade"></div></div><div class="face back"></div></div>`).join('')}<div class="sheen"></div>${seal}</div>`;
@@ -146,9 +146,9 @@ function stageScene(a,mono,seal){
   <div class="front" style="left:${RF.frontL}%;width:${RF.frontW}%"><div class="face f"><img src="${e.rfFront}" alt=""></div><div class="face b"><img src="${e.rfRight}" alt=""></div></div>
   <canvas class="ribbon" aria-hidden="true"></canvas><button class="bow" type="button" data-action="untie" aria-label="Sciogli il fiocco e apri l'invito" style="left:${RF.bowX}%;top:${RF.bowY}%"></button></div></div>`;
  return `<div class="cam"><div class="float"><div class="env">
-   <div class="inner-light"></div><img class="body" src="${a.body}" alt="">
+   <div class="inner-light"></div><img class="body" src="${a.body}" alt="">${tinted&&a.bodyDecor?`<img class="body decor" src="${a.bodyDecor}" alt="">`:''}
    <div class="mouth"><img class="card" src="${a.card}" alt=""></div>
-   <div class="flap"><img class="out" src="${a.flapOut}" alt=""><img class="in" src="${a.flapIn}" alt=""><div class="shade"></div></div>
+   <div class="flap"><img class="out" src="${a.flapOut}" alt="">${tinted&&a.flapDecor?`<img class="out decor" src="${a.flapDecor}" alt="">`:''}<img class="in" src="${a.flapIn}" alt=""><div class="shade"></div></div>
    <div class="sheen"></div>
    ${seal}
   </div></div></div>`;
@@ -166,13 +166,15 @@ export function renderAtelier(doc,ctx={}){
   ['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
   ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
  const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}
+ // Decori in "Tono del tema": filtro definito solo se serve.
+ const themeLook=Object.values(d.textBoxes||{}).some(b=>b?.look==='theme')?`<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="deco-theme" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${lumTint(/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:'#b08d57',1.35)}"/></filter></svg>`:'';
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro">Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
   ${stageScene(a,mono,`<button class="seal" type="button" data-action="open" aria-label="Rompi il sigillo e apri l'invito"><div class="halo"></div><div class="bloom"></div>
     <img class="whole" src="${a.seal}" alt=""><div class="half l"><img src="${a.seal}" alt=""></div><div class="half r"><img src="${a.seal}" alt=""></div>
-    <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`)}
+    <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`,!!tint)}
   <div class="hint">${a.envelope==='folder'?'Tocca il fiocco':'Tocca il sigillo'}</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
  <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
  <main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>

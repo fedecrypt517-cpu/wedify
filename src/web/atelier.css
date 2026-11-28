@@ -266,7 +266,10 @@ html:has(.atelier){scroll-behavior:auto}
 .tb-rotate{position:fixed;z-index:310;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:1.5px solid #91734e;background:#fffdfa;color:#91734e;font:15px/22px sans-serif;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 
 /* Colore della busta scelto nello studio: solo le parti della busta, mai il biglietto. */
+/* Ritaglio di rilievi e fiori sopra la busta tinta: resta del suo colore. */
+.atelier [data-tb][style*="--look"] img{filter:var(--look)}
 .atelier[data-envc] :is(.env img.body,.flap img,.sq-back,.sq-pocket,.sq-flap img,.gate .inner,.gate .face img,.rf .open-img,.rf .lft,.rf .face img){filter:var(--envc)}
+.atelier[data-envc] :is(.env,.flap) img.decor{filter:none}
 .tb-handle{position:fixed;z-index:310;width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid #91734e;background:#fffdfa;border-radius:2px;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .tb-h-nw,.tb-h-se{cursor:nwse-resize}.tb-h-ne,.tb-h-sw{cursor:nesw-resize}.tb-h-w,.tb-h-e{cursor:ew-resize;height:20px;margin-top:-10px;width:8px;margin-left:-4px;border-radius:4px}
 .atelier .custom-text{--fs0:15px;position:relative;z-index:3;margin:12px auto;max-width:88%;text-align:center;font:400 15px/1.5 var(--serif);color:var(--ink);white-space:pre-line}

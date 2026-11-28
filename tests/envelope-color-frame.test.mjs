@@ -7,11 +7,11 @@ import {atelierThumb} from '../src/web/atelier-thumb.js';
 import {ENVELOPE_COLORS,envTint} from '../src/web/envelope-colors.js';
 const read=f=>readFileSync(new URL('../src/web/'+f,import.meta.url),'utf8');
 
-test('colori della busta: tinta a moltiplicazione che conserva ombre e rilievi della foto',()=>{
+test('colori della busta: la carta prende il colore dalla sua luminosità, ombre e pieghe restano',()=>{
  assert.ok(ENVELOPE_COLORS.length>=6);assert.equal(ENVELOPE_COLORS[0][0],'natural');
  assert.equal(envTint('natural'),null);assert.equal(envTint('evil'),null);
  const t=envTint('sage');
- assert.match(t.svg,/<filter id="envc-sage" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="[\d.]+ 0 0 0 0 0 [\d.]+ 0 0 0 0 0 [\d.]+ 0 0 0 0 0 1 0"\/><\/filter>/);
+ assert.match(t.svg,/<filter id="envc-sage" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="(?:[\d.]+ [\d.]+ [\d.]+ 0 0 ){3}0 0 0 1 0"\/><\/filter>/);
  assert.equal(t.filter,'url(#envc-sage)');
 });
 

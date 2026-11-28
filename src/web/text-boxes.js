@@ -14,6 +14,9 @@ export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(-
 export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico'};
 // Decori standard del template: si spostano, ridimensionano, ruotano e nascondono come i testi.
 export const STD_DECOS=[['hero-ctl','Apertura · angolo in alto'],['hero-cbr','Apertura · angolo in basso'],['map-div','Mappa · divisorio'],['schedule-div','Programma · divisorio'],['thanks-ctl','Grazie · angolo in alto'],['thanks-cbr','Grazie · angolo in basso'],['thanks-bdl','Grazie · bordo sinistro'],['thanks-bdr','Grazie · bordo destro']];
+// Stile di un decoro (filtro sull'immagine): lo stesso disegno in versione pastello, seppia, matita, oro o nel colore del tema.
+export const DECO_LOOKS={pastel:'saturate(.5) brightness(1.1) contrast(.86)',sepia:'sepia(.8) contrast(.95)',pencil:'grayscale(1) contrast(1.45) brightness(1.05)',gold:'sepia(1) saturate(1.6) hue-rotate(-10deg) brightness(.86) contrast(1.12)',theme:'url(#deco-theme)'};
+export const LOOK_LABELS={'':'Originale',pastel:'Pastello',sepia:'Seppia',pencil:'Matita',gold:'Oro',theme:'Tono del tema'};
 const KEYS=new Set([...TEXT_BOXES,...STD_DECOS].map(([k])=>k));
 const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,150]};
 const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
@@ -33,6 +36,7 @@ export function boxStyle(b){
  if(Object.hasOwn(TEXT_FONTS,b.font))out.push(`font-family:${TEXT_FONTS[b.font]}`);
  // Centrata nel suo contenitore anche se più larga (margini negativi), a blocco o in colonna flex.
  if(num(b.w)){const w=clamp(b.w,LIMITS.w);out.push(`width:${w}cqw;margin-inline:calc(50% - ${w/2}cqw);max-width:none`)}
+ if(Object.hasOwn(DECO_LOOKS,b.look))out.push(`--look:${DECO_LOOKS[b.look]}`);
  if(b.hidden===true)out.push('display:none');
  return out.join(';');
 }
@@ -45,7 +49,7 @@ export function textBoxErrors(boxes){
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'?typeof v==='boolean':false;
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'?typeof v==='boolean':f==='look'?v===''||Object.hasOwn(DECO_LOOKS,v):false;
    if(!ok)return ['Caselle di testo non valide'];
   }
  }

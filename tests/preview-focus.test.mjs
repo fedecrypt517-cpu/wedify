@@ -28,7 +28,8 @@ test('l\'anteprima Atelier sa chiudersi o andare a una sezione', ()=>{
 });
 
 test('il pannello Testi si apre solo per le caselle di testo, non per i decori', ()=>{
- assert.match(app,/else if\(key&&isTextKey\(key\)\)\{state\.step='texts';editorPage\(\)\}/);
+ assert.match(app,/if\(deco\)\{state\.step='style';state\.styleTab='florals'\}else state\.step='texts';editorPage\(\)/);
+ assert.match(app,/deco=!!key&&!isTextKey\(key\)/);
  const fn=app.match(/const isTextKey=[^\n;]*;/)?.[0];
  assert.ok(fn,'manca isTextKey');
 });
