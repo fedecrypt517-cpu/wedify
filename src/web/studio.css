@@ -212,3 +212,5 @@ body.studio-mode #app{min-height:100vh}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .style-tabs{scrollbar-width:none}.style-tabs::-webkit-scrollbar{display:none}
 .deco-add{margin-bottom:14px}.deco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}.deco-item>span{display:block;font:12px var(--font-sans);color:var(--muted);margin-bottom:4px}.deco-item>div{display:flex;gap:6px}.deco-btn{flex:1;height:72px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:grid;place-items:center}.deco-btn:hover{border-color:var(--accent)}.deco-btn img{max-width:100%;max-height:58px;object-fit:contain}.deco-btn img.mirror{transform:scaleX(-1)}
+.at-env.at-classic.at-wide-floral{aspect-ratio:1251/765;width:94%}
+.at-env.at-classic.at-wide-embossed{aspect-ratio:1180/733;width:94%}

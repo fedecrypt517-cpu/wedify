@@ -10,6 +10,8 @@ export function atelierThumb(design={},{label=''}={}){
  const a=atelierAssets(design||{}),e=a.env;
  const env={
   classic:`<div class="at-env at-classic">${img('at-body',a.body)}${img('at-flap',a.flapOut)}</div>`,
+  floral:`<div class="at-env at-classic at-wide-floral">${img('at-body',a.body)}${img('at-flap',a.flapOut)}</div>`,
+  embossed:`<div class="at-env at-classic at-wide-embossed">${img('at-body',a.body)}${img('at-flap',a.flapOut)}</div>`,
   square:`<div class="at-env at-square">${img('at-back',e.sqBack)}${img('at-pocket',e.sqPocket)}${img('at-flap',e.sqFlapOut)}</div>`,
   gate:`<div class="at-env at-gate">${img('at-gate-img',e.gateClosed)}</div>`,
   folder:`<div class="at-env at-folder">${img('at-folder-img','/assets/atelier/envelopes/folder-closed.webp')}</div>`

@@ -3,13 +3,13 @@
 const RANK={essential:0,premium:1,luxury:2};
 const T=(ess,pre,lux)=>Object.fromEntries([...ess.map(x=>[x,'essential']),...pre.map(x=>[x,'premium']),...lux.map(x=>[x,'luxury'])]);
 export const OPTION_TIERS={
- envelope:T(['classic','square'],['folder'],['gate']),
+ envelope:T(['classic','square'],['folder','floral','embossed'],['gate']),
  paper:T(['theme','ivory','white-cotton','linen','kraft'],['handmade','cream-fiber','blush','pearl','parchment','lace'],['navy','stars-embossed']),
  florals:T(['lemons','hydrangea','roses','tulips','sunflowers'],['peony','edelweiss','pearls','goldleaf','grass','baroque'],['artdeco'])
 };
 export const TIER_LABEL={essential:'Essential',premium:'Premium',luxury:'Lusso'};
 export const OPTION_LABELS={
- envelope:{classic:'Busta classica',square:'Busta quadrata',folder:'Cartella con nastro',gate:'Busta a due ante'},
+ envelope:{classic:'Busta classica',square:'Busta quadrata',folder:'Cartella con nastro',gate:'Busta a due ante',floral:'Busta con fiori dorati',embossed:'Busta in rilievo'},
  paper:{theme:'Carta dello stile',ivory:'Carta avorio cotone','white-cotton':'Carta bianco cotone',linen:'Carta lino',kraft:'Carta kraft',handmade:'Carta a mano','cream-fiber':'Carta crema fibrosa',
   blush:'Carta cipria',pearl:'Carta perlata',parchment:'Carta pergamena',lace:'Carta pizzo',navy:'Carta blu notte','stars-embossed':'Carta stelle in rilievo'},
  florals:{lemons:'Limoni',hydrangea:'Ortensie',roses:'Rose',tulips:'Tulipani',sunflowers:'Girasoli',peony:'Peonie',edelweiss:'Stella alpina',pearls:'Perle e oro',
