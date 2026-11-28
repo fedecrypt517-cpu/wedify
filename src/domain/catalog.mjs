@@ -69,8 +69,10 @@ export function atelierDefaults(themeId){
 }
 const palette = (paper,ink,accent,accentSoft,background)=>({paper,ink,accent,accentSoft,background});
 // I 10 template sono preset del motore Atelier (spec 2026-11-26-studio-atelier-design): punto di partenza, ogni elemento resta modificabile.
-const tpl=(id,name,collection,tier,description,pal,theme,wax,envelope,paper,florals,landscape,falling,travelerArt)=>
- ({id,name,collection,tier,description,palette:palette(...pal),atelier:{theme,wax,art:{landscape,florals,envelope,paper},effects:{falling,travelerArt}}});
+const tpl=(id,name,collection,tier,description,pal,theme,wax,envelope,paper,florals,landscape,falling,travelerArt,decos)=>
+ ({id,name,collection,tier,description,palette:palette(...pal),atelier:{theme,wax,art:{landscape,florals,envelope,paper},effects:{falling,travelerArt}},...(decos&&{decos})});
+// Decoro extra già posizionato nel template: pezzo, sezione, posizione/dimensione (come le caselle), speculare.
+const dc=(piece,section,box,mirror=false)=>({piece,section,box,mirror});
 export const TEMPLATES = [
   tpl('limoni-toscana','Limoni di Toscana','Acquerello botanico','essential','Colline toscane, limoni e zagara, sigillo bordeaux',['#f3ece0','#3a2c26','#b08d57','#6e2b30','#ede3d4'],'avorio-bordeaux','burgundy','classic','theme','lemons','tuscany','petals','set'),
   tpl('ortensie-lago','Ortensie sul Lago','Acquerello botanico','essential','Lago e montagne, ortensie e salvia, busta quadrata',['#fafaf7','#2f3a33','#7d8c6e','#4e6150','#eef2ea'],'bianco-salvia','sage','square','theme','hydrangea','lake','leaves','set'),
@@ -81,7 +83,24 @@ export const TEMPLATES = [
   tpl('foglie-oro','Foglie d\'Oro','Oro e luce','premium','Busta quadrata, foglie d\'oro e cera dorata',['#f6f0e4','#3a3024','#b8923a','#6b5a2e','#efe6d2'],'avorio-bordeaux','gold','square','ivory','goldleaf','tuscany','gold','goldleaf'),
   tpl('spighe-campo','Spighe di Campo','Classico italiano','premium','Bianco cotone, spighe a china e cera nera',['#fbfaf6','#2b2a26','#9a8a62','#4a4636','#f0ede4'],'bianco-salvia','black','square','white-cotton','grass','tuscany','green','leaf'),
   tpl('velluto-notte','Velluto Notte','Notte','luxury','Busta a due ante, carta blu notte, art déco e polvere d\'oro',['#f4f1ea','#1f2a3a','#c9a96a','#24395c','#ece6da'],'avorio-bordeaux','gold','gate','navy','artdeco','lake','gold','goldleaf'),
-  tpl('perle-oro','Perle e Oro','Oro e luce','luxury','Busta a due ante, carta perlata, perle e filigrana d\'oro',['#f7f3ec','#3a3329','#c2a46b','#7a6a4a','#efe8dc'],'avorio-bordeaux','pearl','gate','pearl','pearls','lake','pearls','pearlflower')
+  tpl('perle-oro','Perle e Oro','Oro e luce','luxury','Busta a due ante, carta perlata, perle e filigrana d\'oro',['#f7f3ec','#3a3329','#c2a46b','#7a6a4a','#efe8dc'],'avorio-bordeaux','pearl','gate','pearl','pearls','lake','pearls','pearlflower'),
+  // Buste orizzontali con decori extra già composti
+  tpl('rosa-avorio','Rosa Avorio','Buste d\'autore','premium','Busta con rosa dorata, rose d\'acquerello e fedi con fiocco',['#f8f2ea','#3d3330','#b8955a','#8a6f58','#f1e8dd'],'avorio-bordeaux','champagne','gold-rose','ivory','roses','tuscany','petals','rose',
+   [dc('xRoses','rsvp',{dx:-35,dy:-55,scale:1,rot:90}),dc('xRingsBow','thankYou',{dx:0,dy:-42,scale:.8})]),
+  tpl('fiori-di-melo','Fiori di Melo','Buste d\'autore','premium','Fiori di melo in oro, ortensie bianche e festone in fiore',['#fbf8f2','#33392f','#a99366','#6f7d63','#f0efe6'],'bianco-salvia','sage','gold-blossom','white-cotton','hydrangea','lake','petals','jasmine',
+   [dc('xGarland','countdown',{dx:0,dy:6,scale:1.9}),dc('xRings','rsvp',{dx:0,dy:-39,scale:.8})]),
+  tpl('glicine-oro','Glicine d\'Oro','Buste d\'autore','premium','Glicine bianco che scende ai lati, foglie d\'oro e cera dorata',['#f7f1e6','#3a3226','#b8923a','#7b7356','#efe6d4'],'avorio-bordeaux','gold','gold-wisteria','cream-fiber','goldleaf','tuscany','gold','goldleaf',
+   [dc('xWisteria','location',{dx:-52,dy:-55,scale:.5}),dc('xWisteria','location',{dx:52,dy:-55,scale:.5},true),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})]),
+  tpl('giardino-dorato','Giardino Dorato','Buste d\'autore','premium','Peonie avorio e oro, arco con pergolato e rose',['#f9f1ec','#43352f','#bf9a62','#9a6b5e','#f3e6df'],'avorio-bordeaux','rose','floral','blush','peony','tuscany','peony','peonybud',
+   [dc('xArch','location',{dx:0,dy:8,scale:1.6}),dc('xRoses','rsvp',{dx:35,dy:-55,scale:1,rot:-90},true)]),
+  tpl('rilievo-avorio','Rilievo Avorio','Rilievo','premium','Busta a rilievo, cornici barocche, arco di fiori e fedi',['#f5efe4','#3b3128','#a88b5e','#6f5e48','#ece4d6'],'avorio-bordeaux','ivory','embossed','linen','baroque','tuscany','petals','wildrose',
+   [dc('xArchFull','location',{dx:0,dy:8,scale:1.5}),dc('xRings','rsvp',{dx:0,dy:-39,scale:.8})]),
+  tpl('rosa-rilievo','Rosa in Rilievo','Rilievo','premium','Rosa a rilievo, carta pizzo, ghirlanda di rose e fedi',['#faf5ef','#3f3431','#b39a73','#8d6c62','#f2eae2'],'avorio-bordeaux','pearl','emb-rose','lace','roses','tuscany','petals','rosebud',
+   [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRings','thankYou',{dx:0,dy:-36,scale:.8})]),
+  tpl('cigni-gigli','Cigni e Gigli','Rilievo','premium','Giglio a rilievo, lago, cigni e ninfee',['#f7f5f0','#2e3638','#a3916b','#5e7276','#edeeea'],'bianco-salvia','silver','emb-lily','pearl','hydrangea','lake','pearls','pearlflower',
+   [dc('xSwansLilies','location',{dx:0,dy:82,scale:1.2}),dc('xSwans','thankYou',{dx:0,dy:-16,scale:1.2})]),
+  tpl('fiori-rilievo','Fiori in Rilievo','Rilievo','premium','Fiori di carta in rilievo, perle e ghirlanda d\'avorio',['#f8f4ee','#38352f','#ad9a74','#77735f','#efebe3'],'bianco-salvia','ivory','emb-blossom','handmade','pearls','lake','pearls','pearlflower',
+   [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})])
 ];
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
 export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
@@ -132,7 +151,12 @@ function templateDesign(t){
  const base=atelierDefaults(t.atelier.theme);
  return{envelope:'classic',paper:'cotton-ivory',flap:'v-classic',stamp:'laurel',liner:'watercolor',emboss:'floral',opening:'soft',reveal:'watercolor',
   monogram:'S · L',typography:'serif',style:'botanical',...base,wax:t.atelier.wax,palette:{...t.palette},
-  art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}};
+  art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects},...(t.decos&&decoPreset(t.decos))};
+}
+// Decori del template come decori aggiunti: copie nuove a ogni invito, quindi spostabili ed eliminabili.
+function decoPreset(list){
+ const id=i=>`custom-tpl${i}`;
+ return{decorations:list.map((c,i)=>({id:id(i),piece:c.piece,mirror:c.mirror,section:c.section})),textBoxes:Object.fromEntries(list.map((c,i)=>[id(i),{...c.box}]))};
 }
 /** Bozze vecchie → Atelier. Contenuti intatti; grafica di "Limoni di Toscana" se il motore era il vecchio, scelte Atelier conservate altrimenti. */
 export function convertToAtelier(doc){

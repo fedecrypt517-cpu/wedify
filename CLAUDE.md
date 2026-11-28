@@ -17,7 +17,7 @@ Lo studio mostra solo ciò che esiste davvero nell'invito: niente scelte senza e
 - Link condivisi manualmente: **niente invii automatici WhatsApp o email**.
 - RSVP sia link generale sia link personali, anche contemporanei.
 - Motore visivo ibrido con materiali realistici, profondità e performance mobile.
-- I 10 template sono preset del motore Atelier (`TEMPLATES` in `src/domain/catalog.mjs`); gli id vecchi restano come alias. Versioni pubblicate immutabili: il renderer vecchio resta solo per loro.
+- I 18 template sono preset del motore Atelier (`TEMPLATES` in `src/domain/catalog.mjs`); gli 8 con buste orizzontali portano decori extra già posizionati (come decori aggiunti, quindi spostabili ed eliminabili); gli id vecchi restano come alias. Versioni pubblicate immutabili: il renderer vecchio resta solo per loro.
 
 ## Prima di lavorare
 

@@ -24,7 +24,7 @@ Dettagli: `docs/TEST_REPORT.md`, `docs/DEPLOY.md`, `docs/SECURITY_AUDIT_2026-11-
 # Stato implementazione alla consegna — 20 novembre 2026
 
 ## Implementato nella base di codice e testato
-- Catalogo 10 template e set parametrici; validazione geometrie, URL e licenze.
+- Catalogo 18 template (8 con buste orizzontali e decori extra) e set parametrici; validazione geometrie, URL e licenze.
 - Studio demo B2C/B2B, editor, anteprima, salvataggio, progetti e pubblicazione con snapshot.
 - Runtime web inviti con CSS depth/2.5D: busta, sigillo, effetto luminoso, animazioni scroll e sezioni.
 - Supporto singola traccia audio loop al tocco del sigillo, volume/start/fade e fallback controlli.
