@@ -239,9 +239,12 @@ function createRibbon(cv){
 }
 
 /** Monta l'invito e avvia animazioni ed effetti. Ritorna la funzione di pulizia. */
-export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2}={}){
+export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  // In anteprima editor l'invito resta aperto tra una modifica e l'altra (anche se l'iframe si ricarica); ?replay=1 riparte dalla busta.
  const store=preview?sessionStorage:null;if(store&&/[?&]replay=1/.test(location.search)&&!target._atelierReplayed){store.removeItem('velora-atelier-open');target._atelierReplayed=true}
+ // Studio: busta cambiata = di nuovo chiusa; decoro cambiato = apri alla sua sezione.
+ if(preview&&focus==='closed'){store.removeItem('velora-atelier-open');store.removeItem('velora-atelier-y');target._atelierOpened=false;target._atelierScroll=0}
+ const sec=preview&&/^[a-zA-Z]+$/.test(focus||'')&&focus!=='closed'?focus:null;
  const keepOpen=preview&&(target._atelierOpened||store?.getItem('velora-atelier-open')==='1'),restoreY=target._atelierScroll||Number(store?.getItem('velora-atelier-y'))||0;
  target.innerHTML=renderAtelier(doc,{greeting,maxGuests,preview});
  const root=target.firstElementChild,$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -339,6 +342,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
 
  function reveal(scrollY=0){
   stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;
+  if(sec){const s=$(`[data-section="${sec}"]`);if(s)scrollY=Math.max(0,Math.round(s.getBoundingClientRect().top+pageYOffset-12))}
   if(store){store.setItem('velora-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('velora-atelier-y',String(Math.round(scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
@@ -393,7 +397,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    const wrap=$('#rsvp-form');wrap.hidden=false;btn.setAttribute('aria-expanded','true');wrap.classList.add('show');$('.rsvp .tap').hidden=true;timers.push(setTimeout(()=>wrap.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),450))}};
  root.addEventListener('click',onClick);
  const unRsvp=bindRsvp(root,{preview,slug,guestToken,maxGuests,onDone:()=>{const m=$('.rsvp-seal .mono');if(m)m.textContent='✓'}});
- if(keepOpen){opening=true;reveal(restoreY)}
+ if(keepOpen||sec){opening=true;reveal(restoreY)}
 
  const cleanup=()=>{dead=true;if(target._atelierOpened)target._atelierScroll=scrollY;timers.forEach(clearTimeout);clearInterval(clock);cleanups.forEach(f=>f());music.stop();unRsvp();root.removeEventListener('click',onClick);document.body.style.overflow=''};
  target._veloraCleanup=cleanup;return cleanup;

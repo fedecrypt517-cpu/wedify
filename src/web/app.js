@@ -51,6 +51,8 @@ function shell(content){
 }
 // Design Atelier di un template (stesso schema di templateDesign nel catalogo, lato studio).
 // Decori extra del template (come decoPreset nel catalogo): sostituiscono i decori presenti, le posizioni dei testi restano.
+// Cosa mostrare nell'anteprima dopo una scelta di stile: busta chiusa o la sezione dove si vede l'elemento.
+const PREVIEW_FOCUS={'design.art.envelope':'closed','design.art.envelopeColor':'closed','design.wax':'closed','design.art.florals':'hero','design.art.landscape':'hero','design.layout.hero':'hero','design.layout.frame':'hero','design.layout.countdown':'countdown'};
 function templateDecos(t,boxes={}){const id=i=>`custom-tpl${i}`,l=t.decos||[],keep=Object.fromEntries(Object.entries(boxes||{}).filter(([k])=>!k.startsWith('custom-')));return{decorations:l.map((c,i)=>({id:id(i),piece:c.piece,mirror:c.mirror,section:c.section})),textBoxes:{...keep,...Object.fromEntries(l.map((c,i)=>[id(i),{...c.box}]))}}}
 function templatePreview(t){const base=atelierDefaults(t.atelier.theme);return{...base,wax:t.atelier.wax,palette:{...t.palette},art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}}}
 function dashboard(){
@@ -171,12 +173,13 @@ function deleteDeco(key){
  else{d.textBoxes??={};d.textBoxes[key]={...d.textBoxes[key],hidden:true}}
  state.selectedBox=null;markModified();editorPage();toast('Decoro eliminato · Indietro per annullare');
 }
+const isTextKey=k=>TEXT_BOXES.some(([x])=>x===k)||(state.current?.document.design.customTexts||[]).some(c=>c.id===k);
 function applyTextBox(key,patch){
  if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)&&!isStdDeco(key)&&!(state.current.document.design.customTexts||[]).some(c=>c.id===key)&&!decoOf(state.current.document,key)))return;
  state.selectedBox=key;
  if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};markModified()}
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento.
- const body=document.querySelector('.step-body');if(body&&state.step==='texts')body.innerHTML=stepBody('texts',state.current.document);else if(key){state.step='texts';editorPage()}
+ const body=document.querySelector('.step-body');if(body&&state.step==='texts')body.innerHTML=stepBody('texts',state.current.document);else if(key&&isTextKey(key)){state.step='texts';editorPage()}
 }
 function editorPage(){
  const p=state.current;
@@ -186,10 +189,11 @@ function editorPage(){
  shell(`<div class="editor-shell"><div class="editor-bar"><div class="editor-project"><strong>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</strong><small>● ${status}</small></div><nav class="editor-steps" aria-label="Passi dell’editor">${EDITOR_STEPS.map(([id,label],n)=>`<button data-step="${id}" class="${id===step?'active':''}" aria-current="${id===step?'step':'false'}"><span>${n+1}</span>${label}</button>`).join('')}</nav><div class="editor-actions"><button class="studio-top-btn" data-undo title="Annulla l’ultima modifica"${state.undo.length?'':' disabled'}>↶ <span>Indietro</span></button><button class="studio-top-btn" data-redo title="Rifai la modifica annullata"${state.redo.length?'':' disabled'}>↷ <span>Avanti</span></button><span class="studio-sync" id="save-status">${state.guest?'Bozza nel browser':'Salvato'}</span><button class="studio-top-btn" data-replay title="Rivedi l’apertura della busta">↻ <span>Rivedi apertura</span></button><button class="studio-publish" data-publish>➤ Pubblica</button></div></div>
   <div class="editor-body"><section class="studio-canvas"><div class="studio-device-controls" role="group" aria-label="Schermo dell’anteprima"><button data-device="phone" class="${state.deviceMode==='phone'?'active':''}" title="Smartphone" aria-label="Anteprima smartphone">▯</button><button data-device="tablet" class="${state.deviceMode==='tablet'?'active':''}" title="Tablet" aria-label="Anteprima tablet">▣</button><button data-device="desktop" class="${state.deviceMode==='desktop'?'active':''}" title="Computer" aria-label="Anteprima computer">▱</button></div><div class="studio-preview-stage" data-device="${state.deviceMode}"><div class="studio-live-wrap"><div class="studio-live-phone"><iframe id="invite-preview" src="/preview" title="Invito come lo vedranno gli invitati"></iframe></div></div></div></section>
   <aside class="step-panel">${state.convertNotice?'<div class="convert-notice" role="status">Questo invito è online con la grafica precedente: gli invitati continuano a vederla finché non ripubblichi. Ripubblicando, passerà allo stile illustrato.</div>':''}${state.guest?'':tierSummary(doc)}<h2 class="step-title"><span>${i+1}</span>${EDITOR_STEPS[i][1]}</h2><div class="step-body">${stepBody(step,doc)}</div></aside></div></div>`);
- const iframe=document.getElementById('invite-preview');if(iframe)iframe.addEventListener('load',()=>sendPreview());
+ // Il punto da mostrare va solo al nuovo iframe (markModified invia anche al vecchio).
+ const focus=state.previewFocus;state.previewFocus=null;const iframe=document.getElementById('invite-preview');if(iframe)iframe.addEventListener('load',()=>sendPreview(focus));
 }
 
-function sendPreview(){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document,watermark:!!state.guest,selected:state.selectedBox},location.origin)}catch{}}
+function sendPreview(focus=null){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document,watermark:!!state.guest,selected:state.selectedBox,focus},location.origin)}catch{}}
 async function guestsPage(){
  const id=query().get('id')||state.projects[0]?.id,p=state.projects.find(x=>x.id===id);if(!p){shell('<div class="empty-state">Nessun progetto disponibile.</div>');return}
  let links=[],rsvps=[];
@@ -364,8 +368,8 @@ async function handleAction(el){
  if(el.dataset.panel){state.step=PANEL_STEP[el.dataset.panel]||'style';state.openGroups[el.dataset.panel]=true;if(currentPage()==='editor')editorPage();else navigate(`/editor?id=${state.current?.id||''}`);return}
  if(el.dataset.replaceIncluded!==undefined){state.undo.push(structuredClone(state.current.document));state.redo=[];state.current.document.design=includedAlternatives(state.current.document.design,projectPlanTier());markModified();editorPage();toast('Elementi sostituiti con alternative incluse nel piano');return}
  if(el.dataset.device){state.deviceMode=el.dataset.device;editorPage();return}
- if(el.dataset.choose){updateDocField(el.dataset.choose,el.dataset.value);editorPage();return}
- if(el.dataset.selectTemplate){const t=selectedTemplate(el.dataset.selectTemplate);if(!t)return;state.undo.push(structuredClone(state.current.document));state.redo=[];const d=state.current.document;d.templateId=t.id;d.templateVersion=1;d.design={...d.design,...templatePreview(t),...templateDecos(t,d.design.textBoxes),monogram:d.design.monogram};markModified();editorPage();return}
+ if(el.dataset.choose){updateDocField(el.dataset.choose,el.dataset.value);state.previewFocus=PREVIEW_FOCUS[el.dataset.choose];editorPage();return}
+ if(el.dataset.selectTemplate){const t=selectedTemplate(el.dataset.selectTemplate);if(!t)return;state.undo.push(structuredClone(state.current.document));state.redo=[];const d=state.current.document;d.templateId=t.id;d.templateVersion=1;d.design={...d.design,...templatePreview(t),...templateDecos(t,d.design.textBoxes),monogram:d.design.monogram};markModified();state.previewFocus='closed';editorPage();return}
  
  if(el.dataset.replay!==undefined){const iframe=document.getElementById('invite-preview');if(iframe){iframe.src='/preview?replay=1';toast('Anteprima riavviata')}return}
  if(el.dataset.save!==undefined){try{await flushSave();toast('Modifiche salvate')}catch(e){toast(e.message,'error')}return}
@@ -384,7 +388,7 @@ async function handleAction(el){
   else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
   markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('texts',state.current.document);return}
  if(el.dataset.decoAdd||el.dataset.decoDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.decorations??=[];
-  if(el.dataset.decoAdd){if(d.decorations.length>=20){toast('Puoi aggiungere al massimo 20 decori','error');state.undo.pop();return}const id=newCustomId();d.decorations.push({id,piece:el.dataset.decoAdd,mirror:el.dataset.mirror==='1',section:document.getElementById('deco-add-section')?.value||'hero'});state.selectedBox=id;toast('Decoro aggiunto: spostalo nell’anteprima')}
+  if(el.dataset.decoAdd){if(d.decorations.length>=20){toast('Puoi aggiungere al massimo 20 decori','error');state.undo.pop();return}const id=newCustomId(),section=document.getElementById('deco-add-section')?.value||'hero';state.previewFocus=section;d.decorations.push({id,piece:el.dataset.decoAdd,mirror:el.dataset.mirror==='1',section});state.selectedBox=id;toast('Decoro aggiunto: spostalo nell’anteprima')}
   else{const k=el.dataset.decoDelete;d.decorations=d.decorations.filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];if(state.selectedBox===k)state.selectedBox=null}
   markModified();editorPage();return}
  if(el.dataset.tbSelect){state.selectedBox=el.dataset.tbSelect;editorPage();return}
@@ -408,7 +412,7 @@ app.addEventListener('change',async e=>{
  if(target.dataset.upload){await uploadFile(target);return}
  if(target.dataset.tbNum){const k=state.selectedBox,f=target.dataset.tbNum,v=Number(target.value);applyTextBox(k,{[f]:stepBox(state.current?.document.design.textBoxes?.[k],f,0,Number.isFinite(v)&&target.value!==''?v:undefined)});return}
  if(target.dataset.section){changeActiveSection(target.dataset.section,target.checked);return}
- if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){editorPage()}return}
+ if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){state.previewFocus=PREVIEW_FOCUS[target.dataset.field];editorPage()}return}
 });
 app.addEventListener('input',e=>{
  const target=e.target;if(!target.dataset.field||target.tagName==='SELECT'||target.type==='checkbox'||target.type==='file')return;
