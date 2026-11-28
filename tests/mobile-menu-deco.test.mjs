@@ -15,3 +15,21 @@ test('catalogo dei decori: colonne e pulsanti non possono superare il riquadro',
  assert.match(css,/\.deco-item,\.deco-btn\{min-width:0\}/);
  assert.match(css,/\.deco-add select\{[^}]*max-width:100%/);
 });
+
+test('i riquadri dell\'editor non si allargano oltre lo schermo con nomi lunghi (elenco dei decori aggiunti)',()=>{
+ const css=read('studio.css');
+ assert.match(css,/\.share-card\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/\.tb-moved \.simple-button\{[^}]*white-space:normal/);
+});
+
+test('barra in alto da ospite: su schermi molto stretti i bottoni si riducono per non sbordare',()=>{
+ assert.match(read('style.css'),/@media\(max-width:400px\)\{[^@]*\.layout\.guest \.top-actions \.primary-button\{[^}]*padding:0 \d+px/);
+});
+
+test('nessuna larghezza minima fissa sulla pagina: si adatta a qualunque schermo',()=>{
+ assert.doesNotMatch(read('style.css'),/body\{[^}]*min-width:\d+px/);
+});
+
+test('schermi minuscoli (sotto 360 px): la barra in alto si compatta invece di sbordare',()=>{
+ assert.match(read('style.css'),/@media\(max-width:360px\)\{[^@]*\.home-btn\{[^}]*width:3\dpx/);
+});
