@@ -13,8 +13,9 @@ export function atelierThumb(design={},{label=''}={}){
   square:`<div class="at-env at-square">${img('at-back',e.sqBack)}${img('at-pocket',e.sqPocket)}${img('at-flap',e.sqFlapOut)}</div>`,
   gate:`<div class="at-env at-gate">${img('at-gate-img',e.gateClosed)}</div>`,
   folder:`<div class="at-env at-folder">${img('at-folder-img','/assets/atelier/envelopes/folder-closed.webp')}</div>`
- }[a.envelope]||`<div class="at-env at-classic at-wide-${a.envelope}">${img('at-body',a.body)}${img('at-flap',a.flapOut)}</div>`;
- const seal=a.envelope==='folder'?'':img('at-seal',a.seal);
+ }[a.envelope]||`<div class="at-env at-classic at-wide-${a.envelope}">${img('at-body',a.body)}${img('at-flap',a.flapOut)}${img('at-seal',a.seal)}</div>`;
+ // buste orizzontali: il sigillo è già dentro la busta, sulla punta
+ const seal=a.envelope==='folder'||!env.startsWith('<div class="at-env at-classic at-wide')?(a.envelope==='folder'?'':img('at-seal',a.seal)):'';
  const tint=envTint(design?.art?.envelopeColor);
  return `<div class="at-thumb env-${a.envelope}${a.dark?' dark':''}${a.wc?' wc':''}" style="--t-paper:url(${a.paper})${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''}>${tint?tint.svg:''}${img('at-corner',a.cornerTl)}${env}${seal}${label?`<span class="at-label">${h(label)}</span>`:''}</div>`;
 }

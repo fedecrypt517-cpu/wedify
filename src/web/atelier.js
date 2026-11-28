@@ -98,7 +98,7 @@ function sectionBody(name,doc,ctx,a,o){
    ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div>
-   <div class="mini-seal"><img src="${a.seal}" alt=""><div class="mono">${h(doc.design.monogram)}</div></div></div>${o.hero==='bottom'?vista:''}</section>`;}
+   <div class="mini-seal"><img src="${a.seal}" alt=""><div class="mono">${monoHtml(doc.design.monogram)}</div></div></div>${o.hero==='bottom'?vista:''}</section>`;}
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
@@ -155,13 +155,18 @@ function stageScene(a,mono,seal){
   </div></div></div>`;
 }
 
+/** Monogramma del sigillo: due iniziali in obliquo (prima in alto a sinistra, & al centro, seconda in basso a destra). */
+export function monoHtml(m){
+ const p=String(m||'').split(/\s*(?:&|·|\+|\s)\s*/).filter(Boolean);
+ return p.length===2&&p.every(x=>[...x].length<=2)?`<span class="mono-diag"><b class="m1">${h(p[0])}</b><i>&amp;</i><b class="m2">${h(p[1])}</b></span>`:h(m||'');
+}
 /** HTML completo dell'invito Atelier (puro: usabile anche in Node per i test). */
 export function renderAtelier(doc,ctx={}){
  const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{});
  const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
   ['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
   ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
- const mono=h(d.monogram||''),tint=envTint(d.art?.envelopeColor);
+ const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
  return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
