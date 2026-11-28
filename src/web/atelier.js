@@ -97,8 +97,7 @@ function sectionBody(name,doc,ctx,a,o){
   return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
    ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
-   <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div>
-   <div class="mini-seal"><img src="${a.seal}" alt=""><div class="mono">${monoHtml(doc.design.monogram)}</div></div></div>${o.hero==='bottom'?vista:''}</section>`;}
+   <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div></div>${o.hero==='bottom'?vista:''}</section>`;}
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}

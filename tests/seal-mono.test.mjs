@@ -22,3 +22,10 @@ test('nelle miniature delle buste orizzontali il sigillo sta dentro la busta, su
   assert.ok(read('studio.css').includes(`.at-thumb .at-wide-${id} img.at-seal{left:`),id);
  }
 });
+
+test('il sigillo non è più nella prima pagina (Apertura) ma resta nella RSVP; monogramma più piccolo',()=>{
+ const html=renderAtelier(makeInvitation('limoni-toscana'),{});
+ const hero=html.slice(html.indexOf('data-section="hero"'),html.indexOf('data-section="countdown"'));
+ assert.ok(!hero.includes('mini-seal'));assert.match(html,/class="rsvp-seal"/);
+ assert.match(read('atelier.css'),/\.atelier \.mono-diag\{[^}]*font-size:\.9em/);
+});
