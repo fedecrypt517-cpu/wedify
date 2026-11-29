@@ -28,8 +28,15 @@ export const TEXT_STYLE_LABELS={'':'Normale',caps:'Maiuscolo spaziato',smallcaps
 // Decori standard del template: si spostano, ridimensionano, ruotano e nascondono come i testi.
 export const STD_DECOS=[['hero-ctl','Apertura · angolo in alto'],['hero-cbr','Apertura · angolo in basso'],['map-div','Mappa · divisorio'],['schedule-div','Programma · divisorio'],['thanks-ctl','Grazie · angolo in alto'],['thanks-cbr','Grazie · angolo in basso'],['thanks-bdl','Grazie · bordo sinistro'],['thanks-bdr','Grazie · bordo destro']];
 // Stile di un decoro (filtro sull'immagine): lo stesso disegno in versione pastello, seppia, matita, oro o nel colore del tema.
-export const DECO_LOOKS={pastel:'saturate(.5) brightness(1.1) contrast(.86)',sepia:'sepia(.8) contrast(.95)',pencil:'grayscale(1) contrast(1.45) brightness(1.05)',gold:'sepia(1) saturate(1.6) hue-rotate(-10deg) brightness(.86) contrast(1.12)',theme:'url(#deco-theme)'};
-export const LOOK_LABELS={'':'Originale',pastel:'Pastello',sepia:'Seppia',pencil:'Matita',gold:'Oro',theme:'Tono del tema'};
+export const DECO_LOOKS={romantic:'saturate(.86) contrast(.9) brightness(1.06)',fineart:'saturate(1.08) contrast(1.07)',emboss:'url(#look-emboss)',etching:'url(#look-etching)',
+ editorial:'saturate(.38) contrast(1.08) brightness(1.04)',boho:'sepia(.28) saturate(1.12) hue-rotate(-8deg) contrast(.97)'};
+export const LOOK_LABELS={'':'Originale',romantic:'Acquerello romantico',fineart:'Acquerello botanico fine-art',emboss:'Rilievo a secco',etching:'Incisione / line art',editorial:'Editoriale minimal',boho:'Boho mediterraneo'};
+// Stili di prima (troppo finti, 29/11): i documenti salvati restano validi e usano lo stile nuovo più vicino.
+const LOOK_ALIAS={pastel:'romantic',sepia:'boho',pencil:'etching',gold:'fineart',theme:'romantic'};
+/** Stile valido (nuovo) per un valore salvato, '' se assente o sconosciuto. */
+export const lookOf=k=>typeof k!=='string'?'':Object.hasOwn(DECO_LOOKS,k)?k:Object.hasOwn(LOOK_ALIAS,k)?LOOK_ALIAS[k]:'';
+// Filtri SVG per rilievo a secco (rilievo color avorio) e incisione (linee d'inchiostro con velatura leggera).
+export const LOOK_SVG='<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="look-emboss" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" result="g"/><feConvolveMatrix in="g" order="3" kernelMatrix="-2 -1 0 -1 1 1 0 1 2" preserveAlpha="true" result="e"/><feComponentTransfer in="e"><feFuncR type="linear" slope=".42" intercept=".6"/><feFuncG type="linear" slope=".42" intercept=".57"/><feFuncB type="linear" slope=".42" intercept=".52"/></feComponentTransfer></filter><filter id="look-etching" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" result="g"/><feGaussianBlur in="g" stdDeviation="1" result="gb"/><feConvolveMatrix in="gb" order="3" kernelMatrix="1 1 1 1 -8 1 1 1 1" preserveAlpha="true" result="e"/><feColorMatrix in="e" type="matrix" values="0 0 0 0 .24 0 0 0 0 .19 0 0 0 0 .15 9 0 0 0 -.12" result="ink"/><feComposite in="ink" in2="SourceAlpha" operator="in" result="lines"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .38 -.45 0 0 .45 0" result="wash"/><feMerge><feMergeNode in="wash"/><feMergeNode in="lines"/></feMerge></filter></svg>';
 const KEYS=new Set([...TEXT_BOXES,...STD_DECOS].map(([k])=>k));
 const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,150]};
 const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
@@ -52,7 +59,7 @@ export function boxStyle(b){
  if(Object.hasOwn(TEXT_STYLES,b.style))out.push(TEXT_STYLES[b.style]);
  // Centrata nel suo contenitore anche se più larga (margini negativi), a blocco o in colonna flex.
  if(num(b.w)){const w=clamp(b.w,LIMITS.w);out.push(`width:${w}cqw;margin-inline:calc(50% - ${w/2}cqw);max-width:none`)}
- if(Object.hasOwn(DECO_LOOKS,b.look))out.push(`--look:${DECO_LOOKS[b.look]}`);
+ if(lookOf(b.look))out.push(`--look:${DECO_LOOKS[lookOf(b.look)]}`);
  if(b.hidden===true)out.push('display:none');
  return out.join(';');
 }
@@ -65,7 +72,7 @@ export function textBoxErrors(boxes){
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'?typeof v==='boolean':f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||Object.hasOwn(DECO_LOOKS,v):false;
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'?typeof v==='boolean':f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':false;
    if(!ok)return ['Caselle di testo non valide'];
   }
  }

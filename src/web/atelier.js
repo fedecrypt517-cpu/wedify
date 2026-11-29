@@ -1,14 +1,14 @@
 // Motore invito "Atelier": busta fotorealistica a strati, illustrazioni ad acquerello fuse nella carta,
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
-import {tbAttr,decoSrc,DECO_LOOKS} from './text-boxes.js';
-import {envTint,lumTint} from './envelope-colors.js';
+import {tbAttr,decoSrc,DECO_LOOKS,lookOf,LOOK_SVG} from './text-boxes.js';
+import {envTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
-const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],PANO=['villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba'];
+const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre'],PANO=['villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba'];
 const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom'],ENVELOPES=['classic','gate','square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
@@ -44,7 +44,7 @@ export function atelierAssets(d={}){
 function opts(d){
  const L=d.layout||{},E=d.effects||{};
  // Stile artistico del paesaggio (stessi filtri dei decori), sul paesaggio e sul tramonto del countdown.
- const look=Object.hasOwn(DECO_LOOKS,d.art?.landscapeLook)?` style="--look:${DECO_LOOKS[d.art.landscapeLook]}"`:'';
+ const look=lookOf(d.art?.landscapeLook)?` style="--look:${DECO_LOOKS[lookOf(d.art.landscapeLook)]}"`:'';
  return{hero:pick(L.hero,['bottom','top','none'],'bottom'),countdown:pick(L.countdown,['above','below','none'],'above'),location:pick(L.location,['oval','wide','none'],'oval'),
   falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false,look};
 }
@@ -106,8 +106,8 @@ function sectionBody(name,doc,ctx,a,o){
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
-  const own=safeLink(venue.images?.[0]);
-  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"${o.look}><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
+  const own=safeLink(venue.images?.[0]),va=own?null:pick(doc.design?.art?.venueArt,VENUES,null);
+  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':va?' loc-art':''}"${o.look}><img src="${own?h(own):va?`/assets/atelier/venues/${va}.webp`:a.villa}" alt="${h(venue.name)}"></div>`;
   return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>Dove</div><h2${T('location-title')}>${h(venue.name)}</h2><p class="lead"${T('location-lead')}>${h(venue.description)}</p></div>${art}<p class="address"${T('location-address')}>${h(venue.address)}</p></section>`;}
  case 'map':
   return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a,T('map-div'))}
@@ -172,7 +172,8 @@ export function renderAtelier(doc,ctx={}){
  // Decori in "Tono del tema": filtro definito solo se serve.
  // Foto della location caricata dagli sposi: resa come un acquerello stampato sulla carta (bordi mossi, colori lavati).
  const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
- const themeLook=d.art?.landscapeLook==='theme'||Object.values(d.textBoxes||{}).some(b=>b?.look==='theme')?`<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="deco-theme" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${lumTint(/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:'#b08d57',1.35)}"/></filter></svg>`:'';
+ // Filtri SVG solo se un decoro o il paesaggio usa rilievo a secco o incisione.
+ const themeLook=[d.art?.landscapeLook,...Object.values(d.textBoxes||{}).map(b=>b?.look)].map(lookOf).some(k=>k==='emboss'||k==='etching')?LOOK_SVG:'';
  return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>

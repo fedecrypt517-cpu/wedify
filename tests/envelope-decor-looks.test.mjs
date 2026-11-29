@@ -29,17 +29,19 @@ test('rilievi e fiori delle buste orizzontali restano del loro colore sopra la t
  assert.match(read('studio.css'),/\.at-thumb\[data-envc\] \.at-env img\.at-decor\{filter:none\}/);
 });
 
-test('ogni decoro può avere uno stile: pastello, seppia, matita, oro, tono del tema', ()=>{
- assert.deepEqual(Object.keys(DECO_LOOKS),['pastel','sepia','pencil','gold','theme']);
- assert.match(boxStyle({look:'pastel'}),/--look:saturate/);
+test('stili artistici dei decori e dei paesaggi (29/11): acquerello, botanico, rilievo a secco, incisione, editoriale, boho', ()=>{
+ assert.deepEqual(Object.keys(DECO_LOOKS),['romantic','fineart','emboss','etching','editorial','boho']);
  assert.equal(boxStyle({look:'nope'}),'');
- assert.deepEqual(textBoxErrors({'hero-ctl':{look:'sepia'},'custom-abcd':{look:''}}),[]);
+ assert.match(boxStyle({look:'etching'}),/--look:url\(#look-etching\)/);
+ assert.match(boxStyle({look:'sepia'}),/--look:/,'gli stili di prima restano validi e diventano uno dei nuovi');
+ assert.deepEqual(textBoxErrors({'hero-ctl':{look:'emboss'},'custom-abcd':{look:''},'hero-cbr':{look:'gold'}}),[]);
  assert.equal(textBoxErrors({'hero-ctl':{look:'blur(9px)'}}).length,1);
  assert.match(read('atelier.css'),/\.atelier \[data-tb\]\[style\*="--look"\] img\{filter:var\(--look\)\}/);
- const d=makeInvitation('rosa-avorio');d.design.textBoxes={...d.design.textBoxes,'hero-ctl':{look:'theme'}};
+ const d=makeInvitation('rosa-avorio');d.design.textBoxes={...d.design.textBoxes,'hero-ctl':{look:'emboss'}};
  assert.equal(validateConfig(d).valid,true);
- assert.match(renderAtelier(d),/<filter id="deco-theme"/);
- assert.doesNotMatch(renderAtelier(makeInvitation('rosa-avorio')),/deco-theme/);
+ assert.match(renderAtelier(d),/<filter id="look-emboss"/);
+ assert.doesNotMatch(renderAtelier(makeInvitation('rosa-avorio')),/look-emboss/);
+ for(const v of ['sepia','pencil','gold','pastel','theme'])assert.doesNotMatch(read('app.js'),new RegExp(`data-value="${v}"`));
 });
 
 test('un decoro selezionato si modifica nella scheda Decori, con la scelta dello stile', ()=>{

@@ -1,4 +1,4 @@
-import {textBoxErrors,customTextErrors,decorationErrors,DECO_LOOKS} from '../web/text-boxes.js';
+import {textBoxErrors,customTextErrors,decorationErrors,lookOf} from '../web/text-boxes.js';
 import {isEnvelopeColor} from '../web/envelope-colors.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
@@ -63,6 +63,8 @@ export const CATALOG = {
   themes: entries([
     ['avorio-bordeaux','Avorio e bordeaux','essential',{palette:{paper:'#f3ece0',ink:'#3a2c26',accent:'#b08d57',accentSoft:'#6e2b30',background:'#ede3d4'},wax:'burgundy',landscape:'tuscany',florals:'lemons'}],
     ['bianco-salvia','Bianco e salvia','essential',{palette:{paper:'#fafaf7',ink:'#2f3a33',accent:'#7d8c6e',accentSoft:'#4e6150',background:'#eef2ea'},wax:'sage',landscape:'lake',florals:'hydrangea'}]]),
+  // Illustrazioni della location (tavoli allestiti, assets/atelier/venues); 'villa' = quella dello stile. Una foto caricata ha la precedenza.
+  venueArts: entries([['villa','Villa dello stile'],['imperiale-rose','Tavolo imperiale con rose'],['rotondo-ortensie','Tavolo rotondo con ortensie'],['lago-candele','Sul lago a lume di candela'],['classico-oro','Salone classico in oro'],['glicine','Sotto il glicine'],['boho-pampas','Boho con pampas'],['provenzale-lavanda','Provenzale con lavanda'],['inverno-velluto','Inverno in velluto'],['luci-uliveto','Luci tra gli ulivi'],['ortensie-azzurre','Ortensie azzurre e lanterne']]),
   // Paesaggi: i primi due dipendono dallo stile; gli altri sono panoramici su bianco, uguali con ogni stile (assets/atelier/landscapes).
   landscapes: entries([['tuscany','Colline toscane'],['lake','Lago e montagne'],['villa-giardino','Villa con giardino'],['borgo-mare','Borgo sul mare'],['faraglioni','Faraglioni e limoni'],['tramonto-costiera','Tramonto sulla costiera'],['lago-borgo','Borgo sul lago'],['lago-alba','Isola sul lago all’alba']]),
   florals: entries([['lemons','Limoni e zagara'],['hydrangea','Ortensie e salice'],['roses','Rose ad acquerello'],['tulips','Tulipani'],['sunflowers','Girasoli'],
@@ -194,7 +196,7 @@ function atelierErrors(d){
  if(d.engine==='classic')return e;
  if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
  const opt=(v,l)=>v===undefined||inList(v,l);   // campi aggiunti dopo: i progetti salvati prima restano validi
- if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor))||(d.art.landscapeLook!==undefined&&d.art.landscapeLook!==''&&!Object.hasOwn(DECO_LOOKS,d.art.landscapeLook)))e.push('Illustrazioni non valide');
+ if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor))||(d.art.landscapeLook!==undefined&&d.art.landscapeLook!==''&&!lookOf(d.art.landscapeLook))||(d.art.venueArt!==undefined&&!findOption('venueArts',d.art.venueArt)))e.push('Illustrazioni non valide');
  if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||(d.layout.timeline!==undefined&&!['left','right','path','oblique'].includes(d.layout.timeline)))e.push('Posizioni non valide');
  if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean')||!opt(d.effects.travelerArt,ATELIER.travelerArt)||!opt(d.effects.amount,ATELIER.amount))e.push('Effetti non validi');
  return e;

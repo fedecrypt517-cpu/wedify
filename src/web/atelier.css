@@ -123,6 +123,9 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .vista{z-index:1;width:calc(100% + 16vw);margin:auto -8vw 0;aspect-ratio:1100/714;--m:var(--a-m-vista);-webkit-mask-position:center bottom;mask-position:center bottom}
 /* Paesaggi panoramici su bianco (2:1): il bianco sparisce col moltiplica, la maschera ammorbidisce i bordi. */
 .atelier .vista.pano{aspect-ratio:2/1;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
+/* Paesaggi panoramici, illustrazioni della location e foto caricate: colori propri, senza la tinta della carta. */
+.atelier .wc:is(.pano,.loc-art,.own-photo){mix-blend-mode:normal}
+.atelier .wc:is(.pano,.loc-art,.own-photo)::after{display:none}
 .atelier .wc[style*="--look"] img{filter:var(--look)}
 .atelier .wc.own-photo img{filter:url(#photo-paint)}
 .atelier .wc.own-photo[style*="--look"] img{filter:url(#photo-paint) var(--look)}

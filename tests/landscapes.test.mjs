@@ -25,10 +25,10 @@ test('nuovi paesaggi panoramici nel catalogo, uguali con ogni stile, con file pr
 test('lo stile artistico si sceglie per lo stesso paesaggio', ()=>{
  assert.equal(validateConfig(withLand('faraglioni','sepia')).valid,true);
  assert.equal(validateConfig(withLand('faraglioni','blur(4px)')).valid,false);
- const html=renderAtelier(withLand('faraglioni','pencil'));
- assert.match(html,/<div class="wc vista [a-z]+ pano" style="--look:grayscale\(1\)/);
- assert.match(html,/<div class="wc dusk" style="--look:grayscale\(1\)/);
- assert.match(renderAtelier(withLand('lago-alba','theme')),/<filter id="deco-theme"/);
+ const html=renderAtelier(withLand('faraglioni','editorial'));
+ assert.match(html,/<div class="wc vista [a-z]+ pano" style="--look:saturate/);
+ assert.match(html,/<div class="wc dusk" style="--look:saturate/);
+ assert.match(renderAtelier(withLand('lago-alba','etching')),/<filter id="look-etching"/);
  assert.match(read('atelier.css'),/\.atelier \.wc\[style\*="--look"\] img\{filter:var\(--look\)\}/);
  const app=read('app.js');
  assert.match(app,/data-choose="design\.art\.landscapeLook"/);

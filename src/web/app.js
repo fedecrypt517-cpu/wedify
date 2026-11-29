@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS,DECO_CATALOG,DECO_CATEGORIES,TEXT_STYLE_LABELS,isScriptFont} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS,DECO_CATALOG,DECO_CATEGORIES,TEXT_STYLE_LABELS,isScriptFont,lookOf} from './text-boxes.js';
 import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
@@ -54,7 +54,7 @@ function shell(content){
 // Cosa mostrare nell'anteprima dopo una scelta di stile: busta chiusa o la sezione dove si vede l'elemento.
 // Modifiche visibili sulla busta chiusa o appena aperta (colori, busta, sigillo, testi dell'apertura): l'anteprima riparte dalla busta chiusa.
 const closesEnvelope=p=>/^design\.(palette|theme|wax|art\.envelope)|^couple\.|^design\.textBoxes\.(hero-|intro-)/.test(p);
-const PREVIEW_FOCUS={'design.art.envelope':'closed','design.art.envelopeColor':'closed','design.wax':'closed','design.art.florals':'hero','design.art.landscape':'hero','design.art.landscapeLook':'hero','design.layout.hero':'hero','design.layout.frame':'hero','design.layout.countdown':'countdown'};
+const PREVIEW_FOCUS={'design.art.envelope':'closed','design.art.envelopeColor':'closed','design.wax':'closed','design.art.florals':'hero','design.art.landscape':'hero','design.art.venueArt':'location','design.art.landscapeLook':'hero','design.layout.hero':'hero','design.layout.frame':'hero','design.layout.countdown':'countdown'};
 function templateDecos(t,boxes={}){const id=i=>`custom-tpl${i}`,l=t.decos||[],keep=Object.fromEntries(Object.entries(boxes||{}).filter(([k])=>!k.startsWith('custom-')));return{decorations:l.map((c,i)=>({id:id(i),piece:c.piece,mirror:c.mirror,section:c.section})),textBoxes:{...keep,...Object.fromEntries(l.map((c,i)=>[id(i),{...c.box}]))}}}
 function templatePreview(t){const base=atelierDefaults(t.atelier.theme);return{...base,wax:t.atelier.wax,palette:{...t.palette},art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}}}
 function dashboard(){
@@ -108,7 +108,8 @@ function studioStylePane(doc){const d=doc.design,th=d.theme||'avorio-bordeaux',A
   seal:()=>group('Ceralacca',state.catalog.waxes.map(w=>realTile('design.wax',w.id,w.label,`<img src="${waxSealAsset(w.id)}" alt="" loading="lazy">`)).join(''),'small')+fields('Monogramma del sigillo','design.monogram',d.monogram),
   florals:()=>boxEditor(doc,true)+decoPicker(doc)+group('Fiori e decori',state.catalog.florals.map(f=>realTile('design.art.florals',f.id,f.label,`<img src="${A}/florals/${f.id}/corner-tl.webp" alt="" loading="lazy">`,tierBadge('florals',f.id))).join('')),
   landscape:()=>group('Paesaggio',state.catalog.landscapes.map(l=>realTile('design.art.landscape',l.id,l.label,`<img src="${atelierAssets({...doc.design,art:{...doc.design.art,landscape:l.id}}).vista}" alt="" loading="lazy">`)).join(''))
-   +`<div class="studio-field-caption">Stile del paesaggio</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.art.landscapeLook" data-value="${v}" class="${(d.art?.landscapeLook||'')===v?'active':''}" aria-pressed="${(d.art?.landscapeLook||'')===v}">${h(l)}</button>`).join('')}</div>`,
+   +group('Illustrazione della location',state.catalog.venueArts.map(v=>realTile('design.art.venueArt',v.id,v.label,`<img src="${v.id==='villa'?`${A}/${th}/villa.webp`:`${A}/venues/${v.id}.webp`}" alt="" loading="lazy">`)).join(''))+`<p class="inspector-note">Se carichi una foto della location (Testi → Luogo), nell’invito si vede la foto.</p>`
+   +`<div class="studio-field-caption">Stile del paesaggio e della location</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.art.landscapeLook" data-value="${v}" class="${lookOf(d.art?.landscapeLook)===v?'active':''}" aria-pressed="${lookOf(d.art?.landscapeLook)===v}">${h(l)}</button>`).join('')}</div>`,
   layout:()=>`${listSelect('Cornice della prima pagina','design.layout.frame',[['gold','Cornice dorata'],['none','Senza cornice']])}<div class="studio-field-caption">Posizione delle illustrazioni</div>
   ${listSelect('Prima pagina','design.layout.hero',[['bottom','Paesaggio in basso'],['top','Paesaggio in alto'],['none','Solo fiori agli angoli']])}
   ${listSelect('Conto alla rovescia','design.layout.countdown',[['above','Illustrazione sopra i numeri'],['below','Illustrazione sotto i numeri'],['none','Senza illustrazione']])}
@@ -178,7 +179,7 @@ function boxEditor(doc,decoOnly=false){
   <label class="prop-field tb-color"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label></div>
   <div class="envc-row"><button data-tb-toggle="bold" class="${b.bold?'active':''}" aria-pressed="${!!b.bold}"><b>G</b> Grassetto</button><button data-tb-toggle="italic" class="${b.italic?'active':''}" aria-pressed="${!!b.italic}"><i>C</i> Corsivo</button></div>
   <div class="studio-field-caption">Stile di scrittura</div><div class="envc-row">${Object.entries(TEXT_STYLE_LABELS).map(([v,l])=>{const off=['caps','smallcaps','spaced'].includes(v)&&(b.font?isScriptFont(b.font):['hero-names','thanks-sign'].includes(k));return `<button data-choose="design.textBoxes.${k}.style" data-value="${v}" class="${(b.style||'')===v?'active':''}" aria-pressed="${(b.style||'')===v}"${off?' disabled title="Non adatto ai caratteri calligrafici"':''}>${h(l)}</button>`}).join('')}</div>`}
-  ${deco?`<div class="studio-field-caption">Stile del decoro</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.look" data-value="${v}" class="${(b.look||'')===v?'active':''}" aria-pressed="${(b.look||'')===v}">${h(l)}</button>`).join('')}</div>`:''}
+  ${deco?`<div class="studio-field-caption">Stile del decoro</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.look" data-value="${v}" class="${lookOf(b.look)===v?'active':''}" aria-pressed="${lookOf(b.look)===v}">${h(l)}</button>`).join('')}</div>`:''}
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
   ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;

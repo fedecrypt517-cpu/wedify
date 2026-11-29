@@ -16,6 +16,6 @@ test('la foto caricata della location diventa un acquerello che si fonde con la 
 });
 
 test('la foto caricata segue anche lo stile artistico scelto per i paesaggi', ()=>{
- assert.match(renderAtelier(doc('sepia')),/<div class="wc villa [a-z]+ own-photo" style="--look:sepia/);
+ assert.match(renderAtelier(doc('boho')),/<div class="wc villa [a-z]+ own-photo" style="--look:sepia/);
  assert.match(css,/\.atelier \.wc\.own-photo\[style\*="--look"\] img\{filter:url\(#photo-paint\) var\(--look\)\}/);
 });
