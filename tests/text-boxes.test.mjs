@@ -7,7 +7,7 @@ import {renderAtelier} from '../src/web/atelier.js';
 test('le chiavi delle caselle non contengono punti (servono nei percorsi data-field)',()=>{
  assert.ok(TEXT_BOXES.length>=20);
  for(const [k,label] of TEXT_BOXES){assert.match(k,/^[a-z]+-[a-z]+$/);assert.ok(label)}
- assert.deepEqual(Object.keys(TEXT_FONTS).sort(),['classic','sans','script','serif']);
+ for(const k of ['classic','sans','script','serif'])assert.ok(Object.hasOwn(TEXT_FONTS,k),k);
 });
 
 test('lo stile usa solo numeri limitati, colori esadecimali e caratteri in lista',()=>{

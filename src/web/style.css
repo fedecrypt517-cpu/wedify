@@ -88,9 +88,13 @@ body.landing .layout.guest{background:#f7eee4}
 .lp-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 18px}
 .lp-track::-webkit-scrollbar{display:none}
 .lp-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;border:0;background:none;cursor:pointer;animation:lp-rise .9s ease both}
-.lp-card .at-thumb{width:100%;height:auto;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #7a5a3a1f;transition:transform .9s ease}
-.lp-best{position:absolute;top:12px;left:12px;z-index:2;padding:5px 12px;border-radius:999px;background:#45401a;color:#fbf5ec;font:600 11px/1 var(--font-sans,sans-serif);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 3px 10px #0002}.template-card{position:relative}
-.lp-card:hover .at-thumb{transform:scale(1.03)}.lp-card .at-env{scale:.82}
+.lp-card .at-thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #7a5a3a1f;transition:transform .9s ease}
+/* Busta al centro, più piccola del riquadro: il decoro d'angolo in alto a sinistra resta visibile. */
+.lp-card .at-thumb .at-env{top:50%;width:58%}.lp-card .at-thumb .at-env[class*="at-wide-"]{width:58%}
+.lp-card .at-thumb:is(.env-classic,.env-folder) .at-env{width:40%}.lp-card .at-thumb.env-square .at-env{width:48%}
+.lp-card .at-thumb .at-corner{width:42%}.lp-card .at-thumb.env-gate .at-env{top:0;width:100%}
+.lp-best{position:absolute;top:10px;right:10px;z-index:2;padding:5px 12px;border-radius:999px;background:#45401a;color:#fbf5ec;font:600 11px/1 var(--font-sans,sans-serif);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 3px 10px #0002}.template-card{position:relative}
+.lp-card:hover .at-thumb{transform:scale(1.03)}
 .lp-card:focus-visible{outline:2px solid var(--lp-gold);outline-offset:3px}
 .lp-pill{white-space:nowrap;color:var(--lp-ink);font:500 18px var(--lp-serif)}
 .lp-card:nth-child(2){animation-delay:.12s}.lp-card:nth-child(3){animation-delay:.24s}.lp-card:nth-child(n+4){animation-delay:.36s}

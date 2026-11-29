@@ -70,7 +70,7 @@ test('caratteri incorporati come nel riferimento: Cormorant Garamond e Inter ser
 test('collezioni: miniature piccole con il nome sotto la busta, scorrimento lento automatico',()=>{
  assert.doesNotMatch(css,/\.lp-hero \.lp-eyebrow::after\{display:none\}/);
  assert.doesNotMatch(css,/\.lp-pill\{[^}]*position:absolute/,'il nome non copre la busta');
- assert.match(css,/\.lp-card \.at-thumb\{[^}]*aspect-ratio:16\/10/);
+ assert.match(css,/\.lp-card \.at-thumb\{[^}]*aspect-ratio:4\/3/);
  assert.match(css,/\.lp-track\{[^}]*grid-auto-columns:calc\(\(100% - 72px\)\/4\)/,'quattro miniature per riga su computer');
  assert.match(app,/function autoScroll\(track\)/);
  assert.match(app,/prefers-reduced-motion: reduce\)'\)\.matches\)return/,'niente movimento automatico con riduzione del movimento');

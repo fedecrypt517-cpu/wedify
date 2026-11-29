@@ -22,6 +22,10 @@ test('il pannello del testo selezionato (tenendo premuto) ha grassetto, corsivo 
  assert.match(app,/data-choose="design\.textBoxes\.\$\{k\}\.style"/);
 });
 
-test('nelle miniature della home la busta è un po\' più piccola', ()=>{
- assert.match(read('style.css'),/\.lp-card \.at-env\{scale:\.8\d?\}/);
+test('nelle miniature della home la busta è centrata e lascia vedere il decoro d\'angolo', ()=>{
+ const css=read('style.css');
+ assert.match(css,/\.lp-card \.at-thumb\{[^}]*aspect-ratio:4\/3/);
+ assert.match(css,/\.lp-card \.at-thumb \.at-env\{top:50%;width:58%\}/);
+ assert.match(css,/\.lp-card \.at-thumb \.at-corner\{width:42%\}/);
+ assert.match(css,/\.lp-best\{position:absolute;top:10px;right:10px/,'l\'etichetta non copre il decoro in alto a sinistra');
 });
