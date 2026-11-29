@@ -191,3 +191,5 @@ body.landing .body-shell{overflow-x:clip}
 @media(max-width:920px) and (min-width:691px){.side-head{padding:14px 8px;border-radius:0}.side-head::after,.side-user,.side-close,.side-chev,.side-count{display:none}
  .sidebar .side-bottom{display:block;padding:10px 8px}.sidebar .plan-info{display:none}.side-logout{padding:12px 0;font-size:0;gap:0}.side-item.active::before{left:-8px}}
 @media(max-width:690px){body.menu-open .sidebar{z-index:130}body.menu-open .menu-scrim{z-index:125}}
+/* La colonna del menu non comprime testata e voci (su schermi bassi scorre il menu, non si taglia la testata). */
+.sidebar>:not(.side-bottom){flex:none}

@@ -51,7 +51,7 @@ function shell(content){
  const brand=`<img class="brand-mark" src="/assets/wedify-mark.webp" alt="" width="187" height="160"><span><strong>WEDIFY</strong><small>INVITATION STUDIO</small></span>`;
  const actions=g?`<button class="outline-button" data-nav="/accedi">Accedi</button><button class="primary-button" data-signup>Crea account</button>`
   :`${state.server?.demo?`<div class="server-status"><span class="status-dot"></span> DEMO LOCALE</div><div class="account-toggle"><button data-actor="couple-demo" class="${!isPro()?'selected':''}">Sposi</button><button data-actor="studio-demo" class="${isPro()?'selected':''}">Professionisti</button></div>`:''}<div class="avatar">${isPro()?'P':'S'}</div>`;
- const ent=state.me?.entitlement,plan=h(isPro()?ent?.plan||'Professionista':'Per evento'),wl=ent?.whiteLabel?' · WHITE LABEL':'',rsvp=state.me?.stats?.responses||0;
+ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),ent=state.me?.entitlement,plan=h(cap(String(isPro()?ent?.plan||'Professionista':'Per evento'))),wl=ent?.whiteLabel?' · WHITE LABEL':'',rsvp=state.me?.stats?.responses||0;
  const sidebar=g?'':`<aside class="sidebar" id="studio-menu"><div class="side-head"><div class="side-brand"><button class="brand" aria-label="Wedify · home" data-nav="/">${brand}</button><button class="side-close" data-menu-toggle aria-label="Chiudi il menu">✕</button></div>
   <div class="side-user"><span class="side-avatar" aria-hidden="true">${isPro()?'P':'S'}</span><div><strong>${isPro()?'Account professionista':'Account sposi'}</strong><span class="side-badge">✦ ${plan.toUpperCase()}${wl}</span></div></div></div>
   <div class="sidebar-label">WORKSPACE</div><nav>${NAV_ITEMS.slice(0,4).map(([k,l])=>sideItem(k,l,k==='guests'&&rsvp?rsvp:0)).join('')}</nav>

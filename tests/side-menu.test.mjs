@@ -14,3 +14,8 @@ test('menu laterale premium: testata chiara con account e piano, icone a linea, 
  assert.match(css,/\.side-logout\{/);
  assert.match(app,/navItem\(k,l\)/,'la barra in alto da computer resta invariata');
 });
+
+test('la testata del menu non si comprime e il piano ha la maiuscola', ()=>{
+ assert.match(css,/\.sidebar>:not\(\.side-bottom\)\{flex:none\}/);
+ assert.match(app,/const cap=s=>s\.charAt\(0\)\.toUpperCase\(\)\+s\.slice\(1\)/);
+});
