@@ -12,6 +12,11 @@ export const TEXT_BOXES=[
 ];
 export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(--sans)',classic:'Georgia,serif'};
 export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico'};
+// Stili di scrittura: valori fissi (mai testo dell'utente) aggiunti allo stile della casella.
+export const TEXT_STYLES={caps:'text-transform:uppercase;letter-spacing:.22em',smallcaps:'font-variant:small-caps;letter-spacing:.06em',spaced:'letter-spacing:.14em',
+ gold:'color:#a8823a;text-shadow:0 1px 0 #f6e4b0,0 -1px 0 #5e4418,0 3px 6px #5a3e1030',silver:'color:#8a8e95;text-shadow:0 1px 0 #ffffff,0 -1px 0 #4f5258,0 3px 6px #0000002a',
+ engraved:'text-shadow:0 1px 0 #ffffffb8,0 -1px 0 #00000045',glow:'text-shadow:0 0 14px #ffffffd0,0 2px 10px #00000022'};
+export const TEXT_STYLE_LABELS={'':'Normale',caps:'Maiuscolo spaziato',smallcaps:'Maiuscoletto',spaced:'Spaziato',gold:'Oro in lamina',silver:'Argento',engraved:'Inciso',glow:'Luce soffusa'};
 // Decori standard del template: si spostano, ridimensionano, ruotano e nascondono come i testi.
 export const STD_DECOS=[['hero-ctl','Apertura · angolo in alto'],['hero-cbr','Apertura · angolo in basso'],['map-div','Mappa · divisorio'],['schedule-div','Programma · divisorio'],['thanks-ctl','Grazie · angolo in alto'],['thanks-cbr','Grazie · angolo in basso'],['thanks-bdl','Grazie · bordo sinistro'],['thanks-bdr','Grazie · bordo destro']];
 // Stile di un decoro (filtro sull'immagine): lo stesso disegno in versione pastello, seppia, matita, oro o nel colore del tema.
@@ -34,6 +39,9 @@ export function boxStyle(b){
  if(num(b.scale))out.push(`--fs:${clamp(b.scale,LIMITS.scale)}`);
  if(typeof b.color==='string'&&HEX.test(b.color))out.push(`color:${b.color}`);
  if(Object.hasOwn(TEXT_FONTS,b.font))out.push(`font-family:${TEXT_FONTS[b.font]}`);
+ if(b.bold===true)out.push('font-weight:700');
+ if(b.italic===true)out.push('font-style:italic');
+ if(Object.hasOwn(TEXT_STYLES,b.style))out.push(TEXT_STYLES[b.style]);
  // Centrata nel suo contenitore anche se più larga (margini negativi), a blocco o in colonna flex.
  if(num(b.w)){const w=clamp(b.w,LIMITS.w);out.push(`width:${w}cqw;margin-inline:calc(50% - ${w/2}cqw);max-width:none`)}
  if(Object.hasOwn(DECO_LOOKS,b.look))out.push(`--look:${DECO_LOOKS[b.look]}`);
@@ -49,7 +57,7 @@ export function textBoxErrors(boxes){
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'?typeof v==='boolean':f==='look'?v===''||Object.hasOwn(DECO_LOOKS,v):false;
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'?typeof v==='boolean':f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||Object.hasOwn(DECO_LOOKS,v):false;
    if(!ok)return ['Caselle di testo non valide'];
   }
  }
