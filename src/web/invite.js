@@ -88,8 +88,8 @@ export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',
 function editTextBoxes(root){
  document.body.classList.add('tb-editing');
  let doc=null,key=null,drag=null;const knob=document.createElement('div');knob.className='tb-rotate';knob.textContent='↻';knob.title='Ruota';knob.hidden=true;document.body.append(knob);
- // Maniglie: angoli = dimensione, lati = larghezza (il testo va a capo).
- const handles=['nw','ne','sw','se','w','e'].map(p=>{const d=document.createElement('div');d.className='tb-handle tb-h-'+p;d.dataset.h=p;d.hidden=true;document.body.append(d);return d});
+ // Maniglie: angoli, alto e basso = dimensione col lato opposto fermo; destra e sinistra = larghezza (il testo va a capo).
+ const handles=['nw','ne','sw','se','w','e','n','s'].map(p=>{const d=document.createElement('div');d.className='tb-handle tb-h-'+p;d.dataset.h=p;d.hidden=true;document.body.append(d);return d});
  // Cestino rosso: compare tenendo premuto (o con doppio clic) un decoro, standard o aggiunto.
  const trash=document.createElement('button');trash.type='button';trash.className='tb-trash';trash.setAttribute('aria-label','Elimina decoro');trash.title='Elimina decoro';trash.hidden=true;
  trash.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';document.body.append(trash);
@@ -99,7 +99,7 @@ function editTextBoxes(root){
  const el=()=>key&&root.querySelector(`[data-tb="${key}"]`);
  const post=(k,patch={})=>window.parent.postMessage({type:'VELORA_TEXTBOX',key:k,patch},location.origin);
  const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-22)+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,r.right+6))+'px';trash.style.top=Math.max(22,r.top-6)+'px';
-  const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h;d.hidden=false;d.style.left=(p.length===2?X[p[1]]:X[p])+'px';d.style.top=(p.length===2?Y[p[0]]:r.top+r.height/2)+'px'}};
+  const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h,hz=p.replace(/[ns]/,''),vt=p.replace(/[we]/,'');d.hidden=false;d.style.left=(hz?X[hz]:r.left+r.width/2)+'px';d.style.top=(vt?Y[vt]:r.top+r.height/2)+'px'}};
  const width=t=>{const s=t.closest('section')||root,cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
  const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const HOLD_MS=450;let hold=null,lastDown={k:null,t:0};
@@ -121,13 +121,18 @@ function editTextBoxes(root){
  document.addEventListener('touchmove',e=>{if(drag?.mode==='move')e.preventDefault()},{passive:false});
  knob.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();drag={mode:'rot',t,cx:r.left+r.width/2,cy:r.top+r.height/2,patch:{}};knob.setPointerCapture(e.pointerId)});
  for(const d of handles)d.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),b=doc?.design?.textBoxes?.[key]||{},p=d.dataset.h;
-  drag=p.length===2?{mode:'scale',t,cx:r.left+r.width/2,cy:r.top+r.height/2,s:b.scale||1,patch:{}}:{mode:'width',t,x:e.clientX,side:p==='e'?1:-1,ow:t.offsetWidth,dx:b.dx||0,w:width(t),patch:{}};
-  if(drag.mode==='scale')drag.d0=Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)||1;d.setPointerCapture(e.pointerId)});
+  const sx=p.includes('e')?1:p.includes('w')?-1:0,sy=p.includes('s')?1:p.includes('n')?-1:0,anchor={x:sx>0?r.left:sx<0?r.right:r.left+r.width/2,y:sy>0?r.top:r.bottom};
+  drag=sy?{mode:'scale',t,sx,sy,anchor,s:b.scale||1,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}}:{mode:'width',t,x:e.clientX,side:sx,ow:t.offsetWidth,dx:b.dx||0,w:width(t),patch:{}};
+  if(drag.mode==='scale')drag.d0=(sx?Math.hypot(e.clientX-anchor.x,e.clientY-anchor.y):Math.abs(e.clientY-anchor.y))||1;d.setPointerCapture(e.pointerId)});
  // Rilascio fuori dall'anteprima: l'iframe non riceve pointerup, quindi si chiude al primo movimento senza tasto premuto o all'uscita.
  const move=e=>{if(!drag)return;if(!e.buttons){end();return}const {t,patch}=drag;
   if(drag.mode==='move'){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3&&!patch.moved)return;patch.moved=true;
    patch.dx=r1(clamp(drag.dx+(e.clientX-drag.x)/drag.w*100,-100,100));patch.dy=r1(clamp(drag.dy+(e.clientY-drag.y)/drag.w*100,-100,100));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
-  else if(drag.mode==='scale'){patch.scale=Math.round(clamp(drag.s*Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)/drag.d0,.4,3)*100)/100;t.style.setProperty('--fs',patch.scale)}
+  else if(drag.mode==='scale'){const {anchor:A,sx,sy}=drag,k=(sx?Math.hypot(e.clientX-A.x,e.clientY-A.y):Math.abs(e.clientY-A.y))/drag.d0;patch.scale=Math.round(clamp(drag.s*k,.4,3)*100)/100;t.style.setProperty('--fs',patch.scale);
+   // Il lato o l'angolo opposto resta fermo: si misura dove è finito e si compensa con lo spostamento.
+   // shortcut: misura sul riquadro visibile, approssimata se la casella è ruotata; per l'ancoraggio esatto servirebbe la trasformazione inversa.
+   const n=t.getBoundingClientRect(),ax=sx>0?n.left:sx<0?n.right:n.left+n.width/2,ay=sy>0?n.top:n.bottom;
+   patch.dx=r1(clamp((patch.dx??drag.dx)+(A.x-ax)/drag.w*100,-100,100));patch.dy=r1(clamp((patch.dy??drag.dy)+(A.y-ay)/drag.w*100,-100,100));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
   // Si muove solo il lato trascinato: la casella si allarga da quella parte e il centro segue di metà.
   else if(drag.mode==='width'){patch.w=r1(clamp((drag.ow+drag.side*(e.clientX-drag.x))/drag.w*100,10,150));const dw=patch.w*drag.w/100-drag.ow;patch.dx=r1(clamp(drag.dx+drag.side*dw/2/drag.w*100,-100,100));t.style.width=patch.w+'cqw';t.style.marginInline=`calc(50% - ${patch.w/2}cqw)`;t.style.maxWidth='none';t.style.setProperty('--dx',patch.dx)}
   else{let a=Math.round(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90);if(a>180)a-=360;patch.rot=a;t.style.rotate=a+'deg'}
@@ -146,7 +151,7 @@ function editTextBoxes(root){
   const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-section]');let box=null;
   // Posizione di partenza di un decoro libero (centro orizzontale, 30% dell'altezza, 110px): lo spostamento è in % della larghezza utile.
   if(s){const r=s.getBoundingClientRect(),cs=getComputedStyle(s),w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1;box={dx:(e.clientX-(r.left+r.width/2))/w*100,dy:(e.clientY-(r.top+r.height*.3+55))/w*100}}
-  if(p?.art){window.parent.postMessage({type:'VELORA_ART_DROP',art:p.art,value:p.value},location.origin);return}
+  if(p?.art){window.parent.postMessage({type:'VELORA_ART_DROP',art:p.art,value:p.value,section:s?.dataset.section||'hero',box},location.origin);return}
   window.parent.postMessage({type:'VELORA_DECO_DROP',piece:p?.piece,mirror:!!p?.mirror,section:s?.dataset.section||'hero',box},location.origin)});
  addEventListener('scroll',()=>{place();reportSection()},{passive:true,capture:true});addEventListener('resize',place);root.addEventListener('click',()=>setTimeout(reportSection,2600));
  return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(()=>{place();reportSection()})}};

@@ -75,7 +75,7 @@ function section(name,doc,ctx,a,o){
  if(!(extra.length||decos.length)||!html)return html;
  const i=html.lastIndexOf('</section>');
  return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
-  +decos.map(c=>`<div class="deco-free rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece)}" alt=""></div></div></div>`).join('')+html.slice(i);
+  +decos.map(c=>`<div class="deco-free${/^(landscapes|venues)\//.test(c.piece)?' deco-img':''} rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece)}" alt=""></div></div></div>`).join('')+html.slice(i);
 }
 // Sentiero del programma: curva che passa accanto a ogni tappa, tappe alternate a sinistra e a destra (obliquo: la curva scende di traverso).
 function layoutPath(tl){

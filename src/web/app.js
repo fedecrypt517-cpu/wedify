@@ -180,8 +180,10 @@ function addDeco(piece,mirror,section,box=null){
  if(!state.viewOpen)state.previewFocus=section;
  state.selectedBox=id;markModified();editorPage();toast('Decoro aggiunto: spostalo nell’anteprima');
 }
-// Paesaggio o location lasciati nell'anteprima: si scelgono come dal catalogo e si mostra la loro sezione.
-function dropArt(field,value){
+// Paesaggio o location lasciati nell'anteprima: si aggiungono come immagine libera nella sezione e nel punto del rilascio;
+// quelli senza file proprio (colline, lago, villa dello stile) diventano l'immagine principale come dal catalogo.
+function dropArt(field,value,section,box){
+ const piece=`${field==='design.art.landscape'?'landscapes':'venues'}/${value}`;if(ALL_PIECES.some(([k])=>k===piece))return addDeco(piece,false,section,box);
  const list=field==='design.art.landscape'?state.catalog?.landscapes:field==='design.art.venueArt'?state.catalog?.venueArts:null;
  if(!state.current||!list?.some(x=>x.id===value))return;
  const L=state.current.document.design.layout;updateDocField(field,value);
@@ -502,7 +504,7 @@ app.addEventListener('submit',async e=>{
 window.addEventListener('popstate',route);
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)
  else if(e.origin===location.origin&&e.data?.type==='VELORA_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection)}
- else if(e.origin===location.origin&&e.data?.type==='VELORA_ART_DROP')dropArt(e.data.art,e.data.value)
+ else if(e.origin===location.origin&&e.data?.type==='VELORA_ART_DROP')dropArt(e.data.art,e.data.value,e.data.section,e.data.box)
  else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DROP')addDeco(e.data.piece,e.data.mirror,e.data.section,e.data.box)});
 // Trascinamento dal catalogo decori all'anteprima (computer).
 app.addEventListener('dragstart',e=>{const a=e.target.closest?.('[draggable="true"][data-choose]');if(a&&DRAG_ART.includes(a.dataset.choose)){e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({art:a.dataset.choose,value:a.dataset.value}));e.dataTransfer.effectAllowed='copy';return}

@@ -107,7 +107,7 @@ export const EXTRA_PIECES=[['xWreath','Ghirlanda ad arco','wreath'],['xSwans','C
 const EXTRA_FILE=Object.fromEntries(EXTRA_PIECES.map(([k,,f])=>[k,f]));
 // Catalogo unico dei decori, per categoria: ogni immagine di ogni set e gli extra, uguali con qualsiasi template.
 // Id = percorso del file in assets/atelier (senza .webp) oppure l'id dell'extra. [id, etichetta, categoria]
-export const DECO_CATEGORIES=[['corners','Angoli'],['lines','Bordi e divisori'],['flowers','Fiori'],['leaves','Foglie e rami'],['nature','Natura e frutti'],['frames','Cornici e ghirlande'],['arches','Archi'],['love','Fedi e nastri'],['symbols','Simboli e fiocchi'],['animals','Animali e farfalle']];
+export const DECO_CATEGORIES=[['corners','Angoli'],['lines','Bordi e divisori'],['flowers','Fiori'],['leaves','Foglie e rami'],['nature','Natura e frutti'],['frames','Cornici e ghirlande'],['arches','Archi'],['love','Fedi e nastri'],['symbols','Simboli e fiocchi'],['animals','Animali e farfalle'],['landscapes','Paesaggi'],['venues','Location']];
 const SET_NAMES={salvia:'salvia e oro',artdeco:'art déco',baroque:'barocco',edelweiss:'stella alpina',goldleaf:'foglie d’oro',grass:'spighe',hydrangea:'ortensie',lemons:'limoni',pearls:'perle',peony:'peonie',roses:'rose',sunflowers:'girasoli',tulips:'tulipani'};
 const P=(f,l,c)=>[f,l,c];
 export const DECO_CATALOG=[
@@ -300,6 +300,8 @@ export const DECO_CATALOG=[
  P('pieces/bot-6-30','Fregio barocco dorato','lines'),
  P('pieces/bot-6-31','Svolazzo dorato con foglie','lines'),
  P('xSwans','Cigni','animals'),P('xSwansLilies','Cigni con ninfee','animals'),
+ P('landscapes/villa-salvia','Villa tra gli ulivi','landscapes'),P('landscapes/piscina-salvia','Villa con piscina','landscapes'),P('landscapes/villa-giardino','Villa con giardino','landscapes'),P('landscapes/borgo-mare','Borgo sul mare','landscapes'),P('landscapes/faraglioni','Faraglioni e limoni','landscapes'),P('landscapes/tramonto-costiera','Tramonto sulla costiera','landscapes'),P('landscapes/lago-borgo','Borgo sul lago','landscapes'),P('landscapes/lago-alba','Isola sul lago all’alba','landscapes'),
+ P('venues/salvia-sala','Sala con tavoli salvia','venues'),P('venues/salvia-piscina','Villa con piscina tra le palme','venues'),P('venues/salvia-panorama','Tenuta con piscina e luci','venues'),P('venues/imperiale-rose','Tavolo imperiale con rose','venues'),P('venues/rotondo-ortensie','Tavolo rotondo con ortensie','venues'),P('venues/lago-candele','Sul lago a lume di candela','venues'),P('venues/classico-oro','Salone classico in oro','venues'),P('venues/glicine','Sotto il glicine','venues'),P('venues/boho-pampas','Boho con pampas','venues'),P('venues/provenzale-lavanda','Provenzale con lavanda','venues'),P('venues/inverno-velluto','Inverno in velluto','venues'),P('venues/luci-uliveto','Luci tra gli ulivi','venues'),P('venues/ortensie-azzurre','Ortensie azzurre e lanterne','venues'),
 ];
 const CATALOG_FILE=new Set(DECO_CATALOG.map(([k])=>k).filter(k=>k.includes('/')));
 const PIECE_IDS=new Set([...DECO_PIECES,...EXTRA_PIECES,...DECO_CATALOG].map(([k])=>k));
