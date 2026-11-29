@@ -7,6 +7,8 @@ export const TEXT_BOXES=[
  ['map-kicker','Mappa · riga piccola'],['map-title','Mappa · titolo'],['map-lead','Mappa · indirizzo'],
  ['schedule-kicker','Programma · riga piccola'],['schedule-title','Programma · titolo'],
  ['album-kicker','Album · riga piccola'],['album-title','Album · titolo'],['album-lead','Album · frase'],
+ ['intro-title','Busta chiusa · frase'],['countdown-clock','Countdown · numeri'],['map-note','Mappa · nota'],['rsvp-tap','RSVP · tocca il sigillo'],
+ ...Array.from({length:12},(_,i)=>[`step-${'abcdefghijkl'[i]}`,`Programma · tappa ${i+1}`]),
  ['rsvp-kicker','RSVP · riga piccola'],['rsvp-title','RSVP · titolo'],['rsvp-lead','RSVP · scadenza'],
  ['thanks-kicker','Grazie · riga piccola'],['thanks-title','Grazie · titolo'],['thanks-lead','Grazie · frase'],['thanks-sign','Grazie · firma']
 ];

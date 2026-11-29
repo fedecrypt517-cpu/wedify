@@ -100,7 +100,7 @@ function editTextBoxes(root){
  const post=(k,patch={})=>window.parent.postMessage({type:'VELORA_TEXTBOX',key:k,patch},location.origin);
  const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-22)+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,r.right+6))+'px';trash.style.top=Math.max(22,r.top-6)+'px';
   const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h;d.hidden=false;d.style.left=(p.length===2?X[p[1]]:X[p])+'px';d.style.top=(p.length===2?Y[p[0]]:r.top+r.height/2)+'px'}};
- const width=t=>{const s=t.closest('section'),cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
+ const width=t=>{const s=t.closest('section')||root,cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
  const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const HOLD_MS=450;let hold=null,lastDown={k:null,t:0};
  const arm=(t,e)=>{t.classList.add('tb-armed');if(isDeco(t))trashKey=key;place();const b=doc?.design?.textBoxes?.[key]||{};drag={mode:'move',t,x:e.clientX,y:e.clientY,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}};try{t.setPointerCapture(e.pointerId)}catch{}};

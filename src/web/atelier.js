@@ -101,7 +101,7 @@ function sectionBody(name,doc,ctx,a,o){
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
-   <div class="rise"><div class="count" data-countdown><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
+   <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   const own=safeLink(venue.images?.[0]);
   const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
@@ -112,18 +112,18 @@ function sectionBody(name,doc,ctx,a,o){
     <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
      <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
-   <p class="mapnote">La mappa di Google si carica solo quando la tocchi.</p></section>`;
+   <p class="mapnote"${T('map-note')}>La mappa di Google si carica solo quando la tocchi.</p></section>`;
  case 'schedule':
   return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a,T('schedule-div'))}
    <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
-   ${(doc.schedule||[]).map(s=>`<div class="step rise"><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
+   ${(doc.schedule||[]).map((s,i)=>`<div class="step rise"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
   return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>I nostri ricordi</div><h2${T('album-title')}>Condividi un momento</h2><p class="lead"${T('album-lead')}>Durante la giornata raccogliamo insieme fotografie e ricordi.</p></div>
    ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:'<p class="lead soft">Album fotografico disponibile prossimamente.</p>'}</section>`;
  case 'rsvp':
   return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>RSVP</div><h2${T('rsvp-title')}>Ci sarai?</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}.</p>`:''}</div>
    <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form"><span class="ring"></span><span class="ring r2"></span><img src="${a.seal}" alt=""><span class="mono">RSVP</span></button>
-   <div class="k tap">Tocca il sigillo per confermare</div>
+   <div class="k tap"${T('rsvp-tap')}>Tocca il sigillo per confermare</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
  case 'thankYou':
   return `<section class="end" data-section="thankYou">${vborder(a,T('thanks-bdl'),T('thanks-bdr'))}${corner('tl',a.cornerTl,T('thanks-ctl'))}${corner('br',a.cornerBr,T('thanks-cbr'))}<div class="rise"><div class="k"${T('thanks-kicker')}>Grazie</div><h2${T('thanks-title')}>Grazie di cuore</h2><p class="lead"${T('thanks-lead')}>${h(doc.thankYou)}</p><p class="sign"${T('thanks-sign')}>${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
@@ -171,7 +171,7 @@ export function renderAtelier(doc,ctx={}){
  return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
-  <div class="intro">Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
+  <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
   ${stageScene(a,mono,`<button class="seal" type="button" data-action="open" aria-label="Rompi il sigillo e apri l'invito"><div class="halo"></div><div class="bloom"></div>
     <img class="whole" src="${a.seal}" alt=""><div class="half l"><img src="${a.seal}" alt=""></div><div class="half r"><img src="${a.seal}" alt=""></div>
     <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`,!!tint)}
