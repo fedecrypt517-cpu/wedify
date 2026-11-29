@@ -120,9 +120,9 @@ export const TEMPLATES = [
   tpl('fiori-rilievo','Fiori in Rilievo','Rilievo','premium','Fiori di carta in rilievo, perle e ghirlanda d\'avorio',['#f8f4ee','#38352f','#ad9a74','#77735f','#efebe3'],'bianco-salvia','ivory','emb-blossom','handmade','pearls','lake','pearls','pearlflower',
    [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})])
 ];
-// Template con le buste nuove e i decori già composti: in evidenza come Bestseller.
-const BESTSELLER=new Set(['rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
-for(const t of TEMPLATES)if(BESTSELLER.has(t.id))t.bestseller=true;
+// Template con le buste nuove e i decori già composti: per primi nelle collezioni; Rosa Avorio è il Bestseller.
+const FEATURED=new Set(['rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
+for(const t of TEMPLATES){if(FEATURED.has(t.id))t.featured=true;if(t.id==='rosa-avorio')t.bestseller=true}
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
 export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
  'noir-velvet':'velluto-notte','heritage-italiano':'barocco-pergamena','lago-sereno':'ortensie-lago','alpine-promise':'stella-alpina','pure-gold':'perle-oro'};

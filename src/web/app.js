@@ -2,7 +2,7 @@ import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';
 import {escapeHtml as h,safeLink,safeCssColor} from './shared.js';
-import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS,DECO_CATALOG,DECO_CATEGORIES,TEXT_STYLE_LABELS} from './text-boxes.js';
+import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,decoSrc,STD_DECOS,EXTRA_PIECES,LOOK_LABELS,DECO_CATALOG,DECO_CATEGORIES,TEXT_STYLE_LABELS,isScriptFont} from './text-boxes.js';
 import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 
@@ -174,7 +174,7 @@ function boxEditor(doc,decoOnly=false){
   ${decoOf(doc,k)||isStdDeco(k)?'':`<div class="tb-row2"><label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
   <label class="prop-field tb-color"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label></div>
   <div class="envc-row"><button data-tb-toggle="bold" class="${b.bold?'active':''}" aria-pressed="${!!b.bold}"><b>G</b> Grassetto</button><button data-tb-toggle="italic" class="${b.italic?'active':''}" aria-pressed="${!!b.italic}"><i>C</i> Corsivo</button></div>
-  <div class="studio-field-caption">Stile di scrittura</div><div class="envc-row">${Object.entries(TEXT_STYLE_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.style" data-value="${v}" class="${(b.style||'')===v?'active':''}" aria-pressed="${(b.style||'')===v}">${h(l)}</button>`).join('')}</div>`}
+  <div class="studio-field-caption">Stile di scrittura</div><div class="envc-row">${Object.entries(TEXT_STYLE_LABELS).map(([v,l])=>{const off=['caps','smallcaps','spaced'].includes(v)&&(b.font?isScriptFont(b.font):['hero-names','thanks-sign'].includes(k));return `<button data-choose="design.textBoxes.${k}.style" data-value="${v}" class="${(b.style||'')===v?'active':''}" aria-pressed="${(b.style||'')===v}"${off?' disabled title="Non adatto ai caratteri calligrafici"':''}>${h(l)}</button>`}).join('')}</div>`}
   ${deco?`<div class="studio-field-caption">Stile del decoro</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.look" data-value="${v}" class="${(b.look||'')===v?'active':''}" aria-pressed="${(b.look||'')===v}">${h(l)}</button>`).join('')}</div>`:''}
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
@@ -303,8 +303,8 @@ function autoScroll(track){
   requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
-// I Bestseller per primi, gli altri nell'ordine del catalogo.
-const byBest=l=>[...l].sort((a,b)=>!!b.bestseller-!!a.bestseller);
+// Prima il Bestseller, poi i template con le buste nuove, poi gli altri nell'ordine del catalogo.
+const byBest=l=>[...l].sort((a,b)=>!!b.bestseller-!!a.bestseller||!!b.featured-!!a.featured);
 // Prima pagina per chi non ha fatto l'accesso: i template veri, provabili subito senza account.
 async function homePage(){
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;state.guest=true;state.activePage='studio';

@@ -85,15 +85,15 @@ body.landing .layout.guest{background:#f7eee4}
 .lp-collections h2{font:500 clamp(36px,3.7vw,57px)/1.1 var(--lp-serif);color:var(--lp-ink);margin:-6px 0 0}
 .lp-collections h2 em{font-style:italic}
 .lp-carousel{position:relative;margin-top:0}
-.lp-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 18px}
+.lp-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scrollbar-width:none;padding:16px 2px 18px}
 .lp-track::-webkit-scrollbar{display:none}
 .lp-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;border:0;background:none;cursor:pointer;animation:lp-rise .9s ease both}
 .lp-card .at-thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #7a5a3a1f;transition:transform .9s ease}
 /* Busta al centro, più piccola del riquadro: il decoro d'angolo in alto a sinistra resta visibile. */
-.lp-card .at-thumb .at-env{top:50%;width:58%}.lp-card .at-thumb .at-env[class*="at-wide-"]{width:58%}
-.lp-card .at-thumb:is(.env-classic,.env-folder) .at-env{width:40%}.lp-card .at-thumb.env-square .at-env{width:48%}
+.lp-card .at-thumb .at-env{top:50%;width:66%}.lp-card .at-thumb .at-env[class*="at-wide-"]{width:66%}
+.lp-card .at-thumb:is(.env-classic,.env-folder) .at-env{width:45%}.lp-card .at-thumb.env-square .at-env{width:54%}
 .lp-card .at-thumb .at-corner{width:42%}.lp-card .at-thumb.env-gate .at-env{top:0;width:100%}
-.lp-best{position:absolute;top:10px;right:10px;z-index:2;padding:5px 12px;border-radius:999px;background:#45401a;color:#fbf5ec;font:600 11px/1 var(--font-sans,sans-serif);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 3px 10px #0002}.template-card{position:relative}
+.lp-best{position:absolute;top:-9px;right:12px;z-index:2;padding:5px 12px;border-radius:999px;background:#45401a;color:#fbf5ec;font:600 11px/1 var(--font-sans,sans-serif);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 3px 10px #0002}.template-card{position:relative}
 .lp-card:hover .at-thumb{transform:scale(1.03)}
 .lp-card:focus-visible{outline:2px solid var(--lp-gold);outline-offset:3px}
 .lp-pill{white-space:nowrap;color:var(--lp-ink);font:500 18px var(--lp-serif)}
@@ -127,7 +127,7 @@ body.landing .layout.guest{background:#f7eee4}
  .lp-photo{height:min(420px,95vw);min-height:0;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 16C24 2 62 -2 100 12V100H0Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 16C24 2 62 -2 100 12V100H0Z'/%3E%3C/svg%3E")}.lp-curve{display:none}
  .lp-leaf-a{top:70px;width:70px;opacity:.6}.lp-leaf-b,.lp-leaf-c{display:none}
  .lp-benefits{grid-template-columns:1fr;margin:-34px 16px 0;width:auto;border-radius:24px;padding:8px 18px}.lp-benefits li{flex-direction:row;justify-content:flex-start;padding:14px 4px;text-align:left}.lp-benefits li+li{border-left:0;border-top:1px solid #ad895140}
- .lp-collections{padding:56px 0 56px}.lp-collections .lp-eyebrow::before,.lp-collections .lp-eyebrow::after{width:40px}.lp-track{grid-auto-columns:58%;gap:16px;padding:4px 20px 18px}.lp-arrow{display:none}
+ .lp-collections{padding:56px 0 56px}.lp-collections .lp-eyebrow::before,.lp-collections .lp-eyebrow::after{width:40px}.lp-track{grid-auto-columns:58%;gap:16px;padding:16px 20px 18px}.lp-arrow{display:none}
  .lp-footer{grid-template-columns:1fr;gap:26px;padding:40px 22px 56px}}
 .lp-collections .lp-eyebrow::before,.lp-collections .lp-eyebrow::after{width:clamp(40px,20.5vw,316px);background:linear-gradient(90deg,#ad895100,var(--lp-gold) 50%)}.lp-collections .lp-eyebrow::after{background:linear-gradient(90deg,var(--lp-gold) 50%,#ad895100)}
 @media(max-width:760px){.lp-collections .lp-eyebrow::before,.lp-collections .lp-eyebrow::after{width:40px}}

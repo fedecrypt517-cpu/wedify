@@ -46,7 +46,8 @@ function opts(d){
  return{hero:pick(L.hero,['bottom','top','none'],'bottom'),countdown:pick(L.countdown,['above','below','none'],'above'),location:pick(L.location,['oval','wide','none'],'oval'),
   falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false};
 }
-const split=s=>[...String(s)].map((c,i)=>`<span class="ch" style="transition-delay:${(.35+i*.07).toFixed(2)}s">${h(c)}</span>`).join('');
+// Lettere animate una a una, raggruppate per parola: si va a capo solo tra le parole.
+const split=s=>{let i=0;return String(s).split(/(\s+)/).map(w=>/^\s*$/.test(w)?(w?' ':''):`<span class="w">${[...w].map(c=>`<span class="ch" style="transition-delay:${(.35+i++*.07).toFixed(2)}s">${h(c)}</span>`).join('')}</span>`).join('')};
 const corner=(pos,src,attr='')=>`<div class="corner ${pos}"${attr}><div class="sway"><img src="${src}" alt=""></div></div>`;
 const sheet=o=>o.torn?'<div class="sheet"><i></i></div>':'';
 const vborder=(a,l='',r='')=>a.border?`<div class="vborder l"${l}><img src="${a.border}" alt=""></div><div class="vborder r"${r}><img src="${a.border}" alt=""></div>`:'';
@@ -340,10 +341,13 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   await flyCard();
  }
  const ribbonCv=$('.ribbon'),ribbon=ribbonCv?createRibbon(ribbonCv):null;
+ // Una parola dei nomi più larga della riga (carattere largo, maiuscolo, ingrandito) si rimpicciolisce fino a starci (zoom: riduce anche la spaziatura).
+ const fitNames=()=>{for(const w of $$('h1 .w')){w.style.zoom='';const sec=w.closest('section'),cs=sec&&getComputedStyle(sec),a=sec?sec.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight):0,x=w.scrollWidth;if(a&&x>a)w.style.zoom=(a/x*.97).toFixed(3)}};
+ fitNames();addEventListener('resize',fitNames);document.fonts?.addEventListener('loadingdone',fitNames);cleanups.push(()=>{removeEventListener('resize',fitNames);document.fonts?.removeEventListener('loadingdone',fitNames)});
  if(ribbon){requestAnimationFrame(()=>ribbon.redraw());const rs=()=>ribbon.redraw();addEventListener('resize',rs);cleanups.push(()=>removeEventListener('resize',rs))}
 
  function reveal(scrollY=0){
-  stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;
+  stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;fitNames();
   if(sec){const s=$(`[data-section="${sec}"]`);if(s)scrollY=Math.max(0,Math.round(s.getBoundingClientRect().top+pageYOffset-12))}
   if(store){store.setItem('velora-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('velora-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));

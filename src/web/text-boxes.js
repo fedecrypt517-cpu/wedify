@@ -18,6 +18,8 @@ export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(-
 export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico',
  greatvibes:'Great Vibes · calligrafico',pinyon:'Pinyon Script · calligrafico',parisienne:'Parisienne · calligrafico',allura:'Allura · calligrafico',italianno:'Italianno · calligrafico',alexbrush:'Alex Brush · calligrafico',
  cinzel:'Cinzel · capitali romane',playfair:'Playfair Display · lusso',bodoni:'Bodoni Moda · lusso',marcellus:'Marcellus · classico inciso'};
+/** Carattere calligrafico (lettere legate): niente maiuscolo né spaziatura. */
+export const isScriptFont=k=>/cursive|--script/.test(TEXT_FONTS[k]||'');
 // Stili di scrittura: valori fissi (mai testo dell'utente) aggiunti allo stile della casella.
 export const TEXT_STYLES={caps:'text-transform:uppercase;letter-spacing:.22em',smallcaps:'font-variant:small-caps;letter-spacing:.06em',spaced:'letter-spacing:.14em',
  gold:'color:#a8823a;text-shadow:0 1px 0 #f6e4b0,0 -1px 0 #5e4418,0 3px 6px #5a3e1030',silver:'color:#8a8e95;text-shadow:0 1px 0 #ffffff,0 -1px 0 #4f5258,0 3px 6px #0000002a',
