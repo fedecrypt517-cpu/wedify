@@ -52,7 +52,8 @@ function opts(d){
 const split=s=>{let i=0;return String(s).split(/(\s+)/).map(w=>/^\s*$/.test(w)?(w?' ':''):`<span class="w">${[...w].map(c=>`<span class="ch" style="transition-delay:${(.35+i++*.07).toFixed(2)}s">${h(c)}</span>`).join('')}</span>`).join('')};
 const corner=(pos,src,attr='')=>`<div class="corner ${pos}"${attr}><div class="sway"><img src="${src}" alt=""></div></div>`;
 const sheet=o=>o.torn?'<div class="sheet"><i></i></div>':'';
-const vborder=(a,l='',r='')=>a.border?`<div class="vborder l"${l}><img src="${a.border}" alt=""></div><div class="vborder r"${r}><img src="${a.border}" alt=""></div>`:'';
+// Due copie consecutive per lato: con le proporzioni originali coprono le sezioni alte senza stirarsi.
+const vborder=(a,l='',r='')=>{const i=`<img src="${a.border}" alt="">`.repeat(2);return a.border?`<div class="vborder l"${l}>${i}</div><div class="vborder r"${r}>${i}</div>`:''};
 const divider=(a,attr='')=>a.divider?`<img class="divider"${attr} src="${a.divider}" alt="">`:'';
 const mapsLink=v=>safeLink(v.mapsUrl)||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address||v.name||'')}`;
 
