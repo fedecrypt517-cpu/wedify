@@ -126,6 +126,11 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .wc:is(.pano,.loc-art,.own-photo)::after{display:none}
 .atelier .wc[style*="--look"] img{filter:var(--look)}
 .atelier .wc[data-tb]{scale:var(--fs,1)}
+/* Primo/secondo piano: z-index funziona solo su elementi posizionati; un testo in primo piano porta con sé il suo gruppo. */
+.atelier [data-tb][style*="z-index"]:not(.deco-free,.corner,.vborder){position:relative}
+.atelier .rise:has(>[data-tb][style*="z-index:20"]){position:relative;z-index:20}
+/* Con un elemento in secondo piano, il resto del contenuto della sezione sale di un livello sopra di lui. */
+.atelier section:has(>[data-tb][style*="z-index:0"])>:not(.sheet,.vborder,.corner,.frame,[style*="z-index"]){position:relative;z-index:1}
 .atelier .wc.own-photo img{filter:url(#photo-paint)}
 .atelier .wc.own-photo[style*="--look"] img{filter:url(#photo-paint) var(--look)}
 .atelier .vista.top{margin:0 -8vw 2svh;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
