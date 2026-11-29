@@ -14,7 +14,7 @@ test('illustrazioni della location (tavoli allestiti) nel catalogo e nell\'invit
  for(const id of IDS){
   assert.ok(existsSync(new URL(`../src/web/assets/atelier/venues/${id}.webp`,import.meta.url)),id);
   assert.equal(validateConfig(withVenue(id)).valid,true,id);
-  assert.match(renderAtelier(withVenue(id)),new RegExp(`<div class="wc villa [a-z]+ loc-art"><img src="/assets/atelier/venues/${id}\\.webp"`));
+  assert.match(renderAtelier(withVenue(id)),new RegExp(`<div class="wc villa [a-z]+ loc-art" data-tb="location-art"><img src="/assets/atelier/venues/${id}\\.webp"`));
  }
  assert.equal(validateConfig(withVenue('../x')).valid,false);
  assert.match(app,/realTile\('design\.art\.venueArt'/);

@@ -6,7 +6,7 @@ const inv=read('invite.js'),app=read('app.js'),css=read('atelier.css');
 
 test('tenendo premuto un decoro compare un cestino rosso circolare che lo elimina',()=>{
  assert.match(inv,/trash\.className='tb-trash'/);
- assert.match(inv,/const isDeco=t=>t\.matches\('\.corner,\.vborder,\.divider,\.deco-free'\)/);
+ assert.match(inv,/const isDeco=t=>t\.matches\('\.corner,\.vborder,\.divider,\.deco-free,\.wc'\)/);
  assert.match(inv,/if\(isDeco\(t\)\)trashKey=key/);
  assert.match(inv,/type:'VELORA_DECO_DELETE',key:/);
  assert.match(css,/\.tb-trash\{[^}]*border-radius:50%[^}]*background:#c0392b/);

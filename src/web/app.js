@@ -89,8 +89,10 @@ function editorInspector(tab){const doc=state.current.document;
 // Livello concesso al progetto: abbonamento professionista oppure licenza privata dell'evento.
 function projectPlanTier(){return planTier(isPro()?state.me?.entitlement?.plan:state.current?.privateLicense?.plan)}
 const tierBadge=(field,id)=>{const t=OPTION_TIERS[field]?.[id]||'essential';return tierRank(t)>tierRank(projectPlanTier())?`<i class="tier-badge">${TIER_LABEL[t]}</i>`:''};
+// Paesaggi e location: da computer si trascinano anche nell'anteprima.
+const DRAG_ART=['design.art.landscape','design.art.venueArt'],ART_KEYS=['hero-vista','countdown-art','location-art'];
 function realTile(path,id,label,inner,badge=''){const active=getByPath(state.current.document,path)===id;
- return `<button class="real-tile ${active?'active':''}" data-choose="${escapeAttr(path)}" data-value="${escapeAttr(id)}" aria-pressed="${active}"><span class="real-art">${inner}</span><small>${h(label)}</small>${badge}</button>`}
+ return `<button class="real-tile ${active?'active':''}" draggable="${DRAG_ART.includes(path)}" data-choose="${escapeAttr(path)}" data-value="${escapeAttr(id)}" aria-pressed="${active}"><span class="real-art">${inner}</span><small>${h(label)}</small>${badge}</button>`}
 function tierSummary(doc){const r=requiredTier(doc.design);if(tierRank(r.tier)<=tierRank(projectPlanTier()))return'';
  return `<div class="tier-summary" role="status">Questo invito richiede <strong>${TIER_LABEL[r.tier]}</strong> per: ${r.items.filter(i=>tierRank(i.tier)>tierRank(projectPlanTier())).map(i=>h(OPTION_LABELS[i.field][i.id])).join(', ')}.
   <button data-replace-included>Sostituisci con alternative incluse</button></div>`}
@@ -107,7 +109,7 @@ function studioStylePane(doc){const d=doc.design,th=d.theme||'avorio-bordeaux',A
    <div class="studio-field-caption">Palette di colori</div><div class="atelier-themes">${(state.catalog.palettes||[]).map(p=>{const on=['paper','ink','accent','accentSoft','background'].every(k=>doc.design.palette?.[k]===p.palette[k]);return `<button data-palette="${p.id}" class="${on?'active':''}" aria-pressed="${on}" style="--a:${p.palette.paper};--b:${p.palette.accentSoft};--c:${p.palette.accent}"><span></span>${h(p.label)}</button>`}).join('')}</div></div>`,
   seal:()=>group('Ceralacca',state.catalog.waxes.map(w=>realTile('design.wax',w.id,w.label,`<img src="${waxSealAsset(w.id)}" alt="" loading="lazy">`)).join(''),'small')+fields('Monogramma del sigillo','design.monogram',d.monogram),
   florals:()=>boxEditor(doc,true)+decoPicker(doc)+group('Fiori e decori',state.catalog.florals.map(f=>realTile('design.art.florals',f.id,f.label,`<img src="${A}/florals/${f.id}/corner-tl.webp" alt="" loading="lazy">`,tierBadge('florals',f.id))).join('')),
-  landscape:()=>group('Paesaggio',state.catalog.landscapes.map(l=>realTile('design.art.landscape',l.id,l.label,`<img src="${atelierAssets({...doc.design,art:{...doc.design.art,landscape:l.id}}).vista}" alt="" loading="lazy">`)).join(''))
+  landscape:()=>boxEditor(doc,true)+group('Paesaggio',state.catalog.landscapes.map(l=>realTile('design.art.landscape',l.id,l.label,`<img src="${atelierAssets({...doc.design,art:{...doc.design.art,landscape:l.id}}).vista}" alt="" loading="lazy">`)).join(''))
    +group('Illustrazione della location',state.catalog.venueArts.map(v=>realTile('design.art.venueArt',v.id,v.label,`<img src="${v.id==='villa'?`${A}/${th}/villa.webp`:`${A}/venues/${v.id}.webp`}" alt="" loading="lazy">`)).join(''))+`<p class="inspector-note">Se carichi una foto della location (Testi → Luogo), nell’invito si vede la foto.</p>`
    +`<div class="studio-field-caption">Stile del paesaggio e della location</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.art.landscapeLook" data-value="${v}" class="${lookOf(d.art?.landscapeLook)===v?'active':''}" aria-pressed="${lookOf(d.art?.landscapeLook)===v}">${h(l)}</button>`).join('')}</div>`,
   layout:()=>`${listSelect('Cornice della prima pagina','design.layout.frame',[['gold','Cornice dorata'],['none','Senza cornice']])}<div class="studio-field-caption">Posizione delle illustrazioni</div>
@@ -167,6 +169,14 @@ function addDeco(piece,mirror,section,box=null){
  if(!state.viewOpen)state.previewFocus=section;
  state.selectedBox=id;markModified();editorPage();toast('Decoro aggiunto: spostalo nell’anteprima');
 }
+// Paesaggio o location lasciati nell'anteprima: si scelgono come dal catalogo e si mostra la loro sezione.
+function dropArt(field,value){
+ const list=field==='design.art.landscape'?state.catalog?.landscapes:field==='design.art.venueArt'?state.catalog?.venueArts:null;
+ if(!state.current||!list?.some(x=>x.id===value))return;
+ const L=state.current.document.design.layout;updateDocField(field,value);
+ if(field==='design.art.landscape'&&L?.hero==='none')L.hero='bottom';if(field==='design.art.venueArt'&&L?.location==='none')L.location='oval';
+ state.previewFocus=PREVIEW_FOCUS[field];editorPage();toast(field==='design.art.landscape'?'Paesaggio cambiato':'Illustrazione della location cambiata');
+}
 const isStdDeco=id=>STD_DECOS.some(([k])=>k===id);
 const boxLabel=(doc,id)=>(decoOf(doc,id)&&decoLabel(decoOf(doc,id)))||STD_DECOS.find(([k])=>k===id)?.[1]||TEXT_BOXES.find(([k])=>k===id)?.[1]||((c)=>c&&`Testo aggiunto · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`)((doc.design.customTexts||[]).find(c=>c.id===id));
 // Comandi della casella selezionata; per i decori anche lo stile. decoOnly: solo se è un decoro (scheda Decori).
@@ -182,7 +192,7 @@ function boxEditor(doc,decoOnly=false){
   ${deco?`<div class="studio-field-caption">Stile del decoro</div><div class="envc-row">${Object.entries(LOOK_LABELS).map(([v,l])=>`<button data-choose="design.textBoxes.${k}.look" data-value="${v}" class="${lookOf(b.look)===v?'active':''}" aria-pressed="${lookOf(b.look)===v}">${h(l)}</button>`).join('')}</div>`:''}
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
-  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;
+  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':ART_KEYS.includes(k)?'Nascondi immagine':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;
 }
 function textBoxPanel(doc){
  const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox;
@@ -207,8 +217,8 @@ function applyTextBox(key,patch,panel=false){
  state.selectedBox=key;
  if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};if(panel&&/^(hero-|intro-)/.test(key))state.previewFocus='closed';markModified()}
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento. I testi si modificano in Testi, i decori nella scheda Decori.
- const deco=!!key&&!isTextKey(key),here=deco?state.step==='style'&&state.styleTab==='florals':state.step==='texts',body=document.querySelector('.step-body');
- if(body&&here){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null}else if(key){if(deco){state.step='style';state.styleTab='florals'}else state.step='texts';editorPage()}
+ const deco=!!key&&!isTextKey(key),tab=ART_KEYS.includes(key)?'landscape':'florals',here=deco?state.step==='style'&&state.styleTab===tab:state.step==='texts',body=document.querySelector('.step-body');
+ if(body&&here){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null}else if(key){if(deco){state.step='style';state.styleTab=tab}else state.step='texts';editorPage()}
 }
 function editorPage(){
  const p=state.current;
@@ -480,9 +490,11 @@ app.addEventListener('submit',async e=>{
 window.addEventListener('popstate',route);
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)
  else if(e.origin===location.origin&&e.data?.type==='VELORA_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection)}
+ else if(e.origin===location.origin&&e.data?.type==='VELORA_ART_DROP')dropArt(e.data.art,e.data.value)
  else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DROP')addDeco(e.data.piece,e.data.mirror,e.data.section,e.data.box)});
 // Trascinamento dal catalogo decori all'anteprima (computer).
-app.addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-deco-add]');if(!b)return;e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({piece:b.dataset.decoAdd,mirror:b.dataset.mirror==='1'}));e.dataTransfer.effectAllowed='copy'});
+app.addEventListener('dragstart',e=>{const a=e.target.closest?.('[draggable="true"][data-choose]');if(a&&DRAG_ART.includes(a.dataset.choose)){e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({art:a.dataset.choose,value:a.dataset.value}));e.dataTransfer.effectAllowed='copy';return}
+ const b=e.target.closest?.('[data-deco-add]');if(!b)return;e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({piece:b.dataset.decoAdd,mirror:b.dataset.mirror==='1'}));e.dataTransfer.effectAllowed='copy'});
 window.addEventListener('beforeunload',e=>{if(state.dirty||state.saving){e.preventDefault();e.returnValue='Modifiche in salvataggio'}});
 route();
 // Navbar della home: sfondo pieno appena si scorre; il menu del telefono si chiude scegliendo una voce.

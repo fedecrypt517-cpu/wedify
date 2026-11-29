@@ -93,7 +93,7 @@ function editTextBoxes(root){
  // Cestino rosso: compare tenendo premuto (o con doppio clic) un decoro, standard o aggiunto.
  const trash=document.createElement('button');trash.type='button';trash.className='tb-trash';trash.setAttribute('aria-label','Elimina decoro');trash.title='Elimina decoro';trash.hidden=true;
  trash.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';document.body.append(trash);
- let trashKey=null;const isDeco=t=>t.matches('.corner,.vborder,.divider,.deco-free');
+ let trashKey=null;const isDeco=t=>t.matches('.corner,.vborder,.divider,.deco-free,.wc');
  trash.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
  trash.addEventListener('click',()=>{if(!trashKey)return;window.parent.postMessage({type:'VELORA_DECO_DELETE',key:trashKey},location.origin);trashKey=null;key=null;place()});
  const el=()=>key&&root.querySelector(`[data-tb="${key}"]`);
@@ -146,6 +146,7 @@ function editTextBoxes(root){
   const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-section]');let box=null;
   // Posizione di partenza di un decoro libero (centro orizzontale, 30% dell'altezza, 110px): lo spostamento è in % della larghezza utile.
   if(s){const r=s.getBoundingClientRect(),cs=getComputedStyle(s),w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1;box={dx:(e.clientX-(r.left+r.width/2))/w*100,dy:(e.clientY-(r.top+r.height*.3+55))/w*100}}
+  if(p?.art){window.parent.postMessage({type:'VELORA_ART_DROP',art:p.art,value:p.value},location.origin);return}
   window.parent.postMessage({type:'VELORA_DECO_DROP',piece:p?.piece,mirror:!!p?.mirror,section:s?.dataset.section||'hero',box},location.origin)});
  addEventListener('scroll',()=>{place();reportSection()},{passive:true,capture:true});addEventListener('resize',place);root.addEventListener('click',()=>setTimeout(reportSection,2600));
  return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(()=>{place();reportSection()})}};

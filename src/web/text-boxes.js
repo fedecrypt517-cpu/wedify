@@ -26,7 +26,7 @@ export const TEXT_STYLES={caps:'text-transform:uppercase;letter-spacing:.22em',s
  engraved:'text-shadow:0 1px 0 #ffffffb8,0 -1px 0 #00000045',glow:'text-shadow:0 0 14px #ffffffd0,0 2px 10px #00000022'};
 export const TEXT_STYLE_LABELS={'':'Normale',caps:'Maiuscolo spaziato',smallcaps:'Maiuscoletto',spaced:'Spaziato',gold:'Oro in lamina',silver:'Argento',engraved:'Inciso',glow:'Luce soffusa'};
 // Decori standard del template: si spostano, ridimensionano, ruotano e nascondono come i testi.
-export const STD_DECOS=[['hero-ctl','Apertura · angolo in alto'],['hero-cbr','Apertura · angolo in basso'],['map-div','Mappa · divisorio'],['schedule-div','Programma · divisorio'],['thanks-ctl','Grazie · angolo in alto'],['thanks-cbr','Grazie · angolo in basso'],['thanks-bdl','Grazie · bordo sinistro'],['thanks-bdr','Grazie · bordo destro']];
+export const STD_DECOS=[['hero-vista','Apertura · paesaggio'],['countdown-art','Countdown · tramonto'],['location-art','Luogo · illustrazione o foto'],['hero-ctl','Apertura · angolo in alto'],['hero-cbr','Apertura · angolo in basso'],['map-div','Mappa · divisorio'],['schedule-div','Programma · divisorio'],['thanks-ctl','Grazie · angolo in alto'],['thanks-cbr','Grazie · angolo in basso'],['thanks-bdl','Grazie · bordo sinistro'],['thanks-bdr','Grazie · bordo destro']];
 // Stile di un decoro (filtro sull'immagine): lo stesso disegno in versione pastello, seppia, matita, oro o nel colore del tema.
 export const DECO_LOOKS={romantic:'saturate(.86) contrast(.9) brightness(1.06)',fineart:'saturate(1.08) contrast(1.07)',emboss:'url(#look-emboss)',etching:'url(#look-etching)',
  editorial:'saturate(.38) contrast(1.08) brightness(1.04)',boho:'sepia(.28) saturate(1.12) hue-rotate(-8deg) contrast(.97)'};

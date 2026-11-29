@@ -1,7 +1,7 @@
 // Motore invito "Atelier": busta fotorealistica a strati, illustrazioni ad acquerello fuse nella carta,
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
-import {tbAttr,decoSrc,DECO_LOOKS,lookOf,LOOK_SVG} from './text-boxes.js';
+import {tbAttr,boxStyle,decoSrc,DECO_LOOKS,lookOf,LOOK_SVG} from './text-boxes.js';
 import {envTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
@@ -44,9 +44,9 @@ export function atelierAssets(d={}){
 function opts(d){
  const L=d.layout||{},E=d.effects||{};
  // Stile artistico del paesaggio (stessi filtri dei decori), sul paesaggio e sul tramonto del countdown.
- const look=lookOf(d.art?.landscapeLook)?` style="--look:${DECO_LOOKS[lookOf(d.art.landscapeLook)]}"`:'';
+ const lookCss=lookOf(d.art?.landscapeLook)?`--look:${DECO_LOOKS[lookOf(d.art.landscapeLook)]}`:'';
  return{hero:pick(L.hero,['bottom','top','none'],'bottom'),countdown:pick(L.countdown,['above','below','none'],'above'),location:pick(L.location,['oval','wide','none'],'oval'),
-  falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false,look};
+  falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false,lookCss};
 }
 // Lettere animate una a una, raggruppate per parola: si va a capo solo tra le parole.
 const split=s=>{let i=0;return String(s).split(/(\s+)/).map(w=>/^\s*$/.test(w)?(w?' ':''):`<span class="w">${[...w].map(c=>`<span class="ch" style="transition-delay:${(.35+i++*.07).toFixed(2)}s">${h(c)}</span>`).join('')}</span>`).join('')};
@@ -94,20 +94,23 @@ function layoutPath(tl){
 }
 function sectionBody(name,doc,ctx,a,o){
  const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]);
+ // Immagini (paesaggio, tramonto, location): casella spostabile come i decori; lo stile della singola immagine vince su quello generale.
+ const W=k=>{const b=doc.design?.textBoxes?.[k],s=[boxStyle(b),lookOf(b?.look)?'':o.lookCss].filter(Boolean).join(';');return `${s?` style="${s}"`:''} data-tb="${k}"`};
  switch(name){
  case 'hero':{
-  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${o.look}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
+  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
   return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
    ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div></div>${o.hero==='bottom'?vista:''}</section>`;}
  case 'countdown':{
-  const art=o.countdown==='none'?'':`<div class="wc dusk"${o.look}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
+  const art=o.countdown==='none'?'':`<div class="wc dusk"${W('countdown-art')}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
-  const own=safeLink(venue.images?.[0]),va=own?null:pick(doc.design?.art?.venueArt,VENUES,null);
-  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':va?' loc-art':''}"${o.look}><img src="${own?h(own):va?`/assets/atelier/venues/${va}.webp`:a.villa}" alt="${h(venue.name)}"></div>`;
+  // Illustrazione scelta > foto caricata > villa dello stile.
+  const va=pick(doc.design?.art?.venueArt,VENUES,null),own=va?'':safeLink(venue.images?.[0]);
+  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${va?' loc-art':own?' own-photo':''}"${W('location-art')}><img src="${va?`/assets/atelier/venues/${va}.webp`:own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
   return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>Dove</div><h2${T('location-title')}>${h(venue.name)}</h2><p class="lead"${T('location-lead')}>${h(venue.description)}</p></div>${art}<p class="address"${T('location-address')}>${h(venue.address)}</p></section>`;}
  case 'map':
   return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a,T('map-div'))}

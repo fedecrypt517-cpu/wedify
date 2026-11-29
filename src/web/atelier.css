@@ -102,8 +102,6 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .hero .corner{transform:scale(.5) rotate(-8deg);opacity:0;filter:blur(8px);transition:transform 3.2s var(--expo),opacity 2s,filter 2.4s var(--expo)}
 .atelier .hero.in .corner{transform:none;opacity:1;filter:none}
 .atelier .hero.in .corner.br{transition-delay:.5s}
-.atelier .sway{animation:at-sway 9s ease-in-out infinite;transform-origin:inherit}
-.atelier .corner.br .sway{animation-delay:-3s}
 @keyframes at-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.6deg)}}
 .atelier .corner img{width:100%;display:block}
 .atelier .date{font-family:var(--serif);--fs0:clamp(20px,5.6vw,26px);font-size:clamp(20px,5.6vw,26px);letter-spacing:.06em;margin-top:3svh}
@@ -127,6 +125,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .wc:is(.pano,.loc-art,.own-photo){mix-blend-mode:normal}
 .atelier .wc:is(.pano,.loc-art,.own-photo)::after{display:none}
 .atelier .wc[style*="--look"] img{filter:var(--look)}
+.atelier .wc[data-tb]{scale:var(--fs,1)}
 .atelier .wc.own-photo img{filter:url(#photo-paint)}
 .atelier .wc.own-photo[style*="--look"] img{filter:url(#photo-paint) var(--look)}
 .atelier .vista.top{margin:0 -8vw 2svh;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
