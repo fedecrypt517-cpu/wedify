@@ -31,7 +31,7 @@ test('fascia vantaggi con tre icone lineari e sezione collezioni a carosello col
  for(const t of ['10 collezioni pronte','Anteprima dal vivo','Account solo per pubblicare'])assert.ok(home.includes(t),t);
  assert.match(home,/<section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI<\/p><h2><em>Scegli da dove partire<\/em><\/h2>/);
  assert.match(home,/data-carousel="-1"/);assert.match(home,/data-carousel="1"/);
- assert.match(home,/<button class="lp-card" data-nav="\/prova\?template=\$\{t\.id\}">\$\{atelierThumb\(templatePreview\(t\)\)\}<span class="lp-pill">\$\{h\(t\.name\)\}<\/span><\/button>/);
+ assert.match(home,/<button class="lp-card" data-nav="\/prova\?template=\$\{t\.id\}">[^`]*?\$\{atelierThumb\(templatePreview\(t\)\)\}<span class="lp-pill">\$\{h\(t\.name\)\}<\/span><\/button>/);
  assert.match(app,/button\[data-carousel\]/);assert.match(app,/button\[data-demo\]/);
 });
 

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {CATALOG,TEMPLATES,makeInvitation,validateConfig} from '../src/domain/catalog.mjs';
+
+const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
+const WIDE=['gold-rose','gold-blossom','gold-wisteria','floral','embossed','emb-rose','emb-lily','emb-blossom'];
+
+test('molte palette di colori pronte, valide e applicabili a ogni invito', ()=>{
+ assert.ok(CATALOG.palettes.length>=16,'almeno 16 palette');
+ assert.equal(new Set(CATALOG.palettes.map(p=>p.id)).size,CATALOG.palettes.length);
+ for(const p of CATALOG.palettes){
+  assert.ok(p.label);
+  const d=makeInvitation('limoni-toscana');d.design.palette={...p.palette};
+  assert.equal(validateConfig(d).valid,true,p.id);
+ }
+ assert.match(app,/data-palette="\$\{p\.id\}"/);
+});
+
+test('i template con le buste nuove sono Bestseller e vengono per primi', ()=>{
+ const best=TEMPLATES.filter(t=>t.bestseller);
+ assert.deepEqual(best.map(t=>t.atelier.art.envelope).sort(),[...WIDE].sort());
+ assert.ok(best.every(t=>t.decos?.length),'con i decori nuovi');
+ assert.match(app,/byBest\(state\.templates\)\.map/);
+ assert.match(app,/class="lp-best">Bestseller</);
+});
+
+test('il video della home mostra un template con busta e decori nuovi', ()=>{
+ const id=app.match(/demo-document\?template=([a-z-]+)'\)\)\.document;f\.contentWindow/)?.[1];
+ const t=TEMPLATES.find(x=>x.id===id);
+ assert.ok(t?.bestseller,`template del video: ${id}`);
+});

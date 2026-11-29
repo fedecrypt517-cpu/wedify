@@ -4,6 +4,26 @@ import {isEnvelopeColor} from '../web/envelope-colors.js';
 export const TIERS = ['essential', 'premium', 'luxury'];
 const entries = (values) => values.map(([id,label,tier='essential',extra={}])=>({id,label,tier,...extra}));
 export const CATALOG = {
+  // Palette pronte per la scheda Colori: cambiano solo i 5 colori dell'invito (carta, testo, accento, accento scuro, sfondo).
+  palettes: [
+    {id:'avorio-oro',label:'Avorio e oro',palette:{paper:'#f6f0e4',ink:'#3a3024',accent:'#b8923a',accentSoft:'#6b5a2e',background:'#efe6d2'}},
+    {id:'avorio-bordeaux',label:'Avorio e bordeaux',palette:{paper:'#f3ece0',ink:'#3a2c26',accent:'#b08d57',accentSoft:'#6e2b30',background:'#ede3d4'}},
+    {id:'bianco-salvia',label:'Bianco e salvia',palette:{paper:'#fafaf7',ink:'#2f3a33',accent:'#7d8c6e',accentSoft:'#4e6150',background:'#eef2ea'}},
+    {id:'cipria',label:'Cipria e rosa antico',palette:{paper:'#f8eeea',ink:'#4a3436',accent:'#c2a06b',accentSoft:'#9a5b5e',background:'#f3e3de'}},
+    {id:'champagne',label:'Champagne',palette:{paper:'#f8f2ea',ink:'#3d3330',accent:'#b8955a',accentSoft:'#8a6f58',background:'#f1e8dd'}},
+    {id:'sabbia',label:'Sabbia e tortora',palette:{paper:'#f5efe6',ink:'#3a332c',accent:'#a8957a',accentSoft:'#6e6153',background:'#ece4d8'}},
+    {id:'terracotta',label:'Terracotta',palette:{paper:'#f7efe6',ink:'#3d2b22',accent:'#c07a4f',accentSoft:'#8c4a2f',background:'#f0e2d4'}},
+    {id:'pesca',label:'Pesca e corallo',palette:{paper:'#fbf2ec',ink:'#45322b',accent:'#e0957a',accentSoft:'#b0614a',background:'#f6e5db'}},
+    {id:'ciliegio',label:'Rosa ciliegio',palette:{paper:'#fcf4f5',ink:'#43303a',accent:'#d796a8',accentSoft:'#9c5470',background:'#f6e6ea'}},
+    {id:'prugna',label:'Prugna e vinaccia',palette:{paper:'#f6f0f0',ink:'#36242b',accent:'#a8768a',accentSoft:'#5e2f45',background:'#eee2e5'}},
+    {id:'lavanda',label:'Lavanda',palette:{paper:'#f6f3f8',ink:'#33303d',accent:'#9a8bb5',accentSoft:'#5f5478',background:'#ece7f1'}},
+    {id:'azzurro',label:'Azzurro polvere',palette:{paper:'#f4f7fa',ink:'#2a3440',accent:'#8aa3bb',accentSoft:'#4d6680',background:'#e8eef4'}},
+    {id:'mare',label:'Blu mare',palette:{paper:'#f4f7f8',ink:'#1f3340',accent:'#5e8fa8',accentSoft:'#2c5a78',background:'#e6eef1'}},
+    {id:'blu-notte',label:'Blu notte e oro',palette:{paper:'#f4f1ea',ink:'#1f2a3a',accent:'#c9a96a',accentSoft:'#24395c',background:'#ece6da'}},
+    {id:'oliva',label:'Verde oliva',palette:{paper:'#f6f4ec',ink:'#2f3326',accent:'#8f9562',accentSoft:'#56603a',background:'#ecebdd'}},
+    {id:'smeraldo',label:'Smeraldo e oro',palette:{paper:'#f5f3ec',ink:'#1f3029',accent:'#bfa065',accentSoft:'#2e5a4a',background:'#e9ebe2'}},
+    {id:'perla',label:'Grigio perla e argento',palette:{paper:'#f6f6f4',ink:'#30323a',accent:'#a3a8b0',accentSoft:'#5d6370',background:'#ececea'}},
+    {id:'nero-oro',label:'Nero e oro',palette:{paper:'#f7f4ee',ink:'#1c1b19',accent:'#b8923a',accentSoft:'#2b2a27',background:'#eeeae2'}}],
   envelopes: entries([
     ['classic','Classica a punta'],['arch','Arco italiano','premium'],['square','Quadrata'],
     ['pocket','Pocket fold','premium'],['gate','Doppia anta','luxury'],['tall','Verticale'],
@@ -102,6 +122,9 @@ export const TEMPLATES = [
   tpl('fiori-rilievo','Fiori in Rilievo','Rilievo','premium','Fiori di carta in rilievo, perle e ghirlanda d\'avorio',['#f8f4ee','#38352f','#ad9a74','#77735f','#efebe3'],'bianco-salvia','ivory','emb-blossom','handmade','pearls','lake','pearls','pearlflower',
    [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})])
 ];
+// Template con le buste nuove e i decori già composti: in evidenza come Bestseller.
+const BESTSELLER=new Set(['rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
+for(const t of TEMPLATES)if(BESTSELLER.has(t.id))t.bestseller=true;
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
 export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
  'noir-velvet':'velluto-notte','heritage-italiano':'barocco-pergamena','lago-sereno':'ortensie-lago','alpine-promise':'stella-alpina','pure-gold':'perle-oro'};
