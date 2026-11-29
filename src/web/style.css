@@ -158,3 +158,36 @@ body.landing .body-shell{overflow-x:clip}
 /* Telefoni molto stretti: la barra da ospite resta dentro lo schermo */
 @media(max-width:400px){.layout.guest .topbar{gap:6px;padding:0 10px}.layout.guest .top-actions{gap:6px}.layout.guest .top-actions .outline-button,.layout.guest .top-actions .primary-button{height:34px;padding:0 10px;font-size:13px}}
 @media(max-width:360px){.layout .topbar,.layout.guest .topbar{gap:4px;padding:0 6px}.layout .menu-toggle{width:34px;height:34px}.layout .top-brand .brand-mark,body.landing .top-brand .brand-mark{height:36px}.topbar .home-btn{width:32px;height:32px}.layout .top-actions,.layout.guest .top-actions{gap:4px}.layout.guest .top-actions .outline-button,.layout.guest .top-actions .primary-button{height:32px;padding:0 8px;font-size:12px}.account-toggle{padding:2px}.account-toggle button{padding:6px 5px}.simple-button,.secondary-button{white-space:normal}}
+
+/* Menu laterale premium (29/11): testata chiara con account e piano, icone a linea, tasto Esci. */
+.sidebar{background:linear-gradient(180deg,#fbf6ee,#f5ece0);border-right:0;box-shadow:12px 0 40px #2a1f1214}
+.side-head{position:relative;overflow:hidden;padding:18px 18px 18px;background:linear-gradient(160deg,#fffaf2,#f1e4cf);border-bottom:1px solid #e6d5b8;border-radius:0 26px 0 0}
+.side-head::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;border:1px solid #c9a96a55;box-shadow:0 0 0 14px #c9a96a10;pointer-events:none}
+.side-brand{display:flex;align-items:center}.sidebar .side-head .brand{padding:6px 0;width:auto}
+.side-close{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid #d9c6a4;background:#fffdf8;color:#604526;font-size:14px;position:relative;z-index:1}
+.side-user{display:flex;align-items:center;gap:12px;margin-top:12px}
+.side-avatar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d8bd85,#977443);color:#fffaf2;font:600 19px var(--font-serif);box-shadow:0 0 0 3px #fff,0 0 0 4px #d8bd85}
+.side-user strong{display:block;font:600 19px var(--font-serif);color:#2a2a15}
+.side-badge{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:99px;background:#45401a;color:#f3e3bf;font:600 9.5px var(--font-sans);letter-spacing:.14em}
+.sidebar .sidebar-label{font:600 10px var(--font-sans);letter-spacing:.22em;color:#a3957f;padding:18px 24px 8px}
+.sidebar nav{gap:2px;padding:0 14px}
+.side-item{position:relative;height:46px;gap:14px;border-radius:14px;color:#3a3226;font:500 15px var(--font-sans)}
+.side-item:hover{background:#fffaf3}
+.side-item.active{background:#fff;color:#2a2a15;font-weight:600;box-shadow:0 4px 14px #7a5a3a14,inset 0 0 0 1px #eadcc6}
+.side-item.active::before{content:"";position:absolute;left:-14px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#d8bd85,#977443)}
+.side-icon{width:20px;height:20px;flex:none;fill:none;stroke:#8a7a62;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.side-item.active .side-icon{stroke:#977443}
+.side-chev{margin-left:auto;width:14px;height:14px;fill:none;stroke:#c8b99f;stroke-width:1.6}
+.side-count{margin-left:auto;font:600 11px var(--font-sans);background:#45401a;color:#f3ead9;border-radius:99px;padding:2px 8px}
+.sidebar .plan-info{background:#fffdf8;border:1px solid #e6d5b8;border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.sidebar .plan-info::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;border:1px solid #c9a96a44;pointer-events:none}
+.sidebar .plan-info strong{font:600 26px var(--font-serif);color:#2a2a15;margin:4px 0 2px}
+.sidebar .plan-info .text-link{display:block;text-decoration:none;border-bottom:1px solid #c9a96a;width:max-content;font-weight:600}
+.side-logout{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-radius:14px;border:1px solid #e2cfcb;background:#fff6f3;color:#8a3b32;font:600 14px var(--font-sans);cursor:pointer}
+.side-logout .side-icon{stroke:#8a3b32;width:18px;height:18px}.side-logout:hover{background:#fdeee9}
+@media(min-width:691px){.side-close{display:none}}
+@media(max-width:1150px) and (min-width:921px){.layout{grid-template-columns:240px minmax(0,1fr)}}
+/* Barra a sole icone (691–920 px): niente testata né piano, Esci resta come icona. */
+@media(max-width:920px) and (min-width:691px){.side-head{padding:14px 8px;border-radius:0}.side-head::after,.side-user,.side-close,.side-chev,.side-count{display:none}
+ .sidebar .side-bottom{display:block;padding:10px 8px}.sidebar .plan-info{display:none}.side-logout{padding:12px 0;font-size:0;gap:0}.side-item.active::before{left:-8px}}
+@media(max-width:690px){body.menu-open .sidebar{z-index:130}body.menu-open .menu-scrim{z-index:125}}
