@@ -124,6 +124,8 @@ html:has(.atelier){scroll-behavior:auto}
 /* Paesaggi panoramici su bianco (2:1): il bianco sparisce col moltiplica, la maschera ammorbidisce i bordi. */
 .atelier .vista.pano{aspect-ratio:2/1;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
 .atelier .wc[style*="--look"] img{filter:var(--look)}
+.atelier .wc.own-photo img{filter:url(#photo-paint)}
+.atelier .wc.own-photo[style*="--look"] img{filter:url(#photo-paint) var(--look)}
 .atelier .vista.top{margin:0 -8vw 2svh;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
 .atelier .hero.in .vista{transition-delay:.9s}
 .atelier .dusk{width:108%;aspect-ratio:900/560;margin:1svh 0;--m:var(--a-m-wide)}

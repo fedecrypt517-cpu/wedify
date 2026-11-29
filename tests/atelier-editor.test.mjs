@@ -18,9 +18,9 @@ test('l\'anteprima resta aperta tra una modifica e l\'altra e il replay la ripor
  assert.match(app,/\/preview\?replay=1/);
 });
 
-test('le immagini caricate dagli sposi si fondono nella carta come quelle del catalogo, senza filtri in più',()=>{
+test('le immagini caricate dagli sposi si fondono nella carta come quelle del catalogo, rese ad acquerello (29/11)',()=>{
  const css=readFileSync(new URL('../src/web/atelier.css',import.meta.url),'utf8');
- assert.doesNotMatch(css,/own-photo[^{]*\{[^}]*filter/);
+ assert.match(css,/own-photo img\{filter:url\(#photo-paint\)\}/);
  assert.match(atelier,/wc villa[^`]*own-photo/);
  // il multiply funziona solo se la carta è dentro la sezione (z-index:0 isola il blend)
  assert.match(css,/\.atelier section\{[^}]*background:var\(--a-paper\)/);

@@ -107,7 +107,7 @@ function sectionBody(name,doc,ctx,a,o){
    <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   const own=safeLink(venue.images?.[0]);
-  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
+  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${own?' own-photo':''}"${o.look}><img src="${own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
   return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>Dove</div><h2${T('location-title')}>${h(venue.name)}</h2><p class="lead"${T('location-lead')}>${h(venue.description)}</p></div>${art}<p class="address"${T('location-address')}>${h(venue.address)}</p></section>`;}
  case 'map':
   return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a,T('map-div'))}
@@ -170,8 +170,10 @@ export function renderAtelier(doc,ctx={}){
   ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
  const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
  // Decori in "Tono del tema": filtro definito solo se serve.
+ // Foto della location caricata dagli sposi: resa come un acquerello stampato sulla carta (bordi mossi, colori lavati).
+ const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
  const themeLook=d.art?.landscapeLook==='theme'||Object.values(d.textBoxes||{}).some(b=>b?.look==='theme')?`<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="deco-theme" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${lumTint(/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:'#b08d57',1.35)}"/></filter></svg>`:'';
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
