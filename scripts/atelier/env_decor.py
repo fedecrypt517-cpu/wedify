@@ -13,7 +13,7 @@ from scipy import ndimage as nd
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / 'src/web/assets/atelier/envelopes'
-WIDE = ['gold-rose', 'gold-blossom', 'gold-wisteria', 'floral', 'embossed', 'emb-rose', 'emb-lily', 'emb-blossom']
+WIDE = ['gold-rose', 'gold-blossom', 'gold-wisteria', 'floral', 'embossed', 'emb-rose', 'emb-lily', 'emb-blossom', 'salvia']
 PARTS = ['body', 'flap-out']
 
 

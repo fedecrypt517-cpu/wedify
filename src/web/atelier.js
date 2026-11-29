@@ -8,16 +8,16 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
-const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre'],PANO=['villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba'];
-const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom'],ENVELOPES=['classic','gate','square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'];
+const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba'];
+const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],ENVELOPES=['classic','gate','square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
 const SETS={lemons:{legacy:1},hydrangea:{legacy:1},roses:{wc:1,fall:'petals',trav:'rosebud'},tulips:{wc:1,fall:'petals',trav:'jasmine'},sunflowers:{wc:1,fall:'green',trav:'leaf'},
  peony:{border:1,fall:'peony',trav:'peonybud'},edelweiss:{fall:'edelweiss',trav:'edelweiss'},artdeco:{border:1,fall:'gold',trav:'goldleaf'},
- pearls:{border:1,div:1,fall:'pearls',trav:'pearlflower'},goldleaf:{border:1,fall:'gold',trav:'goldleaf'},grass:{border:1,div:1,fall:'green',trav:'leaf'},baroque:{fall:'gold',trav:'ginkgo'}};
-const TRAV={rosebud:'peony-7',peonybud:'peony-5',rose:'peony-2',wildrose:'peony-3',edelweiss:'edelweiss-2',pearlflower:'pearls-4',goldleaf:'goldleaf-2',ginkgo:'pearls-3',jasmine:'sp4',leaf:'sp5'};
+ pearls:{border:1,div:1,fall:'pearls',trav:'pearlflower'},salvia:{border:1,div:1,fall:'salvia',trav:'salviarose'},goldleaf:{border:1,fall:'gold',trav:'goldleaf'},grass:{border:1,div:1,fall:'green',trav:'leaf'},baroque:{fall:'gold',trav:'ginkgo'}};
+const TRAV={salviarose:'salvia-2',rosebud:'peony-7',peonybud:'peony-5',rose:'peony-2',wildrose:'peony-3',edelweiss:'edelweiss-2',pearlflower:'pearls-4',goldleaf:'goldleaf-2',ginkgo:'pearls-3',jasmine:'sp4',leaf:'sp5'};
 const G=(n,k)=>Array.from({length:k},(_,i)=>`${n}-${i}`);
-const FALL={green:['sp3','sp5','peony-4','peony-6'],gold:G('goldleaf',6),peony:['peony-0','peony-1','peony-2','peony-3','peony-5','peony-7'],edelweiss:G('edelweiss',6),pearls:['pearls-2','pearls-3','pearls-4']};
+const FALL={green:['sp3','sp5','peony-4','peony-6'],gold:G('goldleaf',6),peony:['peony-0','peony-1','peony-2','peony-3','peony-5','peony-7'],edelweiss:G('edelweiss',6),pearls:['pearls-2','pearls-3','pearls-4'],salvia:['salvia-0','salvia-1','salvia-4','salvia-5','salvia-0']};
 const FALLING=['petals','leaves',...Object.keys(FALL),'none'];
 // Cartella con nastro: la parte chiusa occupa il 60,3% della foto aperta (misure prese sulle due foto).
 const RF={aspect:'2760/2399',tx:28.78,s:1.45,leftW:18.6,frontL:18.6,frontW:41.7,bowX:30.2,bowY:49,cardL:22.4,cardT:18,cardW:34};

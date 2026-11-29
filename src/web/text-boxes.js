@@ -103,17 +103,17 @@ export function customTextErrors(list){
 // Decori aggiunti dall'utente: un pezzo del set scelto (anche speculare) in una parte dell'invito, poi posizionato come le caselle di testo.
 export const DECO_PIECES=[['cornerTl','Angolo in alto'],['cornerBr','Angolo in basso'],['divider','Divisorio'],['border','Bordo'],['traveler','Elemento del programma'],['leaf0','Foglia 1'],['leaf1','Foglia 2'],['leaf2','Foglia 3']];
 // Decori extra singoli, uguali per ogni template (file in assets/atelier/extra).
-export const EXTRA_PIECES=[['xWreath','Ghirlanda ad arco','wreath'],['xSwans','Cigni','swans'],['xSwansLilies','Cigni con ninfee','swans-lilies'],['xRoses','Composizione di rose','roses'],['xArch','Arco con pergolato','arch'],['xArchFull','Arco di fiori','arch-full'],['xGarland','Festone con lucine','garland'],['xWisteria','Glicine','wisteria'],['xRings','Fedi','rings'],['xRingsBow','Fedi con fiocco','rings-bow'],['xRingsRibbon','Fedi con nastro','rings-ribbon']];
+export const EXTRA_PIECES=[['xWreath','Ghirlanda ad arco','wreath'],['xSwans','Cigni','swans'],['xSwansLilies','Cigni con ninfee','swans-lilies'],['xRoses','Composizione di rose','roses'],['xArch','Arco con pergolato','arch'],['xArchFull','Arco di fiori','arch-full'],['xGarland','Festone con lucine','garland'],['xWisteria','Glicine','wisteria'],['xRings','Fedi','rings'],['xRingsBow','Fedi con fiocco','rings-bow'],['xRingsRibbon','Fedi con nastro','rings-ribbon'],['xSalviaArco','Arco salvia con drappi','salvia-arco'],['xSalviaGhirlanda','Ghirlanda salvia e oro','salvia-ghirlanda'],['xSalviaColombe','Colombe con eucalipto','salvia-colombe'],['xSalviaCandele','Candele con rose bianche','salvia-candele']];
 const EXTRA_FILE=Object.fromEntries(EXTRA_PIECES.map(([k,,f])=>[k,f]));
 // Catalogo unico dei decori, per categoria: ogni immagine di ogni set e gli extra, uguali con qualsiasi template.
 // Id = percorso del file in assets/atelier (senza .webp) oppure l'id dell'extra. [id, etichetta, categoria]
 export const DECO_CATEGORIES=[['corners','Angoli'],['lines','Bordi e divisori'],['flowers','Fiori'],['leaves','Foglie e rami'],['frames','Cornici e ghirlande'],['arches','Archi'],['love','Fedi e nastri'],['animals','Animali']];
-const SET_NAMES={artdeco:'art déco',baroque:'barocco',edelweiss:'stella alpina',goldleaf:'foglie d’oro',grass:'spighe',hydrangea:'ortensie',lemons:'limoni',pearls:'perle',peony:'peonie',roses:'rose',sunflowers:'girasoli',tulips:'tulipani'};
+const SET_NAMES={salvia:'salvia e oro',artdeco:'art déco',baroque:'barocco',edelweiss:'stella alpina',goldleaf:'foglie d’oro',grass:'spighe',hydrangea:'ortensie',lemons:'limoni',pearls:'perle',peony:'peonie',roses:'rose',sunflowers:'girasoli',tulips:'tulipani'};
 const P=(f,l,c)=>[f,l,c];
 export const DECO_CATALOG=[
  ...Object.entries(SET_NAMES).flatMap(([s,n])=>[P(`florals/${s}/corner-tl`,`Angolo ${n} in alto`,'corners'),P(`florals/${s}/corner-br`,`Angolo ${n} in basso`,'corners')]),
- ...['artdeco','goldleaf','grass','pearls','peony'].map(s=>P(`florals/${s}/border`,`Bordo ${SET_NAMES[s]}`,'lines')),
- ...['grass','hydrangea','lemons','pearls'].map(s=>P(`florals/${s}/divider`,`Divisorio ${SET_NAMES[s]}`,'lines')),
+ ...['artdeco','goldleaf','grass','pearls','peony','salvia'].map(s=>P(`florals/${s}/border`,`Bordo ${SET_NAMES[s]}`,'lines')),
+ ...['grass','hydrangea','lemons','pearls','salvia'].map(s=>P(`florals/${s}/divider`,`Divisorio ${SET_NAMES[s]}`,'lines')),
  P('florals/hydrangea/traveler','Ortensie','flowers'),P('florals/hydrangea/leaf-a','Fiore di ortensia','flowers'),P('florals/lemons/traveler','Zagare','flowers'),P('florals/lemons/leaf-c','Zagara con foglie','flowers'),
  P('pieces/edelweiss-2','Stella alpina','flowers'),P('pieces/edelweiss-4','Stelle alpine','flowers'),P('pieces/pearls-4','Fiore con perle','flowers'),
  P('pieces/peony-0','Peonia','flowers'),P('pieces/peony-1','Rosa','flowers'),P('pieces/peony-2','Rosa inglese','flowers'),P('pieces/peony-3','Rosa canina','flowers'),
@@ -126,6 +126,9 @@ export const DECO_CATALOG=[
  P('pieces/pearls-0','Corona d’alloro con perle','frames'),P('pieces/pearls-1','Cornice a rombo','frames'),P('pieces/pearls-5','Cornice quadrata','frames'),P('xWreath','Ghirlanda ad arco','frames'),P('xGarland','Festone con lucine','frames'),
  P('xArch','Arco con pergolato','arches'),P('xArchFull','Arco di fiori','arches'),
  P('xRings','Fedi','love'),P('xRingsBow','Fedi con fiocco','love'),P('xRingsRibbon','Fedi con nastro','love'),
+ P('pieces/salvia-0','Foglia di eucalipto','leaves'),P('pieces/salvia-1','Rametto di eucalipto','leaves'),P('pieces/salvia-4','Foglia d’oro','leaves'),
+ P('pieces/salvia-2','Rosa bianca','flowers'),P('pieces/salvia-3','Ranuncolo bianco','flowers'),P('pieces/salvia-5','Gypsophila','flowers'),
+ P('xSalviaArco','Arco salvia con drappi','arches'),P('xSalviaGhirlanda','Ghirlanda salvia e oro','frames'),P('xSalviaCandele','Candele con rose bianche','flowers'),P('xSalviaColombe','Colombe con eucalipto','animals'),
  P('xSwans','Cigni','animals'),P('xSwansLilies','Cigni con ninfee','animals'),
 ];
 const CATALOG_FILE=new Set(DECO_CATALOG.map(([k])=>k).filter(k=>k.includes('/')));

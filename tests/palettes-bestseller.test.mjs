@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {CATALOG,TEMPLATES,makeInvitation,validateConfig} from '../src/domain/catalog.mjs';
 
 const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
-const WIDE=['gold-rose','gold-blossom','gold-wisteria','floral','embossed','emb-rose','emb-lily','emb-blossom'];
+const WIDE=['gold-rose','gold-blossom','gold-wisteria','floral','embossed','emb-rose','emb-lily','emb-blossom','salvia'];
 
 test('molte palette di colori pronte, valide e applicabili a ogni invito', ()=>{
  assert.ok(CATALOG.palettes.length>=16,'almeno 16 palette');

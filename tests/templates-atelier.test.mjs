@@ -5,11 +5,11 @@ import {requiredTier} from '../src/web/atelier-tiers.js';
 import {renderAtelier} from '../src/web/atelier.js';
 
 const IDS=['limoni-toscana','ortensie-lago','rose-acquerello','giardino-peonie','stella-alpina','barocco-pergamena','foglie-oro','spighe-campo','velluto-notte','perle-oro',
- 'rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo'];
-const ENV={'limoni-toscana':'classic','ortensie-lago':'square','rose-acquerello':'classic','giardino-peonie':'folder','stella-alpina':'folder','barocco-pergamena':'classic','foglie-oro':'square','spighe-campo':'square','velluto-notte':'gate','perle-oro':'gate',
+ 'salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo'];
+const ENV={'salvia-oro':'salvia','limoni-toscana':'classic','ortensie-lago':'square','rose-acquerello':'classic','giardino-peonie':'folder','stella-alpina':'folder','barocco-pergamena':'classic','foglie-oro':'square','spighe-campo':'square','velluto-notte':'gate','perle-oro':'gate',
  'rosa-avorio':'gold-rose','fiori-di-melo':'gold-blossom','glicine-oro':'gold-wisteria','giardino-dorato':'floral','rilievo-avorio':'embossed','rosa-rilievo':'emb-rose','cigni-gigli':'emb-lily','fiori-rilievo':'emb-blossom'};
 
-test('il catalogo offre i 18 template Atelier',()=>{
+test('il catalogo offre i 19 template Atelier',()=>{
  assert.deepEqual(TEMPLATES.map(t=>t.id),IDS);
 });
 

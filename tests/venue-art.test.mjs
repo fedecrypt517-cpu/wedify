@@ -10,7 +10,7 @@ const IDS=['imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','gl
 const withVenue=v=>{const d=makeInvitation('rosa-avorio');d.design.art.venueArt=v;return d};
 
 test('illustrazioni della location (tavoli allestiti) nel catalogo e nell\'invito', ()=>{
- assert.deepEqual(CATALOG.venueArts.map(v=>v.id),['villa',...IDS]);
+ assert.deepEqual(CATALOG.venueArts.map(v=>v.id),['villa','salvia-sala','salvia-piscina','salvia-panorama',...IDS]);
  for(const id of IDS){
   assert.ok(existsSync(new URL(`../src/web/assets/atelier/venues/${id}.webp`,import.meta.url)),id);
   assert.equal(validateConfig(withVenue(id)).valid,true,id);

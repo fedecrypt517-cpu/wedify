@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { CATALOG, TEMPLATES, validateConfig, makeInvitation } from '../src/domain/catalog.mjs';
 
 test('catalog ships 18 finished templates and complete parametric options', () => {
-  assert.equal(TEMPLATES.length, 18);
+  assert.equal(TEMPLATES.length, 19);
   for (const [key, total] of Object.entries({envelopes:8, papers:12, flaps:6, waxes:12, stamps:10, liners:20, embossings:20, openings:4, reveals:7})) assert.equal(CATALOG[key].length, total, key);
-  assert.equal(new Set(TEMPLATES.map(t=>t.id)).size, 18);
+  assert.equal(new Set(TEMPLATES.map(t=>t.id)).size, 19);
 });
 test('all template defaults are valid and editable without destroying content', () => {
   for (const t of TEMPLATES) {

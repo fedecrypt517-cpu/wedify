@@ -4,7 +4,7 @@ import {TEMPLATES,makeInvitation,validateConfig} from '../src/domain/catalog.mjs
 import {EXTRA_PIECES} from '../src/web/text-boxes.js';
 import {renderAtelier} from '../src/web/atelier.js';
 import {atelierThumb} from '../src/web/atelier-thumb.js';
-const WIDE=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom'];
+const WIDE=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'];
 const EXTRA=new Set(EXTRA_PIECES.map(([k])=>k));
 const fresh=TEMPLATES.filter(t=>WIDE.includes(t.atelier.art.envelope));
 
