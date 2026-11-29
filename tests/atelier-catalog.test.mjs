@@ -4,7 +4,7 @@ import { CATALOG, makeInvitation, validateConfig, ATELIER } from '../src/domain/
 
 test('il catalogo Atelier offre stili, paesaggi e fiori intercambiabili', () => {
   assert.deepEqual(CATALOG.themes.map(t => t.id), ['avorio-bordeaux', 'bianco-salvia']);
-  assert.deepEqual(CATALOG.landscapes.map(t => t.id), ['tuscany', 'lake']);
+  assert.deepEqual(CATALOG.landscapes.map(t => t.id).slice(0, 2), ['tuscany', 'lake']);
   assert.deepEqual(CATALOG.florals.map(t => t.id).slice(0, 2), ['lemons', 'hydrangea']);
   for (const t of CATALOG.themes) {
     for (const k of ['paper', 'ink', 'accent', 'accentSoft', 'background']) assert.match(t.palette[k], /^#[0-9a-f]{6}$/i);

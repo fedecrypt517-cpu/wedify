@@ -1,14 +1,14 @@
 // Motore invito "Atelier": busta fotorealistica a strati, illustrazioni ad acquerello fuse nella carta,
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
-import {tbAttr,decoSrc} from './text-boxes.js';
+import {tbAttr,decoSrc,DECO_LOOKS} from './text-boxes.js';
 import {envTint,lumTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
-const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'];
+const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],PANO=['villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba'];
 const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom'],ENVELOPES=['classic','gate','square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
@@ -24,14 +24,14 @@ const RF={aspect:'2760/2399',tx:28.78,s:1.45,leftW:18.6,frontL:18.6,frontW:41.7,
 
 /** Percorsi degli asset per le scelte di design (con fallback sicuri: niente valori arbitrari negli URL). */
 export function atelierAssets(d={}){
- const th=pick(d.theme,THEMES,THEMES[0]),l=pick(d.art?.landscape,LANDS,LANDS[0]),f=Object.hasOwn(SETS,d.art?.florals)?d.art.florals:'lemons',S=SETS[f],E=d.effects||{};
+ const th=pick(d.theme,THEMES,THEMES[0]),pano=pick(d.art?.landscape,PANO,null),l=pano?(pano.startsWith('lago')?'lake':'tuscany'):pick(d.art?.landscape,LANDS,LANDS[0]),f=Object.hasOwn(SETS,d.art?.florals)?d.art.florals:'lemons',S=SETS[f],E=d.effects||{};
  const b='/assets/atelier',t=`${b}/${th}`,fl=`${b}/florals/${f}`,c=`${b}/common`,pc=n=>`${b}/pieces/${n}.webp`,ev=n=>`${b}/envelopes/${n}.webp`;
  const paperId=pick(d.art?.paper,PAPERS,null),fall=pick(E.falling,FALLING,'petals'),trav=pick(E.travelerArt,[...Object.keys(TRAV),'set','none'],'set');
  const own=S.legacy?['a','b','c'].map(x=>`${fl}/leaf-${x}.webp`):null;
  const fallSet=k=>FALL[k]?FALL[k].map(pc):own||FALL[S.fall==='petals'||!S.fall?'green':S.fall].map(pc);
  return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
   paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
-  vista:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
+  pano:!!pano,vista:pano?`${b}/landscapes/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
   traveler:trav==='none'?null:trav==='set'?(S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav])):pc(TRAV[trav]),
   leaves:fallSet(fall==='leaves'||fall==='petals'?null:fall),
@@ -43,8 +43,10 @@ export function atelierAssets(d={}){
 }
 function opts(d){
  const L=d.layout||{},E=d.effects||{};
+ // Stile artistico del paesaggio (stessi filtri dei decori), sul paesaggio e sul tramonto del countdown.
+ const look=Object.hasOwn(DECO_LOOKS,d.art?.landscapeLook)?` style="--look:${DECO_LOOKS[d.art.landscapeLook]}"`:'';
  return{hero:pick(L.hero,['bottom','top','none'],'bottom'),countdown:pick(L.countdown,['above','below','none'],'above'),location:pick(L.location,['oval','wide','none'],'oval'),
-  falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false};
+  falling:pick(E.falling,FALLING,'petals'),amount:pick(E.amount,['light','normal','rich'],'normal'),traveler:E.traveler!==false,grain:E.grain!==false,torn:E.torn!==false,paint:E.paintReveal!==false,look};
 }
 // Lettere animate una a una, raggruppate per parola: si va a capo solo tra le parole.
 const split=s=>{let i=0;return String(s).split(/(\s+)/).map(w=>/^\s*$/.test(w)?(w?' ':''):`<span class="w">${[...w].map(c=>`<span class="ch" style="transition-delay:${(.35+i++*.07).toFixed(2)}s">${h(c)}</span>`).join('')}</span>`).join('')};
@@ -94,13 +96,13 @@ function sectionBody(name,doc,ctx,a,o){
  const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]);
  switch(name){
  case 'hero':{
-  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}"><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
+  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${o.look}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
   return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
    ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div></div>${o.hero==='bottom'?vista:''}</section>`;}
  case 'countdown':{
-  const art=o.countdown==='none'?'':`<div class="wc dusk"><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
+  const art=o.countdown==='none'?'':`<div class="wc dusk"${o.look}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
@@ -168,7 +170,7 @@ export function renderAtelier(doc,ctx={}){
   ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
  const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
  // Decori in "Tono del tema": filtro definito solo se serve.
- const themeLook=Object.values(d.textBoxes||{}).some(b=>b?.look==='theme')?`<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="deco-theme" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${lumTint(/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:'#b08d57',1.35)}"/></filter></svg>`:'';
+ const themeLook=d.art?.landscapeLook==='theme'||Object.values(d.textBoxes||{}).some(b=>b?.look==='theme')?`<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="deco-theme" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${lumTint(/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:'#b08d57',1.35)}"/></filter></svg>`:'';
  return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>

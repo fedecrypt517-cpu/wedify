@@ -121,6 +121,9 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .wc img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04)} /* ferme: niente parallasse allo scorrimento */
 .atelier .wc::after{content:"";position:absolute;inset:0;background:var(--a-paper) 0 0/384px;mix-blend-mode:multiply;opacity:.55}
 .atelier .vista{z-index:1;width:calc(100% + 16vw);margin:auto -8vw 0;aspect-ratio:1100/714;--m:var(--a-m-vista);-webkit-mask-position:center bottom;mask-position:center bottom}
+/* Paesaggi panoramici su bianco (2:1): il bianco sparisce col moltiplica, la maschera ammorbidisce i bordi. */
+.atelier .vista.pano{aspect-ratio:2/1;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
+.atelier .wc[style*="--look"] img{filter:var(--look)}
 .atelier .vista.top{margin:0 -8vw 2svh;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
 .atelier .hero.in .vista{transition-delay:.9s}
 .atelier .dusk{width:108%;aspect-ratio:900/560;margin:1svh 0;--m:var(--a-m-wide)}
