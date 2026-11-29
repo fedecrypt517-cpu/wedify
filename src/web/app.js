@@ -52,6 +52,8 @@ function shell(content){
 // Design Atelier di un template (stesso schema di templateDesign nel catalogo, lato studio).
 // Decori extra del template (come decoPreset nel catalogo): sostituiscono i decori presenti, le posizioni dei testi restano.
 // Cosa mostrare nell'anteprima dopo una scelta di stile: busta chiusa o la sezione dove si vede l'elemento.
+// Modifiche visibili sulla busta chiusa o appena aperta (colori, busta, sigillo, testi dell'apertura): l'anteprima riparte dalla busta chiusa.
+const closesEnvelope=p=>/^design\.(palette|theme|wax|art\.envelope)|^couple\.|^design\.textBoxes\.(hero-|intro-)/.test(p);
 const PREVIEW_FOCUS={'design.art.envelope':'closed','design.art.envelopeColor':'closed','design.wax':'closed','design.art.florals':'hero','design.art.landscape':'hero','design.layout.hero':'hero','design.layout.frame':'hero','design.layout.countdown':'countdown'};
 function templateDecos(t,boxes={}){const id=i=>`custom-tpl${i}`,l=t.decos||[],keep=Object.fromEntries(Object.entries(boxes||{}).filter(([k])=>!k.startsWith('custom-')));return{decorations:l.map((c,i)=>({id:id(i),piece:c.piece,mirror:c.mirror,section:c.section})),textBoxes:{...keep,...Object.fromEntries(l.map((c,i)=>[id(i),{...c.box}]))}}}
 function templatePreview(t){const base=atelierDefaults(t.atelier.theme);return{...base,wax:t.atelier.wax,palette:{...t.palette},art:{...base.art,...t.atelier.art},effects:{...base.effects,...t.atelier.effects}}}
@@ -198,13 +200,13 @@ function deleteDeco(key){
  state.selectedBox=null;markModified();editorPage();toast('Decoro eliminato · Indietro per annullare');
 }
 const isTextKey=k=>TEXT_BOXES.some(([x])=>x===k)||(state.current?.document.design.customTexts||[]).some(c=>c.id===k);
-function applyTextBox(key,patch){
+function applyTextBox(key,patch,panel=false){
  if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)&&!isStdDeco(key)&&!(state.current.document.design.customTexts||[]).some(c=>c.id===key)&&!decoOf(state.current.document,key)))return;
  state.selectedBox=key;
- if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};markModified()}
+ if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};if(panel&&/^(hero-|intro-)/.test(key))state.previewFocus='closed';markModified()}
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento. I testi si modificano in Testi, i decori nella scheda Decori.
  const deco=!!key&&!isTextKey(key),here=deco?state.step==='style'&&state.styleTab==='florals':state.step==='texts',body=document.querySelector('.step-body');
- if(body&&here)body.innerHTML=stepBody(state.step,state.current.document);else if(key){if(deco){state.step='style';state.styleTab='florals'}else state.step='texts';editorPage()}
+ if(body&&here){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null}else if(key){if(deco){state.step='style';state.styleTab='florals'}else state.step='texts';editorPage()}
 }
 function editorPage(){
  const p=state.current;
@@ -317,7 +319,7 @@ function openDemo(){
  if(!d){
   document.body.insertAdjacentHTML('beforeend','<dialog class="lp-demo" aria-label="Demo dell’invito"><button class="lp-demo-close" aria-label="Chiudi">×</button><iframe title="Demo dell’invito" src="/preview?demo=1"></iframe></dialog>');
   d=document.querySelector('dialog.lp-demo');const f=d.querySelector('iframe');
-  addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==f.contentWindow||e.data?.type!=='VELORA_PREVIEW_READY')return;const doc=(await api('/api/demo-document?template=rosa-avorio')).document;f.contentWindow.postMessage({type:'VELORA_PREVIEW',document:doc,watermark:true},location.origin)});
+  addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==f.contentWindow||e.data?.type!=='VELORA_PREVIEW_READY')return;const doc=(await api('/api/demo-document?template=rosa-avorio')).document;f.contentWindow.postMessage({type:'VELORA_PREVIEW',document:doc,watermark:true,focus:'closed'},location.origin)});
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.lp-demo-close'))d.close()});d.addEventListener('close',()=>{f.src='/preview?demo=1'});
  }
  d.showModal();
@@ -354,10 +356,10 @@ async function importGuestDraft(){
  }
  navigate(`/editor?id=${created.id}`);return true;
 }
-function markModified(){state.dirty=true;document.querySelector('[data-undo]')?.toggleAttribute('disabled',!state.undo.length);document.querySelector('[data-redo]')?.toggleAttribute('disabled',!state.redo.length);const status=document.getElementById('save-status');if(status)status.textContent='Modifiche in corso…';clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>saveCurrent(),1050);sendPreview()}
+function markModified(){state.dirty=true;document.querySelector('[data-undo]')?.toggleAttribute('disabled',!state.undo.length);document.querySelector('[data-redo]')?.toggleAttribute('disabled',!state.redo.length);const status=document.getElementById('save-status');if(status)status.textContent='Modifiche in corso…';clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>saveCurrent(),1050);sendPreview(state.previewFocus==='closed'?'closed':null)}
 function updateDocField(path,value){if(!state.current)return;const old=getByPath(state.current.document,path);if(old===value)return;
  state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
- setByPath(state.current.document,path,value);
+ setByPath(state.current.document,path,value);if(closesEnvelope(path))state.previewFocus='closed';
  if(path==='design.theme'){const def=atelierDefaults(value),d=state.current.document.design;d.palette=def.palette;d.wax=def.wax}
  if(path==='design.envelope'){
   if(value==='arch')state.current.document.design.flap='arch';
@@ -410,7 +412,7 @@ async function handleAction(el){
  if(el.dataset.panel){state.step=PANEL_STEP[el.dataset.panel]||'style';state.openGroups[el.dataset.panel]=true;if(currentPage()==='editor')editorPage();else navigate(`/editor?id=${state.current?.id||''}`);return}
  if(el.dataset.replaceIncluded!==undefined){state.undo.push(structuredClone(state.current.document));state.redo=[];state.current.document.design=includedAlternatives(state.current.document.design,projectPlanTier());markModified();editorPage();toast('Elementi sostituiti con alternative incluse nel piano');return}
  if(el.dataset.device){state.deviceMode=el.dataset.device;editorPage();return}
- if(el.dataset.choose){updateDocField(el.dataset.choose,el.dataset.value);state.previewFocus=PREVIEW_FOCUS[el.dataset.choose];editorPage();return}
+ if(el.dataset.choose){updateDocField(el.dataset.choose,el.dataset.value);state.previewFocus=PREVIEW_FOCUS[el.dataset.choose]??state.previewFocus;editorPage();return}
  if(el.dataset.selectTemplate){const t=selectedTemplate(el.dataset.selectTemplate);if(!t)return;state.undo.push(structuredClone(state.current.document));state.redo=[];const d=state.current.document;d.templateId=t.id;d.templateVersion=1;d.design={...d.design,...templatePreview(t),...templateDecos(t,d.design.textBoxes),monogram:d.design.monogram};markModified();state.previewFocus='closed';editorPage();return}
  
  if(el.dataset.replay!==undefined){const iframe=document.getElementById('invite-preview');if(iframe){iframe.src='/preview?replay=1';toast('Anteprima riavviata')}return}
@@ -423,14 +425,14 @@ async function handleAction(el){
  if(el.dataset.removeImage!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.venue.images.splice(Number(el.dataset.removeImage),1);markModified();editorPage();return}
  if(el.dataset.undo!==undefined){if(state.undo.length){state.redo.push(structuredClone(state.current.document));state.current.document=state.undo.pop();markModified();editorPage()}return}
  if(el.dataset.styleTab){state.styleTab=el.dataset.styleTab;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('style',state.current.document);return}
- if(el.dataset.tbStep){const k=state.selectedBox,b=state.current?.document.design.textBoxes?.[k];applyTextBox(k,{[el.dataset.tbStep]:stepBox(b,el.dataset.tbStep,Number(el.dataset.delta))});return}
+ if(el.dataset.tbStep){const k=state.selectedBox,b=state.current?.document.design.textBoxes?.[k];applyTextBox(k,{[el.dataset.tbStep]:stepBox(b,el.dataset.tbStep,Number(el.dataset.delta))},true);return}
  if(el.dataset.tbAdd!==undefined||el.dataset.tbHide||el.dataset.tbDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
   if(el.dataset.tbAdd!==undefined){d.customTexts??=[];if(d.customTexts.length>=20){toast('Puoi aggiungere al massimo 20 testi','error');state.undo.pop();return}const id=newCustomId();d.customTexts.push({id,section:document.getElementById('tb-add-section')?.value||'hero',text:'Il vostro testo'});state.selectedBox=id}
   else if(el.dataset.tbHide){const k=el.dataset.tbHide;d.textBoxes??={};const b={...d.textBoxes[k]};if(b.hidden)delete b.hidden;else b.hidden=true;if(Object.keys(b).length)d.textBoxes[k]=b;else delete d.textBoxes[k]}
   else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
   markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('texts',state.current.document);return}
- if(el.dataset.tbToggle){const k=state.selectedBox,f=el.dataset.tbToggle;if(k&&['bold','italic'].includes(f))applyTextBox(k,{[f]:!state.current.document.design.textBoxes?.[k]?.[f]});return}
- if(el.dataset.palette){const p=state.catalog?.palettes?.find(x=>x.id===el.dataset.palette);if(!p)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];state.current.document.design.palette={...p.palette};markModified();editorPage();return}
+ if(el.dataset.tbToggle){const k=state.selectedBox,f=el.dataset.tbToggle;if(k&&['bold','italic'].includes(f))applyTextBox(k,{[f]:!state.current.document.design.textBoxes?.[k]?.[f]},true);return}
+ if(el.dataset.palette){const p=state.catalog?.palettes?.find(x=>x.id===el.dataset.palette);if(!p)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];state.current.document.design.palette={...p.palette};state.previewFocus='closed';markModified();editorPage();return}
  if(el.dataset.decoCat){state.decoCat=el.dataset.decoCat;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody(state.step,state.current.document);return}
  if(el.dataset.decoMirror){const c=decoOf(state.current.document,el.dataset.decoMirror);if(!c)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];c.mirror=!c.mirror;markModified();editorPage();return}
  if(el.dataset.decoAdd){addDeco(el.dataset.decoAdd,el.dataset.mirror==='1',state.viewSection);return}
@@ -456,14 +458,14 @@ app.addEventListener('change',async e=>{
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}
  if(target.id==='guest-project-select'){state.lastLink='';navigate('/guests?id='+target.value);return}
  if(target.dataset.upload){await uploadFile(target);return}
- if(target.dataset.tbNum){const k=state.selectedBox,f=target.dataset.tbNum,v=Number(target.value);applyTextBox(k,{[f]:stepBox(state.current?.document.design.textBoxes?.[k],f,0,Number.isFinite(v)&&target.value!==''?v:undefined)});return}
+ if(target.dataset.tbNum){const k=state.selectedBox,f=target.dataset.tbNum,v=Number(target.value);applyTextBox(k,{[f]:stepBox(state.current?.document.design.textBoxes?.[k],f,0,Number.isFinite(v)&&target.value!==''?v:undefined)},true);return}
  if(target.dataset.section){changeActiveSection(target.dataset.section,target.checked);return}
- if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){state.previewFocus=PREVIEW_FOCUS[target.dataset.field];editorPage()}return}
+ if(target.dataset.field){let value=target.type==='checkbox'?target.checked:target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;updateDocField(target.dataset.field,value);if(target.tagName==='SELECT'){state.previewFocus=PREVIEW_FOCUS[target.dataset.field]??state.previewFocus;editorPage()}else state.previewFocus=null;return}
 });
 app.addEventListener('input',e=>{
  const target=e.target;if(!target.dataset.field||target.tagName==='SELECT'||target.type==='checkbox'||target.type==='file')return;
  let value=target.type==='number'?Number(target.value):target.type==='range'&&!('raw' in target.dataset)?Number(target.value)/100:target.value;
- updateDocField(target.dataset.field,value);
+ updateDocField(target.dataset.field,value);state.previewFocus=null;
 });
 app.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-group]'))state.openGroups[d.dataset.group]=d.open},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open'))document.querySelector('button[data-menu-toggle]')?.click()});

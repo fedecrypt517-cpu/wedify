@@ -13,7 +13,7 @@ test('cambiare busta riporta l\'anteprima alla busta chiusa, i decori alla loro 
  assert.equal(F['design.art.envelopeColor'],'closed');
  assert.equal(F['design.art.florals'],'hero');
  assert.equal(F['design.layout.countdown'],'countdown');
- assert.match(app,/updateDocField\(el\.dataset\.choose,el\.dataset\.value\);state\.previewFocus=PREVIEW_FOCUS\[el\.dataset\.choose\];editorPage\(\)/);
+ assert.match(app,/updateDocField\(el\.dataset\.choose,el\.dataset\.value\);state\.previewFocus=PREVIEW_FOCUS\[el\.dataset\.choose\]\?\?state\.previewFocus;editorPage\(\)/);
  assert.match(app,/addEventListener\('load',\(\)=>sendPreview\(focus\)\)/,'solo il nuovo iframe riceve il punto da mostrare');assert.match(app,/selected:state\.selectedBox,focus\}/);
  assert.match(app,/state\.previewFocus=section/,'un decoro aggiunto porta alla sua sezione');
  assert.match(app,/monogram:d\.design\.monogram\};markModified\(\);state\.previewFocus='closed';editorPage\(\)/,'il template cambia la busta');
