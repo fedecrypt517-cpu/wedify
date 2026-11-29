@@ -287,12 +287,27 @@ async function route(){
  }catch(e){if(e.auth)return currentPage()==='studio'?homePage():authPage('login');app.innerHTML=`<div class="fatal-error">${HOME_BTN}<h1>Impossibile caricare lo studio</h1><p>${h(e.message)}</p><button onclick="location.reload()">Riprova</button></div>`}
 }
 const looksLikeDraft=d=>!!(d&&typeof d==='object'&&d.design&&d.couple&&d.venue&&Array.isArray(d.venue.images)&&d.music&&Array.isArray(d.sections)&&Array.isArray(d.schedule)&&d.rsvp&&d.branding);
+// Collezioni della home: scorrono da sole, lente e in cerchio (copia delle card in coda); si fermano al passaggio del mouse, al tocco o al focus.
+function autoScroll(track){
+ if(!track||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(const c of [...track.children]){const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;track.append(k)}
+ let pos=track.scrollLeft,last=performance.now(),hold=0;
+ const pause=ms=>{hold=performance.now()+ms;pos=track.scrollLeft};
+ track.addEventListener('pointerenter',()=>pause(1e9));track.addEventListener('pointerleave',()=>pause(800));
+ track.addEventListener('touchstart',()=>pause(4000),{passive:true});track.addEventListener('focusin',()=>pause(1e9));track.addEventListener('focusout',()=>pause(800));
+ track.addEventListener('wheel',()=>pause(3000),{passive:true});track._pause=pause;
+ const step=now=>{if(!track.isConnected)return;const dt=Math.min(64,now-last);last=now;
+  if(now>hold){const half=track.scrollWidth/2;pos+=dt*.028;if(pos>=half)pos-=half;track.scrollLeft=pos}else pos=track.scrollLeft;
+  requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
 // I Bestseller per primi, gli altri nell'ordine del catalogo.
 const byBest=l=>[...l].sort((a,b)=>!!b.bestseller-!!a.bestseller);
 // Prima pagina per chi non ha fatto l'accesso: i template veri, provabili subito senza account.
 async function homePage(){
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;state.guest=true;state.activePage='studio';
  shell(`<section class="lp-hero"><img class="lp-leaf lp-leaf-a" src="/assets/home-olive-a.webp" alt="" width="170" height="305"><img class="lp-leaf lp-leaf-c" src="/assets/home-olive-c.webp" alt="" width="152" height="480"><img class="lp-leaf lp-leaf-b" src="/assets/home-olive-b.webp" alt="" width="236" height="210"><div class="lp-hero-text"><p class="lp-eyebrow">INVITI DI MATRIMONIO DIGITALI</p><h1>Il vostro invito,<br>aperto come una<br><em>lettera vera.</em></h1><svg class="lp-swash" viewBox="0 0 240 14" aria-hidden="true"><path d="M2 11C60 3 150 1 238 6"/></svg><p class="lp-lead">Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono, voi lo create in pochi minuti.</p><div class="lp-cta"><button class="lp-primary" data-nav="/crea">Crea il tuo invito <span aria-hidden="true">→</span></button><button class="lp-play" data-demo><span class="lp-play-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg></span>Guarda il video</button></div></div><figure class="lp-photo"><img src="/assets/home-photo.webp" alt="Cerimonia all’aperto con arco di rose bianche e sedie bianche al tramonto" width="716" height="768"><svg class="lp-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M42 0C40 6 32 11 24 16C14 23 10 32 9 44C8 58 3 72 1 84C0 92 3 98 9 100"/></svg></figure></section><ul class="lp-benefits" id="servizi"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg><span>10 collezioni pronte</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 7.8a6 6 0 0 0 0 8.4M15.8 7.8a6 6 0 0 1 0 8.4M5.3 5a10 10 0 0 0 0 14M18.7 5a10 10 0 0 1 0 14"/></svg><span>Anteprima dal vivo</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.4 3 8 7 9.8 4-1.8 7-5.4 7-9.8V5.8L12 3Z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg><span>Account solo per pubblicare</span></li></ul><section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI</p><h2><em>Scegli da dove partire</em></h2><div class="lp-carousel"><button class="lp-arrow lp-prev" data-carousel="-1" aria-label="Collezioni precedenti">‹</button><div class="lp-track">${byBest(state.templates).map(t=>`<button class="lp-card" data-nav="/prova?template=${t.id}">${t.bestseller?'<span class="lp-best">Bestseller</span>':''}${atelierThumb(templatePreview(t))}<span class="lp-pill">${h(t.name)}</span></button>`).join('')}</div><button class="lp-arrow lp-next" data-carousel="1" aria-label="Collezioni successive">›</button></div></section><footer class="lp-footer"><div id="chi-siamo"><h3>Chi siamo</h3><p>Wedify è uno studio di inviti di matrimonio digitali: buste, carte e sigilli in ceralacca nati da fotografie vere, da aprire dal telefono con musica e conferma di presenza.</p></div></footer>`);
+ autoScroll(document.querySelector(".lp-track"));
 }
 // Demo dalla home: l'invito vero (sola lettura, RSVP di prova) in una finestra; chiudendo si ferma anche la musica.
 function openDemo(){
@@ -378,7 +393,7 @@ async function uploadFile(input){if(guestGate('caricare foto, musica o logo')){i
  }catch(e){toast(e.message,'error')}
 }
 async function handleAction(el){
- if(el.dataset.carousel){const t=document.querySelector('.lp-track');t?.scrollBy({left:Number(el.dataset.carousel)*t.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ if(el.dataset.carousel){const t=document.querySelector('.lp-track');t?._pause?.(5000);t?.scrollBy({left:Number(el.dataset.carousel)*t.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  if(el.dataset.demo!==undefined){openDemo();return}
  if(el.dataset.menuToggle!==undefined){const open=document.body.classList.toggle('menu-open');document.querySelectorAll('button[data-menu-toggle]').forEach(b=>b.setAttribute('aria-expanded',open));return}
  if(el.dataset.signup!==undefined){await flushSave().catch(()=>{});if(currentPage()==='demo')history.replaceState({},'','/');authPage('signup','Crea il tuo account gratuito per salvare, pubblicare e scaricare l’invito: la bozza resta con te.');return}

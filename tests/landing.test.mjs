@@ -67,10 +67,13 @@ test('caratteri incorporati come nel riferimento: Cormorant Garamond e Inter ser
  assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\.woff2':'font\/woff2'/);
 });
 
-test('proporzioni del riferimento: etichetta con due righe, card con nome al centro',()=>{
+test('collezioni: miniature piccole con il nome sotto la busta, scorrimento lento automatico',()=>{
  assert.doesNotMatch(css,/\.lp-hero \.lp-eyebrow::after\{display:none\}/);
- assert.match(css,/\.lp-pill\{[^}]*top:50%/);
- assert.match(css,/\.lp-card\{[^}]*aspect-ratio:16\/10/);
+ assert.doesNotMatch(css,/\.lp-pill\{[^}]*position:absolute/,'il nome non copre la busta');
+ assert.match(css,/\.lp-card \.at-thumb\{[^}]*aspect-ratio:16\/10/);
+ assert.match(css,/\.lp-track\{[^}]*grid-auto-columns:calc\(\(100% - 72px\)\/4\)/,'quattro miniature per riga su computer');
+ assert.match(app,/function autoScroll\(track\)/);
+ assert.match(app,/prefers-reduced-motion: reduce\)'\)\.matches\)return/,'niente movimento automatico con riduzione del movimento');
 });
 
 test('su computer lo sfondo è quello del riferimento (crema, luci, curva e foto) e i colori sono campionati',()=>{

@@ -15,6 +15,9 @@ test('molte palette di colori pronte, valide e applicabili a ogni invito', ()=>{
   assert.equal(validateConfig(d).valid,true,p.id);
  }
  assert.match(app,/data-palette="\$\{p\.id\}"/);
+ const key=p=>['paper','ink','accent','accentSoft','background'].map(k=>p[k].toLowerCase()).join();
+ const seen=new Set(CATALOG.themes.map(t=>key(t.palette)));
+ for(const p of CATALOG.palettes){assert.ok(!seen.has(key(p.palette)),`palette doppia: ${p.id}`);seen.add(key(p.palette))}
 });
 
 test('i template con le buste nuove sono Bestseller e vengono per primi', ()=>{

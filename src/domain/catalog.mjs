@@ -7,8 +7,6 @@ export const CATALOG = {
   // Palette pronte per la scheda Colori: cambiano solo i 5 colori dell'invito (carta, testo, accento, accento scuro, sfondo).
   palettes: [
     {id:'avorio-oro',label:'Avorio e oro',palette:{paper:'#f6f0e4',ink:'#3a3024',accent:'#b8923a',accentSoft:'#6b5a2e',background:'#efe6d2'}},
-    {id:'avorio-bordeaux',label:'Avorio e bordeaux',palette:{paper:'#f3ece0',ink:'#3a2c26',accent:'#b08d57',accentSoft:'#6e2b30',background:'#ede3d4'}},
-    {id:'bianco-salvia',label:'Bianco e salvia',palette:{paper:'#fafaf7',ink:'#2f3a33',accent:'#7d8c6e',accentSoft:'#4e6150',background:'#eef2ea'}},
     {id:'cipria',label:'Cipria e rosa antico',palette:{paper:'#f8eeea',ink:'#4a3436',accent:'#c2a06b',accentSoft:'#9a5b5e',background:'#f3e3de'}},
     {id:'champagne',label:'Champagne',palette:{paper:'#f8f2ea',ink:'#3d3330',accent:'#b8955a',accentSoft:'#8a6f58',background:'#f1e8dd'}},
     {id:'sabbia',label:'Sabbia e tortora',palette:{paper:'#f5efe6',ink:'#3a332c',accent:'#a8957a',accentSoft:'#6e6153',background:'#ece4d8'}},
