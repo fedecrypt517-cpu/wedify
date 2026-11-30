@@ -345,4 +345,6 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier [data-tb][style*="font-style"] *{font-style:inherit}
 .atelier :is(.count,.step)[data-tb]{scale:var(--fs,1)}
 .atelier .intro{--fs0:clamp(22px,6vw,30px)}
+/* Telefono e tablet: area da toccare di 36px attorno a maniglie e rotazione, senza ingrandire il disegno. */
+@media (pointer:coarse){.tb-handle::before{content:"";position:absolute;inset:-12px}.tb-h-w::before,.tb-h-e::before{inset:-4px -14px}.tb-h-n::before,.tb-h-s::before{inset:-14px -4px}:is(.tb-h-nw,.tb-h-ne,.tb-h-sw,.tb-h-se){z-index:311}.tb-rotate::before{content:"";position:absolute;inset:-8px;border-radius:50%}}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

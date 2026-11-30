@@ -36,3 +36,13 @@ test('testi e decori si ridimensionano da ogni lato e angolo, col lato opposto f
  assert.match(css,/\.tb-h-n,\.tb-h-s\{cursor:ns-resize/);
  assert.match(inv,/anchor/);
 });
+
+test('col dito maniglie, rotazione e cestino hanno un\'area da toccare ampia e non si sovrappongono', ()=>{
+ assert.match(css,/@media \(pointer:coarse\)\{[^@]*\.tb-handle::before\{content:"";position:absolute;inset:-12px\}/);
+ assert.match(inv,/const coarse=matchMedia\('\(pointer:coarse\)'\)\.matches/);
+ assert.match(inv,/knob\.style\.top=Math\.max\(14,r\.top-\(coarse\?40:22\)\)/);
+});
+
+test('le maniglie seguono la casella anche dopo le animazioni di entrata e il caricamento dei caratteri', ()=>{
+ assert.match(inv,/for\(const ev of \['transitionend','animationend'\]\)root\.addEventListener\(ev,place,true\);document\.fonts\?\.ready\.then\(place\)/);
+});

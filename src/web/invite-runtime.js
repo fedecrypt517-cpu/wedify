@@ -32,17 +32,29 @@ export function bindRsvp(root,{preview=false,slug='',guestToken='',maxGuests=2,o
  return()=>{root.removeEventListener('change',onChange);root.removeEventListener('submit',onSubmit)};
 }
 
-/** Unica musica dell'invito: parte solo dal tocco sul sigillo, in loop. */
-export function createMusic(doc,{button,warning}){
- const audio=new Audio(),src=safeLink(doc.music?.src),max=Math.max(0,Math.min(1,Number(doc.music?.volume??.65)));let destroyed=false;
- audio.preload='none';audio.loop=true;audio.volume=max;if(src)audio.src=src;
+/** Unica musica dell'invito: parte solo dal tocco sul sigillo, in loop, dal punto scelto e con dissolvenza. */
+export function createMusic(doc,{button,warning}={}){
+ const audio=new Audio(),src=safeLink(doc.music?.src),max=Math.max(0,Math.min(1,Number(doc.music?.volume??.65))),start=Math.max(0,Number(doc.music?.startAtSeconds)||0),fadeMs=Math.max(0,Number(doc.music?.fadeInMs)||0);let destroyed=false,ctx=null,gain=null;
+ // iPhone e iPad: il volume dell'elemento audio è di sola lettura, quindi la dissolvenza passa da Web Audio (serve crossOrigin prima della sorgente).
+ audio.volume=.5;const fixedVol=audio.volume!==.5,AC=globalThis.AudioContext||globalThis.webkitAudioContext,web=fixedVol&&!!AC&&!!src;
+ if(web)audio.crossOrigin='anonymous';
+ audio.preload='none';audio.loop=true;audio.volume=fadeMs?0:max;if(src)audio.src=src;
  const on=v=>{button?.classList.toggle('is-on',v);if(warning)warning.hidden=v};
- function fadeIn(){const ms=Number(doc.music?.fadeInMs)||0;if(ms<=0)return;audio.volume=0;const t0=performance.now();
-  (function tick(){if(destroyed||audio.paused)return;audio.volume=Math.min(max,max*((performance.now()-t0)/ms));if(audio.volume<max)requestAnimationFrame(tick)})()}
+ function fadeIn(){
+  if(gain){const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(fadeMs?0:max,t);if(fadeMs)gain.gain.linearRampToValueAtTime(max,t+fadeMs/1000);return}
+  if(!fadeMs){audio.volume=max;return}audio.volume=0;const t0=performance.now();
+  (function tick(){if(destroyed||audio.paused)return;audio.volume=Math.min(max,max*((performance.now()-t0)/fadeMs));if(audio.volume<max)requestAnimationFrame(tick)})()}
+ const fail=()=>{if(!destroyed){on(false);if(warning)warning.hidden=false}};
  return{
   has:!!src,
-  play(){if(!src)return;try{audio.currentTime=Math.max(0,Number(doc.music.startAtSeconds)||0);const r=audio.play();if(r?.then)r.then(()=>{if(!destroyed){on(true);fadeIn()}}).catch(()=>{if(!destroyed){on(false);if(warning)warning.hidden=false}})}catch{if(warning)warning.hidden=false}},
-  toggle(){if(!src)return;if(audio.paused){try{const r=audio.play();if(r?.then)r.then(()=>on(true)).catch(()=>{if(warning)warning.hidden=false})}catch{if(warning)warning.hidden=false}}else{audio.pause();on(false)}},
-  stop(){destroyed=true;audio.pause();audio.src=''}
+  play(){if(!src)return;try{
+   // Il contesto audio nasce dentro il tocco sul sigillo, altrimenti Safari lo tiene sospeso.
+   if(web&&!ctx){try{ctx=new AC();gain=ctx.createGain();gain.gain.value=0;ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination)}catch{ctx=null;gain=null}}
+   ctx?.resume?.();
+   // Safari ignora il salto se il brano non ha ancora i metadati: si salta appena arrivano.
+   const seek=()=>{try{audio.currentTime=start}catch{}};if(audio.readyState>=1)seek();else audio.addEventListener('loadedmetadata',seek,{once:true});
+   const r=audio.play();if(r?.then)r.then(()=>{if(!destroyed){on(true);fadeIn()}}).catch(fail);else fadeIn()}catch{fail()}},
+  toggle(){if(!src)return;if(audio.paused){try{ctx?.resume?.();const r=audio.play();if(r?.then)r.then(()=>on(true)).catch(()=>{if(warning)warning.hidden=false})}catch{if(warning)warning.hidden=false}}else{audio.pause();on(false)}},
+  stop(){destroyed=true;audio.pause();audio.src='';ctx?.close?.()}
  };
 }

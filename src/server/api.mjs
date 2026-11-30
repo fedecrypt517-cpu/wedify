@@ -62,9 +62,17 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
 
  async function serveFile(res,file,cache='no-cache'){
   const f=resolve(file);if(!f.startsWith(rootAbs+sep))return send(res,403,{error:'Percorso non consentito'});
-  try{const data=await readFile(f);res.writeHead(200,{'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff'});res.end(data)}catch(e){send(res,404,{error:'Risorsa non trovata'})}
+  try{const data=await readFile(f),size=data.length,head={'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff','accept-ranges':'bytes'};
+   // Richieste a pezzi (Range): Safari su iPhone e iPad le usa per riprodurre l'audio e saltare al punto scelto.
+   const m=/^bytes=(\d*)-(\d*)$/.exec(res.req?.headers?.range||'');
+   if(m&&(m[1]||m[2])){const a=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),b=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
+    if(a>b||a>=size){res.writeHead(416,{...head,'content-range':`bytes */${size}`});return res.end()}
+    res.writeHead(206,{...head,'content-range':`bytes ${a}-${b}/${size}`,'content-length':b-a+1});return res.end(data.subarray(a,b+1))}
+   res.writeHead(200,head);res.end(data)}catch(e){send(res,404,{error:'Risorsa non trovata'})}
  }
  return http.createServer(async(req,res)=>{
+  // Su Vercel la risposta può non conoscere la richiesta: serveFile la usa per le richieste a pezzi (Range).
+  if(!res.req)res.req=req;
   const method=req.method||'GET';let u;
   try{u=new URL(req.url||'/',`http://${req.headers.host||'localhost'}`)}catch{return send(res,400,{error:'Indirizzo non valido'})}
   const pathname=u.pathname;

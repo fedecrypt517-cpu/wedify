@@ -224,3 +224,6 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .at-env.at-classic.at-wide-salvia{aspect-ratio:900/540;width:94%}.at-thumb .at-wide-salvia img.at-seal{left:49.67%;top:72.5%;width:21%}
 .at-env.at-classic.at-wide-emb-blossom{aspect-ratio:724/459;width:94%}.at-thumb .at-wide-emb-blossom img.at-seal{left:50.0%;top:65.72%;width:21%}
 .at-thumb[data-envc] .at-env img.at-seal{filter:drop-shadow(-1px 3px 3px rgba(40,10,10,.35))}
+
+/* Musica: scelta del momento di partenza, pulsanti che vanno a capo su telefono. */
+.music-pick input[type=range]{width:100%}.music-pick-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.music-pick-row .simple-button{min-height:44px}.music-pick-row [data-music-now]{font-variant-numeric:tabular-nums}

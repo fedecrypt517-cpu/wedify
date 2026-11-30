@@ -96,9 +96,11 @@ function editTextBoxes(root){
  let trashKey=null;const isDeco=t=>t.matches('.corner,.vborder,.divider,.deco-free,.wc');
  trash.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
  trash.addEventListener('click',()=>{if(!trashKey)return;window.parent.postMessage({type:'VELORA_DECO_DELETE',key:trashKey},location.origin);trashKey=null;key=null;place()});
+ // Col dito (telefono, tablet) i comandi si allontanano dalla casella: le maniglie hanno un'area da toccare più ampia.
+ const coarse=matchMedia('(pointer:coarse)').matches;
  const el=()=>key&&root.querySelector(`[data-tb="${key}"]`);
  const post=(k,patch={})=>window.parent.postMessage({type:'VELORA_TEXTBOX',key:k,patch},location.origin);
- const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-22)+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,r.right+6))+'px';trash.style.top=Math.max(22,r.top-6)+'px';
+ const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-(coarse?40:22))+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,coarse?r.left+r.width/2+52:r.right+6))+'px';trash.style.top=Math.max(22,coarse?r.top-40:r.top-6)+'px';
   const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h,hz=p.replace(/[ns]/,''),vt=p.replace(/[we]/,'');d.hidden=false;d.style.left=(hz?X[hz]:r.left+r.width/2)+'px';d.style.top=(vt?Y[vt]:r.top+r.height/2)+'px'}};
  const width=t=>{const s=t.closest('section')||root,cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
  const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -153,7 +155,9 @@ function editTextBoxes(root){
   if(s){const r=s.getBoundingClientRect(),cs=getComputedStyle(s),w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1;box={dx:(e.clientX-(r.left+r.width/2))/w*100,dy:(e.clientY-(r.top+r.height*.3+55))/w*100}}
   if(p?.art){window.parent.postMessage({type:'VELORA_ART_DROP',art:p.art,value:p.value,section:s?.dataset.section||'hero',box},location.origin);return}
   window.parent.postMessage({type:'VELORA_DECO_DROP',piece:p?.piece,mirror:!!p?.mirror,section:s?.dataset.section||'hero',box},location.origin)});
- addEventListener('scroll',()=>{place();reportSection()},{passive:true,capture:true});addEventListener('resize',place);root.addEventListener('click',()=>setTimeout(reportSection,2600));
+ addEventListener('scroll',()=>{place();reportSection()},{passive:true,capture:true});addEventListener('resize',place);
+ // Dopo ogni modifica l'anteprima si ricarica e i testi salgono con un'animazione: le maniglie si riallineano alla fine, altrimenti col dito si tocca quella sbagliata.
+ for(const ev of ['transitionend','animationend'])root.addEventListener(ev,place,true);document.fonts?.ready.then(place);root.addEventListener('click',()=>setTimeout(reportSection,2600));
  return {update(d,selected){doc=d;key=selected||null;requestAnimationFrame(()=>{place();reportSection()})}};
 }
 async function boot(){
