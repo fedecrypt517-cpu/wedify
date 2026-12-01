@@ -10,7 +10,12 @@ export const CATALOG = {
     {id:'invitation-wedding',label:'Invitation Wedding',author:'leberch',src:'/assets/music/invitation-wedding.mp3',source:'https://pixabay.com/music/wedding-invitation-wedding-375839/'},
     {id:'romantic-strings',label:'Romantic Strings',author:'leberch',src:'/assets/music/romantic-strings.mp3',source:'https://pixabay.com/music/modern-classical-romantic-strings-252202/'},
     {id:'romantic-piano',label:'Romantic Piano',author:'AtlasAudio',src:'/assets/music/romantic-piano.mp3',source:'https://pixabay.com/music/solo-piano-romantic-piano-631946/'},
-    {id:'green-fields',label:'Green Fields',author:'leberch',src:'/assets/music/green-fields.mp3',source:'https://pixabay.com/music/wedding-green-fields-wedding-594956/'}
+    {id:'green-fields',label:'Green Fields',author:'leberch',src:'/assets/music/green-fields.mp3',source:'https://pixabay.com/music/wedding-green-fields-wedding-594956/'},
+    {id:'romantic-music',label:'Romantic Music',author:'NastelBom',src:'/assets/music/romantic-music.mp3',source:'https://pixabay.com/music/solo-piano-romantic-romantic-music-636136/'},
+    {id:'piano-background',label:'Piano Background',author:'andriih',src:'/assets/music/piano-background.mp3',source:'https://pixabay.com/music/solo-piano-piano-piano-background-590657/'},
+    {id:'violin-waltz',label:'Romantic Violin Waltz',author:'Good_B_Music',src:'/assets/music/violin-waltz.mp3',source:'https://pixabay.com/music/modern-classical-romantic-violin-waltz-real-violin-497682/'},
+    {id:'piano-strings-waltz',label:'Romantic Waltz',author:'JuliusH',src:'/assets/music/piano-strings-waltz.mp3',source:'https://pixabay.com/music/modern-classical-romantic-waltz-warm-grand-piano-and-strings-8285/'},
+    {id:'morning-waltz',label:'Morning Waltz',author:'Roman_Sol',src:'/assets/music/morning-waltz.mp3',source:'https://pixabay.com/music/classical-string-quartet-morning-waltz-449595/'}
   ],
   // Palette pronte per la scheda Colori: cambiano solo i 5 colori dell'invito (carta, testo, accento, accento scuro, sfondo).
   palettes: [

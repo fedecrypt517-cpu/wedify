@@ -9,7 +9,8 @@ import {createServer} from '../src/server/api.mjs';
 const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
 
 test('musiche di base senza diritti da pagare: titolo, autore, fonte e file presenti e leggeri', ()=>{
- assert.ok(CATALOG.music.length>=4);
+ assert.equal(CATALOG.music.length,9);
+ assert.ok(['romantic-music','piano-background','violin-waltz','piano-strings-waltz','morning-waltz'].every(id=>CATALOG.music.some(m=>m.id===id)),'brani di pianoforte e violino');
  for(const m of CATALOG.music){
   assert.match(m.src,/^\/assets\/music\/[a-z0-9-]+\.mp3$/,m.id);
   assert.ok(m.label&&m.author,m.id);
