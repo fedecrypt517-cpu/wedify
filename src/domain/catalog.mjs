@@ -139,7 +139,7 @@ export const TEMPLATES = [
    [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})])
 ];
 // Template con le buste nuove e i decori già composti: per primi nelle collezioni; Rosa Avorio è il Bestseller.
-const FEATURED=new Set(['salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
+export const FEATURED=new Set(['salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
 for(const t of TEMPLATES){if(FEATURED.has(t.id))t.featured=true;if(t.id==='rosa-avorio')t.bestseller=true}
 // Salvia e Oro: illustrazione della location coordinata.
 TEMPLATES.find(t=>t.id==='salvia-oro').atelier.art.venueArt='salvia-sala';
