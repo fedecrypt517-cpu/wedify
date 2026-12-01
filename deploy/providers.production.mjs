@@ -52,6 +52,14 @@ export async function makeProviders(env){
    return toProject(rows[0]);
   }
   return {
+   // Area admin: il profilo si legge col JWT dell'utente (RLS: solo la propria riga); le scritture passano dalle policy is_admin.
+   async isAdmin(){const r=await rest(`profiles?select=is_admin&id=eq.${enc(uid)}`);return !!r?.[0]?.is_admin},
+   async saveSiteTemplate({id,name,description='',collection,document}){
+    await rest('site_templates?on_conflict=id',{method:'POST',body:{id,name,description,collection,document,created_by:uid,updated_by:uid,updated_at:new Date().toISOString()},headers:{prefer:'resolution=merge-duplicates,return=minimal'}})},
+   async deleteSiteTemplate(id){await rest(`site_templates?id=eq.${enc(id)}`,{method:'DELETE'})},
+   async saveSiteSettings(partial){
+    const rows=Object.entries(partial).map(([key,value])=>({key,value,updated_by:uid,updated_at:new Date().toISOString()}));
+    if(rows.length)await rest('site_settings?on_conflict=key',{method:'POST',body:rows,headers:{prefer:'resolution=merge-duplicates,return=minimal'}})},
    getProject:id=>getProject(id),
    listProjects:async()=>(await rest(`projects?${PROJECT_SELECT}&order=updated_at.desc`)).map(toProject),
    async createProject(owner,document){
@@ -116,6 +124,12 @@ export async function makeProviders(env){
    const {tokenHash:hash,...payload}=response;
    const id=await db.rpc('submit_rsvp',{p_slug:slug,p_token_hash:hash||null,p_payload:payload});
    return {id,updatedAt:new Date().toISOString()};
+  },
+  // Catalogo del sito: letto dal server con la service role. Senza chiave o con Supabase giù si torna ai valori di codice.
+  async siteData(){
+   try{const [rows,sets]=await Promise.all([db.rest('site_templates?select=id,name,description,collection,document',{service:true}),db.rest('site_settings?select=key,value',{service:true})]);
+    return {rows:rows||[],settings:Object.fromEntries((sets||[]).map(s=>[s.key,s.value]))}}
+   catch{return {rows:[],settings:{}}}
   },
   // Usati da pagamenti/media: sempre lato server, dopo i controlli.
   service:db,

@@ -9,10 +9,11 @@ export function slugOf(doc){
  const base=`${doc.couple.one}-${doc.couple.two}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'invito';
  return `${base}-${randomBytes(12).toString('hex')}`;
 }
-const initial=()=>({version:1,projects:[],guestLinks:[],rsvps:[],entitlements:{'couple-demo':{kind:'private',plan:'none',active:false,whiteLabel:false},'studio-demo':{kind:'pro',plan:'agency',active:true,whiteLabel:false}},extensions:[],activity:[]});
+const initial=()=>({version:1,projects:[],guestLinks:[],rsvps:[],entitlements:{'couple-demo':{kind:'private',plan:'none',active:false,whiteLabel:false},'studio-demo':{kind:'pro',plan:'agency',active:true,whiteLabel:false}},extensions:[],activity:[],site:{templates:[],settings:{}}});
 export async function createStore(filePath,{seed=false}={}){
  let db;let fresh=false;
  try{db=JSON.parse(await readFile(filePath,'utf8'))}catch(err){if(err.code!=='ENOENT')throw err;db=initial();fresh=true}
+ db.site??={templates:[],settings:{}};   // file salvati prima dell'area admin
  await mkdir(dirname(filePath),{recursive:true});
  let writing=Promise.resolve();
  async function persist(){const serialized=JSON.stringify(db,null,2);writing=writing.catch(()=>{}).then(async()=>{const path=`${filePath}.${randomUUID()}.tmp`;await writeFile(path,serialized,{mode:0o600});await rename(path,filePath)});return writing}
@@ -53,6 +54,12 @@ export async function createStore(filePath,{seed=false}={}){
  async function grantWhiteLabelEvent(id,owner,enabled=true){const p=access(id,owner);p.whiteLabelEvent=!!enabled;await persist();return clone(p)}
  async function updateExpiry(id,owner,expiresAt){const p=access(id,owner);p.expiresAt=expiresAt;await persist();return clone(p)}
  async function extendProject(id,owner,months){const p=access(id,owner);if(![6,12].includes(months))throw Object.assign(new Error('Estensione non valida'),{status:400});p.extraMonths+=months;await persist();return clone(p)}
+ // Area admin (demo): studio-demo è l'amministratore; template e impostazioni nello stesso file.
+ const isAdmin=async owner=>owner==='studio-demo';
+ async function saveSiteTemplate(row,by){const now=new Date().toISOString(),old=db.site.templates.find(t=>t.id===row.id),next={...clone(row),createdBy:old?.createdBy||by,createdAt:old?.createdAt||now,updatedBy:by,updatedAt:now};
+  db.site.templates=old?db.site.templates.map(t=>t.id===row.id?next:t):[...db.site.templates,next];await persist();return clone(next)}
+ async function deleteSiteTemplate(id){db.site.templates=db.site.templates.filter(t=>t.id!==id);await persist()}
+ async function saveSiteSettings(partial,by){db.site.settings={...db.site.settings,...clone(partial)};await persist();return clone(db.site.settings)}
  async function deleteProject(id,owner){access(id,owner);db.projects=db.projects.filter(x=>x.id!==id);db.rsvps=db.rsvps.filter(x=>x.projectId!==id);db.guestLinks=db.guestLinks.filter(x=>x.projectId!==id);await persist();}
  if(fresh&&seed){
   const couple=await createProject('couple-demo',makeInvitation('limoni-toscana'));await activatePrivatePlan(couple.id,'couple-demo','premium');
@@ -61,6 +68,7 @@ export async function createStore(filePath,{seed=false}={}){
  }
  if(fresh)await persist();
  return {
+   isAdmin,saveSiteTemplate,deleteSiteTemplate,saveSiteSettings,siteData:async()=>clone({rows:db.site.templates.map(({id,name,description,collection,document})=>({id,name,description,collection,document})),settings:db.site.settings}),
    createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,changeEntitlement,grantWhiteLabelEvent,extendProject,updateExpiry,deleteProject,
    getProject:(id,owner)=>clone(access(id,owner)),
    listProjects:(owner)=>db.projects.filter(p=>p.owner===owner).map(clone),
