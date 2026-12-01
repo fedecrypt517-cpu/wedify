@@ -37,3 +37,8 @@ test('comandi admin comodi col dito', ()=>{
  assert.match(css,/\.admin-btn\{[^}]*min-height:44px/);
  assert.match(css,/@media\(max-width:690px\)\{[^}]*\.admin-card\{[^}]*grid-template-columns:1fr/);
 });
+
+test('"Salva come template nuovo" funziona anche se il suo attributo è vuoto', ()=>{
+ assert.match(app,/const save='adminSave' in b\.dataset/);
+ assert.doesNotMatch(app,/if\(b\.dataset\.adminSave\|\|b\.dataset\.adminUpdate\)/);
+});

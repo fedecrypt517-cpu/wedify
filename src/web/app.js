@@ -191,11 +191,13 @@ async function adminAction(b){
  if(b.dataset.adminDelete||b.dataset.adminRestore){const tid=b.dataset.adminDelete||b.dataset.adminRestore;
   if(!confirm(b.dataset.adminDelete?'Eliminare questo template? Gli inviti già creati non cambiano.':'Ripristinare la versione originale? Le tue modifiche a questo template andranno perse.'))return;
   await api(`/api/admin/templates/${encodeURIComponent(tid)}`,{method:'DELETE'});toast(b.dataset.adminDelete?'Template eliminato':'Versione originale ripristinata');return adminPage()}
- if(b.dataset.adminSave||b.dataset.adminUpdate){
+ // data-admin-save non ha valore: si controlla la presenza dell'attributo.
+ const save='adminSave' in b.dataset;
+ if(save||b.dataset.adminUpdate){
   const box=b.closest('.admin-save'),name=box.querySelector('[data-admin-name]').value.trim(),description=box.querySelector('[data-admin-desc]').value.trim(),collection=box.querySelector('[data-admin-col]').value;
-  if(b.dataset.adminSave&&!name)return toast('Scrivi un nome per il template','error');
+  if(save&&!name)return toast('Scrivi un nome per il template','error');
   await flushSave();
-  if(b.dataset.adminSave){const r=await api('/api/admin/templates',{method:'POST',body:{name,description,collection,projectId:state.current.id}});toast(`Template creato (${r.id}): lo trovi in Gestione sito`)}
+  if(save){const r=await api('/api/admin/templates',{method:'POST',body:{name,description,collection,projectId:state.current.id}});toast(`Template creato (${r.id}): lo trovi in Gestione sito`)}
   else{await api(`/api/admin/templates/${encodeURIComponent(b.dataset.adminUpdate)}`,{method:'PUT',body:{projectId:state.current.id,...(name&&{name}),description,collection}});toast('Template aggiornato: è già visibile sul sito')}
   const catalog=await api('/api/catalog');state.templates=catalog.templates;state.homeVideo=catalog.homeVideo;
  }
