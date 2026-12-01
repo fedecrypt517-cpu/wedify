@@ -1,6 +1,6 @@
 # Gestione template dal sito (area amministratore) — design
 
-Data: 1 dicembre 2026. Approvato a voce dall'utente nella conversazione (impostazione generale); dettagli in questo documento.
+Data: 1 dicembre 2026. Approvato dall'utente il 2/12/2026, con l'aggiunta: i template attuali si possono anche modificare.
 
 ## Perché
 
@@ -18,7 +18,7 @@ Oggi tutto è nel codice: i 19 template in `TEMPLATES` (`src/domain/catalog.mjs`
 
    Inoltre: un solo Bestseller e il template aperto da "Guarda il video".
 3. **Template creati dall'admin:** si modificano (si riaprono nell'editor e si ri-salvano sullo stesso template) e si eliminano.
-4. **I 19 template di codice:** non si modificano. Si nascondono, si mettono in evidenza o si duplicano come nuovo template.
+4. **I 19 template di codice:** si possono **modificare**, nascondere, mettere in evidenza, riordinare e duplicare. La modifica salva una versione nel database con lo stesso id, che si sovrappone all'originale del codice. "Ripristina originale" la cancella e torna alla versione di codice.
 5. **Effetto immediato** per tutti i visitatori: home, Collezioni, `/crea?da=template`, prova senza account, creazione progetto.
 6. **Funzionamento uguale** su PC, telefono e tablet (touch).
 
@@ -26,7 +26,6 @@ Oggi tutto è nel codice: i 19 template in `TEMPLATES` (`src/domain/catalog.mjs`
 
 - Caricare nuove grafiche o immagini dall'area admin.
 - Gestione multi-amministratore con ruoli diversi e storico delle modifiche (basta `updated_by`/`updated_at`).
-- Modificare i template di codice in loco.
 - Lingua inglese (progetto separato, dopo questo).
 - Nominare amministratori dal sito.
 
@@ -66,7 +65,7 @@ Oggi tutto è nel codice: i 19 template in `TEMPLATES` (`src/domain/catalog.mjs`
 
 ### Dati (nuova migrazione)
 **`site_templates`:**
-- `id` text primary key: slug, deve rispettare `^[a-z0-9-]{3,40}$` e non coincidere con un id di codice;
+- `id` text primary key: slug, deve rispettare `^[a-z0-9-]{3,40}$`. Se coincide con un id di codice, la riga è la versione modificata di quel template e lo sostituisce nel catalogo effettivo; altrimenti è un template nuovo;
 - `name` text, massimo 60 caratteri;
 - `description` text, massimo 160;
 - `collection` text: una delle collezioni esistenti;
@@ -111,7 +110,8 @@ Un progetto creato da un template copia il documento al momento della creazione,
   - deve restare almeno 1 template pubblico.
 - `POST /api/admin/templates` `{id?, name, description, collection, projectId}`: crea dal documento di un progetto dell'admin, letto sul server, mai dal client. Rifiuta l'operazione se `validateConfig` non passa.
 - `PUT /api/admin/templates/:id`: aggiorna metadati e, se presente `projectId`, il documento.
-- `DELETE /api/admin/templates/:id`: solo template del database. Se era Bestseller o video, quei valori tornano ai default.
+- `DELETE /api/admin/templates/:id`: per un template nuovo lo elimina e, se era Bestseller o video, quei valori tornano ai default. Per un template di codice modificato cancella solo la versione modificata ("Ripristina originale"): il template resta, nella sua versione di codice.
+- Modificare un template di codice: `PUT /api/admin/templates/:id` con l'id di codice crea o aggiorna la versione modificata. Per aprirlo nell'editor si crea un progetto dell'admin da quel template e lo si salva con "Aggiorna template".
 - **Mutazioni:** passano dal controllo di origine già esistente (CSRF). Hanno il rate limit degli altri endpoint autenticati.
 
 ### Interfaccia
@@ -124,7 +124,7 @@ Un progetto creato da un template copia il documento al momento della creazione,
   - interruttore In evidenza;
   - frecce su/giù per l'ordine (niente trascinamento: deve funzionare bene col dito);
   - per i template del database: Apri nell'editor, Elimina (con conferma);
-  - per quelli di codice: Duplica come nuovo.
+  - per quelli di codice: Apri nell'editor (modifica), Duplica come nuovo e, se modificati, "Ripristina originale" con conferma; un'etichetta "Modificato" li distingue.
 - Ogni modifica si salva subito e mostra un toast.
 - Su telefono le card stanno in una colonna, con tasti di almeno 44 px.
 
@@ -132,7 +132,7 @@ Un progetto creato da un template copia il documento al momento della creazione,
 
 ## Scelte dello sviluppatore dopo la revisione (da confermare leggendo)
 
-1. **Identità del template nei progetti.** `templateId` resta sempre un id dei template di codice: quello da cui il template admin è stato composto, cioè il `templateId` del progetto sorgente. L'id del template admin si salva a parte, nel campo `adminTemplateId` del documento. Così `validateConfig` resta sincrona e non dipende dal database. Eliminare un template admin non invalida nessun progetto (anti-obiettivo sui progetti esistenti). La correzione al testo sopra ("impostando `templateId` al suo id") va letta in questo modo.
+1. **Identità del template nei progetti.** `templateId` resta sempre un id dei template di codice: quello da cui il template admin è stato composto (il `templateId` del progetto sorgente), oppure, per una versione modificata, l'id stesso del template di codice. L'id del template admin si salva a parte, nel campo `adminTemplateId` del documento. Così `validateConfig` resta sincrona e non dipende dal database. Eliminare un template admin non invalida nessun progetto (anti-obiettivo sui progetti esistenti). La correzione al testo sopra ("impostando `templateId` al suo id") va letta in questo modo.
 2. **Foto e musica caricate dall'admin.** Un template non può contenere file caricati (`/media/…`, privati): il salvataggio viene rifiutato con un messaggio chiaro. Sono ammessi solo elementi del catalogo (`/assets/…`) e testi. Coerente con "solo decori ed elementi già presenti" ed evita di esporre file privati. Nomi e testi d'esempio del documento restano come testo di partenza, come nei template attuali.
 3. **Selettore "Template di partenza" nell'editor.** Usa il catalogo effettivo: mostra anche i template admin, non quelli nascosti. Scegliere un template admin applica la grafica e i decori (`design`, decorazioni, layout), come già succede per i template di codice. Testi, nomi e date dell'utente restano invariati.
 4. **Template nascosti.** "Nascosto" significa solo "non elencato". Restano utilizzabili per id: vecchi link, bozze ospite in corso, `/api/demo-document`, quindi nasconderne uno non rompe nulla. Un template eliminato invece non esiste più: chi lo chiede riceve il template di default.
