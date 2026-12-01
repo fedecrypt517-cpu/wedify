@@ -155,11 +155,11 @@ export function makeInvitation(templateId='limoni-toscana') {
  const t=templateById(templateId);if(!t)throw new Error('Template non disponibile');
  return {
    schemaVersion:1,templateId:t.id,templateVersion:1,title:`Invito ${t.name}`,
-   couple:{one:'Sofia',two:'Leonardo',intro:'Insieme alle nostre famiglie, abbiamo il piacere di invitarvi al nostro matrimonio.',dateLocal:'2027-06-20T16:00',timezone:'Europe/Rome',closing:'Ci emoziona condividere questo giorno con voi.'},
-   venue:{name:'Villa dei Fiori',address:'Via delle Rose 12, Firenze, Italia',description:'Una giornata speciale tra giardini, musica e tramonti.',images:[],mapsUrl:'https://maps.google.com/?q=Firenze'},
+   couple:{one:'Sofia',two:'Leonardo',intro:'Insieme alle nostre famiglie, abbiamo il piacere di invitarvi al nostro matrimonio',dateLocal:'2027-06-20T16:00',timezone:'Europe/Rome',closing:'Ci emoziona condividere questo giorno con voi'},
+   venue:{name:'Villa dei Fiori',address:'Via delle Rose 12, Firenze, Italia',description:'Una giornata speciale tra giardini, musica e tramonti',images:[],mapsUrl:'https://maps.google.com/?q=Firenze'},
    schedule:[{time:'16:00',title:'Cerimonia',detail:'Il nostro sì'},{time:'18:00',title:'Aperitivo',detail:'Un brindisi insieme'},{time:'20:00',title:'Cena',detail:'Sapori da ricordare'},{time:'22:30',title:'Festa',detail:'Musica e balli'}],
    albumUrl:'',rsvp:{enabled:true,deadline:'2027-05-30',general:true,personal:true,maxGeneralGuests:2},
-   thankYou:'Grazie di cuore per essere parte della nostra storia.',
+   thankYou:'Grazie di cuore per essere parte della nostra storia',
    music:{src:'/assets/demo-original.wav',volume:0.65,startAtSeconds:0,fadeInMs:1400,loop:true},
    branding:{whiteLabel:false,brandName:'',logoUrl:'',customDomain:''},
    sections:[...allowedSections],

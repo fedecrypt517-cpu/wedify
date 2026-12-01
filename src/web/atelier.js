@@ -78,17 +78,20 @@ function section(name,doc,ctx,a,o){
  return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
   +decos.map(c=>`<div class="deco-free${/^(landscapes|venues)\//.test(c.piece)?' deco-img':''} rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece)}" alt=""></div></div></div>`).join('')+html.slice(i);
 }
-// Sentiero del programma: curva che passa accanto a ogni tappa, tappe alternate a sinistra e a destra (obliquo: la curva scende di traverso).
+// Sentiero del programma: una sinusoide regolare attorno a un asse dritto (verticale, o di traverso per l'obliquo).
+// Tappe alte uguali, così il passo è costante; ogni tappa sta su una cresta, alternata a sinistra e a destra.
 function layoutPath(tl){
  const svg=tl.querySelector('.tl-svg');if(!svg)return;
  const ob=tl.classList.contains('tl-oblique'),steps=[...tl.querySelectorAll('.step')],W=tl.clientWidth,amp=Math.min(60,W*.12);
  for(let pass=0;pass<2;pass++){
-  const H=tl.offsetHeight||1,pts=[[ob?W*.3:W/2,0]];
-  steps.forEach((s,i)=>{const left=i%2===0,y=s.offsetTop+14,base=ob?W*(.35+.3*y/H):W/2,x=base+(left?amp:-amp);
+  steps.forEach(s=>s.style.minHeight='');const hMax=Math.max(1,...steps.map(s=>s.offsetHeight));steps.forEach(s=>s.style.minHeight=hMax+'px');
+  const H=tl.offsetHeight||1,y0=steps.length?steps[0].offsetTop+14:0,S=steps.length>1?(steps.at(-1).offsetTop-steps[0].offsetTop)/(steps.length-1)||hMax:hMax;
+  const axis=y=>ob?W*(.3+.4*y/H):W/2,xAt=y=>axis(y)+amp*Math.cos(Math.PI*(y-y0)/S);
+  steps.forEach((s,i)=>{const left=i%2===0,x=xAt(y0+i*S);
    s.classList.toggle('side-l',left);s.classList.toggle('side-r',!left);s.style.setProperty('--x',x.toFixed(1));
-   s.style.paddingLeft=left?'0':(x+22)+'px';s.style.paddingRight=left?(W-x+22)+'px':'0';pts.push([x,y])});
-  pts.push([pts[pts.length-1][0],H]);
-  let d=`M${pts[0][0].toFixed(1)} 0`;for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x1,y1]=pts[k],m=((y0+y1)/2).toFixed(1);d+=` C${x0.toFixed(1)} ${m} ${x1.toFixed(1)} ${m} ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+   s.style.paddingLeft=left?'0':(x+22)+'px';s.style.paddingRight=left?(W-x+22)+'px':'0'});
+  // Campioni ogni 6 px: la curva resta morbida e uguale su tutta l'altezza.
+  let d='';for(let y=0;y<=H;y+=6)d+=(y?' L':'M')+xAt(y).toFixed(1)+' '+y;d+=' L'+xAt(H).toFixed(1)+' '+H;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
  }
  const lit=svg.querySelector('.tl-lit'),L=lit.getTotalLength();lit.style.strokeDasharray=L;lit.style.strokeDashoffset=L;tl._path={lit,L};tl._w=W;
@@ -119,16 +122,16 @@ function sectionBody(name,doc,ctx,a,o){
     <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
      <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
-   <p class="mapnote"${T('map-note')}>La mappa di Google si carica solo quando la tocchi.</p></section>`;
+   <p class="mapnote"${T('map-note')}>La mappa di Google si carica solo quando la tocchi</p></section>`;
  case 'schedule':
   return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a,T('schedule-div'))}
    <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map((s,i)=>`<div class="step rise"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
-  return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>I nostri ricordi</div><h2${T('album-title')}>Condividi un momento</h2><p class="lead"${T('album-lead')}>Durante la giornata raccogliamo insieme fotografie e ricordi.</p></div>
-   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:'<p class="lead soft">Album fotografico disponibile prossimamente.</p>'}</section>`;
+  return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>I nostri ricordi</div><h2${T('album-title')}>Condividi un momento</h2><p class="lead"${T('album-lead')}>Durante la giornata raccogliamo insieme fotografie e ricordi</p></div>
+   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:'<p class="lead soft">Album fotografico disponibile prossimamente</p>'}</section>`;
  case 'rsvp':
-  return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>RSVP</div><h2${T('rsvp-title')}>Ci sarai?</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}.</p>`:''}</div>
+  return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>RSVP</div><h2${T('rsvp-title')}>Ci sarai?</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}</p>`:''}</div>
    <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form"><span class="ring"></span><span class="ring r2"></span><img src="${a.seal}" alt=""><span class="mono">RSVP</span></button>
    <div class="k tap"${T('rsvp-tap')}>Tocca il sigillo per confermare</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
@@ -189,7 +192,7 @@ export function renderAtelier(doc,ctx={}){
  <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
  <main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
  <button class="music" type="button" data-action="music" hidden aria-label="Attiva o disattiva musica">♫ <span>Musica</span></button>
- <div class="audio-warning" hidden role="status">La musica non è partita automaticamente. <button type="button" data-action="music">Attiva musica</button></div>
+ <div class="audio-warning" hidden role="status">La musica non è partita automaticamente <button type="button" data-action="music">Attiva musica</button></div>
  </div>`;
 }
 
