@@ -9,7 +9,7 @@ import {createMusic} from './invite-runtime.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
-const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea'};
+const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
 const isPro=()=>state.me?.entitlement?.kind==='pro';
@@ -37,11 +37,13 @@ function escapeAttr(s){return h(s).replaceAll('`','&#96;')}
 function currentPage(){return Object.entries(PATH).find(([,v])=>v===location.pathname)?.[0]||'studio'}
 function selectedTemplate(id){return state.templates.find(t=>t.id===id)}
 // Menu laterale: icone a linea, voce attiva evidenziata, contatore RSVP.
-const SIDE_ICONS={studio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',templates:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+const SIDE_ICONS={admin:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',studio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',templates:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',guests:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
  plans:'<path d="M12 3l8 4v5c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 function sideItem(page,label,count=0){const on=currentPage()===page;return `<button class="nav-link side-item ${on?'active':''}" data-nav="${PATH[page]}"${on?' aria-current="page"':''}><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS[page]}</svg><span>${label}</span>${count?`<span class="side-count">${count}</span>`:on?'':'<svg class="side-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'}</button>`}
 function navItem(page,label){return `<button class="nav-link ${currentPage()===page?'active':''}" data-nav="${PATH[page]}"><span class="nav-symbol">${icon(page)}</span><span>${label}</span></button>`}
+// Voce "Gestione sito" solo per gli amministratori (il server controlla comunque ogni operazione).
+const navItems=()=>[...NAV_ITEMS,...(state.me?.isAdmin?[['admin','Gestione sito']]:[])];
 const NAV_ITEMS=[['studio','Panoramica'],['templates','Collezioni'],['editor','Editor inviti'],['guests','Invitati e RSVP'],['plans','Piani e licenze'],['settings','Impostazioni']];
 // Tasto per tornare alla home, in ogni pagina tranne la home.
 const HOME_BTN='<button class="home-btn" data-nav="/" aria-label="Torna alla home"><span aria-hidden="true">←</span><span class="home-btn-label">Home</span></button>';
@@ -56,10 +58,10 @@ function shell(content){
  const sidebar=g?'':`<aside class="sidebar" id="studio-menu"><div class="side-head"><div class="side-brand"><button class="brand" aria-label="Wedify · home" data-nav="/">${brand}</button><button class="side-close" data-menu-toggle aria-label="Chiudi il menu">✕</button></div>
   <div class="side-user"><span class="side-avatar" aria-hidden="true">${isPro()?'P':'S'}</span><div><strong>${isPro()?'Account professionista':'Account sposi'}</strong><span class="side-badge">✦ ${plan.toUpperCase()}${wl}</span></div></div></div>
   <div class="sidebar-label">WORKSPACE</div><nav>${NAV_ITEMS.slice(0,4).map(([k,l])=>sideItem(k,l,k==='guests'&&rsvp?rsvp:0)).join('')}</nav>
-  <div class="sidebar-label">ACCOUNT &amp; BUSINESS</div><nav>${NAV_ITEMS.slice(4).map(([k,l])=>sideItem(k,l)).join('')}</nav>
+  <div class="sidebar-label">ACCOUNT &amp; BUSINESS</div><nav>${navItems().slice(4).map(([k,l])=>sideItem(k,l)).join('')}</nav>
   <div class="side-bottom"><div class="plan-info"><span class="tiny-label">PIANO ATTIVO</span><strong>${plan}</strong>${ent?.whiteLabel?'<span>White Label Plus incluso</span>':''}<button data-nav="/plans" class="text-link">Gestisci piano ↗</button></div>
   <button class="side-logout" data-logout><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Esci dall’account</button></div></aside>`;
- app.innerHTML=`<div class="layout ${g?'guest':''}">${sidebar}<div class="body-shell"><header class="topbar">${`<button class="menu-toggle" data-menu-toggle aria-controls="${g?'guest-nav':'studio-menu'}" aria-expanded="false" aria-label="Apri il menu">☰</button>`}<button class="brand top-brand" aria-label="Wedify · home" data-nav="${g&&editing?'/prova':'/'}">${brand}</button>${p==='studio'?'':HOME_BTN}${g?`<nav class="guest-nav" id="guest-nav" aria-label="Sezioni del sito"><details class="guest-drop"><summary>Collezioni</summary><div><a href="/#collezioni">Tutte le collezioni</a><a href="/crea?da=template">Parti da un template</a><a href="/prova?start=zero">Crea da zero</a></div></details><a href="/#servizi">Servizi</a><a href="/#chi-siamo">Chi siamo</a><span class="guest-plain">Contatti</span></nav>`:''}${g?'':`<nav class="topnav" aria-label="Sezioni dello studio">${NAV_ITEMS.map(([k,l])=>navItem(k,l)).join('')}</nav>`}<div class="top-actions">${actions}</div></header><main class="content${editing?' content-editor':''}" id="content">${content}</main></div><div class="menu-scrim" data-menu-toggle></div></div>`;
+ app.innerHTML=`<div class="layout ${g?'guest':''}">${sidebar}<div class="body-shell"><header class="topbar">${`<button class="menu-toggle" data-menu-toggle aria-controls="${g?'guest-nav':'studio-menu'}" aria-expanded="false" aria-label="Apri il menu">☰</button>`}<button class="brand top-brand" aria-label="Wedify · home" data-nav="${g&&editing?'/prova':'/'}">${brand}</button>${p==='studio'?'':HOME_BTN}${g?`<nav class="guest-nav" id="guest-nav" aria-label="Sezioni del sito"><details class="guest-drop"><summary>Collezioni</summary><div><a href="/#collezioni">Tutte le collezioni</a><a href="/crea?da=template">Parti da un template</a><a href="/prova?start=zero">Crea da zero</a></div></details><a href="/#servizi">Servizi</a><a href="/#chi-siamo">Chi siamo</a><span class="guest-plain">Contatti</span></nav>`:''}${g?'':`<nav class="topnav" aria-label="Sezioni dello studio">${navItems().map(([k,l])=>navItem(k,l)).join('')}</nav>`}<div class="top-actions">${actions}</div></header><main class="content${editing?' content-editor':''}" id="content">${content}</main></div><div class="menu-scrim" data-menu-toggle></div></div>`;
 }
 // Design Atelier di un template (stesso schema di templateDesign nel catalogo, lato studio).
 // Decori extra del template (come decoPreset nel catalogo): sostituiscono i decori presenti, le posizioni dei testi restano.
@@ -151,8 +153,55 @@ function stepBody(step,doc){
  if(step==='effects')return studioEffectsPane(doc)+fold('music','Musica',editorInspector('music'))+fold('rsvp','Conferme RSVP',editorInspector('rsvp'));
  if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/accedi">Ho già un account · Accedi</button></div>`;
  const p=state.current;
- return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pronto a pubblicare?'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Pubblicando l’invito si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'));
+ return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pronto a pubblicare?'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Pubblicando l’invito si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'))+(state.me?.isAdmin?adminSaveBlock(doc):'');
 }
+// Area amministratore: salva l'invito aperto come template del sito, o aggiorna quello da cui è stato aperto.
+function adminSaveBlock(doc){const cols=[...new Set(state.templates.map(t=>t.collection))],cur=state.templates.find(t=>t.id===doc.adminTemplateId);
+ return `<div class="share-card admin-save"><h3>Template del sito</h3><p class="inspector-note">Solo amministratori. Salva questo invito come template: si possono usare solo decori ed elementi del catalogo, non foto o musiche caricate.</p>
+  <label class="prop-field"><span>Nome</span><input data-admin-name maxlength="60" value="${escapeAttr(cur?.name||'')}"></label>
+  <label class="prop-field"><span>Descrizione breve</span><input data-admin-desc maxlength="160" value="${escapeAttr(cur?.description||'')}"></label>
+  <label class="prop-field"><span>Collezione</span><select data-admin-col>${cols.map(c=>`<option${c===cur?.collection?' selected':''}>${h(c)}</option>`).join('')}</select></label>
+  <div class="admin-actions"><button type="button" class="admin-btn on" data-admin-save>Salva come template nuovo</button>${doc.adminTemplateId?`<button type="button" class="admin-btn" data-admin-update="${escapeAttr(doc.adminTemplateId)}">Aggiorna template</button>`:''}</div></div>`}
+async function adminPage(){
+ if(!state.me?.isAdmin)return shell(`<div class="page-head"><div><p class="kicker">GESTIONE SITO</p><h1>Accesso riservato</h1><p class="lead">Questa pagina è disponibile solo per gli amministratori del sito.</p></div></div>`);
+ const site=await api('/api/admin/site');state.adminSite=site;
+ const pub=site.templates.filter(t=>!t.hidden),best=site.templates.find(t=>t.bestseller)?.id,opts=sel=>pub.map(t=>`<option value="${escapeAttr(t.id)}"${t.id===sel?' selected':''}>${h(t.name)}</option>`).join('');
+ shell(`<div class="page-head"><div><p class="kicker">AREA AMMINISTRATORE</p><h1>Gestione sito</h1><p class="lead">Template pubblici, ordine, Bestseller e video della home: le modifiche sono subito visibili a tutti.</p></div></div>
+  <div class="admin-settings"><label class="prop-field"><span>Bestseller</span><select data-admin-setting="bestseller">${opts(best)}</select></label><label class="prop-field"><span>Template di «Guarda il video»</span><select data-admin-setting="homeVideo">${opts(site.homeVideo)}</select></label></div>
+  <div class="admin-list">${site.templates.map((t,i,l)=>adminCard(t,i,l.length)).join('')}</div>`);
+}
+function adminCard(t,i,n){const origin=t.origin==='db'?'Creato da te':t.modified?'Modificato':'Originale';
+ return `<article class="admin-card${t.hidden?' is-hidden':''}"><div class="admin-thumb">${atelierThumb(templatePreview(t),{label:t.name})}</div><div class="admin-info"><strong>${h(t.name)}</strong><small>${h(t.collection)} · ${h(TIER_LABEL[t.tier]||'')} · ${origin}${t.bestseller?' · Bestseller':''}</small>
+  <div class="admin-actions">
+   <button type="button" class="admin-btn${t.hidden?'':' on'}" data-admin-toggle="hidden" data-id="${escapeAttr(t.id)}" aria-pressed="${!t.hidden}">${t.hidden?'Nascosto':'Pubblico'}</button>
+   <button type="button" class="admin-btn${t.featured?' on':''}" data-admin-toggle="featured" data-id="${escapeAttr(t.id)}" aria-pressed="${t.featured}">In evidenza</button>
+   <button type="button" class="admin-btn" data-admin-move="up" data-id="${escapeAttr(t.id)}" aria-label="Sposta ${escapeAttr(t.name)} più su"${i===0?' disabled':''}>↑</button>
+   <button type="button" class="admin-btn" data-admin-move="down" data-id="${escapeAttr(t.id)}" aria-label="Sposta ${escapeAttr(t.name)} più giù"${i===n-1?' disabled':''}>↓</button>
+   <button type="button" class="admin-btn" data-admin-edit="${escapeAttr(t.id)}">Modifica</button>
+   <button type="button" class="admin-btn" data-admin-duplicate="${escapeAttr(t.id)}">Duplica</button>
+   ${t.origin==='db'?`<button type="button" class="admin-btn danger" data-admin-delete="${escapeAttr(t.id)}">Elimina</button>`:t.modified?`<button type="button" class="admin-btn" data-admin-restore="${escapeAttr(t.id)}">Ripristina originale</button>`:''}
+  </div></div></article>`}
+async function adminSettings(patch,msg='Impostazione salvata'){await api('/api/admin/settings',{method:'PUT',body:patch});toast(msg);await adminPage()}
+async function adminAction(b){
+ const site=state.adminSite,id=b.dataset.id;
+ if(b.dataset.adminToggle){const k=b.dataset.adminToggle,list=new Set(site.templates.filter(t=>t[k]).map(t=>t.id));list.has(id)?list.delete(id):list.add(id);return adminSettings({[k]:[...list]},k==='hidden'?(list.has(id)?'Template nascosto':'Template pubblico'):'In evidenza aggiornato')}
+ if(b.dataset.adminMove){const ids=site.templates.map(t=>t.id),i=ids.indexOf(id),j=i+(b.dataset.adminMove==='up'?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];return adminSettings({order:ids},'Ordine aggiornato')}
+ if(b.dataset.adminEdit||b.dataset.adminDuplicate){const tid=b.dataset.adminEdit||b.dataset.adminDuplicate,r=await api(`/api/admin/templates/${encodeURIComponent(tid)}/edit`,{method:'POST',body:{duplicate:!!b.dataset.adminDuplicate}});
+  toast(b.dataset.adminDuplicate?'Copia aperta: salvala con «Salva come template nuovo» nel passo Condividi':'Modificalo e poi tocca «Aggiorna template» nel passo Condividi');state.step='share';return navigate(`/editor?id=${r.projectId}`)}
+ if(b.dataset.adminDelete||b.dataset.adminRestore){const tid=b.dataset.adminDelete||b.dataset.adminRestore;
+  if(!confirm(b.dataset.adminDelete?'Eliminare questo template? Gli inviti già creati non cambiano.':'Ripristinare la versione originale? Le tue modifiche a questo template andranno perse.'))return;
+  await api(`/api/admin/templates/${encodeURIComponent(tid)}`,{method:'DELETE'});toast(b.dataset.adminDelete?'Template eliminato':'Versione originale ripristinata');return adminPage()}
+ if(b.dataset.adminSave||b.dataset.adminUpdate){
+  const box=b.closest('.admin-save'),name=box.querySelector('[data-admin-name]').value.trim(),description=box.querySelector('[data-admin-desc]').value.trim(),collection=box.querySelector('[data-admin-col]').value;
+  if(b.dataset.adminSave&&!name)return toast('Scrivi un nome per il template','error');
+  await flushSave();
+  if(b.dataset.adminSave){const r=await api('/api/admin/templates',{method:'POST',body:{name,description,collection,projectId:state.current.id}});toast(`Template creato (${r.id}): lo trovi in Gestione sito`)}
+  else{await api(`/api/admin/templates/${encodeURIComponent(b.dataset.adminUpdate)}`,{method:'PUT',body:{projectId:state.current.id,...(name&&{name}),description,collection}});toast('Template aggiornato: è già visibile sul sito')}
+  const catalog=await api('/api/catalog');state.templates=catalog.templates;state.homeVideo=catalog.homeVideo;
+ }
+}
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-admin-toggle],[data-admin-move],[data-admin-edit],[data-admin-duplicate],[data-admin-delete],[data-admin-restore],[data-admin-save],[data-admin-update]');if(!b||b.disabled)return;e.preventDefault();b.disabled=true;try{await adminAction(b)}catch(x){toast(x.message,'error')}finally{b.disabled=false}});
+app.addEventListener('change',async e=>{const s=e.target.closest?.('[data-admin-setting]');if(!s)return;try{await adminSettings({[s.dataset.adminSetting]:s.value},s.dataset.adminSetting==='bestseller'?'Bestseller aggiornato':'Video della home aggiornato')}catch(x){toast(x.message,'error');adminPage()}});
 // Casella di testo selezionata nell'anteprima: carattere, dimensione, rotazione, colore e ripristino della sola casella.
 const stepper=(label,f,v,min,max,unit)=>`<div class="prop-field"><span>${label}</span><div class="tb-stepper"><button type="button" class="icon-button" data-tb-step="${f}" data-delta="5" aria-label="${label}: più">+</button><input type="number" min="${min}" max="${max}" step="5" value="${v}" data-tb-num="${f}" aria-label="${label} in ${unit==='%'?'percentuale':'gradi'}"><span class="tb-unit">${unit}</span><button type="button" class="icon-button" data-tb-step="${f}" data-delta="-5" aria-label="${label}: meno">−</button></div></div>`;
 // Etichetta di una casella: testi del template oppure testi aggiunti dall'utente.
@@ -339,7 +388,7 @@ async function route(){
   state.guest=false;state.fromScratch=false;
   await loadBase();const page=currentPage();state.activePage=page;
   if(!state.importTried&&localStorage.getItem(GUEST_KEY)){state.importTried=true;if(await importGuestDraft())return}
-  if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();
+  if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();else if(page==='admin')await adminPage();
   else if(page==='editor'){
    const id=query().get('id')||state.current?.id||state.projects[0]?.id;
    if(id)state.current=await api(`/api/projects/${id}`);else state.current=null;

@@ -154,7 +154,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,{ok:true,message:'Conferma registrata'});
    }
    // Area amministratore: ogni rotta verifica sul server che l'account sia admin.
-   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true);return send(res,200,{templates:effectiveCatalog(d).all,settings:d.settings})}
+   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(d);return send(res,200,{templates:c.all,settings:d.settings,homeVideo:c.homeVideo})}
    if(pathname==='/api/admin/settings'&&method==='PUT'){
     const a=await requireAdmin(req),b=await jsonBody(req),d=await siteData(true),ids=effectiveCatalog(d).all.map(t=>t.id);
     const patch=Object.fromEntries(['bestseller','homeVideo','hidden','featured','order'].filter(k=>k in b).map(k=>[k,b[k]]));
@@ -171,7 +171,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
      for(let n=2,base=tid;taken.has(tid);n++)tid=`${base}-${n}`;
      await save({id:tid,name:b.name,description:b.description||'',collection:b.collection,document:await projectDoc(a,b.projectId)});return send(res,201,{id:tid});
     }
-    if(id&&edit&&method==='POST'){const doc=await startDoc(id);if(!doc)throw invalid('Template inesistente',404);doc.adminTemplateId=id;const p=await S(a).createProject(a.id,doc);return send(res,201,{projectId:p.id})}
+    if(id&&edit&&method==='POST'){const b=await jsonBody(req),doc=await startDoc(id);if(!doc)throw invalid('Template inesistente',404);if(!b.duplicate)doc.adminTemplateId=id;   // Duplica: progetto libero, si salva come template nuovo
+    const p=await S(a).createProject(a.id,doc);return send(res,201,{projectId:p.id})}
     if(id&&!edit&&method==='PUT'){
      if(!row&&!code)throw invalid('Template inesistente',404);
      const b=await jsonBody(req),cur=row||{id,name:code.name,description:code.description||'',collection:code.collection,document:await startDoc(id)};
@@ -266,7 +267,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'));
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/plans','/settings','/templates','/prova','/accedi','/crea'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
+   if(method==='GET'&&['/','/studio','/editor','/guests','/plans','/settings','/templates','/prova','/accedi','/crea','/admin'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}

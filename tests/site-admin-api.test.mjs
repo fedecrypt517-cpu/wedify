@@ -104,3 +104,14 @@ test('un utente normale non ottiene nulla mettendo adminTemplateId nel proprio p
   assert.equal((await call('couple-demo','GET','/api/catalog')).body.templates.find(x=>x.id==='rosa-avorio').modified,false);
  }finally{server.close()}
 });
+
+test('duplica: il progetto di partenza non è legato al template originale', async()=>{
+ const {server,call}=await boot();
+ try{
+  const r=await call('studio-demo','POST','/api/admin/templates/rosa-avorio/edit',{duplicate:true});
+  assert.equal(r.status,201);
+  const p=(await call('studio-demo','GET',`/api/projects/${r.body.projectId}`)).body;
+  assert.equal('adminTemplateId' in p.document,false);
+  assert.equal((await call('studio-demo','GET','/api/admin/site')).body.homeVideo,'rosa-avorio');
+ }finally{server.close()}
+});
