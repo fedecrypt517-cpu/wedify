@@ -51,3 +51,17 @@ test('extensions are added atomically by a service-role-only function',async()=>
  assert.match(s,/set extra_months = p\.extra_months \+ p_months/);
  assert.ok(lines(s).some(l=>l.startsWith('grant execute on function public.add_extra_months(')&&l.endsWith(' to service_role;')));
 });
+
+test('site tables: RLS, no anon, writes only for admins',async()=>{
+ const s=await sql(),ADMIN='exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.is_admin)';
+ for(const t of ['site_templates','site_settings']){
+  assert.ok(s.includes(`alter table public.${t} enable row level security`),`RLS ${t}`);
+  assert.ok(s.includes(`grant select, insert, update, delete on public.${t} to authenticated;`),`grant ${t}`);
+  const pols=[...s.matchAll(new RegExp(String.raw`create policy \w+ on public\.${t}[^;]*;`,'g'))].map(m=>m[0]);
+  assert.ok(pols.length>=1,`policy ${t}`);
+  for(const p of pols)assert.ok(p.includes(ADMIN),`policy non admin su ${t}: ${p}`);
+  assert.doesNotMatch(s,new RegExp(String.raw`grant [^;]* on (table )?public\.${t}[^;]* to [^;]*anon`));
+ }
+ const down=await readFile(new URL('../supabase/rollback/20261202000006_site_admin.down.sql',import.meta.url),'utf8');
+ assert.ok(down.includes('drop table if exists public.site_templates'));assert.ok(down.includes('drop table if exists public.site_settings'));
+});
