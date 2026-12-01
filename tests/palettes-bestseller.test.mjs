@@ -30,7 +30,7 @@ test('i template con le buste nuove vengono per primi, uno solo è Bestseller', 
 });
 
 test('il video della home mostra il Bestseller, con busta e decori nuovi', ()=>{
- const id=app.match(/demo-document\?template=([a-z-]+)'\)\)\.document;f\.contentWindow/)?.[1];
+ const id=app.match(/demo-document\?template=\$\{encodeURIComponent\(state\.homeVideo\|\|'([a-z-]+)'\)\}/)?.[1];
  const t=TEMPLATES.find(x=>x.id===id);
  assert.ok(t?.bestseller&&t.featured,`template del video: ${id}`);
 });
