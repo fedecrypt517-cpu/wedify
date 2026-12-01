@@ -7,7 +7,7 @@ import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter} from './auth-routes.mjs';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
-import {effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
+import {DEFAULT_SETTINGS,effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
 
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json','.woff2':'font/woff2'};
 const send=(res,status,body,headers={})=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...headers});res.end(typeof body==='string'?body:JSON.stringify(body))};
@@ -56,7 +56,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  const S=a=>store.as?store.as(a):store;
  // Area admin: catalogo del sito in cache per 30 s (svuotata a ogni scrittura admin su questa istanza).
  let siteCache=null,siteAt=0;
- const siteData=async(fresh=false)=>{if(fresh||!siteCache||Date.now()-siteAt>30000){siteCache=(await store.siteData?.())||{rows:[],settings:{}};siteAt=Date.now()}return siteCache};
+ // Se il database non risponde (siteData() === null): il sito usa i valori di codice senza memorizzarli, l'area admin risponde 503.
+ const siteData=async(fresh=false)=>{if(fresh||!siteCache||Date.now()-siteAt>30000){const d=store.siteData?await store.siteData():{rows:[],settings:{}};if(!d){if(fresh)throw invalid('Dati del sito non disponibili in questo momento, riprova tra poco',503);return {rows:[],settings:{}}}siteCache=d;siteAt=Date.now()}return siteCache};
  const startDoc=async id=>templateDocument(id,await siteData())??(templateById(id)?makeInvitation(id):null);
  const COLLECTIONS=[...new Set(TEMPLATES.map(t=>t.collection))];
  async function requireAdmin(req){const a=await actor(req);if(!(await S(a).isAdmin?.(a.id)))throw invalid('Riservato agli amministratori',403);return a}
@@ -120,7 +121,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    if(method==='GET'&&pathname==='/api/catalog'){const c=effectiveCatalog(await siteData());return send(res,200,{catalog:CATALOG,templates:c.templates,homeVideo:c.homeVideo})}
    // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
-   if(method==='GET'&&pathname==='/api/demo-document'){if(u.searchParams.get('start')==='zero')return send(res,200,{document:blankInvitation()});const doc=await startDoc(u.searchParams.get('template')||'limoni-toscana');if(!doc)throw invalid('Template non disponibile');return send(res,200,{document:doc})}
+   if(method==='GET'&&pathname==='/api/demo-document'){if(u.searchParams.get('start')==='zero')return send(res,200,{document:blankInvitation()});const doc=await startDoc(u.searchParams.get('template')||'limoni-toscana')??makeInvitation(DEFAULT_SETTINGS.homeVideo);return send(res,200,{document:doc})}   // template eliminato o sconosciuto: quello di default
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id),isAdmin:!!(await S(a).isAdmin?.(a.id))});}
    if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){

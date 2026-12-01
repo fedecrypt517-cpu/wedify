@@ -129,7 +129,7 @@ export async function makeProviders(env){
   async siteData(){
    try{const [rows,sets]=await Promise.all([db.rest('site_templates?select=id,name,description,collection,document',{service:true}),db.rest('site_settings?select=key,value',{service:true})]);
     return {rows:rows||[],settings:Object.fromEntries((sets||[]).map(s=>[s.key,s.value]))}}
-   catch{return {rows:[],settings:{}}}
+   catch{return null}   // il server distingue il guasto dai dati vuoti
   },
   // Usati da pagamenti/media: sempre lato server, dopo i controlli.
   service:db,

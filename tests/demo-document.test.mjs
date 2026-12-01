@@ -16,7 +16,7 @@ test('la demo senza account riceve un invito dal template, senza login e senza s
   const {document}=await r.json();
   assert.equal(document.templateId,'velluto-notte');
   assert.equal(document.design.engine,'atelier');
-  assert.equal((await fetch(base+'/api/demo-document?template=inesistente')).status,400);
+  r=await fetch(base+'/api/demo-document?template=inesistente');assert.equal(r.status,200);assert.equal((await r.json()).document.templateId,'rosa-avorio');   // template sconosciuto o eliminato: quello di default
   assert.equal((await fetch(base+'/api/demo-document')).status,200);   // senza template: quello di base
   assert.notEqual((await fetch(base+'/api/projects')).status,200);      // gli altri dati restano protetti
  }finally{server.close();await rm(dir,{recursive:true,force:true})}

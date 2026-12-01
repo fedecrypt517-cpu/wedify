@@ -42,3 +42,9 @@ test('"Salva come template nuovo" funziona anche se il suo attributo è vuoto', 
  assert.match(app,/const save='adminSave' in b\.dataset/);
  assert.doesNotMatch(app,/if\(b\.dataset\.adminSave\|\|b\.dataset\.adminUpdate\)/);
 });
+
+test('Aggiorna template usa l\'elenco completo (anche nascosti) e invia solo i campi cambiati', ()=>{
+ assert.match(app,/function adminSaveBlock\(doc\)\{const all=state\.adminSite\?\.templates\|\|state\.templates/);
+ assert.match(app,/page==='editor'[\s\S]{0,400}state\.me\?\.isAdmin[\s\S]{0,80}state\.adminSite=await api\('\/api\/admin\/site'\)/);
+ assert.match(app,/\.\.\.\(description!==\(cur\?\.description\|\|''\)&&\{description\}\),\.\.\.\(collection!==cur\?\.collection&&\{collection\}\)/);
+});

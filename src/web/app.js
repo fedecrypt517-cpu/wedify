@@ -156,7 +156,7 @@ function stepBody(step,doc){
  return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pronto a pubblicare?'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Pubblicando l’invito si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'))+(state.me?.isAdmin?adminSaveBlock(doc):'');
 }
 // Area amministratore: salva l'invito aperto come template del sito, o aggiorna quello da cui è stato aperto.
-function adminSaveBlock(doc){const cols=[...new Set(state.templates.map(t=>t.collection))],cur=state.templates.find(t=>t.id===doc.adminTemplateId);
+function adminSaveBlock(doc){const all=state.adminSite?.templates||state.templates,cols=[...new Set(all.map(t=>t.collection))],cur=all.find(t=>t.id===doc.adminTemplateId);   // elenco completo: anche i template nascosti
  return `<div class="share-card admin-save"><h3>Template del sito</h3><p class="inspector-note">Solo amministratori. Salva questo invito come template: si possono usare solo decori ed elementi del catalogo, non foto o musiche caricate.</p>
   <label class="prop-field"><span>Nome</span><input data-admin-name maxlength="60" value="${escapeAttr(cur?.name||'')}"></label>
   <label class="prop-field"><span>Descrizione breve</span><input data-admin-desc maxlength="160" value="${escapeAttr(cur?.description||'')}"></label>
@@ -194,11 +194,11 @@ async function adminAction(b){
  // data-admin-save non ha valore: si controlla la presenza dell'attributo.
  const save='adminSave' in b.dataset;
  if(save||b.dataset.adminUpdate){
-  const box=b.closest('.admin-save'),name=box.querySelector('[data-admin-name]').value.trim(),description=box.querySelector('[data-admin-desc]').value.trim(),collection=box.querySelector('[data-admin-col]').value;
+  const cur=(state.adminSite?.templates||state.templates).find(t=>t.id===b.dataset.adminUpdate),box=b.closest('.admin-save'),name=box.querySelector('[data-admin-name]').value.trim(),description=box.querySelector('[data-admin-desc]').value.trim(),collection=box.querySelector('[data-admin-col]').value;
   if(save&&!name)return toast('Scrivi un nome per il template','error');
   await flushSave();
   if(save){const r=await api('/api/admin/templates',{method:'POST',body:{name,description,collection,projectId:state.current.id}});toast(`Template creato (${r.id}): lo trovi in Gestione sito`)}
-  else{await api(`/api/admin/templates/${encodeURIComponent(b.dataset.adminUpdate)}`,{method:'PUT',body:{projectId:state.current.id,...(name&&{name}),description,collection}});toast('Template aggiornato: è già visibile sul sito')}
+  else{await api(`/api/admin/templates/${encodeURIComponent(b.dataset.adminUpdate)}`,{method:'PUT',body:{projectId:state.current.id,...(name&&name!==cur?.name&&{name}),...(description!==(cur?.description||'')&&{description}),...(collection!==cur?.collection&&{collection})}});toast('Template aggiornato: è già visibile sul sito')}
   const catalog=await api('/api/catalog');state.templates=catalog.templates;state.homeVideo=catalog.homeVideo;
  }
 }
@@ -394,6 +394,7 @@ async function route(){
   else if(page==='editor'){
    const id=query().get('id')||state.current?.id||state.projects[0]?.id;
    if(id)state.current=await api(`/api/projects/${id}`);else state.current=null;
+   if(state.me?.isAdmin)state.adminSite=await api('/api/admin/site').catch(()=>null);
    state.undo=[];state.redo=[];state.dirty=false;state.convertNotice=false;editorPage();
    if(state.current?.converted){delete state.current.converted;state.convertNotice=state.current.status==='published';markModified();toast('Invito aggiornato allo stile illustrato');if(state.convertNotice)editorPage()}   // bozza vecchia: salva la conversione
   }

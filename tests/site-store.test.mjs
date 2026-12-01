@@ -53,5 +53,5 @@ test('store produzione: lettura con service role, admin dal profilo, e ripiego s
  assert.equal(await store.as({id:'u1',token:'jwt'}).isAdmin('u1'),true);
  assert.ok(calls.some(c=>c.url.includes('/profiles')&&c.auth==='Bearer jwt'),'admin verificato col JWT dell\'utente');
  const down=await makeProviders({SUPABASE_URL:'https://x.supabase.co',SUPABASE_ANON_KEY:'anon',APP_ORIGIN:'https://app.test',fetch:async()=>{throw new Error('rete')}});
- assert.deepEqual(await (await down.storeFactory()).siteData(),{rows:[],settings:{}});
+ assert.equal(await (await down.storeFactory()).siteData(),null,'guasto segnalato, non scambiato per dati vuoti');
 });

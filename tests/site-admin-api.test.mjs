@@ -115,3 +115,29 @@ test('duplica: il progetto di partenza non è legato al template originale', asy
   assert.equal((await call('studio-demo','GET','/api/admin/site')).body.homeVideo,'rosa-avorio');
  }finally{server.close()}
 });
+
+test('demo-document di un template eliminato: torna il default, mai un errore', async()=>{
+ const {server,call,project}=await boot();
+ try{
+  const src=await project('studio-demo');const id=(await call('studio-demo','POST','/api/admin/templates',{...META,projectId:src.id})).body.id;
+  await call('studio-demo','DELETE',`/api/admin/templates/${id}`);
+  const r=await call('couple-demo','GET',`/api/demo-document?template=${id}`);
+  assert.equal(r.status,200);assert.equal(r.body.document.templateId,'rosa-avorio');
+ }finally{server.close()}
+});
+
+test('Supabase giù: il catalogo usa i default senza memorizzarli, le API admin rispondono 503', async()=>{
+ let fail=true;
+ const {createStore}=await import('../src/server/store.mjs');
+ const real=await createStore(join(mkdtempSync(join(tmpdir(),'velora-503-')),'db.json'),{seed:true});
+ const flaky={...real,siteData:async()=>fail?null:{rows:[],settings:{hidden:['limoni-toscana']}}};
+ const server=await createServer({demo:true,root:process.cwd(),storeFactory:async()=>flaky});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+ try{
+  const c1=await (await fetch(base+'/api/catalog')).json();assert.equal(c1.templates.length,19);
+  assert.equal((await fetch(base+'/api/admin/site',{headers:{'x-demo-actor':'studio-demo'}})).status,503);
+  fail=false;
+  const c2=await (await fetch(base+'/api/catalog')).json();
+  assert.ok(!c2.templates.some(t=>t.id==='limoni-toscana'),'il guasto non è rimasto in cache');
+ }finally{server.close()}
+});
