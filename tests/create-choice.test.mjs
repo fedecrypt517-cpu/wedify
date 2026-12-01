@@ -12,7 +12,7 @@ test('la base "da zero" è valida e sobria: niente paesaggi né effetti',()=>{
  assert.equal(d.design.art.paper,'ivory');
  assert.deepEqual(d.design.layout,{hero:'none',countdown:'none',location:'none'});
  assert.equal(d.design.effects.falling,'none');assert.equal(d.design.effects.traveler,false);
- assert.match(api,/u\.searchParams\.get\('start'\)==='zero'\?blankInvitation\(\)/);
+ assert.match(api,/if\(u\.searchParams\.get\('start'\)==='zero'\)return send\(res,200,\{document:blankInvitation\(\)\}\)/);
 });
 
 test('la home invita a creare l\'invito e /crea offre da zero o da template',()=>{

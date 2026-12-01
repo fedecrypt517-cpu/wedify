@@ -7,6 +7,7 @@ import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter} from './auth-routes.mjs';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
+import {effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
 
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json','.woff2':'font/woff2'};
 const send=(res,status,body,headers={})=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...headers});res.end(typeof body==='string'?body:JSON.stringify(body))};
@@ -53,6 +54,14 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  const authRoutes=createAuthRoutes({authProvider,limit,clientIp,actor});
  // Private operations run with the caller identity so a database store can enforce row-level security.
  const S=a=>store.as?store.as(a):store;
+ // Area admin: catalogo del sito in cache per 30 s (svuotata a ogni scrittura admin su questa istanza).
+ let siteCache=null,siteAt=0;
+ const siteData=async(fresh=false)=>{if(fresh||!siteCache||Date.now()-siteAt>30000){siteCache=(await store.siteData?.())||{rows:[],settings:{}};siteAt=Date.now()}return siteCache};
+ const startDoc=async id=>templateDocument(id,await siteData())??(templateById(id)?makeInvitation(id):null);
+ const COLLECTIONS=[...new Set(TEMPLATES.map(t=>t.collection))];
+ async function requireAdmin(req){const a=await actor(req);if(!(await S(a).isAdmin?.(a.id)))throw invalid('Riservato agli amministratori',403);return a}
+ const slugify=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'template';
+ async function projectDoc(a,projectId){const d=structuredClone((await S(a).getProject(String(projectId||''),a.id)).document);delete d.adminTemplateId;return d}
  async function enforceProjectQuota(a){
   if(demo)return;
   const license=await S(a).entitlement(a.id);
@@ -109,13 +118,13 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,await paymentProvider.checkout({priceId:String(b.priceId||''),accountId:a.id,accountKind:kind,projectId:b.projectId?String(b.projectId):null}));
    }
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
-   if(method==='GET'&&pathname==='/api/catalog')return send(res,200,{catalog:CATALOG,templates:TEMPLATES});
+   if(method==='GET'&&pathname==='/api/catalog'){const c=effectiveCatalog(await siteData());return send(res,200,{catalog:CATALOG,templates:c.templates,homeVideo:c.homeVideo})}
    // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
-   if(method==='GET'&&pathname==='/api/demo-document'){const t=templateById(u.searchParams.get('template')||'limoni-toscana');if(!t)throw invalid('Template non disponibile');return send(res,200,{document:u.searchParams.get('start')==='zero'?blankInvitation():makeInvitation(t.id)})}
-   if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id)});}
+   if(method==='GET'&&pathname==='/api/demo-document'){if(u.searchParams.get('start')==='zero')return send(res,200,{document:blankInvitation()});const doc=await startDoc(u.searchParams.get('template')||'limoni-toscana');if(!doc)throw invalid('Template non disponibile');return send(res,200,{document:doc})}
+   if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id),isAdmin:!!(await S(a).isAdmin?.(a.id))});}
    if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){
-    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a);const templateId=b.templateId||'limoni-toscana';if(!templateById(templateId))throw invalid('Template non disponibile');const doc=makeInvitation(templateId);
+    const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a);const doc=await startDoc(String(b.templateId||'limoni-toscana'));if(!doc)throw invalid('Template non disponibile');
     const p=await S(a).createProject(a.id,doc);return send(res,201,p);
    }
    if(method==='GET'&&pathname.startsWith('/api/public/')){
@@ -143,6 +152,34 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     let response;try{response=normalizeRSVP(b,{maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests});}catch(e){throw invalid(e.message,400)}
     await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null},slug);
     return send(res,200,{ok:true,message:'Conferma registrata'});
+   }
+   // Area amministratore: ogni rotta verifica sul server che l'account sia admin.
+   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true);return send(res,200,{templates:effectiveCatalog(d).all,settings:d.settings})}
+   if(pathname==='/api/admin/settings'&&method==='PUT'){
+    const a=await requireAdmin(req),b=await jsonBody(req),d=await siteData(true),ids=effectiveCatalog(d).all.map(t=>t.id);
+    const patch=Object.fromEntries(['bestseller','homeVideo','hidden','featured','order'].filter(k=>k in b).map(k=>[k,b[k]]));
+    const errors=validateSiteSettings(patch,{ids,hidden:d.settings.hidden||[]});if(errors.length)throw invalid(errors.join('; '));
+    await S(a).saveSiteSettings(patch,a.id);siteCache=null;return send(res,200,{settings:(await siteData(true)).settings});
+   }
+   const adminTpl=/^\/api\/admin\/templates(?:\/([a-z0-9-]{1,60})(\/edit)?)?$/.exec(pathname);
+   if(adminTpl){
+    const a=await requireAdmin(req),[,id,edit]=adminTpl,d=await siteData(true),row=id&&d.rows.find(r=>r.id===id),code=id&&TEMPLATES.find(t=>t.id===id);
+    const save=async r=>{const errors=validateAdminTemplate(r,{collections:COLLECTIONS});if(errors.length)throw invalid(errors.join('; '));await S(a).saveSiteTemplate(r,a.id);siteCache=null};
+    if(!id&&method==='POST'){
+     const b=await jsonBody(req),taken=new Set(effectiveCatalog(d).all.map(t=>t.id));let tid=b.id?String(b.id):slugify(b.name);
+     if(b.id&&taken.has(tid))throw invalid('Esiste già un template con questo codice',409);
+     for(let n=2,base=tid;taken.has(tid);n++)tid=`${base}-${n}`;
+     await save({id:tid,name:b.name,description:b.description||'',collection:b.collection,document:await projectDoc(a,b.projectId)});return send(res,201,{id:tid});
+    }
+    if(id&&edit&&method==='POST'){const doc=await startDoc(id);if(!doc)throw invalid('Template inesistente',404);doc.adminTemplateId=id;const p=await S(a).createProject(a.id,doc);return send(res,201,{projectId:p.id})}
+    if(id&&!edit&&method==='PUT'){
+     if(!row&&!code)throw invalid('Template inesistente',404);
+     const b=await jsonBody(req),cur=row||{id,name:code.name,description:code.description||'',collection:code.collection,document:await startDoc(id)};
+     await save({id,name:b.name??cur.name,description:b.description??cur.description,collection:b.collection??cur.collection,document:b.projectId?await projectDoc(a,b.projectId):cur.document});return send(res,200,{id});
+    }
+    // Template nuovo: eliminato. Template di codice modificato: torna all'originale.
+    if(id&&!edit&&method==='DELETE'){if(!row)throw invalid('Nessuna versione salvata da eliminare',404);await S(a).deleteSiteTemplate(id);siteCache=null;return send(res,200,{ok:true,restored:!!code})}
+    throw invalid('Operazione non disponibile',405);
    }
    const projMatch=/^\/api\/projects\/([a-f0-9-]+)(?:\/(.*))?$/.exec(pathname);
    if(projMatch){
