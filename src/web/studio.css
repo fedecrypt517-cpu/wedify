@@ -227,3 +227,4 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 
 /* Musica: scelta del momento di partenza, pulsanti che vanno a capo su telefono. */
 .music-pick input[type=range]{width:100%}.music-pick-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.music-pick-row .simple-button{min-height:44px}.music-pick-row [data-music-now]{font-variant-numeric:tabular-nums}
+.music-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:6px 0 14px}.music-lib-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;text-align:left;cursor:pointer}.music-lib-item small{opacity:.65}.music-lib-item.active{border-color:#45401a;box-shadow:inset 0 0 0 1px #45401a;background:#f6f3e8}

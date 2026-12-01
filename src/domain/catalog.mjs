@@ -4,6 +4,14 @@ import {isEnvelopeColor} from '../web/envelope-colors.js';
 export const TIERS = ['essential', 'premium', 'luxury'];
 const entries = (values) => values.map(([id,label,tier='essential',extra={}])=>({id,label,tier,...extra}));
 export const CATALOG = {
+  // Musiche di base: brani Pixabay (licenza Pixabay, uso commerciale gratuito, nessun obbligo di citazione: citiamo comunque autore e fonte).
+  // Si usano solo come sottofondo dentro l'invito, mai offerti come file da scaricare (la licenza vieta la distribuzione del file così com'è).
+  music: [
+    {id:'invitation-wedding',label:'Invitation Wedding',author:'leberch',src:'/assets/music/invitation-wedding.mp3',source:'https://pixabay.com/music/wedding-invitation-wedding-375839/'},
+    {id:'romantic-strings',label:'Romantic Strings',author:'leberch',src:'/assets/music/romantic-strings.mp3',source:'https://pixabay.com/music/modern-classical-romantic-strings-252202/'},
+    {id:'romantic-piano',label:'Romantic Piano',author:'AtlasAudio',src:'/assets/music/romantic-piano.mp3',source:'https://pixabay.com/music/solo-piano-romantic-piano-631946/'},
+    {id:'green-fields',label:'Green Fields',author:'leberch',src:'/assets/music/green-fields.mp3',source:'https://pixabay.com/music/wedding-green-fields-wedding-594956/'}
+  ],
   // Palette pronte per la scheda Colori: cambiano solo i 5 colori dell'invito (carta, testo, accento, accento scuro, sfondo).
   palettes: [
     {id:'avorio-oro',label:'Avorio e oro',palette:{paper:'#f6f0e4',ink:'#3a3024',accent:'#b8923a',accentSoft:'#6b5a2e',background:'#efe6d2'}},
@@ -148,7 +156,7 @@ export const findOption=(category,id)=>CATALOG[category]?.find(o=>o.id===id);
 export function isSafeURL(s,{allowLocal=true}={}) {
  if(!s)return true;
  if(typeof s!=='string'||s.length>2048)return false;
- if(allowLocal && (/^\/(?:media|assets)\/[a-zA-Z0-9._-]+$/.test(s)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(?:png|jpg|webp|mp3|wav|ogg)$/.test(s))) return true;
+ if(allowLocal && (/^\/(?:media|assets)\/[a-zA-Z0-9._-]+$/.test(s)||/^\/assets\/music\/[a-z0-9-]+\.mp3$/.test(s)||/^\/media\/[a-f0-9-]{36}\/[a-f0-9]{36}\.(?:png|jpg|webp|mp3|wav|ogg)$/.test(s))) return true;
  try{const u=new URL(s);return ['https:','http:'].includes(u.protocol) && !!u.hostname && !u.username && !u.password;}catch{return false}
 }
 export function makeInvitation(templateId='limoni-toscana') {
@@ -160,7 +168,7 @@ export function makeInvitation(templateId='limoni-toscana') {
    schedule:[{time:'16:00',title:'Cerimonia',detail:'Il nostro sì'},{time:'18:00',title:'Aperitivo',detail:'Un brindisi insieme'},{time:'20:00',title:'Cena',detail:'Sapori da ricordare'},{time:'22:30',title:'Festa',detail:'Musica e balli'}],
    albumUrl:'',rsvp:{enabled:true,deadline:'2027-05-30',general:true,personal:true,maxGeneralGuests:2},
    thankYou:'Grazie di cuore per essere parte della nostra storia',
-   music:{src:'/assets/demo-original.wav',volume:0.65,startAtSeconds:0,fadeInMs:1400,loop:true},
+   music:{src:'/assets/music/invitation-wedding.mp3',volume:0.65,startAtSeconds:0,fadeInMs:1400,loop:true},
    branding:{whiteLabel:false,brandName:'',logoUrl:'',customDomain:''},
    sections:[...allowedSections],
    design:templateDesign(t)

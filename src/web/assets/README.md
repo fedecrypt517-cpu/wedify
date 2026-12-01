@@ -1,1 +1,3 @@
 `demo-original.wav` è una breve traccia audio di dimostrazione usata esclusivamente per mostrare la funzione sonora. Prima di vendere il prodotto, sostituire o verificare la provenienza e la licenza dei brani, e offrire solo tracce con diritti adeguati all'uso web pubblico.
+
+`music/*.mp3`: musiche di base da Pixabay (licenza Pixabay Content License, uso commerciale gratuito, nessun obbligo di citazione), ricodificate a 128 kbps. Fonti e autori in `CATALOG.music` (`src/domain/catalog.mjs`). Si usano solo come sottofondo dentro l'invito: non vanno offerte come file da scaricare. Verificate il 1/12/2026 sulle pagine dei brani.
