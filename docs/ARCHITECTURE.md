@@ -46,3 +46,17 @@ Nessun secret nel frontend. Il provider sessioni restituisce account verificato,
 - demo only: `POST /api/demo/entitlement`, `POST /api/projects/:id/activate-demo|white-label|extend`
 
 Non confondere gli endpoint `demo` con un checkout: in produzione sono disabilitati.
+
+## Catalogo del sito e area amministratore (2/12/2026)
+
+- **Catalogo effettivo** (`src/domain/site-catalog.mjs`, `effectiveCatalog`): unisce i template di codice (`TEMPLATES`), i template salvati dall'admin e le versioni modificate dei template di codice (tabella `site_templates`, stesso id = sostituzione). Applica poi le impostazioni (`site_settings`: `bestseller`, `homeVideo`, `hidden`, `featured`, `order`). `GET /api/catalog` restituisce il catalogo effettivo e `homeVideo`, con una cache di 30 s per istanza.
+- **Guasti e template mancanti:** se il database non risponde, il sito usa i valori di codice senza memorizzarli e l'area admin risponde 503. Un template eliminato o sconosciuto apre quello di default.
+- **Progetti:** copiano il documento al momento della creazione e non cambiano mai se il template viene modificato o eliminato. `templateId` resta sempre un id di codice. `adminTemplateId` compare solo nei progetti aperti dall'admin con "Modifica".
+- **Amministratore:** `profiles.is_admin`, verificato dal server a ogni `/api/admin/*` leggendo il profilo col JWT dell'utente. Le policy RLS sulle tabelle `site_*` permettono lettura e scrittura solo agli admin; il server legge il catalogo con la service role. Migrazione `20261202000006_site_admin.sql`, rollback in `supabase/rollback/`.
+- **API admin:**
+  - `GET /api/admin/site`
+  - `PUT /api/admin/settings`
+  - `POST /api/admin/templates` (dal progetto dell'admin)
+  - `PUT|DELETE /api/admin/templates/:id` (DELETE su un template di codice modificato = ripristino dell'originale)
+  - `POST /api/admin/templates/:id/edit` (`{duplicate:true}` per una copia libera)
+- **Interfaccia:** pagina `/admin` "Gestione sito" (voce di menu solo per gli admin) e riquadro "Template del sito" nel passo Condividi dell'editor.
