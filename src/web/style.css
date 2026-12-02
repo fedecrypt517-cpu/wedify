@@ -217,3 +217,8 @@ body.landing .body-shell{overflow-x:clip}
 .card-menu-list{position:absolute;z-index:5;right:0;bottom:calc(100% + 6px);min-width:210px;display:flex;flex-direction:column;padding:6px;background:#fffcf8;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px #4a352026}
 .card-menu-list button{text-align:left;border:0;background:none;padding:10px 12px;min-height:40px;border-radius:6px;font:14px var(--font-sans);color:var(--ink);cursor:pointer}.card-menu-list button:hover,.card-menu-list button:focus-visible{background:var(--soft)}.card-menu-list .danger{color:#a34b49}
 .fav-star{color:var(--accent);font-size:.8em}
+/* Finestra di conferma (eliminazione progetto). */
+.confirm-dialog{border:0;padding:0;background:transparent;width:min(92vw,420px)}.confirm-dialog::backdrop{background:#281e1473}
+.confirm-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px 26px 22px;box-shadow:0 24px 60px #4a35203a}
+.confirm-box h2{font:400 26px var(--font-serif);margin:0 0 8px;color:var(--ink)}.confirm-box p{font:14px/1.5 var(--font-sans);color:var(--muted);margin:0 0 20px}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.confirm-actions .danger{background:#a34b49;border-color:#a34b49}.confirm-actions .danger:hover{background:#8c3d3b}

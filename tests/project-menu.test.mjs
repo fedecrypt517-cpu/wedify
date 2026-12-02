@@ -29,7 +29,6 @@ test('i preferiti vengono per primi e la scheda mostra il titolo del progetto', 
 test('le azioni passano dalle API esistenti, con conferma prima di eliminare', ()=>{
  assert.match(app,/async function projectAction\(/);
  assert.match(app,/api\(`\/api\/projects\/\$\{id\}`,\{method:'PUT',body:\{document,revision:p\.revision\}\}\)/);
- assert.match(app,/confirm\(`Eliminare «\$\{/);
  assert.match(app,/api\(`\/api\/projects\/\$\{id\}`,\{method:'DELETE'\}\)/);
 });
 
@@ -42,10 +41,16 @@ test('titolo e preferito sono validati e il preferito non arriva agli invitati',
  assert.equal(guestView({...doc,favorite:true},null).favorite,undefined);
 });
 
-test('RSVP e Apri invito stanno nel menu a 3 punti: accanto ad Apri editor resta solo il menu', ()=>{
- assert.match(dash,/<button data-open-project="\$\{project\.id\}" class="outline-button">Apri editor<\/button><details class="card-menu">/);
- assert.match(dash,/<button type="button" role="menuitem" data-guests-project="\$\{project\.id\}">♧ Invitati e RSVP<\/button>/);
- assert.match(dash,/<button type="button" role="menuitem" data-open-link="\/i\/\$\{h\(project\.slug\)\}">↗ Apri invito<\/button>/);
- assert.doesNotMatch(dash,/class="icon-button" title="RSVP e link"/);
- assert.match(app,/e\.target\.closest\('\.card-menu-list \[role=menuitem\]'\)/,'il menu si chiude dopo la scelta');
+test('accanto ad Apri editor non c\'è più l\'icona RSVP, e Invitati e RSVP non sta nel menu', ()=>{
+ assert.match(dash,/class="outline-button">Apri editor<\/button>\$\{project\.status==='published'\?`<button data-open-link="\/i\/\$\{h\(project\.slug\)\}" class="icon-button" title="Apri invito">↗<\/button>`:''\}<details class="card-menu">/);
+ assert.doesNotMatch(dash,/data-guests-project/);
+});
+
+test('eliminare chiede conferma in una finestra nello stile del sito, con Annulla già selezionato', ()=>{
+ assert.match(app,/function confirmDialog\(title,text,okLabel\)/);
+ assert.match(app,/<dialog class="confirm-dialog"/);
+ assert.match(app,/<button type="button" class="outline-button" value="cancel" autofocus>Annulla<\/button><button type="button" class="primary-button danger" value="ok">/);
+ assert.match(app,/if\(!await confirmDialog\('Eliminare questo progetto\?'/);
+ assert.doesNotMatch(app.slice(app.indexOf('async function projectAction('),app.indexOf('function templateGallery(')),/confirm\(`/,'non più la finestrella del browser');
+ assert.match(style,/\.confirm-dialog\{/);
 });
