@@ -31,6 +31,7 @@ test('galleria e collezioni mostrano le miniature composte dai file veri',()=>{
  for(const x of ['miniEnvelope(','collection-botanical.webp',"'amalfi-botanico','editorial-film'"])assert.ok(!app.includes(x),x);
 });
 
-test('le scorciatoie verso "Busta e apertura" portano al passo Stile con le buste vere',()=>{
- assert.match(app,/PANEL_STEP=\{envelope:'style'/);
+test('le scorciatoie verso "Busta e apertura" portano alla parte Busta e sigillo con le buste vere',()=>{
+ assert.match(app,/PANEL_STEP=\{envelope:'envelope'/);
+ assert.match(app,/if\(step==='envelope'\)return studioStylePane\(doc,\['envelope','seal'\]\)/);
 });

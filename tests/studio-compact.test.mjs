@@ -11,7 +11,7 @@ test('niente barra "← / →" in fondo al pannello: i passi sono già in alto',
 
 test('in vista telefono/tablet l\'anteprima occupa solo lo spazio del dispositivo e il telefono è più largo',()=>{
  const css=read('studio.css');
- assert.match(css,/\.editor-body:has\(\.studio-preview-stage:not\(\[data-device='desktop'\]\)\)\{grid-template-columns:auto minmax\(360px,1fr\)\}/);
+ assert.match(css,/\.editor-body:has\(\.studio-preview-stage:not\(\[data-device='desktop'\]\)\)\{grid-template-columns:220px auto minmax\(360px,1fr\)\}/);
  assert.match(css,/\.studio-live-wrap \.studio-live-phone\{[^}]*aspect-ratio:9\/17/);
 });
 

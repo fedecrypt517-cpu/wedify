@@ -27,9 +27,6 @@ test('l\'anteprima Atelier sa chiudersi o andare a una sezione', ()=>{
  assert.match(atelier,/\[data-section="\$\{sec\}"\]/);
 });
 
-test('il pannello Testi si apre solo per le caselle di testo, non per i decori', ()=>{
- assert.match(app,/if\(deco\)\{state\.step='style';state\.styleTab=tab\}else state\.step='texts';editorPage\(\)/);
- assert.match(app,/deco=!!key&&!isTextKey\(key\)/);
- const fn=app.match(/const isTextKey=[^\n;]*;/)?.[0];
- assert.ok(fn,'manca isTextKey');
+test('selezionare un testo o un decoro aggiorna solo il pannello, senza ricaricare l\'anteprima', ()=>{
+ assert.match(app,/if\(body\)\{body\.innerHTML=stepBody\(state\.step,state\.current\.document\);state\.previewFocus=null\}else if\(key\)editorPage\(\)/);
 });

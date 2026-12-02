@@ -21,8 +21,8 @@ test('lo studio unisce la modifica alla casella con annulla disponibile',()=>{
  assert.match(app,/e\.data\?\.type==='WEDIFY_TEXTBOX'[^\n]*applyTextBox\(e\.data\.key,e\.data\.patch\)/);
 });
 
-test('il passo Testi mostra la casella selezionata con carattere, dimensione, colore, rotazione e ripristino singolo',()=>{
- assert.match(fn(app,'function stepBody('),/if\(step==='texts'\)return textBoxPanel\(doc\)\+/);
+test('il pannello mostra la casella selezionata con carattere, dimensione, colore, rotazione e ripristino singolo',()=>{
+ assert.match(fn(app,'function stepBody('),/const sel=boxEditor\(doc\)/);
  const p=fn(app,'function boxEditor(');
  for(const f of ['font','color'])assert.ok(p.includes('design.textBoxes.${k}.'+f),f);
  for(const f of ['scale','rot'])assert.ok(p.includes(`'${f}'`),f);

@@ -44,9 +44,9 @@ test('stili artistici dei decori e dei paesaggi (29/11): acquerello, botanico, r
  for(const v of ['sepia','pencil','gold','pastel','theme'])assert.doesNotMatch(read('app.js'),new RegExp(`data-value="${v}"`));
 });
 
-test('un decoro selezionato si modifica nella scheda Decori, con la scelta dello stile', ()=>{
+test('un decoro selezionato si modifica nel pannello delle proprietà, con la scelta dello stile', ()=>{
  const app=read('app.js');
- assert.match(app,/if\(deco\)\{state\.step='style';state\.styleTab=tab\}/);
+ assert.match(app,/const sel=boxEditor\(doc\)[^\n]*\n if\(sel\)return/);
  assert.match(app,/data-choose="design\.textBoxes\.\$\{k\}\.look"/);
  assert.match(app,/florals:\(\)=>boxEditor\(doc,true\)\+decoPicker\(doc\)/);
 });

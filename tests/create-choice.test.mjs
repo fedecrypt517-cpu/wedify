@@ -29,5 +29,5 @@ test('la home invita a creare l\'invito e /crea offre da zero o da template',()=
 test('da zero l\'editor mostra i componenti senza il selettore dei template',()=>{
  assert.match(fn('async function guestEditor('),/state\.fromScratch=query\(\)\.get\('start'\)==='zero'/);
  assert.match(fn('async function guestEditor('),/demo-document\?start=zero/);
- assert.match(fn('function studioStylePane('),/id!=='template'\|\|!state\.fromScratch/);
+ assert.match(fn('function stepBody('),/if\(step==='collection'\)return \(state\.fromScratch\?[^\n]*:templatePicker\(doc\)\)/);
 });
