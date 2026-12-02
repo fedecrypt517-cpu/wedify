@@ -33,5 +33,5 @@ test('galleria e collezioni mostrano le miniature composte dai file veri',()=>{
 
 test('le scorciatoie verso "Busta e apertura" portano alla parte Busta e sigillo con le buste vere',()=>{
  assert.match(app,/PANEL_STEP=\{envelope:'envelope'/);
- assert.match(app,/if\(step==='envelope'\)return studioStylePane\(doc,\['envelope','seal'\]\)/);
+ assert.match(app,/if\(step==='envelope'\)return studioStylePane\(doc,\['envelope','seal',/);
 });

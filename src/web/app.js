@@ -161,7 +161,7 @@ function stepBody(step,doc){
  if(sel)return `<button class="simple-button back-part" data-deselect>← ${PART_TITLE[step]}</button>${sel}`;
  if(step==='collection')return (state.fromScratch?'<p class="inspector-note">Stai creando l’invito da zero: busta, carta e decori si scelgono nelle altre parti.</p>':templatePicker(doc));
  if(step==='details')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'));
- if(step==='envelope')return studioStylePane(doc,['envelope','seal']);
+ if(step==='envelope')return studioStylePane(doc,['envelope','seal','paper','colors','florals','landscape','layout','effects']);
  if(step==='sections')return '<p class="inspector-note">Tocca un testo o un decoro nell’anteprima per modificarlo.</p>'+fold('sections','Sezioni visibili e ordine',editorInspector('sections'))+`<div class="sec-cards">${sectionCards(doc)}</div>`;
  if(step==='style')return studioStylePane(doc,['paper','colors','florals','landscape','layout','effects']);
  if(step==='music')return editorInspector('music');
@@ -568,7 +568,7 @@ async function handleAction(el){
  if(el.dataset.openProject){if(guestGate('aprire i progetti salvati'))return;await flushSave().catch(()=>{});state.step='details';navigate(`/editor?id=${el.dataset.openProject}`);return}
  if(el.dataset.guestsProject){if(guestGate('gestire invitati e link'))return;await flushSave().catch(()=>{});state.lastLink='';navigate(`/guests?id=${el.dataset.guestsProject}`);return}
  if(el.dataset.openLink){window.open(el.dataset.openLink,'_blank','noopener,noreferrer');return}
- if(el.dataset.step){state.step=el.dataset.step;state.selectedBox=null;state.sheetClosed=false;if(state.step==='sections'&&!state.viewOpen)state.previewFocus='hero';editorPage();scrollTo(0,0);return}
+ if(el.dataset.step){state.step=el.dataset.step;state.selectedBox=null;state.styleTab=null;state.sheetClosed=false;if(state.step==='sections'&&!state.viewOpen)state.previewFocus='hero';editorPage();scrollTo(0,0);return}
  if(el.dataset.tour!==undefined){startTour();return}
  if(el.dataset.deselect!==undefined){applyTextBox(null);sendPreview();return}
  if(el.dataset.sheet!==undefined){state.sheetClosed=!state.sheetClosed;document.querySelector('.step-panel')?.classList.toggle('sheet-closed',state.sheetClosed);return}
@@ -588,7 +588,7 @@ async function handleAction(el){
  if(el.dataset.removeEvent!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.schedule.splice(Number(el.dataset.removeEvent),1);markModified();editorPage();return}
  if(el.dataset.removeImage!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.venue.images.splice(Number(el.dataset.removeImage),1);markModified();editorPage();return}
  if(el.dataset.undo!==undefined){if(state.undo.length){state.redo.push(structuredClone(state.current.document));state.current.document=state.undo.pop();markModified();editorPage()}return}
- if(el.dataset.styleTab){state.styleTab=el.dataset.styleTab;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('style',state.current.document);return}
+ if(el.dataset.styleTab){state.styleTab=el.dataset.styleTab;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody(state.step,state.current.document);return}
  if(el.dataset.tbStep){const k=state.selectedBox,b=state.current?.document.design.textBoxes?.[k];applyTextBox(k,{[el.dataset.tbStep]:stepBox(b,el.dataset.tbStep,Number(el.dataset.delta))},true);return}
  if(el.dataset.tbAdd!==undefined||el.dataset.tbHide||el.dataset.tbDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
   if(el.dataset.tbAdd!==undefined){d.customTexts??=[];if(d.customTexts.length>=20){toast('Puoi aggiungere al massimo 20 testi','error');state.undo.pop();return}const id=newCustomId();d.customTexts.push({id,section:el.dataset.sec||document.getElementById('tb-add-section')?.value||'hero',text:'Il vostro testo'});state.selectedBox=id}

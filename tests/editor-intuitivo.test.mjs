@@ -65,3 +65,12 @@ test('tour a fumetti in 6 tappe, che si salta e si riapre in qualsiasi momento d
 test('su telefono e tablet l’inquadratura dell’anteprima resta quella approvata',()=>{
  assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.studio-live-wrap \.studio-live-phone\{height:min\(62vh,620px\)\}/);
 });
+
+test('Busta e sigillo mostra subito anche carta, colori, decori, paesaggio, disposizione ed effetti; le schede restano nella parte aperta',()=>{
+ assert.match(fn('function stepBody('),/step==='envelope'\)return studioStylePane\(doc,\['envelope','seal','paper','colors','florals','landscape','layout','effects'\]\)/);
+ assert.match(app,/if\(el\.dataset\.styleTab\)\{[^}]*stepBody\(state\.step,/);
+});
+
+test('su telefono e tablet le schede del pannello vanno a capo: si vedono tutte senza scorrere di lato',()=>{
+ assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.style-tabs\{flex-wrap:wrap;overflow:visible\}/);
+});
