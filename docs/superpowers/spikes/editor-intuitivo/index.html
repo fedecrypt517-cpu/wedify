@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bozza · Editor Wedify riorganizzato</title>
+<style>
+@font-face{font-family:Cormorant;src:url(../../../../src/web/assets/cormorant.woff2)}
+@font-face{font-family:CormorantI;src:url(../../../../src/web/assets/cormorant-italic.woff2)}
+:root{--bg:#f7eee4;--surface:#fdf8f1;--paper:#f3ebdd;--line:#e8dccb;--ink:#16170c;--muted:#6f6555;--accent:#977443;--dark:#604526;--olive:#45401a;--serif:Cormorant,Garamond,Georgia,serif;--sans:Inter,'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mock{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#45401a;color:#fff;font-size:11px;letter-spacing:.08em;padding:4px 12px;border-radius:20px;opacity:.85}
+/* Barra in alto */
+.top{height:58px;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font:600 15px var(--serif);letter-spacing:.18em}
+.doc{font:20px var(--serif);margin-left:8px}.doc small{display:block;font:11px var(--sans);color:var(--muted)}
+.saved{font-size:11px;color:#4f6b3a;display:flex;align-items:center;gap:6px}.saved:before{content:"";width:7px;height:7px;border-radius:50%;background:#6b8f4e}
+.sp{flex:1}.ic{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--dark)}
+.dev{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.dev button{padding:7px 12px;font-size:12px;color:var(--muted)}.dev .on{background:var(--paper);color:var(--ink)}
+.btn{padding:9px 16px;border-radius:9px;border:1px solid var(--accent);color:var(--dark);font-size:12px}.btn.pri{background:var(--olive);border-color:var(--olive);color:#fff}
+/* Corpo */
+.main{flex:1;display:grid;grid-template-columns:250px 1fr 300px;min-height:0}
+/* Colonna sinistra: percorso e parti dell'invito */
+.left{background:var(--surface);border-right:1px solid var(--line);padding:16px 14px;overflow:auto}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border-radius:10px;padding:3px;margin-bottom:18px}.mode button{padding:7px;border-radius:8px;font-size:12px;color:var(--muted)}.mode .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0001}
+.cap{font-size:10px;letter-spacing:.14em;color:var(--muted);margin:4px 4px 8px}
+.steps{list-style:none;margin:0 0 18px;padding:0}.steps li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;color:var(--muted)}
+.steps .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;flex:none}
+.steps .ok .n{background:#e9eedd;border-color:#c9d3b2;color:#4f6b3a}.steps .cur{background:var(--paper);color:var(--ink);font-weight:600}.steps .cur .n{background:var(--olive);border-color:var(--olive);color:#fff}
+.parts{display:flex;flex-direction:column;gap:2px}.parts button{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:8px;text-align:left}.parts button:hover{background:var(--paper)}
+.parts .on{background:var(--paper);box-shadow:inset 3px 0 0 var(--accent)}.parts i{font-style:normal;width:20px;text-align:center;color:var(--accent)}.parts em{margin-left:auto;font-style:normal;font-size:10px;color:var(--muted)}
+.next{margin-top:16px;padding:12px;border:1px dashed var(--accent);border-radius:10px;font-size:12px;color:var(--dark)}.next b{display:block;font:17px var(--serif);color:var(--ink)}
+/* Centro: invito vero */
+.stage{display:grid;place-items:center;overflow:auto;padding:24px;background:radial-gradient(circle at 50% 30%,#fbf5ec,#efe4d4)}
+.phone{width:340px;height:640px;border-radius:30px;background:#111;padding:9px;box-shadow:0 30px 60px #3b2a1530}
+.inv{width:100%;height:100%;border-radius:22px;overflow:hidden;position:relative;background:url(../../../../src/web/assets/atelier/avorio-bordeaux/paper.webp) center/cover;text-align:center}
+.inv .tl{position:absolute;top:-6px;left:-8px;width:150px}.inv .br{position:absolute;bottom:150px;right:-10px;width:130px}
+.inv .vista{position:absolute;bottom:0;left:0;width:100%;height:190px;object-fit:cover;-webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%)}
+.inv .k{margin-top:120px;font:11px var(--sans);letter-spacing:.3em;color:#7a2e2e}
+.names{position:relative;display:inline-block;margin-top:14px;padding:4px 10px;font:44px/1 CormorantI,var(--serif);color:#5a1f24}
+.sel{outline:1.5px solid #3d7bd9;outline-offset:3px}.sel:before,.sel:after{content:"";position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid #3d7bd9;border-radius:2px}.sel:before{top:-8px;left:-8px}.sel:after{bottom:-8px;right:-8px}
+.rot{position:absolute;top:-30px;left:50%;width:14px;height:14px;margin-left:-7px;border:1.5px solid #3d7bd9;border-radius:50%;background:#fff}
+.float{position:absolute;top:-74px;left:50%;transform:translateX(-50%);display:flex;gap:2px;background:#1d1d1b;border-radius:10px;padding:4px;white-space:nowrap;box-shadow:0 8px 20px #0003}
+.float button{color:#fff;font:12px var(--sans);padding:6px 9px;border-radius:7px}.float button:hover{background:#ffffff1c}
+.date{font:18px var(--serif);color:#5a1f24;margin-top:16px;letter-spacing:.1em}
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#fffdf8e6;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:11px;color:var(--muted);white-space:nowrap}
+.guides{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #e0559080}
+/* Destra: proprietà dell'elemento selezionato */
+.right{background:var(--surface);border-left:1px solid var(--line);overflow:auto}
+.rh{padding:16px 18px;border-bottom:1px solid var(--line)}.rh small{color:var(--muted);font-size:11px}.rh h3{margin:2px 0 0;font:24px var(--serif)}
+.crumb{font-size:11px;color:var(--accent)}
+.grp{padding:14px 18px;border-bottom:1px solid var(--line)}.grp h4{margin:0 0 10px;font:600 10px var(--sans);letter-spacing:.14em;color:var(--muted)}
+.field{margin-bottom:10px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.inp{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.sw{display:flex;gap:6px}.sw span{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.sw .on{box-shadow:0 0 0 2px var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;padding:6px 4px;font-size:11px;color:var(--muted)}.seg .on{background:var(--paper);color:var(--ink)}
+.slider{height:4px;background:var(--line);border-radius:4px;position:relative;margin:10px 0 4px}.slider b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}.slider i{position:absolute;top:-6px;width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid var(--accent)}
+.more{display:block;width:100%;text-align:left;padding:12px 18px;color:var(--dark);font-size:12px}
+.note{margin:0 18px 18px;padding:10px 12px;background:#f1ece2;border-radius:8px;font-size:11px;color:var(--muted)}
+/* Etichette della bozza */
+.tag{position:absolute;background:#e05590;color:#fff;font:600 10px var(--sans);padding:2px 7px;border-radius:10px;z-index:5}
+/* Telefono: invito a tutto schermo, passi in basso, proprietà in un foglio che sale */
+@media (max-width:700px){
+ .top{height:52px;padding:0 10px;gap:8px}.brand,.dev,.btn:not(.pri),.ic.hide-m{display:none}.doc{font-size:17px;margin:0}.btn.pri{padding:7px 12px}
+ .main{display:block;position:relative}.left,.right{display:none}
+ .stage{height:100%;padding:0;place-items:start center}.phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}.inv{border-radius:0}
+ .sheet{display:block!important}.tabs{display:flex!important}
+}
+.sheet{display:none;position:fixed;left:0;right:0;bottom:62px;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0002;padding:8px 16px 14px;z-index:20}
+.sheet .grab{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+.chips{display:flex;gap:6px;overflow:auto;margin-top:10px}.chips button{flex:none;padding:7px 11px;border:1px solid var(--line);border-radius:20px;font-size:12px;background:#fff}.chips .on{border-color:var(--accent);background:var(--paper)}
+.tabs{display:none;position:fixed;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid var(--line);z-index:21;justify-content:space-around;align-items:center}
+.tabs button{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);gap:2px}.tabs i{font-style:normal;font-size:17px}.tabs .on{color:var(--olive);font-weight:600}
+</style></head><body>
+<div class="mock">BOZZA · NON È L'APP</div>
+<header class="top">
+ <span class="brand">WEDIFY</span>
+ <div class="doc">Anna &amp; Marco<small>Collezione Amalfi Botanico</small></div>
+ <span class="saved">Salvato · ora</span>
+ <div class="sp"></div>
+ <button class="ic hide-m" title="Annulla">↶</button><button class="ic hide-m" title="Ripeti">↷</button>
+ <div class="dev"><button>PC</button><button>Tablet</button><button class="on">Telefono</button></div>
+ <button class="btn">Anteprima completa</button>
+ <button class="btn pri">Pubblica</button>
+</header>
+
+<div class="main">
+ <aside class="left">
+  <div class="mode"><button class="on">Guidata</button><button>Atelier</button></div>
+  <div class="cap">IL TUO PERCORSO</div>
+  <ol class="steps">
+   <li class="ok"><span class="n">✓</span>Collezione</li>
+   <li class="ok"><span class="n">✓</span>Dati del matrimonio</li>
+   <li class="cur"><span class="n">3</span>Personalizza</li>
+   <li><span class="n">4</span>Invitati e RSVP</li>
+   <li><span class="n">5</span>Pubblica e condividi</li>
+  </ol>
+  <div class="cap">PARTI DELL'INVITO</div>
+  <div class="parts">
+   <button><i>✉</i>Busta e sigillo</button>
+   <button class="on"><i>❦</i>Apertura<em>3 elementi</em></button>
+   <button><i>◷</i>Conto alla rovescia</button>
+   <button><i>⌖</i>Luogo e mappa</button>
+   <button><i>☰</i>Programma</button>
+   <button><i>▧</i>Foto e album</button>
+   <button><i>✓</i>Conferme RSVP</button>
+   <button><i>♡</i>Ringraziamenti</button>
+   <button><i>✦</i>Stile generale<em>carta, colori, effetti</em></button>
+   <button><i>♫</i>Musica</button>
+  </div>
+  <div class="next">Prossimo passo<b>Invitati e RSVP</b>Mancano: data delle conferme, menù</div>
+ </aside>
+
+ <section class="stage">
+  <div class="phone"><div class="inv">
+   <img class="tl" src="../../../../src/web/assets/atelier/florals/roses/corner-tl.webp" alt="">
+   <img class="br" src="../../../../src/web/assets/atelier/florals/roses/corner-br.webp" alt="">
+   <div class="guides"></div>
+   <div class="k">CI SPOSIAMO</div>
+   <div class="names sel"><span class="rot"></span>
+    <div class="float"><button>Aa Carattere</button><button>● Colore</button><button>⧉ Livello</button><button>🔒</button><button>⋯</button></div>
+    Anna &amp; Marco</div>
+   <div class="date">12 · 09 · 2027</div>
+   <img class="vista" src="../../../../src/web/assets/atelier/avorio-bordeaux/vista-tuscany.webp" alt="">
+   <div class="hint">Tocca un elemento per modificarlo · trascina per spostarlo</div>
+  </div></div>
+ </section>
+
+ <aside class="right">
+  <div class="rh"><span class="crumb">Apertura ›</span><h3>Nomi degli sposi</h3><small>Testo · selezionato sull'invito</small></div>
+  <div class="grp"><h4>CONTENUTO</h4>
+   <div class="row"><div class="field"><label>Primo nome</label><div class="inp">Anna</div></div><div class="field"><label>Secondo nome</label><div class="inp">Marco</div></div></div>
+  </div>
+  <div class="grp"><h4>ASPETTO</h4>
+   <div class="field"><label>Carattere</label><div class="inp">Cormorant corsivo ▾</div></div>
+   <div class="field"><label>Dimensione</label><div class="slider"><b style="width:62%"></b><i style="left:58%"></i></div></div>
+   <div class="field"><label>Colore · palette della collezione</label><div class="sw"><span class="on" style="background:#5a1f24"></span><span style="background:#977443"></span><span style="background:#45401a"></span><span style="background:#16170c"></span><span style="background:#fff"></span><span style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span></div></div>
+  </div>
+  <div class="grp"><h4>POSIZIONE</h4>
+   <div class="field"><label>Allineamento</label><div class="seg"><button>Sinistra</button><button class="on">Centro</button><button>Destra</button></div></div>
+   <div class="row"><div class="field"><label>Rotazione</label><div class="inp">0°</div></div><div class="field"><label>Opacità</label><div class="inp">100%</div></div></div>
+   <div class="field"><label>Livello</label><div class="seg"><button>Dietro</button><button class="on">Normale</button><button>Davanti</button></div></div>
+  </div>
+  <div class="grp"><h4>COMPARSA</h4><div class="seg"><button class="on">Come gli altri</button><button>Macchina da scrivere</button></div></div>
+  <button class="more">Ripristina com'era nella collezione</button>
+  <p class="note">Mostriamo solo ciò che riguarda l'elemento scelto. Tocca lo sfondo dell'invito per tornare alla sezione.</p>
+ </aside>
+</div>
+
+<!-- Solo telefono -->
+<div class="sheet"><div class="grab"></div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:22px var(--serif)">Nomi degli sposi</b><span class="crumb">Apertura</span></div>
+ <div class="chips"><button class="on">Testo</button><button>Carattere</button><button>Colore</button><button>Dimensione</button><button>Livello</button><button>Comparsa</button></div>
+ <div class="row" style="margin-top:12px"><div class="inp">Anna</div><div class="inp">Marco</div></div>
+</div>
+<nav class="tabs">
+ <button><i>✓</i>Collezione</button><button><i>✓</i>Dati</button><button class="on"><i>✎</i>Personalizza</button><button><i>♧</i>Invitati</button><button><i>↗</i>Pubblica</button>
+</nav>
+</body></html>
