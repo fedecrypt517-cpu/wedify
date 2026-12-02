@@ -41,3 +41,11 @@ test('titolo e preferito sono validati e il preferito non arriva agli invitati',
  assert.ok(!validateConfig({...doc,favorite:'sì'}).valid,'preferito non booleano');
  assert.equal(guestView({...doc,favorite:true},null).favorite,undefined);
 });
+
+test('RSVP e Apri invito stanno nel menu a 3 punti: accanto ad Apri editor resta solo il menu', ()=>{
+ assert.match(dash,/<button data-open-project="\$\{project\.id\}" class="outline-button">Apri editor<\/button><details class="card-menu">/);
+ assert.match(dash,/<button type="button" role="menuitem" data-guests-project="\$\{project\.id\}">♧ Invitati e RSVP<\/button>/);
+ assert.match(dash,/<button type="button" role="menuitem" data-open-link="\/i\/\$\{h\(project\.slug\)\}">↗ Apri invito<\/button>/);
+ assert.doesNotMatch(dash,/class="icon-button" title="RSVP e link"/);
+ assert.match(app,/e\.target\.closest\('\.card-menu-list \[role=menuitem\]'\)/,'il menu si chiude dopo la scelta');
+});
