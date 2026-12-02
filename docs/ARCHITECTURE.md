@@ -60,3 +60,7 @@ Non confondere gli endpoint `demo` con un checkout: in produzione sono disabilit
   - `PUT|DELETE /api/admin/templates/:id` (DELETE su un template di codice modificato = ripristino dell'originale)
   - `POST /api/admin/templates/:id/edit` (`{duplicate:true}` per una copia libera)
 - **Interfaccia:** pagina `/admin` "Gestione sito" (voce di menu solo per gli admin) e riquadro "Template del sito" nel passo Condividi dell'editor.
+
+## Invito proporzionale su ogni schermo (2/12/2026)
+
+Le sezioni dell'invito Atelier (`.atelier main`) sono progettate su una pagina di 430 px e ingrandite tutte insieme con `zoom` (`columnZoom` in `src/web/atelier.js`): telefono e tablet fino a 820 px a tutta larghezza, schermi più larghi come colonna centrale da 640 px. Nel CSS delle sezioni non si usano `vw`/`svh` (vietati da `tests/proportional-invite.test.mjs`): le misure sono pixel di progetto (1vw = 4,3 px, 1svh = 9,32 px della pagina 430×932). Così spostamenti (`--dx/--dy` in `cqw`), dimensioni e testi restano identici in proporzione su ogni dispositivo, qualunque sia la modalità usata nell'editor. La scena della busta resta a schermo intero. Nell'editor le misure del trascinamento sono moltiplicate per lo zoom (`zoomOf` in `src/web/invite.js`).

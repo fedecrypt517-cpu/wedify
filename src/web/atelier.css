@@ -80,23 +80,25 @@ html:has(.atelier){scroll-behavior:auto}
 /* pagine */
 .atelier main[hidden]{display:none}
 .atelier main{animation:at-in .8s ease}
+/* Pagina dell'invito: progettata su 430 px e ingrandita tutta insieme (columnZoom), uguale su ogni schermo. */
+.atelier main{width:430px;margin:0 auto}
 @keyframes at-in{from{opacity:0}}
-.atelier section{position:relative;z-index:0;background:var(--a-paper) 0 0/384px,var(--paper);min-height:100svh;padding:12svh 9vw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.atelier section{position:relative;z-index:0;background:var(--a-paper) 0 0/384px,var(--paper);min-height:932px;padding:111.84px 38.7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .atelier .k{--fs0:11px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 .atelier h1,.atelier h2{font-family:var(--serif);font-weight:400;margin:0}
-.atelier h1{font-family:var(--script);color:var(--ink2);--fs0:clamp(58px,17vw,104px);font-size:clamp(58px,17vw,104px);line-height:1.02;margin:3svh 0 2svh}
+.atelier h1{font-family:var(--script);color:var(--ink2);--fs0:clamp(58px,73.1px,104px);font-size:clamp(58px,73.1px,104px);line-height:1.02;margin:27.96px 0 18.64px}
 .atelier h1 .w{display:inline-block;white-space:nowrap}
 .atelier h1 .amp{display:block;font-size:.42em;color:var(--gold);margin:-.1em 0}
 .atelier h1 .ch{display:inline-block;opacity:0;transform:translateY(.35em) rotate(4deg);filter:blur(10px);transition:opacity 1.4s var(--expo),transform 1.8s var(--expo),filter 1.4s var(--expo)}
 .atelier .hero.in h1 .ch{opacity:1;transform:none;filter:none}
-.atelier h2{--fs0:clamp(36px,10vw,58px);font-size:clamp(36px,10vw,58px);font-style:italic;line-height:1.05;margin:2svh 0}
+.atelier h2{--fs0:clamp(36px,43px,58px);font-size:clamp(36px,43px,58px);font-style:italic;line-height:1.05;margin:18.64px 0}
 .atelier p{margin:0}
-.atelier .lead{font-family:var(--serif);--fs0:clamp(19px,5vw,24px);font-size:clamp(19px,5vw,24px);line-height:1.45;max-width:30ch;margin:0 auto}
-.atelier .soft{opacity:.7;margin-top:2svh}
-.atelier .hero{justify-content:flex-start;padding:9svh 8vw 0}
+.atelier .lead{font-family:var(--serif);--fs0:clamp(19px,21.5px,24px);font-size:clamp(19px,21.5px,24px);line-height:1.45;max-width:30ch;margin:0 auto}
+.atelier .soft{opacity:.7;margin-top:18.64px}
+.atelier .hero{justify-content:flex-start;padding:83.88px 34.4px 0}
 .atelier .hero .frame{z-index:2;position:absolute;inset:16px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px color-mix(in srgb,var(--gold) 25%,transparent);pointer-events:none;clip-path:inset(0 0 100% 0);transition:clip-path 2.6s var(--soft) .3s}
 .atelier .hero.in .frame{clip-path:inset(0 0 0 0)}
-.atelier .corner{position:absolute;width:min(62vw,380px);pointer-events:none}
+.atelier .corner{position:absolute;width:min(266.6px,380px);pointer-events:none}
 .atelier .corner.tl{top:-2%;left:-6%;transform-origin:0 0}
 .atelier .corner.br{bottom:-2%;right:-6%;transform-origin:100% 100%}
 .atelier .hero .corner{transform:scale(.5) rotate(-8deg);opacity:0;filter:blur(8px);transition:transform 3.2s var(--expo),opacity 2s,filter 2.4s var(--expo)}
@@ -104,8 +106,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .hero.in .corner.br{transition-delay:.5s}
 @keyframes at-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.6deg)}}
 .atelier .corner img{width:100%;display:block}
-.atelier .date{font-family:var(--serif);--fs0:clamp(20px,5.6vw,26px);font-size:clamp(20px,5.6vw,26px);letter-spacing:.06em;margin-top:3svh}
-.atelier .place,.atelier .address{--fs0:12px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-top:1.2svh}
+.atelier .date{font-family:var(--serif);--fs0:clamp(20px,24.08px,26px);font-size:clamp(20px,24.08px,26px);letter-spacing:.06em;margin-top:27.96px}
+.atelier .place,.atelier .address{--fs0:12px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-top:11.18px}
 .atelier .rise>*{opacity:0;transform:translateY(34px);filter:blur(8px);transition:opacity 1.6s var(--expo),transform 2s var(--expo),filter 1.6s var(--expo)}
 .atelier .in.rise>*,.atelier .in .rise>*{opacity:1;transform:none;filter:none}
 .atelier .rise>*:nth-child(2){transition-delay:.15s}.atelier .rise>*:nth-child(3){transition-delay:.3s}.atelier .rise>*:nth-child(4){transition-delay:.45s}
@@ -118,7 +120,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier.no-paint .wc{-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:opacity 1.2s ease}
 .atelier .wc img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04)} /* ferme: niente parallasse allo scorrimento */
 .atelier .wc::after{content:"";position:absolute;inset:0;background:var(--a-paper) 0 0/384px;mix-blend-mode:multiply;opacity:.55}
-.atelier .vista{z-index:1;width:calc(100% + 16vw);margin:auto -8vw 0;aspect-ratio:1100/714;--m:var(--a-m-vista);-webkit-mask-position:center bottom;mask-position:center bottom}
+.atelier .vista{z-index:1;width:calc(100% + 68.8px);margin:auto -34.4px 0;aspect-ratio:1100/714;--m:var(--a-m-vista);-webkit-mask-position:center bottom;mask-position:center bottom}
 /* Paesaggi panoramici su bianco (2:1): il bianco sparisce col moltiplica, la maschera ammorbidisce i bordi. */
 .atelier .vista.pano{aspect-ratio:2/1;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
 /* Paesaggi panoramici, illustrazioni della location e foto caricate: colori propri, senza la tinta della carta. */
@@ -133,10 +135,10 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier section:has(>[data-tb][style*="z-index:0"])>:not(.sheet,.vborder,.corner,.frame,[style*="z-index"]){position:relative;z-index:1}
 .atelier .wc.own-photo img{filter:url(#photo-paint)}
 .atelier .wc.own-photo[style*="--look"] img{filter:url(#photo-paint) var(--look)}
-.atelier .vista.top{margin:0 -8vw 2svh;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
+.atelier .vista.top{margin:0 -34.4px 18.64px;--m:var(--a-m-wide);-webkit-mask-position:center;mask-position:center}
 .atelier .hero.in .vista{transition-delay:.9s}
-.atelier .dusk{width:108%;aspect-ratio:900/560;margin:1svh 0;--m:var(--a-m-wide)}
-.atelier .villa{width:86%;max-width:440px;aspect-ratio:720/880;margin:2svh 0;--m:var(--a-m-tall)}
+.atelier .dusk{width:108%;aspect-ratio:900/560;margin:9.32px 0;--m:var(--a-m-wide)}
+.atelier .villa{width:86%;max-width:440px;aspect-ratio:720/880;margin:18.64px 0;--m:var(--a-m-tall)}
 .atelier .villa.wide{width:112%;max-width:640px;aspect-ratio:900/560;--m:var(--a-m-wide)}
 .atelier .sheet{position:absolute;inset:-6px 0;z-index:-1;filter:drop-shadow(0 -2px 2px rgba(60,40,25,.13)) drop-shadow(0 3px 3px rgba(60,40,25,.13))}
 .atelier .sheet i{position:absolute;inset:0;background:var(--a-paper) 0 0/384px,var(--sheet);background-blend-mode:multiply;
@@ -144,19 +146,19 @@ html:has(.atelier){scroll-behavior:auto}
  mask:var(--a-tear-top) top/100% 34px no-repeat,linear-gradient(#000,#000) 0 33px/100% calc(100% - 66px) no-repeat,var(--a-tear-bot) bottom/100% 34px no-repeat}
 
 /* countdown */
-.atelier .count{display:flex;gap:4vw;margin-top:2svh;justify-content:center}
-.atelier .count div{min-width:17vw;max-width:90px}
-.atelier .count b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(40px,12vw,64px);line-height:1}
+.atelier .count{display:flex;gap:17.2px;margin-top:18.64px;justify-content:center}
+.atelier .count div{min-width:73.1px;max-width:90px}
+.atelier .count b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(40px,51.6px,64px);line-height:1}
 .atelier .count b.tick{animation:at-tick .6s var(--expo)}
 @keyframes at-tick{from{opacity:.2;transform:translateY(-10px);filter:blur(3px)}}
 .atelier .count span{font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.8}
 
 /* bottoni, mappa */
-.atelier .btn{display:inline-block;margin-top:2.4svh;padding:15px 28px;border:1px solid var(--ink);background:none;font:11px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink);text-decoration:none;cursor:pointer}
+.atelier .btn{display:inline-block;margin-top:22.37px;padding:15px 28px;border:1px solid var(--ink);background:none;font:11px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink);text-decoration:none;cursor:pointer}
 .atelier .btn.solid{background:var(--ink2);border-color:var(--ink2);color:var(--paper)}
-.atelier .divider{width:min(80vw,460px);margin:2svh auto 0;clip-path:inset(0 50% 0 50%);transition:clip-path 2.4s var(--expo)}
+.atelier .divider{width:min(344px,460px);margin:18.64px auto 0;clip-path:inset(0 50% 0 50%);transition:clip-path 2.4s var(--expo)}
 .atelier .divider.in,.atelier .in .divider{clip-path:inset(0 0 0 0)}
-.atelier .map-card{width:100%;max-width:520px;margin-top:3svh;padding:10px;background:var(--a-paper) 0 0/384px,#fff;border-radius:14px;box-shadow:0 18px 40px -18px rgba(40,30,20,.35),0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}
+.atelier .map-card{width:100%;max-width:520px;margin-top:27.96px;padding:10px;background:var(--a-paper) 0 0/384px,#fff;border-radius:14px;box-shadow:0 18px 40px -18px rgba(40,30,20,.35),0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}
 .atelier .map-slot{aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--sheet) 70%,#fff)}
 .atelier .map-slot iframe{width:100%;height:100%;border:0;filter:saturate(.75) sepia(.12)}
 .atelier .map-cover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px}
@@ -164,30 +166,30 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .map-cover small{font-size:11px;opacity:.6;max-width:28ch;margin-top:6px}
 
 /* programma */
-.atelier .timeline{position:relative;margin-top:4svh;width:100%;max-width:420px;text-align:left}
+.atelier .timeline{position:relative;margin-top:37.28px;width:100%;max-width:420px;text-align:left}
 .atelier .rail{position:absolute;left:18px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .atelier .rail i{position:absolute;inset:0;background:var(--gold);transform-origin:top;transform:scaleY(var(--t,0))}
 .atelier .traveler{position:absolute;left:18px;top:0;width:64px;z-index:2;pointer-events:none;will-change:transform;filter:drop-shadow(-3px 8px 6px rgba(60,40,25,.22))}
 .atelier .traveler img{width:100%;display:block}
-.atelier .step{position:relative;padding:0 0 6svh 64px}
+.atelier .step{position:relative;padding:0 0 55.92px 64px}
 .atelier .step::before{content:"";position:absolute;left:13px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:1px solid var(--gold);transition:background .8s,box-shadow .8s,transform .8s var(--expo)}
 .atelier .step.lit::before{background:var(--gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 15%,transparent),0 0 18px rgba(255,200,120,.7);transform:scale(1.25)}
 .atelier .step b{font-family:var(--serif);font-weight:400;font-size:28px;display:block}
 .atelier .step strong{display:block;font-weight:400;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
 .atelier .step span{display:block;font-family:var(--serif);font-size:16px;opacity:.7;margin-top:2px}
-.atelier .qr{width:min(60vw,220px);padding:12px;background:#fff;margin:3svh auto 0;box-shadow:0 14px 30px -12px rgba(0,0,0,.25)}
+.atelier .qr{width:min(258px,220px);padding:12px;background:#fff;margin:27.96px auto 0;box-shadow:0 14px 30px -12px rgba(0,0,0,.25)}
 .atelier .qr svg{width:100%;height:auto;display:block}
 
 /* RSVP a sigillo che pulsa */
-.atelier .rsvp-seal{position:relative;width:min(46vw,190px);aspect-ratio:1;margin:5svh auto 2.4svh;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:at-pulse 3.6s ease-in-out infinite}
+.atelier .rsvp-seal{position:relative;width:min(197.8px,190px);aspect-ratio:1;margin:46.6px auto 22.37px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:at-pulse 3.6s ease-in-out infinite}
 .atelier .rsvp-seal img{position:relative;width:100%;display:block;filter:drop-shadow(-3px 9px 9px rgba(40,25,20,.3))}
-.atelier .rsvp-seal .mono{font-size:clamp(20px,6vw,27px);letter-spacing:.14em;padding-left:.14em}
+.atelier .rsvp-seal .mono{font-size:clamp(20px,25.8px,27px);letter-spacing:.14em;padding-left:.14em}
 .atelier .rsvp-seal .ring{position:absolute;inset:8%;border-radius:50%;border:1px solid var(--gold);opacity:0;animation:at-ring 3.6s ease-out infinite}
 .atelier .rsvp-seal .ring.r2{animation-delay:1.8s}
 @keyframes at-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @keyframes at-ring{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.5);opacity:0}}
 .atelier .tap{opacity:.8}
-.atelier .rsvp-form-wrap{width:100%;max-width:440px;margin-top:3svh;padding:28px;background:rgba(255,255,255,.55);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);text-align:left}
+.atelier .rsvp-form-wrap{width:100%;max-width:440px;margin-top:27.96px;padding:28px;background:rgba(255,255,255,.55);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);text-align:left}
 .atelier .rsvp-form-wrap.show{animation:at-unfold .9s var(--expo)}
 @keyframes at-unfold{from{opacity:0;transform:translateY(20px)}}
 .atelier .rsvp-form{display:grid;gap:16px}
@@ -200,7 +202,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .rsvp-form .btn{width:100%;margin-top:4px}
 .atelier .form-message{text-align:center;min-height:16px;font-size:13px;color:var(--ink2)}
 .atelier .honeypot{position:absolute!important;left:-10000px!important}
-.atelier .sign{font-family:var(--script);--fs0:clamp(34px,10vw,48px);font-size:clamp(34px,10vw,48px);color:var(--ink2);margin-top:2svh}
+.atelier .sign{font-family:var(--script);--fs0:clamp(34px,43px,48px);font-size:clamp(34px,43px,48px);color:var(--ink2);margin-top:18.64px}
 .atelier .end .corner{opacity:.9}
 .atelier .foot{text-align:center;font-size:9px;letter-spacing:.3em;padding:18px;opacity:.6}
 .atelier .music{position:fixed;right:18px;bottom:20px;z-index:70;display:flex;gap:8px;align-items:center;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);color:var(--ink);padding:10px 15px;border-radius:99px;font:10px var(--sans);letter-spacing:.1em;text-transform:uppercase}
@@ -257,7 +259,7 @@ html:has(.atelier){scroll-behavior:auto}
 /* decori */
 .atelier.wc-decor .corner{mix-blend-mode:multiply}
 .atelier:not(.wc-decor) .corner img{filter:drop-shadow(1px 2px 1.5px rgba(40,25,15,.12))}
-.atelier .vborder{position:absolute;top:5%;bottom:5%;width:min(12vw,64px);display:flex;flex-direction:column;justify-content:space-around;pointer-events:none;z-index:1;opacity:.95}
+.atelier .vborder{position:absolute;top:5%;bottom:5%;width:min(51.6px,64px);display:flex;flex-direction:column;justify-content:space-around;pointer-events:none;z-index:1;opacity:.95}
 /* Proporzioni originali: se la sezione è bassa le due copie si accorciano insieme (contain), mai stirate. */
 .atelier .vborder img{width:100%;height:auto;min-height:0;flex:0 1 auto;object-fit:contain;display:block}
 .atelier .vborder.l{left:6px}.atelier .vborder.r{right:6px;transform:scaleX(-1)}
@@ -266,7 +268,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .dust{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.75;background:var(--a-dust) center/cover;animation:at-dust 26s linear infinite}
 @keyframes at-dust{0%,100%{transform:translate(-3%,2%) scale(1.1)}50%{transform:translate(3%,-2%) scale(1.15)}}
 /* mappa a finestra */
-.atelier .mapwin{position:relative;width:100%;max-width:460px;margin:3svh 0 2svh;border-radius:16px;overflow:hidden;background:#fff;transform:rotate(-.8deg);
+.atelier .mapwin{position:relative;width:100%;max-width:460px;margin:27.96px 0 18.64px;border-radius:16px;overflow:hidden;background:#fff;transform:rotate(-.8deg);
   box-shadow:0 22px 44px -20px rgba(40,25,15,.5),0 0 0 1px rgba(176,141,87,.4),0 0 0 7px rgba(255,252,246,.65)}
 .atelier .mapbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#FCFBF8;border-bottom:1px solid #ECE7DD;font:12px var(--sans);color:#3d3833;text-align:left}
 .atelier .mapbar i{width:9px;height:9px;border-radius:50%;background:#CFC6B8;box-shadow:14px 0 #CFC6B8,28px 0 #CFC6B8;margin-right:30px}
@@ -280,7 +282,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .zoom{position:absolute;right:10px;bottom:10px;display:grid;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);font:16px/26px var(--sans);color:#555;text-align:center}
 .atelier .zoom span{width:28px}.atelier .zoom span+span{border-top:1px solid #eee}
 .atelier .mapload{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);border:0;border-radius:20px;padding:10px 16px;background:rgba(255,255,255,.95);box-shadow:0 3px 12px rgba(0,0,0,.18);font:12px var(--sans);letter-spacing:.06em;color:#2b2420;cursor:pointer;white-space:nowrap}
-.atelier .mapnote{font-size:11px;opacity:.6;margin-top:1.4svh}
+.atelier .mapnote{font-size:11px;opacity:.6;margin-top:13.05px}
 @media (prefers-reduced-motion:reduce){.atelier .dust{animation:none}.atelier .mapwin .pin{animation:none}}
 /* Caselle di testo libere: spostamento in % della larghezza della sezione (cqw), rotazione, dimensione, colore. */
 .atelier section{container-type:inline-size}
@@ -305,7 +307,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .custom-text{--fs0:15px;position:relative;z-index:3;margin:12px auto;max-width:88%;text-align:center;font:400 15px/1.5 var(--serif);color:var(--ink);white-space:pre-line}
 /* Dimensione dei testi: --fs0 è la misura di base della singola casella (non ereditata), --fs il fattore scelto. Resta l'ultima regola. */
 /* Buste orizzontali (fiori dorati, rilievo): stessa apertura della classica, geometria della patta presa dalle immagini */
-.atelier.env-floral .env{aspect-ratio:1249/763;width:min(92vw,62svh,600px)}.atelier.env-floral .flap{height:68.81%}.atelier.env-floral .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.19%,49.88% 99.23%,0 4.19%)}.atelier.env-floral .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.88%,49.88% 68.28%,0 2.88%,0 0,-200% 0)}.atelier.env-floral .seal{left:49.88%;top:64.28%;width:21%}.atelier.env-floral .card{left:24%;width:52%;top:6%}
+.atelier.env-floral .env{aspect-ratio:1249/763;width:min(395.6px,577.84px,600px)}.atelier.env-floral .flap{height:68.81%}.atelier.env-floral .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.19%,49.88% 99.23%,0 4.19%)}.atelier.env-floral .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.88%,49.88% 68.28%,0 2.88%,0 0,-200% 0)}.atelier.env-floral .seal{left:49.88%;top:64.28%;width:21%}.atelier.env-floral .card{left:24%;width:52%;top:6%}
 .atelier.env-embossed .env{aspect-ratio:1178/731;width:min(92vw,62svh,600px)}.atelier.env-embossed .flap{height:68.26%}.atelier.env-embossed .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.2%,50.0% 99.21%,0 4.2%)}.atelier.env-embossed .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.87%,50.0% 67.72%,0 2.87%,0 0,-200% 0)}.atelier.env-embossed .seal{left:50.0%;top:63.72%;width:21%}.atelier.env-embossed .card{left:24%;width:52%;top:6%}
 .atelier.env-salvia .env{aspect-ratio:900/540;width:min(92vw,62svh,600px)}.atelier.env-salvia .flap{height:77.04%}.atelier.env-salvia .flap .shade{clip-path:polygon(0 0,100% 0,100% 3.37%,49.67% 99.52%,0 3.37%)}.atelier.env-salvia .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.6%,49.67% 76.67%,0 2.6%,0 0,-200% 0)}.atelier.env-salvia .seal{left:49.67%;top:72.5%;width:21%}.atelier.env-salvia .card{left:24%;width:52%;top:6%}
 .atelier.env-gold-rose .env{aspect-ratio:701/440;width:min(92vw,62svh,600px)}.atelier.env-gold-rose .flap{height:68.41%}.atelier.env-gold-rose .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.31%,50.64% 98.67%,0 4.31%)}.atelier.env-gold-rose .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.95%,50.64% 67.5%,0 2.95%,0 0,-200% 0)}.atelier.env-gold-rose .seal{left:50.64%;top:63.5%;width:21%}.atelier.env-gold-rose .card{left:24%;width:52%;top:6%}
@@ -317,8 +319,8 @@ html:has(.atelier){scroll-behavior:auto}
 /* Iniziali del sigillo in obliquo, come un timbro a monogramma */
 .atelier .mono-diag{position:relative;display:block;width:1.9em;height:1.9em;font-size:.9em;line-height:1}.atelier .mono-diag b{position:absolute;left:50%;top:50%;font-weight:500}.atelier .mono-diag .m1{translate:-88% -78%}.atelier .mono-diag .m2{translate:-8% -18%}.atelier .mono-diag i{position:absolute;left:50%;top:50%;translate:-62% -42%;font-style:normal;font-size:.5em}
 /* Timeline a destra e sentieri curvi */
-.atelier .tl-right{text-align:right}.atelier .tl-right .rail{left:auto;right:18px}.atelier .tl-right .step{padding:0 64px 6svh 0}.atelier .tl-right .step::before{left:auto;right:13px}.atelier .tl-right .traveler{left:calc(100% - 18px)}
-.atelier :is(.tl-path,.tl-oblique) .rail{display:none}.atelier :is(.tl-path,.tl-oblique) .traveler{left:0}.atelier :is(.tl-path,.tl-oblique) .step{padding-bottom:7svh}
+.atelier .tl-right{text-align:right}.atelier .tl-right .rail{left:auto;right:18px}.atelier .tl-right .step{padding:0 64px 55.92px 0}.atelier .tl-right .step::before{left:auto;right:13px}.atelier .tl-right .traveler{left:calc(100% - 18px)}
+.atelier :is(.tl-path,.tl-oblique) .rail{display:none}.atelier :is(.tl-path,.tl-oblique) .traveler{left:0}.atelier :is(.tl-path,.tl-oblique) .step{padding-bottom:65.24px}
 .atelier :is(.tl-path,.tl-oblique) .step::before{left:calc(var(--x,18)*1px - 6px)}.atelier .step.side-l{text-align:right}
 .atelier .tl-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .atelier .tl-svg path{fill:none;stroke-linecap:round}.atelier .tl-base{stroke:color-mix(in srgb,var(--gold) 28%,transparent);stroke-width:1.5;stroke-dasharray:2 6}.atelier .tl-lit{stroke:var(--gold);stroke-width:1.6}
@@ -329,7 +331,7 @@ html:has(.atelier){scroll-behavior:auto}
 .tb-editing .atelier .deco-free{pointer-events:auto}
 /* Paesaggi e location aggiunti: più grandi di un decoro, coi loro colori. */
 .atelier .deco-free.deco-img{width:calc(260px*var(--fs,1));left:calc(50% - 130px*var(--fs,1))}
-.atelier .corner{width:calc(min(62vw,380px)*var(--fs,1))}.atelier img.divider{width:calc(min(80vw,460px)*var(--fs,1))}.atelier .vborder{scale:var(--fs,1)}
+.atelier .corner{width:calc(min(266.6px,380px)*var(--fs,1))}.atelier img.divider{width:calc(min(344px,460px)*var(--fs,1))}.atelier .vborder{scale:var(--fs,1)}
 .tb-editing .atelier :is(.corner,.vborder){pointer-events:auto}
 @property --fs0{syntax:'*';inherits:false}
 /* Calligrafici (scelti o del template: nomi e firma): lettere legate, quindi niente maiuscolo né spaziatura. */

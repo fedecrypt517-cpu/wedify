@@ -46,7 +46,7 @@ test('anche i decori standard (angoli, divisori, bordi) si spostano, ridimension
  const html=renderAtelier(d,{});
  assert.match(html,/<div class="corner tl" data-tb="hero-ctl" style="--dx:-4;--fs:0\.8"><div class="sway">/);
  assert.match(html,/<img class="divider" data-tb="schedule-div"/);
- assert.match(css,/\.atelier \.corner\{width:calc\(min\(62vw,380px\)\*var\(--fs,1\)\)\}/);
+ assert.match(css,/\.atelier \.corner\{width:calc\(min\(266\.6px,380px\)\*var\(--fs,1\)\)\}/);
  assert.match(css,/\.tb-editing \.atelier :is\(\.corner,\.vborder\)\{pointer-events:auto\}/);
  assert.match(app,/STD_DECOS/);
 });

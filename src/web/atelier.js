@@ -254,6 +254,10 @@ function createRibbon(cv){
 }
 
 /** Monta l'invito e avvia animazioni ed effetti. Ritorna la funzione di pulizia. */
+// Pagina dell'invito progettata su 430 px: telefono e tablet la vedono a tutta larghezza, il PC come colonna centrale da 640 px.
+// Tutto si ingrandisce insieme, quindi ciò che si sistema su un dispositivo resta uguale sugli altri.
+export const DESIGN_W=430;
+export const columnZoom=w=>(w<=820?w:640)/DESIGN_W;
 export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  // In anteprima editor l'invito resta aperto tra una modifica e l'altra (anche se l'iframe si ricarica); ?replay=1 riparte dalla busta.
  const store=preview?sessionStorage:null;if(store&&/[?&]replay=1/.test(location.search)&&!target._atelierReplayed){store.removeItem('velora-atelier-open');target._atelierReplayed=true}
@@ -355,6 +359,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  const ribbonCv=$('.ribbon'),ribbon=ribbonCv?createRibbon(ribbonCv):null;
  // Una parola dei nomi più larga della riga (carattere largo, maiuscolo, ingrandito) si rimpicciolisce fino a starci (zoom: riduce anche la spaziatura).
  const fitNames=()=>{for(const w of $$('h1 .w')){w.style.zoom='';const sec=w.closest('section'),cs=sec&&getComputedStyle(sec),a=sec?sec.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight):0,x=w.scrollWidth;if(a&&x>a)w.style.zoom=(a/x*.97).toFixed(3)}};
+ const fitColumn=()=>{main.style.zoom=columnZoom(root.clientWidth)};fitColumn();addEventListener('resize',fitColumn);cleanups.push(()=>removeEventListener('resize',fitColumn));
  fitNames();addEventListener('resize',fitNames);document.fonts?.addEventListener('loadingdone',fitNames);cleanups.push(()=>{removeEventListener('resize',fitNames);document.fonts?.removeEventListener('loadingdone',fitNames)});
  if(ribbon){requestAnimationFrame(()=>ribbon.redraw());const rs=()=>ribbon.redraw();addEventListener('resize',rs);cleanups.push(()=>removeEventListener('resize',rs))}
 
@@ -402,7 +407,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    if(tl){const r=tl.getBoundingClientRect(),target=Math.min(1,Math.max(0,(vh*.62-r.top)/r.height));tCur+=(target-tCur)*.08;const vel=tCur-tPrev;tPrev=tCur;const y=tCur*(r.height-40);
     const rot=`rotate(${-14+tCur*40+Math.max(-25,Math.min(25,vel*900))}deg) scale(${.85+Math.sin(tCur*Math.PI)*.2})`,P=tl._path;
     if(P){const p=P.lit.getPointAtLength(P.L*tCur);P.lit.style.strokeDashoffset=(P.L*(1-tCur)).toFixed(1);if(trav)trav.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%) ${rot}`;steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=p.y+10))}
-    else{if(trav)trav.style.transform=`translate(-50%,${y-30}px) ${rot}`;steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=y+10))}
+    else{const yz=tCur*(r.height/(parseFloat(main.style.zoom)||1)-40);if(trav)trav.style.transform=`translate(-50%,${yz-30}px) ${rot}`;steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=yz+10))}
     tl.style.setProperty('--t',tCur.toFixed(4))}});
  }
  function updateClock(){const el=$('[data-countdown]');if(!el)return;const v=formatDuration(zonedTimestamp(doc.couple.dateLocal,doc.couple.timezone)-Date.now());

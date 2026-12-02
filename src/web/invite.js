@@ -102,7 +102,9 @@ function editTextBoxes(root){
  const post=(k,patch={})=>window.parent.postMessage({type:'VELORA_TEXTBOX',key:k,patch},location.origin);
  const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-(coarse?40:22))+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,coarse?r.left+r.width/2+52:r.right+6))+'px';trash.style.top=Math.max(22,coarse?r.top-40:r.top-6)+'px';
   const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h,hz=p.replace(/[ns]/,''),vt=p.replace(/[we]/,'');d.hidden=false;d.style.left=(hz?X[hz]:r.left+r.width/2)+'px';d.style.top=(vt?Y[vt]:r.top+r.height/2)+'px'}};
- const width=t=>{const s=t.closest('section')||root,cs=getComputedStyle(s);return s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1};
+ // La pagina dell'invito è ingrandita (zoom): le misure di layout vanno portate in pixel dello schermo come i movimenti del dito.
+ const zoomOf=t=>parseFloat(getComputedStyle(t.closest('main')||t).zoom)||1;
+ const width=t=>{const s=t.closest('section')||root,cs=getComputedStyle(s);return (s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))*zoomOf(t)||1};
  const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const HOLD_MS=450;let hold=null,lastDown={k:null,t:0};
  const arm=(t,e)=>{t.classList.add('tb-armed');if(isDeco(t))trashKey=key;place();const b=doc?.design?.textBoxes?.[key]||{};drag={mode:'move',t,x:e.clientX,y:e.clientY,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}};try{t.setPointerCapture(e.pointerId)}catch{}};
@@ -124,7 +126,7 @@ function editTextBoxes(root){
  knob.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();drag={mode:'rot',t,cx:r.left+r.width/2,cy:r.top+r.height/2,patch:{}};knob.setPointerCapture(e.pointerId)});
  for(const d of handles)d.addEventListener('pointerdown',e=>{const t=el();if(!t)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),b=doc?.design?.textBoxes?.[key]||{},p=d.dataset.h;
   const sx=p.includes('e')?1:p.includes('w')?-1:0,sy=p.includes('s')?1:p.includes('n')?-1:0,anchor={x:sx>0?r.left:sx<0?r.right:r.left+r.width/2,y:sy>0?r.top:r.bottom};
-  drag=sy?{mode:'scale',t,sx,sy,anchor,s:b.scale||1,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}}:{mode:'width',t,x:e.clientX,side:sx,ow:t.offsetWidth,dx:b.dx||0,w:width(t),patch:{}};
+  drag=sy?{mode:'scale',t,sx,sy,anchor,s:b.scale||1,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}}:{mode:'width',t,x:e.clientX,side:sx,ow:t.offsetWidth*zoomOf(t),dx:b.dx||0,w:width(t),patch:{}};
   if(drag.mode==='scale')drag.d0=(sx?Math.hypot(e.clientX-anchor.x,e.clientY-anchor.y):Math.abs(e.clientY-anchor.y))||1;d.setPointerCapture(e.pointerId)});
  // Rilascio fuori dall'anteprima: l'iframe non riceve pointerup, quindi si chiude al primo movimento senza tasto premuto o all'uscita.
  const move=e=>{if(!drag)return;if(!e.buttons){end();return}const {t,patch}=drag;
