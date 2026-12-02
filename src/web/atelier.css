@@ -152,6 +152,16 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .count b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(40px,51.6px,64px);line-height:1}
 .atelier .count b.tick{animation:at-tick .6s var(--expo)}
 @keyframes at-tick{from{opacity:.2;transform:translateY(-10px);filter:blur(3px)}}
+.atelier .count{align-items:flex-start}
+.atelier .count:has(.sep){gap:6px}.atelier .count:has(.sep)>div{min-width:56px}.atelier .count:has(.sep) b{font-size:42px}
+.atelier .count .sep{align-self:center;margin-top:-14px;color:var(--gold);font-size:12px;line-height:1;min-width:0;font-style:normal}
+.atelier .count .sep-line{width:1px;height:42px;margin-top:-8px;background:var(--gold);opacity:.7}
+.atelier .count .sep-dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.atelier .count .sep-colon{font-family:var(--serif);font-size:40px;margin-top:-22px}
+.atelier .count .sep-template img{width:18px;height:18px;object-fit:contain;display:block}
+.atelier .count.tiles b{background:color-mix(in srgb,var(--paper) 85%,#fff);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:6px;padding:10px 6px;box-shadow:0 4px 10px rgba(60,40,25,.12);background-image:linear-gradient(color-mix(in srgb,var(--gold) 45%,transparent),color-mix(in srgb,var(--gold) 45%,transparent));background-size:100% 1px;background-position:center;background-repeat:no-repeat;font-size:36px}
+.atelier .count.tiles b.tick{animation:at-flip .6s var(--expo)}
+@keyframes at-flip{0%{transform:perspective(300px) rotateX(-90deg)}100%{transform:none}}
 .atelier .count span{font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.8}
 
 /* bottoni, mappa */

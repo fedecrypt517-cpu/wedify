@@ -214,7 +214,7 @@ function atelierErrors(d){
  if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
  const opt=(v,l)=>v===undefined||inList(v,l);   // campi aggiunti dopo: i progetti salvati prima restano validi
  if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor))||(d.art.landscapeLook!==undefined&&d.art.landscapeLook!==''&&!lookOf(d.art.landscapeLook))||(d.art.venueArt!==undefined&&!findOption('venueArts',d.art.venueArt)))e.push('Illustrazioni non valide');
- if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||(d.layout.outer!==undefined&&!/^#[0-9a-f]{6}$/i.test(d.layout.outer))||(d.layout.timeline!==undefined&&!['left','right','path','oblique'].includes(d.layout.timeline)))e.push('Posizioni non valide');
+ if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||!opt(d.layout.clock,['classic','tiles'])||!opt(d.layout.clockSep,['none','template','line','diamond','colon','heart','dot'])||(d.layout.outer!==undefined&&!/^#[0-9a-f]{6}$/i.test(d.layout.outer))||(d.layout.timeline!==undefined&&!['left','right','path','oblique'].includes(d.layout.timeline)))e.push('Posizioni non valide');
  if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean')||!opt(d.effects.travelerArt,ATELIER.travelerArt)||!opt(d.effects.amount,ATELIER.amount))e.push('Effetti non validi');
  return e;
 }

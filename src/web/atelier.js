@@ -33,6 +33,7 @@ export function atelierAssets(d={}){
   paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
   pano:!!pano,vista:pano?`${b}/landscapes/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
+  sprig:S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav]),
   traveler:trav==='none'?null:trav==='set'?(S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav])):pc(TRAV[trav]),
   leaves:fallSet(fall==='leaves'||fall==='petals'?null:fall),
   env:{gateClosed:ev('gate-closed'),gateInner:ev('gate-inner'),gateLiner:ev('gate-liner'),sqBack:ev('square-back'),sqPocket:ev('square-pocket'),sqFlapOut:ev('square-flap-out'),sqFlapIn:ev('square-flap-in'),
@@ -112,7 +113,7 @@ function sectionBody(name,doc,ctx,a,o){
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"${W('countdown-art')}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>${X('countdown-kicker','Mancano')}</div><h2${T('countdown-title')}>${X('countdown-title','Il nostro giorno')}</h2></div>${o.countdown==='above'?art:''}
-   <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
+   <div class="rise"><div class="count${doc.design?.layout?.clock==='tiles'?' tiles':''}" data-countdown${T('countdown-clock')}>${['giorni','ore','minuti','secondi'].map(u=>`<div><b>—</b><span>${u}</span></div>`).join(clockSep(doc.design?.layout?.clockSep,a))}</div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   // Illustrazione scelta > foto caricata > villa dello stile.
   const va=pick(doc.design?.art?.venueArt,VENUES,null),own=va?'':safeLink(venue.images?.[0]);
@@ -260,6 +261,9 @@ function createRibbon(cv){
 // Tutto si ingrandisce insieme, quindi ciò che si sistema su un dispositivo resta uguale sugli altri.
 export const DESIGN_W=430;
 // Telefono e tablet a tutta larghezza; sul PC una colonna di 640 px (fuori, il colore scelto).
+export const CLOCK_SEPS=['none','template','line','diamond','colon','heart','dot'];
+// Separatore tra giorni, ore, minuti e secondi: «template» è il rametto del set di decori.
+const clockSep=(k,a)=>!CLOCK_SEPS.includes(k)||k==='none'?'':`<i class="sep sep-${k}" aria-hidden="true">${k==='template'?`<img src="${a.sprig}" alt="">`:{diamond:'◆',colon:':',heart:'♥'}[k]||''}</i>`;
 export const columnZoom=w=>(w<=820?w:640)/DESIGN_W;
 export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  // In anteprima editor l'invito resta aperto tra una modifica e l'altra (anche se l'iframe si ricarica); ?replay=1 riparte dalla busta.
@@ -414,8 +418,8 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
     else{const yz=tCur*(r.height/(parseFloat(main.style.zoom)||1)-40);if(trav)trav.style.transform=`translate(-50%,${yz-30}px) ${rot}`;steps.forEach(s=>s.classList.toggle('lit',s.offsetTop<=yz+10))}
     tl.style.setProperty('--t',tCur.toFixed(4))}});
  }
- function updateClock(){const el=$('[data-countdown]');if(!el)return;const v=formatDuration(zonedTimestamp(doc.couple.dateLocal,doc.couple.timezone)-Date.now());
-  [v.days,v.hours,v.minutes,v.seconds].forEach((n,i)=>{const b=el.children[i]?.querySelector('b');if(b&&b.textContent!==String(n)){b.textContent=n;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}})}
+ function updateClock(){const el=$('[data-countdown]');if(!el)return;const cells=el.querySelectorAll(':scope>div');const v=formatDuration(zonedTimestamp(doc.couple.dateLocal,doc.couple.timezone)-Date.now());
+  [v.days,v.hours,v.minutes,v.seconds].forEach((n,i)=>{const b=cells[i]?.querySelector('b');if(b&&b.textContent!==String(n)){b.textContent=n;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}})}
 
  const onClick=e=>{const btn=e.target.closest('[data-action]');if(!btn||!root.contains(btn))return;const act=btn.dataset.action;
   if(act==='open')open(false);if(act==='untie')untie();if(act==='skip')open(true);if(act==='music')music.toggle();
