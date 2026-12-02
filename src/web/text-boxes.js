@@ -38,7 +38,7 @@ export const lookOf=k=>typeof k!=='string'?'':Object.hasOwn(DECO_LOOKS,k)?k:Obje
 // Filtri SVG per rilievo a secco (rilievo color avorio) e incisione (linee d'inchiostro con velatura leggera).
 export const LOOK_SVG='<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="look-emboss" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" result="g"/><feConvolveMatrix in="g" order="3" kernelMatrix="-2 -1 0 -1 1 1 0 1 2" preserveAlpha="true" result="e"/><feComponentTransfer in="e"><feFuncR type="linear" slope=".42" intercept=".6"/><feFuncG type="linear" slope=".42" intercept=".57"/><feFuncB type="linear" slope=".42" intercept=".52"/></feComponentTransfer></filter><filter id="look-etching" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" result="g"/><feGaussianBlur in="g" stdDeviation="1" result="gb"/><feConvolveMatrix in="gb" order="3" kernelMatrix="1 1 1 1 -8 1 1 1 1" preserveAlpha="true" result="e"/><feColorMatrix in="e" type="matrix" values="0 0 0 0 .24 0 0 0 0 .19 0 0 0 0 .15 9 0 0 0 -.12" result="ink"/><feComposite in="ink" in2="SourceAlpha" operator="in" result="lines"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .38 -.45 0 0 .45 0" result="wash"/><feMerge><feMergeNode in="wash"/><feMergeNode in="lines"/></feMerge></filter></svg>';
 const KEYS=new Set([...TEXT_BOXES,...STD_DECOS].map(([k])=>k));
-const LIMITS={dx:[-100,100],dy:[-100,100],rot:[-180,180],scale:[.4,3],w:[10,150]};
+const LIMITS={dx:[-100,100],dy:[-400,400],rot:[-180,180],scale:[.4,3],w:[10,150]};
 const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const clamp=(v,[a,b])=>Math.round(Math.min(b,Math.max(a,v))*100)/100;
@@ -60,7 +60,7 @@ export function boxStyle(b){
  // Centrata nel suo contenitore anche se più larga (margini negativi), a blocco o in colonna flex.
  if(num(b.w)){const w=clamp(b.w,LIMITS.w);out.push(`width:${w}cqw;margin-inline:calc(50% - ${w/2}cqw);max-width:none`)}
  // Livello: primo piano sopra decori e immagini, secondo piano sotto i testi (per modificare ciò che sta sotto un decoro grande).
- if(b.layer==='front')out.push('z-index:20');else if(b.layer==='back')out.push('z-index:0');
+ if(b.layer==='front')out.push('z-index:20');else if(b.layer==='back')out.push('z-index:2');
  if(lookOf(b.look))out.push(`--look:${DECO_LOOKS[lookOf(b.look)]}`);
  if(b.hidden===true)out.push('display:none');
  return out.join(';');

@@ -407,18 +407,23 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    parts=parts.filter(p=>p.y<innerHeight+80&&p.y>-innerHeight&&p.x>-100&&p.x<innerWidth+100)});
  }
 
- // Macchina da scrivere: i testi della sezione compaiono una lettera dopo l'altra, dopo il ritardo del gruppo testi.
- function typewrite(sec){const st=(parseFloat(getComputedStyle(sec).getPropertyValue('--st-text'))||0)*1000;let n=0;
-  for(const el of sec.querySelectorAll('[data-tb]:not([data-countdown])')){if(el.closest('.deco-free'))continue;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),parts=[];
-   while(w.nextNode())if(w.currentNode.nodeValue.trim())parts.push([w.currentNode,w.currentNode.nodeValue]);if(!parts.length)continue;parts.forEach(([t])=>t.nodeValue='');
-   let i=0,k=0;const tick=()=>{if(dead)return;const [t,full]=parts[i];t.nodeValue=full.slice(0,++k);if(k>=full.length){i++;k=0}if(i<parts.length)timers.push(setTimeout(tick,38))};timers.push(setTimeout(tick,st+250*n++))}}
- // comparsa allo scroll, parallasse delle illustrazioni, elemento che scende lungo il programma
+ // Macchina da scrivere: i testi dell'elemento compaiono una lettera dopo l'altra, dopo il suo ritardo di comparsa.
+ function typewrite(el,delay){let n=0;
+  for(const t of [el,...el.querySelectorAll('[data-tb]')].filter(x=>x.matches('[data-tb]:not([data-countdown])'))){const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),parts=[];
+   while(w.nextNode())if(w.currentNode.nodeValue.trim())parts.push([w.currentNode,w.currentNode.nodeValue]);if(!parts.length)continue;parts.forEach(([x])=>x.nodeValue='');
+   let i=0,k=0;const tick=()=>{if(dead)return;const [x,full]=parts[i];x.nodeValue=full.slice(0,++k);if(k>=full.length){i++;k=0}if(i<parts.length)timers.push(setTimeout(tick,38))};timers.push(setTimeout(tick,delay+250*n++))}}
+ // Ogni elemento delle sezioni compare quando entra nello schermo: prima il gruppo scelto (--st), poi dall'alto in basso.
+ const APPEAR='main section:not(.hero) :is(.rise>*,.divider,.wc,.corner,.vborder,.custom-text)';
  function startScroll(){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(root.dataset.type==='typewriter'&&!reduce&&e.target.matches('section'))typewrite(e.target);io.unobserve(e.target)}}),{threshold:.2});
-  $$('main section:not(.hero), .step, .divider, .wc:not(.vista), .mapwin').forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
+  const io=new IntersectionObserver(es=>{const hit=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+   const st=hit.map(e=>parseFloat(getComputedStyle(e.target).getPropertyValue('--st'))||0),stages=[...new Set(st)].sort((a,b)=>a-b),seen={};
+   hit.forEach((e,i)=>{const el=e.target,k=stages.indexOf(st[i]),ad=Math.round((k*.7+(seen[k]=(seen[k]??-1)+1)*.15)*100)/100;
+    el.style.setProperty('--ad',ad+'s');el.classList.add('in');io.unobserve(el);
+    if(root.dataset.type==='typewriter'&&!reduce&&el.matches('.rise>*,.custom-text')&&!el.closest('.deco-free'))typewrite(el,ad*1000)})},{rootMargin:'0px 0px -12% 0px'});
+  $$(`${APPEAR}, .step, .divider, .wc:not(.vista), .mapwin`).forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
   const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
   if(tl?.querySelector('.tl-svg')){layoutPath(tl);document.fonts?.ready.then(()=>!dead&&layoutPath(tl));const ro=new ResizeObserver(()=>{if(tl.clientWidth!==tl._w)layoutPath(tl)});ro.observe(tl);cleanups.push(()=>ro.disconnect())}
-  if(reduce){$$('main section, .step, .divider, .wc, .mapwin').forEach(el=>el.classList.add('in'));if(tl?._path)tl._path.lit.style.strokeDashoffset=0;return}
+  if(reduce){$(`main section, ${APPEAR}, .step, .divider, .wc, .mapwin`).forEach(el=>el.classList.add('in'));if(tl?._path)tl._path.lit.style.strokeDashoffset=0;return}
   raf(()=>{const vh=innerHeight;
    if(tl){const r=tl.getBoundingClientRect(),target=Math.min(1,Math.max(0,(vh*.62-r.top)/r.height));tCur+=(target-tCur)*.08;const vel=tCur-tPrev;tPrev=tCur;const y=tCur*(r.height-40);
     const rot=`rotate(${-14+tCur*40+Math.max(-25,Math.min(25,vel*900))}deg) scale(${.85+Math.sin(tCur*Math.PI)*.2})`,P=tl._path;

@@ -131,12 +131,12 @@ function editTextBoxes(root){
  // Rilascio fuori dall'anteprima: l'iframe non riceve pointerup, quindi si chiude al primo movimento senza tasto premuto o all'uscita.
  const move=e=>{if(!drag)return;if(!e.buttons){end();return}const {t,patch}=drag;
   if(drag.mode==='move'){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3&&!patch.moved)return;patch.moved=true;
-   patch.dx=r1(clamp(drag.dx+(e.clientX-drag.x)/drag.w*100,-100,100));patch.dy=r1(clamp(drag.dy+(e.clientY-drag.y)/drag.w*100,-100,100));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
+   patch.dx=r1(clamp(drag.dx+(e.clientX-drag.x)/drag.w*100,-100,100));patch.dy=r1(clamp(drag.dy+(e.clientY-drag.y)/drag.w*100,-400,400));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
   else if(drag.mode==='scale'){const {anchor:A,sx,sy}=drag,k=(sx?Math.hypot(e.clientX-A.x,e.clientY-A.y):Math.abs(e.clientY-A.y))/drag.d0;patch.scale=Math.round(clamp(drag.s*k,.4,3)*100)/100;t.style.setProperty('--fs',patch.scale);
    // Il lato o l'angolo opposto resta fermo: si misura dove è finito e si compensa con lo spostamento.
    // shortcut: misura sul riquadro visibile, approssimata se la casella è ruotata; per l'ancoraggio esatto servirebbe la trasformazione inversa.
    const n=t.getBoundingClientRect(),ax=sx>0?n.left:sx<0?n.right:n.left+n.width/2,ay=sy>0?n.top:n.bottom;
-   patch.dx=r1(clamp((patch.dx??drag.dx)+(A.x-ax)/drag.w*100,-100,100));patch.dy=r1(clamp((patch.dy??drag.dy)+(A.y-ay)/drag.w*100,-100,100));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
+   patch.dx=r1(clamp((patch.dx??drag.dx)+(A.x-ax)/drag.w*100,-100,100));patch.dy=r1(clamp((patch.dy??drag.dy)+(A.y-ay)/drag.w*100,-400,400));t.style.setProperty('--dx',patch.dx);t.style.setProperty('--dy',patch.dy)}
   // Si muove solo il lato trascinato: la casella si allarga da quella parte e il centro segue di metà.
   else if(drag.mode==='width'){patch.w=r1(clamp((drag.ow+drag.side*(e.clientX-drag.x))/drag.w*100,10,150));const dw=patch.w*drag.w/100-drag.ow;patch.dx=r1(clamp(drag.dx+drag.side*dw/2/drag.w*100,-100,100));t.style.width=patch.w+'cqw';t.style.marginInline=`calc(50% - ${patch.w/2}cqw)`;t.style.maxWidth='none';t.style.setProperty('--dx',patch.dx)}
   else{let a=Math.round(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90);if(a>180)a-=360;patch.rot=a;t.style.rotate=a+'deg'}

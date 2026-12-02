@@ -74,3 +74,8 @@ Le sezioni dell'invito Atelier (`.atelier main`) sono progettate su una pagina d
 ## Amministratori senza vincoli di piano
 
 Gli account con `profiles.is_admin` (modificabile solo con la service role) pubblicano senza piano, con tutte le opzioni (Luxury, White Label) e la durata Luxury, e non hanno limite di progetti: nel server (`publish` e `enforceProjectQuota` in `src/server/api.mjs`) e nel database (migrazione `20261202000007_admin_no_quota.sql`). Il link pubblicato è un invito normale.
+
+### Livelli, spostamento libero e comparsa per elemento (02/12/2026)
+- Le sezioni non isolano i livelli né tagliano in verticale (`overflow-x:clip`); `main` è l'unico contesto (`isolation:isolate`). Scala: fondi sezione < strappi 1 < secondo piano 2 < contenuti 4 < decori 5 < primo piano 20. Un elemento spostato in un'altra sezione resta visibile sopra di essa.
+- `dy` delle caselle fino a ±400cqw (≈ due sezioni), anche col trascinamento.
+- Comparsa: ogni elemento delle sezioni (testi, decori aggiunti e del template, angoli, bordi, divisori, paesaggi, luoghi) compare quando entra nello schermo; ritardo `--ad` = turno del gruppo scelto, poi dall'alto in basso. La macchina da scrivere parte per elemento.
