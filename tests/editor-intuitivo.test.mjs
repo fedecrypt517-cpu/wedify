@@ -61,3 +61,7 @@ test('tour a fumetti in 6 tappe, che si salta e si riapre in qualsiasi momento d
  assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\/editor-tour\.js'/,'il server deve servire il file del tour');
  assert.match(css,/\.tour-bubble\{[^}]*background:#fdf8f1/);
 });
+
+test('su telefono e tablet l’inquadratura dell’anteprima resta quella approvata',()=>{
+ assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.studio-live-wrap \.studio-live-phone\{height:min\(62vh,620px\)\}/);
+});
