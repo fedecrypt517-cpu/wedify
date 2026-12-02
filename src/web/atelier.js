@@ -176,7 +176,7 @@ export function monoHtml(m){
 export function renderAtelier(doc,ctx={}){
  const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{}),X=(k,def)=>textOf(doc,k,def);
  const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
-  ['--outer',safeCssColor(d.layout?.outer,'#ffffff')],['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
+  ...appear(d.effects).vars,['--outer',safeCssColor(d.layout?.outer,'#ffffff')],['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
   ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
  const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
  // Decori in "Tono del tema": filtro definito solo se serve.
@@ -184,7 +184,7 @@ export function renderAtelier(doc,ctx={}){
  const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
  // Filtri SVG solo se un decoro o il paesaggio usa rilievo a secco o incisione.
  const themeLook=[d.art?.landscapeLook,...Object.values(d.textBoxes||{}).map(b=>b?.look)].map(lookOf).some(k=>k==='emboss'||k==='etching')?LOOK_SVG:'';
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>${X('intro-title','Un invito speciale per te')}<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
@@ -261,6 +261,9 @@ function createRibbon(cv){
 // Tutto si ingrandisce insieme, quindi ciò che si sistema su un dispositivo resta uguale sugli altri.
 export const DESIGN_W=430;
 // Telefono e tablet a tutta larghezza; sul PC una colonna di 640 px (fuori, il colore scelto).
+export const APPEAR_ORDERS=['decor-text-image','decor-image-text','text-decor-image','text-image-decor','image-decor-text','image-text-decor','together'];
+const appear=E=>{const o=APPEAR_ORDERS.includes(E?.order)?E.order:'decor-text-image',st=g=>o==='together'?0:o.split('-').indexOf(g)*.7;
+ return{vars:[['--st-decor',`${st('decor')}s`],['--st-text',`${st('text')}s`],['--st-img',`${st('image')}s`]],anim:['fade','zoom'].includes(E?.anim)?E.anim:'rise',type:E?.textAnim==='typewriter'}};
 export const CLOCK_SEPS=['none','template','line','diamond','colon','heart','dot'];
 // Separatore tra giorni, ore, minuti e secondi: «template» è il rametto del set di decori.
 const clockSep=(k,a)=>!CLOCK_SEPS.includes(k)||k==='none'?'':`<i class="sep sep-${k}" aria-hidden="true">${k==='template'?`<img src="${a.sprig}" alt="">`:{diamond:'◆',colon:':',heart:'♥'}[k]||''}</i>`;
@@ -404,9 +407,14 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    parts=parts.filter(p=>p.y<innerHeight+80&&p.y>-innerHeight&&p.x>-100&&p.x<innerWidth+100)});
  }
 
+ // Macchina da scrivere: i testi della sezione compaiono una lettera dopo l'altra, dopo il ritardo del gruppo testi.
+ function typewrite(sec){const st=(parseFloat(getComputedStyle(sec).getPropertyValue('--st-text'))||0)*1000;let n=0;
+  for(const el of sec.querySelectorAll('[data-tb]:not([data-countdown])')){if(el.closest('.deco-free'))continue;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),parts=[];
+   while(w.nextNode())if(w.currentNode.nodeValue.trim())parts.push([w.currentNode,w.currentNode.nodeValue]);if(!parts.length)continue;parts.forEach(([t])=>t.nodeValue='');
+   let i=0,k=0;const tick=()=>{if(dead)return;const [t,full]=parts[i];t.nodeValue=full.slice(0,++k);if(k>=full.length){i++;k=0}if(i<parts.length)timers.push(setTimeout(tick,38))};timers.push(setTimeout(tick,st+250*n++))}}
  // comparsa allo scroll, parallasse delle illustrazioni, elemento che scende lungo il programma
  function startScroll(){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(root.dataset.type==='typewriter'&&!reduce&&e.target.matches('section'))typewrite(e.target);io.unobserve(e.target)}}),{threshold:.2});
   $$('main section:not(.hero), .step, .divider, .wc:not(.vista), .mapwin').forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
   const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
   if(tl?.querySelector('.tl-svg')){layoutPath(tl);document.fonts?.ready.then(()=>!dead&&layoutPath(tl));const ro=new ResizeObserver(()=>{if(tl.clientWidth!==tl._w)layoutPath(tl)});ro.observe(tl);cleanups.push(()=>ro.disconnect())}

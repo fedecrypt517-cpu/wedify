@@ -111,8 +111,16 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .place,.atelier .address{--fs0:12px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-top:11.18px}
 .atelier .rise>*{opacity:0;transform:translateY(34px);filter:blur(8px);transition:opacity 1.6s var(--expo),transform 2s var(--expo),filter 1.6s var(--expo)}
 .atelier .in.rise>*,.atelier .in .rise>*{opacity:1;transform:none;filter:none}
-.atelier .rise>*:nth-child(2){transition-delay:.15s}.atelier .rise>*:nth-child(3){transition-delay:.3s}.atelier .rise>*:nth-child(4){transition-delay:.45s}
-.atelier .rise>*:nth-child(5){transition-delay:.6s}.atelier .rise>*:nth-child(6){transition-delay:.75s}
+.atelier .rise>*:nth-child(2){transition-delay:.15s;--nd:.15s}.atelier .rise>*:nth-child(3){transition-delay:.3s;--nd:.3s}.atelier .rise>*:nth-child(4){transition-delay:.45s;--nd:.45s}
+.atelier .rise>*:nth-child(5){transition-delay:.6s;--nd:.6s}.atelier .rise>*:nth-child(6){transition-delay:.75s;--nd:.75s}
+/* Ordine di comparsa nelle sezioni (non nell'apertura): ogni gruppo aspetta il suo turno (--st-*). */
+.atelier main section:not(.hero) .rise{--st:var(--st-text)}
+.atelier main section:not(.hero) :is(.deco-free,.divider,.corner){--st:var(--st-decor)}
+.atelier main section:not(.hero) :is(.deco-img,.wc){--st:var(--st-img)}
+.atelier main section:not(.hero) .rise>*{transition-delay:calc(var(--st,0s) + var(--nd,0s))}
+.atelier main section:not(.hero) :is(.divider,.wc){transition-delay:var(--st,0s)}
+.atelier.anim-fade main section:not(.in) .rise:not(.in)>*{transform:none;filter:none}
+.atelier.anim-zoom main section:not(.in) .rise:not(.in)>*{transform:scale(.9)}
 
 /* illustrazioni "dipinte" nella carta */
 .atelier .wc{position:relative;mix-blend-mode:multiply;opacity:0;-webkit-mask:var(--m) center/62% 62% no-repeat;mask:var(--m) center/62% 62% no-repeat;

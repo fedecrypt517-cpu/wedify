@@ -139,6 +139,9 @@ function studioEffectsPane(doc){const e=doc.design.effects||{};
  return `<div class="studio-group"><div class="studio-field-caption">Effetti allo scorrimento</div>
   ${listSelect('Cosa cade allo scorrimento','design.effects.falling',[['petals','Petali e foglie'],['leaves','Foglie del set di decori'],['green','Foglie verdi'],['gold',"Foglie d'oro"],['peony','Peonie e rose'],['salvia','Eucalipto e foglie d’oro'],['edelweiss','Stella alpina e pino'],['pearls','Perle e ginkgo'],['none','Nessuno']])}
   ${listSelect('Quantità','design.effects.amount',[['normal','Normale'],['light','Leggera'],['rich','Abbondante']])}
+  ${listSelect('Ordine di comparsa','design.effects.order',[['decor-text-image','Decori, testi, immagini'],['decor-image-text','Decori, immagini, testi'],['text-decor-image','Testi, decori, immagini'],['text-image-decor','Testi, immagini, decori'],['image-decor-text','Immagini, decori, testi'],['image-text-decor','Immagini, testi, decori'],['together','Tutto insieme']])}
+  ${listSelect('Animazione di comparsa','design.effects.anim',[['rise','Sale dal basso'],['fade','Dissolvenza'],['zoom','Ingrandimento leggero']])}
+  ${listSelect('Comparsa dei testi','design.effects.textAnim',[['same','Come gli altri elementi'],['typewriter','Macchina da scrivere']])}
   ${checkbox('Elemento lungo il programma','design.effects.traveler',e.traveler,'Scende seguendo lo scorrimento')}
   ${listSelect('Quale elemento','design.effects.travelerArt',[['set','Quello del set di decori'],['salviarose','Rosa bianca (salvia)'],['rosebud','Bocciolo di rosa'],['peonybud','Bocciolo di peonia'],['rose','Rosa'],['wildrose','Rosa canina'],['edelweiss','Stella alpina'],['pearlflower','Fiore di perle'],['goldleaf',"Foglia d'oro"],['ginkgo','Ginkgo'],['jasmine','Gelsomino'],['leaf','Foglia'],['none','Nessuno']])}
   ${checkbox('Grana pellicola','design.effects.grain',e.grain)}${checkbox('Fogli con bordi strappati','design.effects.torn',e.torn)}
