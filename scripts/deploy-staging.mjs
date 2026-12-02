@@ -24,7 +24,7 @@ for(const f of files){
  if(!res.ok)throw new Error(`Upload fallito ${f}: ${res.status} ${await res.text()}`);
  manifest.push({file:relative(root,f).split(sep).join('/'),sha,size:data.length});
 }
-const res=await api('/v13/deployments?skipAutoDetectionConfirmation=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:project,project,target:'production',files:manifest,projectSettings:{framework:null,buildCommand:null,installCommand:'',outputDirectory:null}})});
+const res=await api('/v13/deployments?skipAutoDetectionConfirmation=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:project,project,target:'production',files:manifest,regions:JSON.parse(await readFile(join(root,'vercel.json'),'utf8')).regions,projectSettings:{framework:null,buildCommand:null,installCommand:'',outputDirectory:null}})});
 const out=await res.json();
 if(!res.ok)throw new Error(`Deploy fallito: ${res.status} ${JSON.stringify(out.error||out)}`);
 console.log(`File caricati: ${manifest.length}\nDeployment: ${out.id}\nURL: https://${out.url}\nStato: ${out.readyState}`);
