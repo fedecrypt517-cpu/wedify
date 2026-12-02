@@ -86,6 +86,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   const method=req.method||'GET';let u;
   try{u=new URL(req.url||'/',`http://${req.headers.host||'localhost'}`)}catch{return send(res,400,{error:'Indirizzo non valido'})}
   const pathname=u.pathname;
+  // Un solo indirizzo pubblico: su Vercel ogni altro host (es. il vecchio nome del progetto) rimanda ad APP_ORIGIN.
+  if(trustProxy&&appOrigin&&['GET','HEAD'].includes(method)&&req.headers.host!==new URL(appOrigin).host){res.writeHead(308,{location:appOrigin+pathname+u.search});return res.end()}
   // Defense in depth. Host-controlled origins in production must be configured by the reverse proxy.
   res.setHeader('referrer-policy','no-referrer');
   // Solo la home pubblica va nei motori di ricerca: inviti, studio e API restano fuori dall'indice.
