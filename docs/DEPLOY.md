@@ -83,5 +83,5 @@ Prerequisito: autorizzazione esplicita del proprietario.
 
 **Ancora da fare:**
 - Fatto (02/12): `APP_ORIGIN` = `https://wedify-studio.vercel.app`. Il server rimanda con 308 ogni altro host al nuovo indirizzo, mantenendo percorso e query: i vecchi link degli inviti continuano a funzionare.
-- Da fare dall'utente: aggiornare Site URL e Redirect URLs in Supabase › Authentication › URL Configuration.
-- Il nome del progetto Supabase (`velora-staging`) si cambia dalla dashboard, in Settings › General. L'id e l'URL del database non cambiano.
+- Fatto (02/12): in Supabase › Authentication › URL Configuration, Site URL = `https://wedify-studio.vercel.app` (prima `http://localhost:3000`, quindi le email di recupero portavano al PC locale) e Redirect URL `https://wedify-studio.vercel.app/**`.
+- Fatto (02/12): il progetto Supabase si chiama `Wedify`. Id e URL del database non sono cambiati.
