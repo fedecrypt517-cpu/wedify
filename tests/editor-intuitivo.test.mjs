@@ -34,11 +34,15 @@ test('Sezioni dell’invito si apre nelle sottosezioni, che seguono lo scorrimen
  assert.match(fn('function stepBody('),/sectionCards\(doc\)/);
 });
 
-test('telefono e tablet: parti in una barra in basso, proprietà in un pannello che sale dal basso',()=>{
+test('telefono e tablet: parti in una barra in alto che si nasconde scorrendo, impostazioni in un pannello laterale',()=>{
  assert.match(css,/\.editor-body\{[^}]*grid-template-columns:220px minmax\(0,1fr\) minmax\(340px,420px\)/);
- assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.editor-rail\{[^}]*position:fixed[^}]*bottom:0/);
- assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.step-panel\{[^}]*position:fixed/);
+ assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.editor-rail\{[^}]*position:sticky;top:var\(--topbar-h\)/);
+ assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.editor-rail\.rail-hidden\{transform:translateY\(-100%\)\}/);
+ assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.step-panel\{position:fixed;[^}]*top:0;right:0;bottom:0/);
+ assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.step-panel\.sheet-closed\{transform:translateX\(105%\)\}/);
  assert.match(app,/el\.dataset\.sheet!==undefined/);
+ assert.match(app,/sheetClosed:true/,'il pannello laterale parte chiuso: l\'invito si vede intero');
+ assert.match(app,/classList\.toggle\('rail-hidden',/);
 });
 
 test('tour a fumetti in 6 tappe, che si salta e si riapre in qualsiasi momento dalla barra in alto',async()=>{

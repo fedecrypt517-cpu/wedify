@@ -10,12 +10,12 @@ export const TOUR_STEPS=[
  {sel:'.studio-publish',title:'Pubblica quando vuoi',text:'Modifica l’invito tutte le volte che vuoi. Quando sei pronto, da qui attivi il link per gli invitati.',sheet:false},
 ];
 
-let root=null,at=0;
+let root=null,at=0,wasClosed=true;
 const mobile=()=>matchMedia('(max-width:1000px)').matches;
 
 export function startTour(){
  if(!document.querySelector('.editor-rail'))return;
- endTour();at=0;
+ endTour();at=0;wasClosed=!!document.querySelector('.step-panel')?.classList.contains('sheet-closed');
  root=document.createElement('div');root.className='tour';
  root.innerHTML='<div class="tour-spot"></div><div class="tour-bubble" role="dialog" aria-modal="true" aria-labelledby="tour-title"></div>';
  document.body.append(root);
@@ -27,16 +27,24 @@ export function startTour(){
 function endTour(){
  if(!root)return;root.remove();root=null;
  removeEventListener('keydown',onKey);removeEventListener('resize',show);
- document.querySelector('.step-panel')?.classList.remove('sheet-closed');
+ document.querySelector('.step-panel')?.classList.toggle('sheet-closed',wasClosed);
 }
 function onKey(e){if(e.key==='Escape')endTour()}
 
 function show(){
  if(!root)return;
  const st=TOUR_STEPS[at],panel=document.querySelector('.step-panel');
- // Su telefono e tablet il pannello che sale dal basso coprirebbe l'invito: si apre solo nella tappa che lo spiega.
+ // Su telefono e tablet il pannello laterale coprirebbe l'invito: si apre solo nella tappa che lo spiega.
+ const moved=mobile()&&!!panel&&panel.classList.contains('sheet-closed')===!!st.sheet;
  if(mobile())panel?.classList.toggle('sheet-closed',!st.sheet);
- const el=document.querySelector(st.sel);
+ // Il pannello scorre in 0,25 s: si misura a fine movimento.
+ if(moved){setTimeout(place,300);return}
+ place();
+}
+
+function place(){
+ if(!root)return;
+ const st=TOUR_STEPS[at],el=document.querySelector(st.sel);
  if(!el){at<TOUR_STEPS.length-1?(at++,show()):endTour();return}
  el.scrollIntoView({block:'nearest'});
  const r=el.getBoundingClientRect(),pad=6,spot=root.querySelector('.tour-spot'),bub=root.querySelector('.tour-bubble');
