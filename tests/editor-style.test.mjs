@@ -9,8 +9,8 @@ test('editor: nessuna scritta in serif sotto i 14 px (illeggibile in Cormorant),
   if(+m[2]<14&&!DECOR.test(m[1]))assert.fail(m[1].trim()+' '+m[2]+'px');
 });
 
-test('editor: pulsanti della barra a pillola, Pubblica verde oliva, schede attive e spunte in oliva',()=>{
- assert.match(studio,/\.studio-top-btn,\.studio-publish\{[^}]*border-radius:999px[^}]*border:1px solid #aba386/);
+test('editor: pulsanti della barra con angoli appena arrotondati, Pubblica verde oliva, schede attive e spunte in oliva',()=>{
+ assert.match(studio,/\.studio-top-btn,\.studio-publish\{[^}]*border-radius:8px[^}]*border:1px solid #aba386/);
  assert.match(studio,/\.studio-publish\{background:#45401a;border-color:#45401a;color:#fff/);
  assert.match(studio,/\.style-tabs button\.active\{background:#45401a;border-color:#45401a/);
  assert.match(studio,/input\[type=checkbox\],input\[type=radio\],input\[type=range\]\{accent-color:#45401a\}/);

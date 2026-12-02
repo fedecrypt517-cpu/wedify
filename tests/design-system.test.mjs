@@ -17,8 +17,8 @@ test('colori della landing in tutto il sito',()=>{
  assert.doesNotMatch(style+studio,/#765a3a|#fffdfa|#f5f3ef/i);
 });
 
-test('bottoni a pillola come nella landing: principale verde oliva, secondario con bordo sottile',()=>{
- assert.match(style,/\.primary-button,\.outline-button\{[^}]*border-radius:999px[^}]*font:500 16px var\(--font-serif\)/);
+test('bottoni con angoli appena arrotondati come nella landing: principale verde oliva, secondario con bordo sottile',()=>{
+ assert.match(style,/\.primary-button,\.outline-button\{[^}]*border-radius:8px[^}]*font:500 16px var\(--font-serif\)/);
  assert.match(style,/\.primary-button\{background:#45401a;border:1px solid #45401a;color:white/);
  assert.match(style,/\.outline-button\{background:#fbf5ecd9;border:1px solid #aba386;color:var\(--ink\)\}/);
 });

@@ -226,7 +226,7 @@ body.studio-mode #app{min-height:100vh}
 .tb-add select{padding:8px;border:1px solid #e8dccb;border-radius:4px;background:#fdf8f1}
 
 /* Editor nello stile della landing: barra a pillole, Pubblica verde oliva, controlli in oliva */
-.studio-top-btn,.studio-publish{border-radius:999px;background:#fbf5ecd9;border:1px solid #aba386;color:var(--ink);box-shadow:none}
+.studio-top-btn,.studio-publish{border-radius:8px;background:#fbf5ecd9;border:1px solid #aba386;color:var(--ink);box-shadow:none}
 .studio-top-btn:hover{background:var(--surface);border-color:var(--accent)}
 .studio-publish{background:#45401a;border-color:#45401a;color:#fff;box-shadow:0 6px 16px #45401a2e}.studio-publish:hover{background:#565124}
 @media(min-width:901px){.studio-top-btn,.studio-publish{padding:8px 18px;font:500 15px var(--font-serif)}.studio-sync{font-size:11px}}
@@ -252,7 +252,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .admin-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 22px}.admin-list{display:grid;gap:12px}
 .admin-card{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff}.admin-card.is-hidden{opacity:.6}
 .admin-thumb{border-radius:12px;overflow:hidden}.admin-info strong{display:block;font-size:17px}.admin-info small{display:block;opacity:.7;margin:2px 0 10px}
-.admin-actions{display:flex;flex-wrap:wrap;gap:8px}.admin-btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #aba386;border-radius:999px;background:#fff;color:#45401a;font:inherit;font-size:14px;cursor:pointer}
+.admin-actions{display:flex;flex-wrap:wrap;gap:8px}.admin-btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #aba386;border-radius:8px;background:#fff;color:#45401a;font:inherit;font-size:14px;cursor:pointer}
 .admin-btn.on{background:#45401a;border-color:#45401a;color:#fff}.admin-btn.danger{border-color:#c0392b;color:#c0392b}.admin-btn:disabled{opacity:.4;cursor:default}
 .admin-save .admin-actions{margin-top:12px}
 @media(max-width:690px){.admin-card{grid-template-columns:1fr}.admin-thumb{max-width:220px}}
