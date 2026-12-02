@@ -194,3 +194,19 @@ body.landing .body-shell{overflow-x:clip}
 /* La colonna del menu non comprime testata e voci (su schermi bassi scorre il menu, non si taglia la testata). */
 .sidebar>:not(.side-bottom){flex:none}
 .outline-button.danger{color:#a34b49;border-color:#d3aaa7}
+/* Accesso (variante C): scheda doppia su foto sfumata; su telefono una colonna e niente elenco dei vantaggi. */
+.auth-page{position:relative;min-height:100vh;box-sizing:border-box;display:grid;place-items:center;padding:96px 16px 40px;background:linear-gradient(#f7eee4cc,#f7eee4ee),url(/assets/home-photo.webp) center/cover}
+.auth-page>.home-btn{position:absolute;top:24px;left:24px}
+.auth-shell{width:min(100%,860px);display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px #4a35202a}
+.auth-pitch{background:var(--paper);padding:40px 34px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0 0 22px;cursor:pointer;color:var(--ink)}.auth-brand .brand-mark{height:64px}.auth-brand strong{font:500 24px var(--font-serif);letter-spacing:6px}.auth-brand small{font:10px var(--font-sans);letter-spacing:2.5px;color:var(--accent)}
+.auth-pitch-title{font:italic 30px/1.15 var(--font-serif);margin:0}
+.auth-pitch ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;font:14px var(--font-sans);color:var(--muted);text-align:left}.auth-pitch li:before{content:'✦ ';color:var(--accent)}
+.auth-card{padding:36px 34px 30px}.auth-card h2{font:400 34px var(--font-serif);margin:0 0 6px}.auth-sub{color:var(--muted);font:14px/1.5 var(--font-sans);margin:0 0 20px}
+.auth-card .prop-field{margin:0 0 14px}.auth-card .full{width:100%}
+.auth-link{border:0;background:none;padding:0;font:13px var(--font-sans);color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-forgot{display:flex;justify-content:flex-end;margin:-4px 0 18px}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--muted);font:12px var(--font-sans);margin:18px 0}.auth-or:before,.auth-or:after{content:'';flex:1;height:1px;background:var(--line)}
+.auth-alt{text-align:center;font:14px var(--font-sans);color:var(--muted);margin:18px 0 0}.auth-alt .auth-link{font-size:14px}
+@media(max-width:820px){.auth-shell{grid-template-columns:1fr;max-width:440px}.auth-pitch{padding:24px 26px}.auth-pitch ul{display:none}.auth-pitch-title{font-size:24px}.auth-brand{margin-bottom:14px}.auth-brand .brand-mark{height:52px}}
+@media(max-width:480px){.auth-page{padding:76px 12px 24px}.auth-page>.home-btn{top:16px;left:16px}.auth-card{padding:26px 20px 22px}}
