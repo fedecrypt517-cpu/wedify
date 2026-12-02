@@ -69,7 +69,8 @@ function shell(content){
 // Decori extra del template (come decoPreset nel catalogo): sostituiscono i decori presenti, le posizioni dei testi restano.
 // Cosa mostrare nell'anteprima dopo una scelta di stile: busta chiusa o la sezione dove si vede l'elemento.
 // Modifiche visibili sulla busta chiusa o appena aperta (colori, busta, sigillo, testi dell'apertura): l'anteprima riparte dalla busta chiusa.
-const closesEnvelope=p=>/^design\.(palette|theme|wax|art\.envelope)|^couple\.|^design\.textBoxes\.(hero-|intro-)/.test(p);
+// Solo ciò che si vede a busta chiusa la richiude; per il resto l'invito resta aperto (c'è il tasto per rivederlo dall'inizio).
+const closesEnvelope=p=>/^design\.(wax|art\.envelope)|^design\.textBoxes\.intro-/.test(p);
 const PREVIEW_FOCUS={'design.art.envelope':'closed','design.art.envelopeColor':'closed','design.wax':'closed','design.art.florals':'hero','design.art.landscape':'hero','design.art.venueArt':'location','design.art.landscapeLook':'hero','design.layout.hero':'hero','design.layout.frame':'hero','design.layout.countdown':'countdown'};
 function templateDecos(t,boxes={}){const id=i=>`custom-tpl${i}`,l=t.decos||[],keep=Object.fromEntries(Object.entries(boxes||{}).filter(([k])=>!k.startsWith('custom-')));if(t.design){const dl=t.design.decorations||[],tb=t.design.textBoxes||{};return{decorations:structuredClone(dl),textBoxes:{...keep,...Object.fromEntries(dl.filter(c=>tb[c.id]).map(c=>[c.id,{...tb[c.id]}]))}}}return{decorations:l.map((c,i)=>({id:id(i),piece:c.piece,mirror:c.mirror,section:c.section})),textBoxes:{...keep,...Object.fromEntries(l.map((c,i)=>[id(i),{...c.box}]))}}}
 // Template salvato dall'admin: porta il suo design completo; i testi aggiunti restano quelli dell'invito che lo riceve.
@@ -346,7 +347,7 @@ function deleteDeco(key){
 function applyTextBox(key,patch,panel=false){
  if(!state.current||(key!==null&&!TEXT_BOXES.some(([k])=>k===key)&&!isStdDeco(key)&&!(state.current.document.design.customTexts||[]).some(c=>c.id===key)&&!decoOf(state.current.document,key)))return;
  state.selectedBox=key;
- if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};if(panel&&/^(hero-|intro-)/.test(key))state.previewFocus='closed';markModified()}
+ if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};if(panel&&/^intro-/.test(key))state.previewFocus='closed';markModified()}
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento.
  if(key){state.sheetClosed=false;document.querySelector('.step-panel')?.classList.remove('sheet-closed')}
  const body=document.querySelector('.step-body');
@@ -596,7 +597,7 @@ async function handleAction(el){
   else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
   markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody(state.step,state.current.document);return}
  if(el.dataset.tbToggle){const k=state.selectedBox,f=el.dataset.tbToggle;if(k&&['bold','italic'].includes(f))applyTextBox(k,{[f]:!state.current.document.design.textBoxes?.[k]?.[f]},true);return}
- if(el.dataset.palette){const p=state.catalog?.palettes?.find(x=>x.id===el.dataset.palette);if(!p)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];state.current.document.design.palette={...p.palette};state.previewFocus='closed';markModified();editorPage();return}
+ if(el.dataset.palette){const p=state.catalog?.palettes?.find(x=>x.id===el.dataset.palette);if(!p)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];state.current.document.design.palette={...p.palette};markModified();editorPage();return}
  if(el.dataset.decoCat){state.decoCat=el.dataset.decoCat;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody(state.step,state.current.document);return}
  if(el.dataset.decoMirror){const c=decoOf(state.current.document,el.dataset.decoMirror);if(!c)return;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];c.mirror=!c.mirror;markModified();editorPage();return}
  if(el.dataset.decoAdd){addDeco(el.dataset.decoAdd,el.dataset.mirror==='1',state.viewSection);return}
