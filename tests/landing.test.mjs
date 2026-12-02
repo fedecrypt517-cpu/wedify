@@ -7,10 +7,10 @@ const fn=name=>app.slice(app.indexOf(name),app.indexOf('\n}\n',app.indexOf(name)
 const home=fn('async function homePage(');
 const asset=f=>new URL('../src/web/assets/'+f,import.meta.url);
 
-test('hero: etichetta, titolo con "lettera vera." in corsivo oro, frase, CTA e demo',()=>{
+test('hero: etichetta, titolo con "lettera vera" in corsivo oro, frase, CTA e demo',()=>{
  assert.match(home,/<section class="lp-hero">/);
  assert.match(home,/<p class="lp-eyebrow">INVITI DI MATRIMONIO DIGITALI<\/p>/);
- assert.match(home,/<h1>Il vostro invito,<br>aperto come una<br><em>lettera vera\.<\/em><\/h1>/);
+ assert.match(home,/<h1>Il vostro invito,<br>aperto come una<br><em>lettera vera<\/em><\/h1>/);
  assert.match(home,/Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono, voi lo create in pochi minuti\./);
  assert.match(home,/<button class="lp-primary" data-nav="\/crea">Crea il tuo invito <span aria-hidden="true">→<\/span><\/button>/);
  assert.match(home,/<button class="lp-play" data-demo>[^]*?Guarda il video<\/button>/);
