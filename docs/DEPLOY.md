@@ -82,7 +82,6 @@ Prerequisito: autorizzazione esplicita del proprietario.
 - Lo script di deploy usa il progetto `wedify` e carica solo i file che Vercel non ha già. Il piano free ha un tetto di 5000 caricamenti al giorno: il 02/12 è stato raggiunto.
 
 **Ancora da fare:**
-- `APP_ORIGIN` su Vercel punta ancora a `https://velora-staging-pi.vercel.app`, che resta l'indirizzo funzionante per login e salvataggi. La modifica attende l'autorizzazione dell'utente. Dopo il cambio:
-  1. reindirizzare il vecchio indirizzo al nuovo;
-  2. aggiornare Site URL e Redirect URLs in Supabase › Authentication › URL Configuration.
+- Fatto (02/12): `APP_ORIGIN` = `https://wedify-studio.vercel.app`. Il server rimanda con 308 ogni altro host al nuovo indirizzo, mantenendo percorso e query: i vecchi link degli inviti continuano a funzionare.
+- Da fare dall'utente: aggiornare Site URL e Redirect URLs in Supabase › Authentication › URL Configuration.
 - Il nome del progetto Supabase (`velora-staging`) si cambia dalla dashboard, in Settings › General. L'id e l'URL del database non cambiano.
