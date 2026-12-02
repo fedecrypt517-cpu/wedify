@@ -88,6 +88,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   const pathname=u.pathname;
   // Defense in depth. Host-controlled origins in production must be configured by the reverse proxy.
   res.setHeader('referrer-policy','no-referrer');
+  // Solo la home pubblica va nei motori di ricerca: inviti, studio e API restano fuori dall'indice.
+  if(!['/','/home','/robots.txt'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
   if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
   const editorPreview=pathname==='/preview';
   // La cartina Google dell'invito Atelier (caricata solo al tocco dell'invitato) è ammessa solo sulle pagine invito.
@@ -282,6 +284,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/atelier.css'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
