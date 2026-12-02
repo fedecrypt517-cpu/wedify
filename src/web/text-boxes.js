@@ -14,10 +14,10 @@ export const TEXT_BOXES=[
 ];
 export const TEXT_FONTS={serif:'var(--serif)',script:'var(--script)',sans:'var(--sans)',classic:'Georgia,serif',
  greatvibes:"'Great Vibes',cursive",pinyon:"'Pinyon Script',cursive",parisienne:"'Parisienne',cursive",allura:"'Allura',cursive",italianno:"'Italianno',cursive",alexbrush:"'Alex Brush',cursive",
- cinzel:"'Cinzel',serif",playfair:"'Playfair Display',serif",bodoni:"'Bodoni Moda',serif",marcellus:"'Marcellus',serif"};
-export const FONT_LABELS={serif:'Serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico',
+ cinzel:"'Cinzel',serif",playfair:"'Playfair Display',serif",bodoni:"'Bodoni Moda',serif",marcellus:"'Marcellus',serif",doulaise:"'Monsieur La Doulaise',cursive",delafield:"'Mrs Saint Delafield',cursive"};
+export const FONT_LABELS={serif:'Cormorant Garamond · serif elegante',script:'Corsivo',sans:'Moderno',classic:'Classico',
  greatvibes:'Great Vibes · calligrafico',pinyon:'Pinyon Script · calligrafico',parisienne:'Parisienne · calligrafico',allura:'Allura · calligrafico',italianno:'Italianno · calligrafico',alexbrush:'Alex Brush · calligrafico',
- cinzel:'Cinzel · capitali romane',playfair:'Playfair Display · lusso',bodoni:'Bodoni Moda · lusso',marcellus:'Marcellus · classico inciso'};
+ cinzel:'Cinzel · capitali romane',playfair:'Playfair Display · lusso',bodoni:'Bodoni Moda · lusso',marcellus:'Marcellus · classico inciso',doulaise:'Monsieur La Doulaise · calligrafico con svolazzi',delafield:'Mrs Saint Delafield · calligrafico ornato'};
 /** Carattere calligrafico (lettere legate): niente maiuscolo né spaziatura. */
 export const isScriptFont=k=>/cursive|--script/.test(TEXT_FONTS[k]||'');
 // Stili di scrittura: valori fissi (mai testo dell'utente) aggiunti allo stile della casella.
