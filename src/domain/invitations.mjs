@@ -53,7 +53,7 @@ export function normalizeRSVP(body,{maxGuests=2}={}){
  return {name,attending,adults,children,email,dietary:String(body.dietary??'').trim().slice(0,280),notes:String(body.notes??'').trim().slice(0,400),consent:true};
 }
 export function guestView(doc,guest){
- const copy=structuredClone(doc);
+ const copy=structuredClone(doc);delete copy.favorite;
  return {...copy,greeting:guest?.label||'',maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests||2};
 }
 export function csv(rows){const head=['Nome','Email','Partecipa','Adulti','Bambini','Intolleranze','Note','Aggiornamento'];

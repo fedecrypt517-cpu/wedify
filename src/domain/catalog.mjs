@@ -234,6 +234,8 @@ export function validateConfig(doc) {
  if(doc.design?.envelope==='folio' && !['straight','double'].includes(doc.design?.flap))errors.push('Patta incompatibile con folio');
  if(doc.design&&doc.design.engine!==undefined)errors.push(...atelierErrors(doc.design));
  errors.push(...textBoxErrors(doc.design?.textBoxes),...customTextErrors(doc.design?.customTexts),...decorationErrors(doc.design?.decorations));
+ if(doc.title!==undefined&&(typeof doc.title!=='string'||!doc.title.trim()||doc.title.length>120))errors.push('Titolo del progetto non valido');
+ if(doc.favorite!==undefined&&typeof doc.favorite!=='boolean')errors.push('Preferito non valido');
  if(typeof doc.design?.monogram!=='string'||[...doc.design.monogram].length>16)errors.push('Monogramma non valido');
  if(typeof doc.couple?.one!=='string'||!doc.couple.one.trim()||typeof doc.couple?.two!=='string'||!doc.couple.two.trim())errors.push('Nomi richiesti');
  if(!validDate(doc.couple?.dateLocal,true))errors.push('Data matrimonio non valida');
