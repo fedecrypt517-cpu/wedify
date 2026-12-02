@@ -53,3 +53,23 @@ Prerequisito: autorizzazione esplicita del proprietario.
 
 - Errori server: `console.error` senza token né dati RSVP → Vercel Runtime Logs.
 - Database: Supabase Logs e Advisors (eseguire dopo ogni migrazione).
+
+## Backup e ripristino (02/12/2026)
+
+**Backup dei dati:** `node --env-file=.env scripts/backup.mjs backup`
+- Salva in `backups/<data>/`, cartella esclusa da git, contiene dati personali: non condividerla.
+- Contenuto: tutte le tabelle `public` (a pagine da 1000) e i file del bucket `media`.
+- Usa solo lettura con la chiave server.
+- Prova reale su staging il 02/12/2026: 13 tabelle e 1 file.
+
+**Ripristino:** `node --env-file=.env scripts/backup.mjs restore backups/<data>`
+- Non cancella nulla: reinserisce le righe con upsert, nell'ordine delle dipendenze, e ricarica i file.
+- Lo schema si ricrea prima con `supabase/migrations`.
+
+**Limiti noti:**
+- **Utenti di Auth:** le password non sono esportabili via API. Dopo un disastro gli utenti vanno ricreati: chiedono il recupero password con la stessa email, e il nuovo id va collegato. Solo un backup del database (pg_dump o backup Supabase) conserva gli utenti.
+- **Quota progetti:** il trigger `enforce_project_quota` si attiva anche in ripristino. Su un database vuoto blocca i progetti oltre la quota del piano. Per un ripristino completo:
+  1. ricreare prima `entitlements` con il piano corretto;
+  2. oppure ripristinare via SQL con i trigger disattivati (`session_replication_role = replica`), dall'editor SQL di Supabase.
+- **Piano Free:** non ha backup automatici né PITR. Il piano Pro (25 $/mese) aggiunge backup giornalieri per 7 giorni. Va deciso prima del lancio.
+- **Prova di ripristino:** non eseguita su un database reale, perché servirebbe un secondo progetto Supabase vuoto.
