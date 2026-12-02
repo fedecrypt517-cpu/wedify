@@ -9,7 +9,7 @@ import {createMusic} from './invite-runtime.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
-const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin'};
+const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin',home:'/home'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
 const isPro=()=>state.me?.entitlement?.kind==='pro';
@@ -50,9 +50,10 @@ const HOME_BTN='<button class="home-btn" data-nav="/" aria-label="Torna alla hom
 // Un solo menu per tutto lo studio: in alto su PC, a sinistra sotto i 1200 px, a pannello (☰) su telefono.
 function shell(content){
  const p=currentPage(),g=state.guest,editing=p==='editor'||p==='demo';
- document.body.classList.toggle('studio-mode',editing);document.body.classList.toggle('landing',g&&p==='studio');document.body.classList.remove('menu-open');
+ document.body.classList.toggle('studio-mode',editing);document.body.classList.toggle('landing',g&&(p==='studio'||p==='home'));document.body.classList.remove('menu-open');
  const brand=`<img class="brand-mark" src="/assets/wedify-mark.webp" alt="" width="187" height="160"><span><strong>WEDIFY</strong><small>INVITATION STUDIO</small></span>`;
- const actions=g?`<button class="outline-button" data-nav="/accedi">Accedi</button><button class="primary-button" data-signup>Crea account</button>`
+ const homeBtn=g?HOME_BTN:HOME_BTN.replace('data-nav="/"','data-nav="/home"'),hp=state.signedIn?'/home':'/';
+ const actions=g?(state.signedIn?`<button class="primary-button" data-nav="/">Il mio studio</button>`:`<button class="outline-button" data-nav="/accedi">Accedi</button><button class="primary-button" data-signup>Crea account</button>`)
   :`${state.server?.demo?`<div class="server-status"><span class="status-dot"></span> DEMO LOCALE</div><div class="account-toggle"><button data-actor="couple-demo" class="${!isPro()?'selected':''}">Sposi</button><button data-actor="studio-demo" class="${isPro()?'selected':''}">Professionisti</button></div>`:''}<div class="avatar">${isPro()?'P':'S'}</div>`;
  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),ent=state.me?.entitlement,plan=h(cap(String(isPro()?ent?.plan||'Professionista':'Per evento'))),wl=ent?.whiteLabel?' · WHITE LABEL':'',rsvp=state.me?.stats?.responses||0;
  const sidebar=g?'':`<aside class="sidebar" id="studio-menu"><div class="side-head"><div class="side-brand"><button class="brand" aria-label="Wedify · home" data-nav="/">${brand}</button><button class="side-close" data-menu-toggle aria-label="Chiudi il menu">✕</button></div>
@@ -61,7 +62,7 @@ function shell(content){
   <div class="sidebar-label">ACCOUNT &amp; BUSINESS</div><nav>${navItems().slice(4).map(([k,l])=>sideItem(k,l)).join('')}</nav>
   <div class="side-bottom"><div class="plan-info"><span class="tiny-label">PIANO ATTIVO</span><strong>${plan}</strong>${ent?.whiteLabel?'<span>White Label Plus incluso</span>':''}<button data-nav="/plans" class="text-link">Gestisci piano ↗</button></div>
   <button class="side-logout" data-logout><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Esci dall’account</button></div></aside>`;
- app.innerHTML=`<div class="layout ${g?'guest':''}">${sidebar}<div class="body-shell"><header class="topbar">${`<button class="menu-toggle" data-menu-toggle aria-controls="${g?'guest-nav':'studio-menu'}" aria-expanded="false" aria-label="Apri il menu">☰</button>`}<button class="brand top-brand" aria-label="Wedify · home" data-nav="${g&&editing?'/prova':'/'}">${brand}</button>${p==='studio'?'':HOME_BTN}${g?`<nav class="guest-nav" id="guest-nav" aria-label="Sezioni del sito"><details class="guest-drop"><summary>Collezioni</summary><div><a href="/#collezioni">Tutte le collezioni</a><a href="/crea?da=template">Parti da un template</a><a href="/prova?start=zero">Crea da zero</a></div></details><a href="/#servizi">Servizi</a><a href="/#chi-siamo">Chi siamo</a><span class="guest-plain">Contatti</span></nav>`:''}${g?'':`<nav class="topnav" aria-label="Sezioni dello studio">${navItems().map(([k,l])=>navItem(k,l)).join('')}</nav>`}<div class="top-actions">${actions}</div></header><main class="content${editing?' content-editor':''}" id="content">${content}</main></div><div class="menu-scrim" data-menu-toggle></div></div>`;
+ app.innerHTML=`<div class="layout ${g?'guest':''}">${sidebar}<div class="body-shell"><header class="topbar">${`<button class="menu-toggle" data-menu-toggle aria-controls="${g?'guest-nav':'studio-menu'}" aria-expanded="false" aria-label="Apri il menu">☰</button>`}<button class="brand top-brand" aria-label="Wedify · home" data-nav="${g&&editing?'/prova':'/'}">${brand}</button>${p==='home'||g&&p==='studio'?'':homeBtn}${g?`<nav class="guest-nav" id="guest-nav" aria-label="Sezioni del sito"><details class="guest-drop"><summary>Collezioni</summary><div><a href="${hp}#collezioni">Tutte le collezioni</a><a href="/crea?da=template">Parti da un template</a><a href="/prova?start=zero">Crea da zero</a></div></details><a href="${hp}#servizi">Servizi</a><a href="${hp}#chi-siamo">Chi siamo</a><span class="guest-plain">Contatti</span></nav>`:''}${g?'':`<nav class="topnav" aria-label="Sezioni dello studio">${navItems().map(([k,l])=>navItem(k,l)).join('')}</nav>`}<div class="top-actions">${actions}</div></header><main class="content${editing?' content-editor':''}" id="content">${content}</main></div><div class="menu-scrim" data-menu-toggle></div></div>`;
 }
 // Design Atelier di un template (stesso schema di templateDesign nel catalogo, lato studio).
 // Decori extra del template (come decoPreset nel catalogo): sostituiscono i decori presenti, le posizioni dei testi restano.
@@ -375,7 +376,7 @@ async function consumeAuthLink(){
  if(hash.get('type')==='recovery'){authPage('reset','Scegli una nuova password.');return true}
  return false;
 }
-async function logout(){await flushSave().catch(()=>{});await api('/api/auth/logout',{method:'POST',body:{}}).catch(()=>{});state.current=null;state.projects=[];authPage('login','Sei uscito dall’account.');}
+async function logout(){state.signedIn=false;await flushSave().catch(()=>{});await api('/api/auth/logout',{method:'POST',body:{}}).catch(()=>{});state.current=null;state.projects=[];authPage('login','Sei uscito dall’account.');}
 async function loadBase(){
  const [catalog,server,me,projects]=await Promise.all([api('/api/catalog'),api('/api/status'),api('/api/me'),api('/api/projects')]);
  state.catalog=catalog.catalog;state.templates=catalog.templates;state.homeVideo=catalog.homeVideo;state.server=server;state.me=me;state.projects=projects.projects;
@@ -386,6 +387,7 @@ async function route(){
   if(currentPage()==='login')return authPage('login');
   if(currentPage()==='create')return await createPage();
   if(currentPage()==='demo')return await guestEditor();
+  if(currentPage()==='home')return await homePage(true);   // home pubblica anche per chi ha fatto l'accesso
   if(state.guest||state.current?.id==='guest'){clearTimeout(state.saveTimer);state.dirty=false;state.current=null}
   state.guest=false;state.fromScratch=false;
   await loadBase();const page=currentPage();state.activePage=page;
@@ -418,7 +420,8 @@ function autoScroll(track){
 // Prima il Bestseller, poi i template con le buste nuove, poi gli altri nell'ordine del catalogo.
 const byBest=l=>[...l].sort((a,b)=>!!b.bestseller-!!a.bestseller||!!b.featured-!!a.featured);
 // Prima pagina per chi non ha fatto l'accesso: i template veri, provabili subito senza account.
-async function homePage(){
+async function homePage(signedIn=false){
+ state.signedIn=signedIn&&!!(state.me=await api('/api/me').catch(()=>null));
  const catalog=await api('/api/catalog');state.catalog=catalog.catalog;state.templates=catalog.templates;state.homeVideo=catalog.homeVideo;state.guest=true;state.activePage='studio';
  shell(`<section class="lp-hero"><img class="lp-leaf lp-leaf-a" src="/assets/home-olive-a.webp" alt="" width="170" height="305"><img class="lp-leaf lp-leaf-c" src="/assets/home-olive-c.webp" alt="" width="152" height="480"><img class="lp-leaf lp-leaf-b" src="/assets/home-olive-b.webp" alt="" width="236" height="210"><div class="lp-hero-text"><p class="lp-eyebrow">INVITI DI MATRIMONIO DIGITALI</p><h1>Il vostro invito,<br>aperto come una<br><em>lettera vera</em></h1><svg class="lp-swash" viewBox="0 0 240 14" aria-hidden="true"><path d="M2 11C60 3 150 1 238 6"/></svg><p class="lp-lead">Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono, voi lo create in pochi minuti.</p><div class="lp-cta"><button class="lp-primary" data-nav="/crea">Crea il tuo invito <span aria-hidden="true">→</span></button><button class="lp-play" data-demo><span class="lp-play-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg></span>Guarda il video</button></div></div><figure class="lp-photo"><img src="/assets/home-photo.webp" alt="Cerimonia all’aperto con arco di rose bianche e sedie bianche al tramonto" width="716" height="768"><svg class="lp-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M42 0C40 6 32 11 24 16C14 23 10 32 9 44C8 58 3 72 1 84C0 92 3 98 9 100"/></svg></figure></section><ul class="lp-benefits" id="servizi"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg><span>10 collezioni pronte</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 7.8a6 6 0 0 0 0 8.4M15.8 7.8a6 6 0 0 1 0 8.4M5.3 5a10 10 0 0 0 0 14M18.7 5a10 10 0 0 1 0 14"/></svg><span>Anteprima dal vivo</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.4 3 8 7 9.8 4-1.8 7-5.4 7-9.8V5.8L12 3Z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg><span>Account solo per pubblicare</span></li></ul><section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI</p><h2><em>Scegli da dove partire</em></h2><div class="lp-carousel"><button class="lp-arrow lp-prev" data-carousel="-1" aria-label="Collezioni precedenti">‹</button><div class="lp-track">${byBest(state.templates).map(t=>`<button class="lp-card" data-nav="/prova?template=${t.id}">${t.bestseller?'<span class="lp-best">Bestseller</span>':''}${atelierThumb(templatePreview(t))}<span class="lp-pill">${h(t.name)}</span></button>`).join('')}</div><button class="lp-arrow lp-next" data-carousel="1" aria-label="Collezioni successive">›</button></div></section><footer class="lp-footer"><div id="chi-siamo"><h3>Chi siamo</h3><p>Wedify è uno studio di inviti di matrimonio digitali: buste, carte e sigilli in ceralacca nati da fotografie vere, da aprire dal telefono con musica e conferma di presenza.</p></div></footer>`);
  autoScroll(document.querySelector(".lp-track"));
