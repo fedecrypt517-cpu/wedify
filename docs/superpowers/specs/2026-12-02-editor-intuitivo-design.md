@@ -25,14 +25,27 @@ L'utente ha approvato la bozza `docs/superpowers/spikes/editor-intuitivo/` (foto
   - PC / Tablet / Telefono;
   - Anteprima completa;
   - Pubblica.
-- **Modalità Guidata**: un percorso in 5 passi con spunta e "Prossimo passo":
+- **Modalità Guidata**: un percorso in 4 passi con spunta e "Prossimo passo":
   1. Collezione;
   2. Dati del matrimonio;
   3. Personalizza;
-  4. Invitati e RSVP;
-  5. Pubblica e condividi.
+  4. Invitati e RSVP.
+- **La pubblicazione non fa parte del percorso** (decisione dell'utente, 02/12). Gli sposi modificano l'invito molte volte prima di decidere: non va messa fretta.
+  - "Pubblica" resta sempre disponibile nella barra in alto, come azione libera.
+  - "Prossimo passo" non spinge mai a pubblicare.
+  - Dopo l'ultimo passo il percorso dice solo che l'invito si può continuare a modificare con calma.
+  - Condivisione e link si gestiscono dal pannello di "Pubblica" o dalla pagina Invitati.
 - **Modalità Atelier**: niente percorso. Il menu mostra tutte le parti con tutte le opzioni avanzate (disposizione, effetti, ordine di comparsa).
 - La modalità scelta resta salvata nel browser.
+
+## Stile
+Vanno rispettati sempre stile, colori e grafiche del sito:
+- variabili di `style.css` (`--bg`, `--surface`, `--paper`, `--line`, `--accent`, `--accent-dark`, olive `#45401a`);
+- Cormorant per i titoli, Inter per i controlli;
+- bordi sottili;
+- i pulsanti esistenti: `primary-button`, `outline-button`, `simple-button`.
+
+Niente nuovi colori, ombre vistose o stili generici.
 
 ## Cosa non si fa (anti-obiettivi)
 - Nessuna funzione tolta: ogni controllo di oggi resta raggiungibile.
@@ -63,11 +76,11 @@ L'utente ha approvato la bozza `docs/superpowers/spikes/editor-intuitivo/` (foto
 | Stile › Template | Passo 1 "Collezione" |
 | Testi › Coppia, data e testi | Passo 2 "Dati del matrimonio": nomi, data, luogo, orari |
 | Stile › Busta, Sigillo | Parte "Busta e sigillo" |
-| Testi su PC: schede per sezione (Apertura … Grazie) | Una parte per sezione: Apertura, Conto alla rovescia, Luogo e mappa, Programma, Foto e album, Conferme RSVP, Ringraziamenti |
+| Testi su PC: schede per sezione (Apertura … Grazie) | **Un'unica voce "Sezioni dell'invito"** (decisione dell'utente). Cliccandola si aprono le sottosezioni: Apertura, Conto alla rovescia, Luogo e mappa, Programma, Foto e album, Conferme RSVP, Ringraziamenti. La sottosezione aperta segue lo scorrimento dell'invito |
 | Stile › Carta, Colori, Decori, Paesaggio, Disposizione; Effetti | Parte "Stile generale": in Guidata solo carta, colori e decori; in Atelier tutto |
 | Effetti › Musica | Parte "Musica" |
 | Effetti › Conferme RSVP | Passo 4 "Invitati e RSVP", più il collegamento alla pagina Invitati |
-| Condividi | Passo 5 "Pubblica e condividi" |
+| Condividi | Pannello del pulsante "Pubblica" nella barra in alto, fuori dal percorso |
 | Testo o decoro selezionato (`boxEditor`) | Colonna destra / pannello che sale dal basso |
 
 ## Backup e ritorno al precedente
