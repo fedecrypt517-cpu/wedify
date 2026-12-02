@@ -254,10 +254,10 @@ function createRibbon(cv){
 }
 
 /** Monta l'invito e avvia animazioni ed effetti. Ritorna la funzione di pulizia. */
-// Pagina dell'invito progettata su 430 px: telefono e tablet la vedono a tutta larghezza, il PC come colonna centrale da 640 px.
+// Pagina dell'invito progettata su 430 px e ingrandita a tutta larghezza su ogni schermo (telefono, tablet, PC).
 // Tutto si ingrandisce insieme, quindi ciò che si sistema su un dispositivo resta uguale sugli altri.
 export const DESIGN_W=430;
-export const columnZoom=w=>(w<=820?w:640)/DESIGN_W;
+export const columnZoom=w=>w/DESIGN_W;
 export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  // In anteprima editor l'invito resta aperto tra una modifica e l'altra (anche se l'iframe si ricarica); ?replay=1 riparte dalla busta.
  const store=preview?sessionStorage:null;if(store&&/[?&]replay=1/.test(location.search)&&!target._atelierReplayed){store.removeItem('velora-atelier-open');target._atelierReplayed=true}
