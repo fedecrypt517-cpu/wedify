@@ -9,7 +9,7 @@ import {createMusic} from './invite-runtime.js';
 import {startTour} from './editor-tour.js';
 
 const app=document.getElementById('app');
-const state={actor:localStorage.getItem('wedify_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'collection',sheetClosed:true,openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
+const state={panelW:Number(localStorage.getItem('wedify_panel_w'))||null,actor:localStorage.getItem('wedify_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'collection',sheetClosed:true,openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
 const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin',home:'/home'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
@@ -634,7 +634,7 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-group]'))state.openGroups[d.dataset.group]=d.open},true);
 // Separatore anteprima/pannello: trascinando (o con le frecce) cambia --panel-w; resta in state per i ridisegni.
-const setPanelW=(body,w)=>{const max=body.clientWidth-body.querySelector('.editor-rail').offsetWidth-320;state.panelW=Math.round(Math.max(300,Math.min(max,w)));body.style.setProperty('--panel-w',state.panelW+'px')};
+const setPanelW=(body,w)=>{const max=body.clientWidth-body.querySelector('.editor-rail').offsetWidth-320;state.panelW=Math.round(Math.max(300,Math.min(max,w)));body.style.setProperty('--panel-w',state.panelW+'px');localStorage.setItem('wedify_panel_w',state.panelW)};
 app.addEventListener('pointerdown',e=>{const r=e.target.closest?.('.panel-resizer');if(!r)return;e.preventDefault();const body=r.closest('.editor-body');r.setPointerCapture(e.pointerId);r.classList.add('dragging');const move=ev=>setPanelW(body,body.getBoundingClientRect().right-ev.clientX);const up=()=>{r.classList.remove('dragging');r.removeEventListener('pointermove',move);r.removeEventListener('pointerup',up);r.removeEventListener('pointercancel',up)};r.addEventListener('pointermove',move);r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up)});
 app.addEventListener('keydown',e=>{const r=e.target.closest?.('.panel-resizer');if(!r||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();setPanelW(r.closest('.editor-body'),r.parentElement.offsetWidth+(e.key==='ArrowLeft'?40:-40))});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open'))document.querySelector('button[data-menu-toggle]')?.click()});

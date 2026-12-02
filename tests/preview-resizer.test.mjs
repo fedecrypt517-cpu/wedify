@@ -21,3 +21,8 @@ test('il pannello usa --panel-w in ogni modalità; il tablet parte più largo e 
  assert.match(css,/\.editor-body:has\(\.studio-preview-stage\[data-device='tablet'\]\)\{grid-template-columns:220px minmax\(0,1fr\) var\(--panel-w,520px\)\}/);
  assert.match(css,/@media\(min-width:1001px\)\{\.studio-preview-stage\[data-device='tablet'\] \.studio-live-phone\{aspect-ratio:auto;width:min\(100%/);
 });
+
+test('la larghezza del pannello resta anche ricaricando la pagina', ()=>{
+ assert.match(app,/panelW:Number\(localStorage\.getItem\('wedify_panel_w'\)\)\|\|null/);
+ assert.match(app,/localStorage\.setItem\('wedify_panel_w',state\.panelW\)/);
+});
