@@ -2,14 +2,14 @@
  * Provider di produzione su Supabase. Nessun segreto qui: tutto arriva da variabili d'ambiente.
  * Query private con il JWT dell'utente (RLS); service role solo per pubblicazione e URL firmati.
  */
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {supabaseClient} from './supabase.mjs';
 import {validateConfig} from '../src/domain/catalog.mjs';
 import {generateToken,tokenHash,expiryDate,planLimits} from '../src/domain/invitations.mjs';
 import {verifyStripeSignature,handleEvent,createCheckout} from '../src/server/billing.mjs';
 import {priceCatalog} from '../config/plans.mjs';
 import {slugOf} from '../src/server/store.mjs';
-import {readCookie} from '../src/server/auth-routes.mjs';
+import {readCookie,createLimiter} from '../src/server/auth-routes.mjs';
 
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const MIME={'.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg'};
@@ -185,5 +185,11 @@ export async function makeProviders(env){
   checkout:({priceId,accountId,accountKind,projectId})=>createCheckout({secretKey:env.STRIPE_SECRET_KEY,catalog,priceId,accountId,accountKind,projectId,origin:env.APP_ORIGIN,fetch:env.fetch||globalThis.fetch}),
  }:null;
 
- return {authProvider,storeFactory:async()=>store,storageProvider,paymentProvider,domainProvider:null};
+ // Limite condiviso tra le istanze serverless: contatore atomico in Postgres (rate_hit), chiavi hashate (niente IP/email in chiaro).
+ // Se il database non risponde si ricade sul limite locale, mai su nessun limite.
+ const localLimit=createLimiter();
+ const rateLimit=env.SUPABASE_SERVICE_ROLE_KEY?async(key,max,windowMs)=>{
+  try{return await db.rpc('rate_hit',{p_key:createHash('sha256').update(key).digest('hex'),p_max:max,p_window_seconds:Math.ceil(windowMs/1000)},{service:true})===true}
+  catch{return localLimit(key,max,windowMs)}}:localLimit;
+ return {authProvider,storeFactory:async()=>store,storageProvider,paymentProvider,domainProvider:null,rateLimit};
 }

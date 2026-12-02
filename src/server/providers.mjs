@@ -9,5 +9,5 @@ export async function loadProviders({demo,env=process.env}={}){
  for(const [name,test] of [['authProvider',x=>typeof x?.verifyRequest==='function'],['storageProvider',x=>typeof x?.upload==='function'],['storeFactory',x=>typeof x==='function']]){
   if(!test(p?.[name]))throw new Error(`${name} mancante o non valido nel provider di produzione`);
  }
- return{authProvider:p.authProvider,storageProvider:p.storageProvider,paymentProvider:p.paymentProvider||null,domainProvider:p.domainProvider||null,storeFactory:p.storeFactory};
+ return{authProvider:p.authProvider,storageProvider:p.storageProvider,paymentProvider:p.paymentProvider||null,domainProvider:p.domainProvider||null,storeFactory:p.storeFactory,rateLimit:p.rateLimit||null};
 }

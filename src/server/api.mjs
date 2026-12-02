@@ -38,7 +38,7 @@ function detectMedia(buf,kind){
  }
  return null;
 }
-export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false}={}){
+export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
  // Local media folder only when files are stored on disk (demo); serverless filesystems are read-only.
@@ -48,7 +48,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if(!authProvider)throw invalid('Autenticazione da configurare: vedi INTEGRATIONS.md',503);
   const user=await authProvider.verifyRequest(req);if(!user?.id)throw invalid('Accesso richiesto',401);return user;
  }
- const limit=createLimiter();
+ const limit=rateLimit||createLimiter();   // condiviso tra istanze se il provider lo fornisce (Supabase)
  // Behind a trusted proxy (Vercel) the socket address is the proxy: use the first forwarded address.
  const clientIp=req=>(trustProxy&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket?.remoteAddress||'unknown';
  const authRoutes=createAuthRoutes({authProvider,limit,clientIp,actor});
@@ -144,7 +144,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const slug=decodePathSegment(publicRsvp[1]),p=await store.getPublished(slug);if(!p)return send(res,404,{error:'Invito scaduto o inesistente'});
     const doc=p.document;if(!doc.rsvp.enabled)return send(res,403,{error:'RSVP non disponibile'});
     if(doc.rsvp.deadline && doc.rsvp.deadline < new Date().toISOString().slice(0,10))return send(res,403,{error:'Termine RSVP scaduto'});
-    if(!limit('rsvp:'+clientIp(req)+':'+slug,15,3600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
+    if(!await limit('rsvp:'+clientIp(req)+':'+slug,15,3600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
     const b=await jsonBody(req);if(b.website)return send(res,200,{ok:true});
     const guest=b.guestToken?await store.findGuest(p.id,b.guestToken):null;
     if(b.guestToken&&!guest)throw invalid('Link personale non valido',403);
