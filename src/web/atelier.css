@@ -82,6 +82,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier main{animation:at-in .8s ease}
 /* Pagina dell'invito: progettata su 430 px e ingrandita tutta insieme (columnZoom), uguale su ogni schermo. */
 .atelier main{width:430px;margin:0 auto}
+.atelier:has(main:not([hidden])){background:var(--outer)}
 @keyframes at-in{from{opacity:0}}
 .atelier section{position:relative;z-index:0;background:var(--a-paper) 0 0/384px,var(--paper);min-height:932px;padding:111.84px 38.7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .atelier .k{--fs0:11px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}

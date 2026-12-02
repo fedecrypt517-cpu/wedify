@@ -15,13 +15,13 @@ test('le sezioni dell\'invito usano solo misure di progetto: niente vw/svh che c
  assert.deepEqual(bad,[]);
 });
 
-test('la pagina dell\'invito è larga 430 e si ingrandisce tutta insieme: telefono e tablet a tutta larghezza, PC a tutto schermo',()=>{
+test('la pagina dell\'invito è larga 430 e si ingrandisce tutta insieme: telefono e tablet a tutta larghezza, PC in colonna da 640',()=>{
  assert.equal(DESIGN_W,430);
  assert.match(css,/\.atelier main\{width:430px;margin:0 auto\}/);
  assert.equal(columnZoom(390),390/430);
  assert.equal(columnZoom(820),820/430);
- assert.equal(columnZoom(1280),1280/430);
- assert.equal(columnZoom(1920),1920/430);
+ assert.equal(columnZoom(1280),640/430);
+ assert.equal(columnZoom(1920),640/430);
  assert.match(at,/main\.style\.zoom=columnZoom\(root\.clientWidth\)/);
 });
 
