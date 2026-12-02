@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
 
-test('l\'editor ha un percorso in 4 passi e le parti dell\'invito (dettagli in editor-intuitivo)',()=>{
- assert.match(app,/GUIDED_STEPS=\[\['collection','Collezione'\]/);
+test('l\'editor elenca le parti dell\'invito (dettagli in editor-intuitivo)',()=>{
+ assert.match(app,/EDITOR_PARTS=\[\['collection','Collezione'\]/);
  assert.match(app,/data-step="/);
 
 });

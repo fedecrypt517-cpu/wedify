@@ -285,7 +285,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/fonts\/[a-z-]+\.woff2$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=31536000, immutable');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/atelier.css'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/atelier.css','/editor-tour.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));

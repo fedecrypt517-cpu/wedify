@@ -6,6 +6,7 @@ import {TEXT_BOXES,FONT_LABELS,stepBox,CUSTOM_SECTIONS,newCustomId,DECO_PIECES,d
 import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 import {createMusic} from './invite-runtime.js';
+import {startTour} from './editor-tour.js';
 
 const app=document.getElementById('app');
 const state={actor:localStorage.getItem('wedify_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'collection',openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
@@ -147,29 +148,24 @@ function studioEffectsPane(doc){const e=doc.design.effects||{};
   ${listSelect('Quale elemento','design.effects.travelerArt',[['set','Quello del set di decori'],['salviarose','Rosa bianca (salvia)'],['rosebud','Bocciolo di rosa'],['peonybud','Bocciolo di peonia'],['rose','Rosa'],['wildrose','Rosa canina'],['edelweiss','Stella alpina'],['pearlflower','Fiore di perle'],['goldleaf',"Foglia d'oro"],['ginkgo','Ginkgo'],['jasmine','Gelsomino'],['leaf','Foglia'],['none','Nessuno']])}
   ${checkbox('Grana pellicola','design.effects.grain',e.grain)}${checkbox('Fogli con bordi strappati','design.effects.torn',e.torn)}
   ${checkbox('Illustrazioni che si dipingono','design.effects.paintReveal',e.paintReveal,'Compaiono come colore che si spande')}</div>`}
-// Percorso guidato in 4 passi; la pubblicazione ne resta fuori (si pubblica quando si vuole, dalla barra in alto).
-const GUIDED_STEPS=[['collection','Collezione'],['details','Dati del matrimonio'],['custom','Personalizza'],['guests','Invitati e RSVP']];
-const CUSTOM_PARTS=[['envelope','Busta e sigillo'],['sections','Sezioni dell’invito'],['style','Stile generale'],['music','Musica']];
-const PART_TITLE=Object.fromEntries([...GUIDED_STEPS,...CUSTOM_PARTS,['publish','Pubblica e condividi']]);
-const STYLE_ONLY={guided:['paper','colors','florals'],atelier:['paper','colors','florals','landscape','layout','effects']};
-const editorMode=()=>localStorage.getItem('wedify-editor-mode')==='atelier'?'atelier':'guided';
+// Parti dell'invito, da aprire nell'ordine che si vuole; la pubblicazione resta nella barra in alto.
+const EDITOR_PARTS=[['collection','Collezione'],['details','Dati del matrimonio'],['envelope','Busta e sigillo'],['sections','Sezioni dell’invito'],['style','Stile generale'],['music','Musica'],['guests','Invitati e RSVP']];
+const PART_TITLE=Object.fromEntries([...EDITOR_PARTS,['publish','Pubblica e condividi']]);
 // Scorciatoie (data-panel) dalle altre pagine verso la parte che contiene quell'impostazione.
 const PANEL_STEP={envelope:'envelope',content:'details',location:'details',schedule:'details',album:'sections',sections:'sections',music:'music',rsvp:'guests',branding:'publish',management:'publish'};
 const fold=(id,title,body,open=false)=>{const o=state.openGroups[id]??open;return `<details class="step-group" data-group="${id}"${o?' open':''}><summary>${title}</summary><div class="step-group-body">${body}</div></details>`};
 function templatePicker(doc){return `<div class="studio-group"><div class="studio-field-caption">Template di partenza</div><div class="real-tiles">${state.templates.map(t=>`<button class="real-tile ${doc.templateId===t.id?'active':''}" data-select-template="${t.id}" aria-pressed="${doc.templateId===t.id}"><span class="real-art">${atelierThumb(templatePreview(t))}</span><small>${h(t.name)}</small></button>`).join('')}</div><p class="inspector-note">Cambiare template sostituisce busta, carta e decori; i testi restano.</p></div>`}
 function stepBody(step,doc){
  // Proprietà contestuali: con un testo o un decoro selezionato il pannello mostra solo quello.
- const sel=boxEditor(doc),g=editorMode()==='guided';
+ const sel=boxEditor(doc);
  if(sel)return `<button class="simple-button back-part" data-deselect>← ${PART_TITLE[step]}</button>${sel}`;
- const NEXT={collection:'details',details:'envelope',envelope:'guests',sections:'guests',style:'guests',music:'guests'},n=g&&NEXT[step];
- const next=n?`<button class="outline-button full step-next" data-step="${n}">Prossimo passo: ${PART_TITLE[n==='envelope'?'custom':n]} →</button>`:g&&step==='guests'?'<p class="inspector-note step-end">Il percorso è completo. Puoi continuare a modificare l’invito con calma: lo pubblichi quando vuoi dal pulsante «Pubblica» in alto.</p>':'';
- if(step==='collection')return (state.fromScratch?'<p class="inspector-note">Stai creando l’invito da zero: busta, carta e decori si scelgono in Personalizza.</p>':templatePicker(doc))+next;
- if(step==='details')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'))+next;
- if(step==='envelope')return studioStylePane(doc,['envelope','seal'])+next;
- if(step==='sections')return '<p class="inspector-note">Tocca un testo o un decoro nell’anteprima per modificarlo.</p>'+fold('sections','Sezioni visibili e ordine',editorInspector('sections'))+next+`<div class="sec-cards">${sectionCards(doc)}</div>`;
- if(step==='style')return studioStylePane(doc,STYLE_ONLY[editorMode()])+next;
- if(step==='music')return editorInspector('music')+next;
- if(step==='guests')return editorInspector('rsvp')+(state.guest?'':`<button class="outline-button full" data-guests-project="${state.current.id}">♧ Invitati, link e RSVP</button>`)+next;
+ if(step==='collection')return (state.fromScratch?'<p class="inspector-note">Stai creando l’invito da zero: busta, carta e decori si scelgono nelle altre parti.</p>':templatePicker(doc));
+ if(step==='details')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'));
+ if(step==='envelope')return studioStylePane(doc,['envelope','seal']);
+ if(step==='sections')return '<p class="inspector-note">Tocca un testo o un decoro nell’anteprima per modificarlo.</p>'+fold('sections','Sezioni visibili e ordine',editorInspector('sections'))+`<div class="sec-cards">${sectionCards(doc)}</div>`;
+ if(step==='style')return studioStylePane(doc,['paper','colors','florals','landscape','layout','effects']);
+ if(step==='music')return editorInspector('music');
+ if(step==='guests')return editorInspector('rsvp')+(state.guest?'':`<button class="outline-button full" data-guests-project="${state.current.id}">♧ Invitati, link e RSVP</button>`);
  if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/accedi">Ho già un account · Accedi</button></div>`;
  const p=state.current;
  return `<div class="share-card"><h3>${p.status==='published'?'Il tuo invito è online':'Pubblica quando vuoi'}</h3><p class="inspector-note">${p.status==='published'?'Ripubblica per mostrare agli invitati le ultime modifiche.':'Puoi modificare l’invito tutte le volte che vuoi. Pubblicando si attiva il link per gli invitati.'}</p><button class="primary-button full" data-publish>➤ ${p.status==='published'?'Ripubblica':'Pubblica'} l’invito</button><button class="outline-button full" data-guests-project="${p.id}">♧ Invitati, link e RSVP</button></div>`+fold('branding','Marchio e White Label',editorInspector('branding'))+fold('management','Gestione del progetto',editorInspector('management'))+(state.me?.isAdmin?adminSaveBlock(doc):'');
@@ -354,30 +350,26 @@ function applyTextBox(key,patch,panel=false){
  const body=document.querySelector('.step-body');
  if(body){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null}else if(key)editorPage()
 }
-// Colonna sinistra (barra in basso su telefono e tablet): percorso guidato o, in Atelier, tutte le parti.
+// Colonna sinistra (barra in basso su telefono e tablet): le parti dell'invito.
 function editorRail(doc){
- const g=editorMode()==='guided',step=state.step,secs=['hero',...doc.sections.filter(s=>s!=='hero'&&SEC_PREFIX[s])];
- const done={collection:!!doc.templateId||!!state.fromScratch,details:!!(doc.couple.one&&doc.couple.two&&doc.couple.dateLocal&&doc.venue?.name)};
- const item=([id,l],n)=>`<button data-step="${id}" class="rail-item${id===step?' active':''}" aria-current="${id===step?'step':'false'}">${n?`<span class="rail-num">${done[id]?'✓':n}</span>`:''}${h(l)}</button>`
+ const step=state.step,secs=['hero',...doc.sections.filter(s=>s!=='hero'&&SEC_PREFIX[s])];
+ const item=([id,l])=>`<button data-step="${id}" class="rail-item${id===step?' active':''}" aria-current="${id===step?'step':'false'}">${h(l)}</button>`
   +(id==='sections'&&step==='sections'?`<div class="rail-secs">${secs.map(s=>`<button data-goto-sec="${s}" class="${state.viewSection===s?'active':''}">${sectionLabel(s)}</button>`).join('')}</div>`:'');
- if(!g)return [GUIDED_STEPS[0],GUIDED_STEPS[1],...CUSTOM_PARTS,GUIDED_STEPS[3]].map(p=>item(p)).join('');
- const inCustom=CUSTOM_PARTS.some(([id])=>id===step);
- return item(GUIDED_STEPS[0],1)+item(GUIDED_STEPS[1],2)
-  +`<button data-step="envelope" class="rail-item rail-group${inCustom?' open':''}"><span class="rail-num">3</span>Personalizza</button><div class="rail-sub">${CUSTOM_PARTS.map(p=>item(p)).join('')}</div>`
-  +item(GUIDED_STEPS[3],4);
+ return EDITOR_PARTS.map(item).join('');
 }
 function editorPage(){
  const p=state.current;
  if(!p){shell('<div class="empty-state">Apri un progetto dalla dashboard o scegli un template.</div>');return;}
  if(!PART_TITLE[state.step]||state.step==='custom')state.step='collection';
- const doc=p.document,step=state.step,g=editorMode()==='guided';
+ const doc=p.document,step=state.step;
  const status=state.guest?'Prova senza account':p.status==='published'?'Pubblicato':'Bozza';
- shell(`<div class="editor-shell"><div class="editor-bar"><div class="editor-project"><strong>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</strong><small>● ${status}</small></div><div class="editor-modes" role="group" aria-label="Modalità dell’editor"><button data-mode="guided" class="${g?'active':''}" aria-pressed="${g}" title="Percorso in 4 passi">Guidata</button><button data-mode="atelier" class="${g?'':'active'}" aria-pressed="${!g}" title="Tutte le parti e le opzioni avanzate">Atelier</button></div><div class="editor-actions"><button class="studio-top-btn" data-undo title="Annulla l’ultima modifica"${state.undo.length?'':' disabled'}>↶ <span>Indietro</span></button><button class="studio-top-btn" data-redo title="Rifai la modifica annullata"${state.redo.length?'':' disabled'}>↷ <span>Avanti</span></button><span class="studio-sync" id="save-status">${state.guest?'Bozza nel browser':'Salvato'}</span><button class="studio-top-btn" data-replay title="Rivedi l’apertura della busta">↻ <span>Rivedi apertura</span></button><button class="studio-publish" data-step="publish">➤ Pubblica</button></div></div>
+ shell(`<div class="editor-shell"><div class="editor-bar"><div class="editor-project"><strong>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</strong><small>● ${status}</small></div><div class="editor-actions"><button class="studio-top-btn" data-undo title="Annulla l’ultima modifica"${state.undo.length?'':' disabled'}>↶ <span>Indietro</span></button><button class="studio-top-btn" data-redo title="Rifai la modifica annullata"${state.redo.length?'':' disabled'}>↷ <span>Avanti</span></button><span class="studio-sync" id="save-status">${state.guest?'Bozza nel browser':'Salvato'}</span><button class="studio-top-btn" data-tour title="Rivedi il tour dell’editor" aria-label="Tour dell’editor">? <span>Tour</span></button><button class="studio-top-btn" data-replay title="Rivedi l’apertura della busta">↻ <span>Rivedi apertura</span></button><button class="studio-publish" data-step="publish">➤ Pubblica</button></div></div>
   <div class="editor-body"><nav class="editor-rail" aria-label="Parti dell’invito">${editorRail(doc)}</nav><section class="studio-canvas"><div class="studio-device-controls" role="group" aria-label="Schermo dell’anteprima"><button data-device="phone" class="${state.deviceMode==='phone'?'active':''}" title="Smartphone" aria-label="Anteprima smartphone">▯</button><button data-device="tablet" class="${state.deviceMode==='tablet'?'active':''}" title="Tablet" aria-label="Anteprima tablet">▣</button><button data-device="desktop" class="${state.deviceMode==='desktop'?'active':''}" title="Computer" aria-label="Anteprima computer">▱</button></div><div class="studio-preview-stage" data-device="${state.deviceMode}"><div class="studio-live-wrap"><div class="studio-live-phone"><iframe id="invite-preview" src="/preview" title="Invito come lo vedranno gli invitati"></iframe></div></div></div></section>
   <aside class="step-panel${state.sheetClosed?' sheet-closed':''}"><button class="sheet-handle" data-sheet aria-label="Apri o chiudi il pannello"></button>${state.convertNotice?'<div class="convert-notice" role="status">Questo invito è online con la grafica precedente: gli invitati continuano a vederla finché non ripubblichi. Ripubblicando, passerà allo stile illustrato.</div>':''}${state.guest?'':tierSummary(doc)}<h2 class="step-title">${PART_TITLE[step]}</h2><div class="step-body">${stepBody(step,doc)}</div></aside></div></div>`);
  // Il punto da mostrare va solo al nuovo iframe (markModified invia anche al vecchio).
  // Telefono e tablet: la voce aperta resta visibile nella barra in basso.
  const rail=document.querySelector('.editor-rail'),on=rail?.querySelector('.active');if(on)rail.scrollLeft=on.offsetLeft-rail.clientWidth/2+on.offsetWidth/2;
+ if(!localStorage.getItem('wedify-tour-visto')){localStorage.setItem('wedify-tour-visto','1');setTimeout(startTour,900)}
  const focus=state.previewFocus;state.previewFocus=null;const iframe=document.getElementById('invite-preview');if(iframe)iframe.addEventListener('load',()=>sendPreview(focus));
 }
 
@@ -575,7 +567,7 @@ async function handleAction(el){
  if(el.dataset.guestsProject){if(guestGate('gestire invitati e link'))return;await flushSave().catch(()=>{});state.lastLink='';navigate(`/guests?id=${el.dataset.guestsProject}`);return}
  if(el.dataset.openLink){window.open(el.dataset.openLink,'_blank','noopener,noreferrer');return}
  if(el.dataset.step){state.step=el.dataset.step;state.selectedBox=null;state.sheetClosed=false;if(state.step==='sections'&&!state.viewOpen)state.previewFocus='hero';editorPage();scrollTo(0,0);return}
- if(el.dataset.mode){localStorage.setItem('wedify-editor-mode',el.dataset.mode);editorPage();return}
+ if(el.dataset.tour!==undefined){startTour();return}
  if(el.dataset.deselect!==undefined){applyTextBox(null);sendPreview();return}
  if(el.dataset.sheet!==undefined){state.sheetClosed=!state.sheetClosed;document.querySelector('.step-panel')?.classList.toggle('sheet-closed',state.sheetClosed);return}
  if(el.dataset.gotoSec){const s=el.dataset.gotoSec;if(state.selectedBox){applyTextBox(null);sendPreview()}document.querySelectorAll('[data-goto-sec]').forEach(b=>b.classList.toggle('active',b===el));goToSection(s);document.querySelector(`[data-sec-card="${s}"]`)?.scrollIntoView({block:'start',behavior:'smooth'});return}
@@ -622,7 +614,7 @@ async function handleAction(el){
  if(el.dataset.demoPlan){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:el.dataset.demoPlan,whiteLabel:state.me.entitlement.whiteLabel}});await route();toast('Piano simulato: nessun pagamento effettuato')}catch(e){toast(e.message,'error')}return}
  if(el.dataset.demoLabel!==undefined){try{await api('/api/demo/entitlement',{method:'POST',body:{plan:state.me.entitlement.plan,whiteLabel:!state.me.entitlement.whiteLabel}});await route();toast('Add-on account simulato')}catch(e){toast(e.message,'error')}return}
 }
-app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-toggle],button[data-palette],button[data-deco-add],button[data-deco-delete],button[data-deco-cat],button[data-deco-mirror],button[data-carousel],button[data-demo],button[data-tb-step],button[data-tb-add],button[data-tb-hide],button[data-tb-delete],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-mode],button[data-deselect],button[data-sheet],button[data-goto-sec],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
+app.addEventListener('click',async e=>{const el=e.target.closest('button[data-tb-toggle],button[data-palette],button[data-deco-add],button[data-deco-delete],button[data-deco-cat],button[data-deco-mirror],button[data-carousel],button[data-demo],button[data-tb-step],button[data-tb-add],button[data-tb-hide],button[data-tb-delete],button[data-tb-select],button[data-tb-reset],[data-menu-toggle],button[data-signup],button[data-nav],button[data-panel],button[data-step],button[data-tour],button[data-deselect],button[data-sheet],button[data-goto-sec],button[data-style-tab],button[data-device],button[data-choose],button[data-replace-included],button[data-select-template],button[data-actor],button[data-filter],button[data-new-template],button[data-open-project],button[data-guests-project],button[data-open-link],button[data-replay],button[data-save],button[data-publish],button[data-copy],button[data-section-move],button[data-add-event],button[data-remove-event],button[data-remove-image],button[data-undo],button[data-redo],button[data-csv],button[data-revoke-link],button[data-demo-plan],button[data-demo-label],button[data-demo-eventplan],button[data-manage-extend],button[data-manage-label],button[data-manage-duplicate],button[data-manage-delete]');if(el){e.preventDefault();await handleAction(el)}});
 app.addEventListener('change',async e=>{
  const target=e.target;
  if(target.id==='license-project-select'){navigate('/plans?project='+target.value);return}

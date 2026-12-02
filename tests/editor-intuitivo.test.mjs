@@ -5,28 +5,19 @@ const read=f=>readFileSync(new URL('../src/web/'+f,import.meta.url),'utf8');
 const app=read('app.js'),css=read('studio.css');
 const fn=name=>{const i=app.indexOf(name);assert.ok(i>=0,name);return app.slice(i,app.indexOf('\n}',i))};
 
-test('percorso guidato in 4 passi, Personalizza raggruppa busta, sezioni, stile e musica',()=>{
- assert.match(app,/GUIDED_STEPS=\[\['collection','Collezione'\],\['details','Dati del matrimonio'\],\['custom','Personalizza'\],\['guests','Invitati e RSVP'\]\]/);
- assert.match(app,/CUSTOM_PARTS=\[\['envelope','Busta e sigillo'\],\['sections','Sezioni dell’invito'\],\['style','Stile generale'\],\['music','Musica'\]\]/);
+test('editor libero: tutte le parti dell’invito, senza percorso guidato',()=>{
+ assert.match(app,/EDITOR_PARTS=\[\['collection','Collezione'\],\['details','Dati del matrimonio'\],\['envelope','Busta e sigillo'\],\['sections','Sezioni dell’invito'\],\['style','Stile generale'\],\['music','Musica'\],\['guests','Invitati e RSVP'\]\]/);
  assert.match(fn('function editorRail('),/data-step="\$\{id\}"/);
+ for(const s of ['GUIDED_STEPS','editorMode','data-mode','wedify-editor-mode','Prossimo passo','rail-num'])assert.ok(!app.includes(s),s);
 });
 
-test('la pubblicazione non fa parte del percorso: Pubblica resta libera nella barra in alto',()=>{
- assert.ok(!/GUIDED_STEPS=[^\n]*publish/.test(app));
+test('Pubblica resta libera nella barra in alto, con link e White Label nel suo pannello',()=>{
  assert.match(fn('function editorPage('),/class="studio-publish" data-step="publish"/);
- assert.match(fn('function stepBody('),/con calma/);
  assert.match(fn('function stepBody('),/data-publish/);
 });
 
-test('modalità Guidata o Atelier, ricordata nel browser',()=>{
- assert.match(app,/localStorage\.getItem\('wedify-editor-mode'\)/);
- assert.match(app,/localStorage\.setItem\('wedify-editor-mode',/);
- assert.match(fn('function editorPage('),/data-mode="guided"[\s\S]*data-mode="atelier"/);
-});
-
-test('Stile generale: in Guidata carta, colori e decori; in Atelier anche paesaggio, disposizione ed effetti',()=>{
- assert.match(app,/STYLE_ONLY=\{guided:\['paper','colors','florals'\],atelier:\['paper','colors','florals','landscape','layout','effects'\]\}/);
- assert.match(app,/function studioStylePane\(doc,only\)/);
+test('Stile generale mostra tutte le opzioni: carta, colori, decori, paesaggio, disposizione ed effetti',()=>{
+ assert.match(fn('function stepBody('),/studioStylePane\(doc,\['paper','colors','florals','landscape','layout','effects'\]\)/);
 });
 
 test('proprietà contestuali: con un elemento selezionato il pannello mostra solo quello, con ritorno alla parte',()=>{
@@ -48,4 +39,21 @@ test('telefono e tablet: parti in una barra in basso, proprietà in un pannello 
  assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.editor-rail\{[^}]*position:fixed[^}]*bottom:0/);
  assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.step-panel\{[^}]*position:fixed/);
  assert.match(app,/el\.dataset\.sheet!==undefined/);
+});
+
+test('tour a fumetti in 6 tappe, che si salta e si riapre in qualsiasi momento dalla barra in alto',async()=>{
+ const tour=read('editor-tour.js');
+ assert.match(tour,/export function startTour\(/);
+ const steps=tour.match(/export const TOUR_STEPS=\[[\s\S]*?\n\];/)?.[0];
+ assert.ok(steps,'manca TOUR_STEPS');
+ assert.equal((steps.match(/\{sel:/g)||[]).length,6);
+ for(const s of ['.editor-rail','.studio-live-phone','.step-panel','.studio-publish'])assert.ok(steps.includes(`'${s}'`),s);
+ assert.match(tour,/Salta il tour/);
+ assert.match(tour,/role="dialog"/);
+ assert.match(tour,/Escape/);
+ assert.match(fn('function editorPage('),/data-tour[^>]*>\?/);
+ assert.match(app,/if\(el\.dataset\.tour!==undefined\)\{startTour\(\);return\}/);
+ assert.match(app,/localStorage\.getItem\('wedify-tour-visto'\)/,'al primo ingresso parte da solo');
+ assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\/editor-tour\.js'/,'il server deve servire il file del tour');
+ assert.match(css,/\.tour-bubble\{[^}]*background:#fdf8f1/);
 });
