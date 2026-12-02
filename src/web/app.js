@@ -276,12 +276,15 @@ function dropArt(field,value,section,box){
 }
 const isStdDeco=id=>STD_DECOS.some(([k])=>k===id);
 const boxLabel=(doc,id)=>(decoOf(doc,id)&&decoLabel(decoOf(doc,id)))||STD_DECOS.find(([k])=>k===id)?.[1]||TEXT_BOXES.find(([k])=>k===id)?.[1]||((c)=>c&&`Testo aggiunto · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`)((doc.design.customTexts||[]).find(c=>c.id===id));
+// Titoli e righe predefiniti riscrivibili (non i nomi, i numeri del countdown e le tappe, che hanno campi propri).
+const REWRITABLE=k=>TEXT_BOXES.some(([id])=>id===k)&&!/^(hero-names|countdown-clock|step-)/.test(k);
+const previewText=k=>(t=>[...(t?.childNodes||[])].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim())(document.getElementById('invite-preview')?.contentDocument?.querySelector(`[data-tb="${k}"]`));
 // Comandi della casella selezionata; per i decori anche lo stile. decoOnly: solo se è un decoro (scheda Decori).
 function boxEditor(doc,decoOnly=false){
  const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox,b=boxes[k]||{},label=k&&boxLabel(doc,k),ci=customs.findIndex(c=>c.id===k),deco=!!k&&(!!decoOf(doc,k)||isStdDeco(k));
  if(!label||decoOnly&&!deco)return '';
  return `<div class="tb-panel"><div class="studio-field-caption">${h(label)}</div>
-  ${ci>=0?`<label class="prop-field"><span>Testo</span><textarea rows="2" maxlength="300" data-field="design.customTexts.${ci}.text">${h(customs[ci].text)}</textarea></label>`:''}
+  ${ci>=0?`<label class="prop-field"><span>Testo</span><textarea rows="2" maxlength="300" data-field="design.customTexts.${ci}.text">${h(customs[ci].text)}</textarea></label>`:REWRITABLE(k)?`<label class="prop-field"><span>Testo</span><textarea rows="2" maxlength="300" placeholder="${escapeAttr(previewText(k))}" data-field="design.textBoxes.${k}.text">${h(b.text||'')}</textarea><small class="inspector-note">Vuoto: resta il testo del template</small></label>`:''}
   ${decoOf(doc,k)||isStdDeco(k)?'':`<div class="tb-row2"><label class="prop-field"><span>Carattere</span><select data-field="design.textBoxes.${k}.font"><option value="">Come il template</option>${Object.entries(FONT_LABELS).map(([v,l])=>`<option value="${v}"${b.font===v?' selected':''}>${l}</option>`).join('')}</select></label>
   <label class="prop-field tb-color"><span>Colore</span><input type="color" value="${safeCssColor(b.color,safeCssColor(doc.design.palette?.ink,'#3a2e26'))}" data-field="design.textBoxes.${k}.color"></label></div>
   <div class="envc-row"><button data-tb-toggle="bold" class="${b.bold?'active':''}" aria-pressed="${!!b.bold}"><b>G</b> Grassetto</button><button data-tb-toggle="italic" class="${b.italic?'active':''}" aria-pressed="${!!b.italic}"><i>C</i> Corsivo</button></div>
@@ -290,7 +293,7 @@ function boxEditor(doc,decoOnly=false){
   <div class="studio-field-caption">Livello</div><div class="envc-row">${[['back','⬇ Secondo piano'],['','Normale'],['front','⬆ Primo piano']].map(([v,l])=>`<button data-choose="design.textBoxes.${k}.layer" data-value="${v}" class="${(b.layer||'')===v?'active':''}" aria-pressed="${(b.layer||'')===v}">${l}</button>`).join('')}</div>
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
-  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':ART_KEYS.includes(k)?'Nascondi immagine':isStdDeco(k)?'Nascondi decoro':'Nascondi testo'}</button>`}</div></div>`;
+  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':ART_KEYS.includes(k)?'Nascondi immagine':isStdDeco(k)?'Nascondi decoro':'🗑 Elimina testo'}</button>`}</div></div>`;
 }
 function textBoxPanel(doc){
  const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox;

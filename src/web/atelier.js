@@ -71,6 +71,8 @@ const MAP_ART=`<svg class="mapart" viewBox="0 0 400 300" preserveAspectRatio="xM
 
 const TL=['left','right','path','oblique'];
 // Testi e decori aggiunti dall'utente in fondo alla loro parte dell'invito.
+// Testo di una casella predefinita: quello riscritto nell'editor (solo testo, mai HTML) o quello del template.
+const textOf=(doc,k,def)=>{const t=doc.design?.textBoxes?.[k]?.text;return typeof t==='string'&&t.trim()?h(t):def};
 function section(name,doc,ctx,a,o){
  const html=sectionBody(name,doc,ctx,a,o),D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece));
  if(!(extra.length||decos.length)||!html)return html;
@@ -97,46 +99,46 @@ function layoutPath(tl){
  const lit=svg.querySelector('.tl-lit'),L=lit.getTotalLength();lit.style.strokeDasharray=L;lit.style.strokeDashoffset=L;tl._path={lit,L};tl._w=W;
 }
 function sectionBody(name,doc,ctx,a,o){
- const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]);
+ const {couple,venue}=doc,T=k=>tbAttr(k,doc.design?.textBoxes?.[k]),X=(k,def)=>textOf(doc,k,def);
  // Immagini (paesaggio, tramonto, location): casella spostabile come i decori; lo stile della singola immagine vince su quello generale.
  const W=k=>{const b=doc.design?.textBoxes?.[k],s=[boxStyle(b),lookOf(b?.look)?'':o.lookCss].filter(Boolean).join(';');return `${s?` style="${s}"`:''} data-tb="${k}"`};
  switch(name){
  case 'hero':{
   const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
   return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
-   ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>Insieme alle loro famiglie</div>`}
+   ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>${X('hero-kicker','Insieme alle loro famiglie')}</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
-   <p class="lead"${T('hero-lead')}>${h(couple.intro)}</p><div class="date"${T('hero-date')}>${h(formatWeddingDate(couple))}</div><div class="place"${T('hero-place')}>${h(venue.name)}</div></div>${o.hero==='bottom'?vista:''}</section>`;}
+   <p class="lead"${T('hero-lead')}>${X('hero-lead',`${h(couple.intro)}`)}</p><div class="date"${T('hero-date')}>${X('hero-date',`${h(formatWeddingDate(couple))}`)}</div><div class="place"${T('hero-place')}>${X('hero-place',`${h(venue.name)}`)}</div></div>${o.hero==='bottom'?vista:''}<div class="scroll-hint"${T('hero-scroll')}>${X('hero-scroll','Scorri')}<span aria-hidden="true">↓</span></div></section>`;}
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"${W('countdown-art')}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
-  return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>Mancano</div><h2${T('countdown-title')}>Il nostro giorno</h2></div>${o.countdown==='above'?art:''}
+  return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>${X('countdown-kicker','Mancano')}</div><h2${T('countdown-title')}>${X('countdown-title','Il nostro giorno')}</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count" data-countdown${T('countdown-clock')}><div><b>—</b><span>giorni</span></div><div><b>—</b><span>ore</span></div><div><b>—</b><span>minuti</span></div><div><b>—</b><span>secondi</span></div></div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   // Illustrazione scelta > foto caricata > villa dello stile.
   const va=pick(doc.design?.art?.venueArt,VENUES,null),own=va?'':safeLink(venue.images?.[0]);
   const art=o.location==='none'?'':`<div class="wc villa ${o.location}${va?' loc-art':own?' own-photo':''}"${W('location-art')}><img src="${va?`/assets/atelier/venues/${va}.webp`:own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
-  return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>Dove</div><h2${T('location-title')}>${h(venue.name)}</h2><p class="lead"${T('location-lead')}>${h(venue.description)}</p></div>${art}<p class="address"${T('location-address')}>${h(venue.address)}</p></section>`;}
+  return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>${X('location-kicker','Dove')}</div><h2${T('location-title')}>${X('location-title',`${h(venue.name)}`)}</h2><p class="lead"${T('location-lead')}>${X('location-lead',`${h(venue.description)}`)}</p></div>${art}<p class="address"${T('location-address')}>${X('location-address',`${h(venue.address)}`)}</p></section>`;}
  case 'map':
-  return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>Come arrivare</div><h2${T('map-title')}>La mappa</h2><p class="lead"${T('map-lead')}>${h(venue.address)}</p></div>${divider(a,T('map-div'))}
+  return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>${X('map-kicker','Come arrivare')}</div><h2${T('map-title')}>${X('map-title','La mappa')}</h2><p class="lead"${T('map-lead')}>${X('map-lead',`${h(venue.address)}`)}</p></div>${divider(a,T('map-div'))}
    <div class="mapwin rise"><div class="mapbar"><i></i><b>${h(venue.name)}</b><small>Mappa</small></div>
     <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
      <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
-   <p class="mapnote"${T('map-note')}>La mappa di Google si carica solo quando la tocchi</p></section>`;
+   <p class="mapnote"${T('map-note')}>${X('map-note','La mappa di Google si carica solo quando la tocchi')}</p></section>`;
  case 'schedule':
-  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>Programma</div><h2${T('schedule-title')}>La giornata</h2></div>${divider(a,T('schedule-div'))}
+  return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>${X('schedule-kicker','Programma')}</div><h2${T('schedule-title')}>${X('schedule-title','La giornata')}</h2></div>${divider(a,T('schedule-div'))}
    <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map((s,i)=>`<div class="step rise"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
-  return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>I nostri ricordi</div><h2${T('album-title')}>Condividi un momento</h2><p class="lead"${T('album-lead')}>Durante la giornata raccogliamo insieme fotografie e ricordi</p></div>
-   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:'<p class="lead soft">Album fotografico disponibile prossimamente</p>'}</section>`;
+  return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>${X('album-kicker','I nostri ricordi')}</div><h2${T('album-title')}>${X('album-title','Condividi un momento')}</h2><p class="lead"${T('album-lead')}>${X('album-lead','Durante la giornata raccogliamo insieme fotografie e ricordi')}</p></div>
+   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
  case 'rsvp':
-  return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>RSVP</div><h2${T('rsvp-title')}>Ci sarai?</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}</p>`:''}</div>
+  return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>${X('rsvp-kicker','RSVP')}</div><h2${T('rsvp-title')}>${X('rsvp-title','Ci sarai?')}</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>${X('rsvp-lead',`Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}`)}</p>`:''}</div>
    <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form"><span class="ring"></span><span class="ring r2"></span><img src="${a.seal}" alt=""><span class="mono">RSVP</span></button>
-   <div class="k tap"${T('rsvp-tap')}>Tocca il sigillo per confermare</div>
+   <div class="k tap"${T('rsvp-tap')}>${X('rsvp-tap','Tocca il sigillo per confermare')}</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
  case 'thankYou':
-  return `<section class="end" data-section="thankYou">${vborder(a,T('thanks-bdl'),T('thanks-bdr'))}${corner('tl',a.cornerTl,T('thanks-ctl'))}${corner('br',a.cornerBr,T('thanks-cbr'))}<div class="rise"><div class="k"${T('thanks-kicker')}>Grazie</div><h2${T('thanks-title')}>Grazie di cuore</h2><p class="lead"${T('thanks-lead')}>${h(doc.thankYou)}</p><p class="sign"${T('thanks-sign')}>${h(couple.one)} &amp; ${h(couple.two)}</p></div></section>`;
+  return `<section class="end" data-section="thankYou">${vborder(a,T('thanks-bdl'),T('thanks-bdr'))}${corner('tl',a.cornerTl,T('thanks-ctl'))}${corner('br',a.cornerBr,T('thanks-cbr'))}<div class="rise"><div class="k"${T('thanks-kicker')}>${X('thanks-kicker','Grazie')}</div><h2${T('thanks-title')}>${X('thanks-title','Grazie di cuore')}</h2><p class="lead"${T('thanks-lead')}>${X('thanks-lead',`${h(doc.thankYou)}`)}</p><p class="sign"${T('thanks-sign')}>${X('thanks-sign',`${h(couple.one)} &amp; ${h(couple.two)}`)}</p></div></section>`;
  default:return'';
  }
 }
@@ -171,7 +173,7 @@ export function monoHtml(m){
 }
 /** HTML completo dell'invito Atelier (puro: usabile anche in Node per i test). */
 export function renderAtelier(doc,ctx={}){
- const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{});
+ const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{}),X=(k,def)=>textOf(doc,k,def);
  const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
   ['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
   ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
@@ -184,7 +186,7 @@ export function renderAtelier(doc,ctx={}){
  return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}" style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
-  <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>Un invito speciale per te<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
+  <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>${X('intro-title','Un invito speciale per te')}<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
   ${stageScene(a,mono,`<button class="seal" type="button" data-action="open" aria-label="Rompi il sigillo e apri l'invito"><div class="halo"></div><div class="bloom"></div>
     <img class="whole" src="${a.seal}" alt=""><div class="half l"><img src="${a.seal}" alt=""></div><div class="half r"><img src="${a.seal}" alt=""></div>
     <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`,!!tint)}
@@ -365,6 +367,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
 
  function reveal(scrollY=0){
   stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;fitNames();
+  const hint=$('.scroll-hint');if(hint&&!preview){const f=()=>hint.classList.toggle('gone',scrollY>40);addEventListener('scroll',f,{passive:true});cleanups.push(()=>removeEventListener('scroll',f))}
   if(sec){const s=$(`[data-section="${sec}"]`);if(s)scrollY=Math.max(0,Math.round(s.getBoundingClientRect().top+pageYOffset-12))}
   if(store){store.setItem('velora-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('velora-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));

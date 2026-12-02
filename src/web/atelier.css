@@ -349,4 +349,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .intro{--fs0:clamp(22px,6vw,30px)}
 /* Telefono e tablet: area da toccare di 36px attorno a maniglie e rotazione, senza ingrandire il disegno. */
 @media (pointer:coarse){.tb-handle::before{content:"";position:absolute;inset:-12px}.tb-h-w::before,.tb-h-e::before{inset:-4px -14px}.tb-h-n::before,.tb-h-s::before{inset:-14px -4px}:is(.tb-h-nw,.tb-h-ne,.tb-h-sw,.tb-h-se){z-index:311}.tb-rotate::before{content:"";position:absolute;inset:-8px;border-radius:50%}}
+/* Suggerimento «Scorri» in fondo all'apertura: sparisce appena si scorre (non nell'editor). */
+.atelier .scroll-hint{position:absolute;left:0;right:0;bottom:28px;z-index:4;--fs0:11px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink);opacity:.62;transition:opacity .6s}
+.atelier .scroll-hint span{display:block;margin-top:6px;font-size:16px;letter-spacing:0;animation:at-bob 1.8s ease-in-out infinite}.atelier .scroll-hint.gone{opacity:0;pointer-events:none}
+@keyframes at-bob{50%{transform:translateY(6px)}}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

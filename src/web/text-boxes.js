@@ -6,7 +6,7 @@ export const TEXT_BOXES=[
  ['location-kicker','Luogo · riga piccola'],['location-title','Luogo · nome'],['location-lead','Luogo · descrizione'],['location-address','Luogo · indirizzo'],
  ['map-kicker','Mappa · riga piccola'],['map-title','Mappa · titolo'],['map-lead','Mappa · indirizzo'],
  ['schedule-kicker','Programma · riga piccola'],['schedule-title','Programma · titolo'],
- ['album-kicker','Album · riga piccola'],['album-title','Album · titolo'],['album-lead','Album · frase'],
+ ['album-kicker','Album · riga piccola'],['album-title','Album · titolo'],['album-lead','Album · frase'],['album-soon','Album · frase senza link'],['hero-scroll','Apertura · suggerimento Scorri'],
  ['intro-title','Busta chiusa · frase'],['countdown-clock','Countdown · numeri'],['map-note','Mappa · nota'],['rsvp-tap','RSVP · tocca il sigillo'],
  ...Array.from({length:12},(_,i)=>[`step-${'abcdefghijkl'[i]}`,`Programma · tappa ${i+1}`]),
  ['rsvp-kicker','RSVP · riga piccola'],['rsvp-title','RSVP · titolo'],['rsvp-lead','RSVP · scadenza'],
@@ -74,7 +74,7 @@ export function textBoxErrors(boxes){
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'?typeof v==='boolean':f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='layer'?['','front','back'].includes(v):false;
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'?typeof v==='boolean':f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
    if(!ok)return ['Caselle di testo non valide'];
   }
  }
