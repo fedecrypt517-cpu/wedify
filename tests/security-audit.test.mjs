@@ -10,7 +10,7 @@ import {normalizeRSVP,csv} from '../src/domain/invitations.mjs';
 import {createStore} from '../src/server/store.mjs';
 
 async function fixture(options={}) {
- const dir=await mkdtemp(join(tmpdir(),'velora-audit-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-audit-'));
  const server=await createServer({dataPath:join(dir,'store.json'),root:process.cwd(),demo:false,
   authProvider:{verifyRequest:async()=>({id:'audit-user'})},...options});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -59,7 +59,7 @@ test('production enforces per-account project limit on create and duplicate',asy
 });
 
 test('project URL slug uses at least 80 unpredictable bits',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-slug-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-slug-'));
  try{const store=await createStore(join(dir,'db.json'));
   const p=await store.createProject('owner',makeInvitation());
   assert.match(p.slug,/-[a-f0-9]{20,}$/);

@@ -6,7 +6,7 @@ import { createStore } from '../src/server/store.mjs';
 import { makeInvitation } from '../src/domain/catalog.mjs';
 
 test('projects are isolated per owner and snapshots never mutate with drafts', async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-'));
  try {const store=await createStore(join(dir,'db.json'));const owner='couple-demo';
   const p=await store.createProject(owner,makeInvitation('amalfi-botanico'));
   assert.ok((await store.listProjects(owner)).find(x=>x.id===p.id));
@@ -18,7 +18,7 @@ test('projects are isolated per owner and snapshots never mutate with drafts', a
  } finally {await rm(dir,{recursive:true,force:true})}
 });
 test('guest RSVP stores only event-scoped response and deduplicates personalized link',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-'));
  try {const store=await createStore(join(dir,'db.json')); const p=await store.createProject('couple-demo',makeInvitation('amalfi-botanico'));
   const l=await store.createGuestLink(p.id,'couple-demo',{label:'Famiglia Blu',maxGuests:3});
   await store.addRSVP(p.id,{tokenHash:l.tokenHash,name:'Mario',attending:true,adults:2,children:1,consent:true});
@@ -28,7 +28,7 @@ test('guest RSVP stores only event-scoped response and deduplicates personalized
 });
 
 test('an extension changes expiry only, never republishes an unpublished draft',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-ext-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-ext-'));
  try{const s=await createStore(join(dir,'db.json'));const p=await s.createProject('couple-demo',makeInvitation());
   await s.publishProject(p.id,'couple-demo',{expiresAt:'2028-01-01T23:59:59+01:00'});
   const draft=structuredClone(p.document);draft.couple.one='Bozza';await s.updateProject(p.id,'couple-demo',draft);

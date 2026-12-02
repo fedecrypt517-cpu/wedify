@@ -30,7 +30,7 @@ export async function makeProviders(env){
 
  const authProvider={
   async verifyRequest(req){
-   const token=readCookie(req,'velora_at');if(!token)throw fail(401,'Accesso richiesto');
+   const token=readCookie(req,'wedify_at');if(!token)throw fail(401,'Accesso richiesto');
    // shortcut: una chiamata ad Auth per richiesta; passare a verifica JWKS locale se la latenza diventa un problema.
    let user;try{user=await db.auth('user',{token})}catch{throw fail(401,'Sessione scaduta')}
    if(!user?.id)throw fail(401,'Accesso richiesto');

@@ -15,8 +15,8 @@ test('su PC il passo Testi diventa una scheda per sezione, con testi, decori e o
 });
 
 test('scorrimento sincronizzato in entrambe le direzioni, senza rimbalzi',()=>{
- assert.match(app,/type:'VELORA_SCROLL_TO'/);
+ assert.match(app,/type:'WEDIFY_SCROLL_TO'/);
  assert.match(app,/function syncCardToSection\(/);
- assert.match(inv,/e\.data\?\.type!=='VELORA_SCROLL_TO'\)return;const s=root\.querySelector/);
+ assert.match(inv,/e\.data\?\.type!=='WEDIFY_SCROLL_TO'\)return;const s=root\.querySelector/);
  assert.match(css,/\.sec-card\.is-active/);
 });

@@ -8,8 +8,8 @@ test('tenendo premuto un decoro compare un cestino rosso circolare che lo elimin
  assert.match(inv,/trash\.className='tb-trash'/);
  assert.match(inv,/const isDeco=t=>t\.matches\('\.corner,\.vborder,\.divider,\.deco-free,\.wc'\)/);
  assert.match(inv,/if\(isDeco\(t\)\)trashKey=key/);
- assert.match(inv,/type:'VELORA_DECO_DELETE',key:/);
+ assert.match(inv,/type:'WEDIFY_DECO_DELETE',key:/);
  assert.match(css,/\.tb-trash\{[^}]*border-radius:50%[^}]*background:#c0392b/);
- assert.match(app,/e\.data\?\.type==='VELORA_DECO_DELETE'\)deleteDeco\(e\.data\.key\)/);
+ assert.match(app,/e\.data\?\.type==='WEDIFY_DECO_DELETE'\)deleteDeco\(e\.data\.key\)/);
  assert.match(app,/function deleteDeco\(key\)\{/);
 });

@@ -23,7 +23,7 @@ test('l\'anteprima Atelier sa chiudersi o andare a una sezione', ()=>{
  assert.match(invite,/focus:e\.data\.focus/);
  assert.match(invite,/mountAtelier\(target,doc,\{preview,slug,guestToken,greeting,maxGuests,focus\}\)/);
  assert.match(atelier,/focus==='closed'/);
- assert.match(atelier,/store\.removeItem\('velora-atelier-open'\);store\.removeItem\('velora-atelier-y'\)/);
+ assert.match(atelier,/store\.removeItem\('wedify-atelier-open'\);store\.removeItem\('wedify-atelier-y'\)/);
  assert.match(atelier,/\[data-section="\$\{sec\}"\]/);
 });
 

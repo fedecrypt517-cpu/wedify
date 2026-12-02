@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {createServer} from '../src/server/api.mjs';
 
 async function fixture(opts={}){
- const dir=await mkdtemp(join(tmpdir(),'velora-integration-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-integration-'));
  const server=await createServer({dataPath:join(dir,'db.json'),root:process.cwd(),demo:false,...opts});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  return{base:`http://127.0.0.1:${server.address().port}`,close:async()=>{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}};
@@ -33,7 +33,7 @@ test('production upload is delegated to storage provider after file verification
 });
 
 test('invalid public RSVP returns client error rather than 500',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-rsvp-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-rsvp-'));
  const server=await createServer({dataPath:join(dir,'db.json'),root:process.cwd(),demo:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base=`http://127.0.0.1:${server.address().port}`;
  try{

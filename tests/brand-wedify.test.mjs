@@ -10,3 +10,10 @@ test('il marchio visibile è Wedify in studio e invito',()=>{
  assert.match(read('index.html'),/<title>Wedify/);
  assert.match(read('atelier.js'),/REALIZZATO CON WEDIFY/);
 });
+
+test('nessun riferimento al vecchio nome Velora nel codice (solo il nome del progetto di hosting resta)',async()=>{
+ const {execSync}=await import('node:child_process');
+ const files=execSync('git ls-files src api deploy config supabase package.json package-lock.json',{encoding:'utf8'}).split('\n').filter(f=>/\.(m?js|css|html|json|sql)$/.test(f));
+ const bad=files.filter(f=>/v[eé]lora/i.test(readFileSync(new URL('../'+f,import.meta.url),'utf8')));
+ assert.deepEqual(bad,[]);
+});

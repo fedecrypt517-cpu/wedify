@@ -62,8 +62,8 @@ test('public RSVP goes through submit_rsvp with the anon key and hashes personal
 test('verifyRequest reads the HttpOnly session cookie and validates it with Supabase Auth',async()=>{
  const fetch=fakeFetch([[u=>u.endsWith('/auth/v1/user'),(u,o)=>o.headers.authorization==='Bearer good'?{body:{id:'u1'}}:{status:401,body:{}}]]);
  const {authProvider}=await makeProviders({...env,fetch});
- assert.deepEqual(await authProvider.verifyRequest({headers:{cookie:'x=1; velora_at=good'}}),{id:'u1',token:'good'});
- await assert.rejects(authProvider.verifyRequest({headers:{cookie:'velora_at=bad'}}),e=>e.status===401);
+ assert.deepEqual(await authProvider.verifyRequest({headers:{cookie:'x=1; wedify_at=good'}}),{id:'u1',token:'good'});
+ await assert.rejects(authProvider.verifyRequest({headers:{cookie:'wedify_at=bad'}}),e=>e.status===401);
  await assert.rejects(authProvider.verifyRequest({headers:{}}),e=>e.status===401);
 });
 

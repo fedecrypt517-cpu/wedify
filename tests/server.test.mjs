@@ -4,7 +4,7 @@ import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';impor
 import {createServer} from '../src/server/api.mjs';
 
 test('HTTP smoke: catalog, demo editor, public invitation, and server-side publish gate',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-http-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-http-'));
  const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd()});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  try {
@@ -20,7 +20,7 @@ test('HTTP smoke: catalog, demo editor, public invitation, and server-side publi
 });
 
 test('private events cannot publish without their own one-time license',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-pay-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-pay-'));
  const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd()});await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  const opts={method:'POST',headers:{'content-type':'application/json','x-demo-actor':'couple-demo'}};
  try {
@@ -32,7 +32,7 @@ test('private events cannot publish without their own one-time license',async()=
 });
 
 test('wax art and palette module are safely served to editor and guest runtime',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-wax-http-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-wax-http-'));
  const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd()});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  try{

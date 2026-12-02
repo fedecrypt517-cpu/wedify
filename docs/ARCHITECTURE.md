@@ -69,7 +69,7 @@ Le sezioni dell'invito Atelier (`.atelier main`) sono progettate su una pagina d
 
 - Countdown: `design.layout.clock` (`classic` | `tiles`) e `design.layout.clockSep` (`none` | `template` | `line` | `diamond` | `colon` | `heart` | `dot`); «template» usa il rametto del set di decori.
 - Comparsa nelle sezioni (non nell'apertura): `design.effects.order` (permutazioni di decori/testi/immagini o `together`, di base `decor-text-image`) diventa i ritardi `--st-decor/--st-text/--st-img`; `design.effects.anim` (`rise` | `fade` | `zoom`); `design.effects.textAnim='typewriter'` scrive i testi lettera per lettera (saltato con riduci movimento).
-- Studio su PC (≥1200 px), passo Testi: una scheda per sezione (`sectionCards` in `src/web/app.js`) sincronizzata con l'anteprima: l'anteprima invia `VELORA_SECTION`, lo studio risponde con `VELORA_SCROLL_TO`. Tablet e telefono mantengono il pannello precedente.
+- Studio su PC (≥1200 px), passo Testi: una scheda per sezione (`sectionCards` in `src/web/app.js`) sincronizzata con l'anteprima: l'anteprima invia `WEDIFY_SECTION`, lo studio risponde con `WEDIFY_SCROLL_TO`. Tablet e telefono mantengono il pannello precedente.
 
 ## Amministratori senza vincoli di piano
 

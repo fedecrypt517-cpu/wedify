@@ -7,7 +7,7 @@ import {createServer} from '../src/server/api.mjs';
 import {MEDIA_ERROR} from '../src/domain/site-catalog.mjs';
 
 async function boot(){
- const server=await createServer({demo:true,root:process.cwd(),dataPath:join(mkdtempSync(join(tmpdir(),'velora-adm-')),'db.json')});
+ const server=await createServer({demo:true,root:process.cwd(),dataPath:join(mkdtempSync(join(tmpdir(),'wedify-adm-')),'db.json')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base=`http://127.0.0.1:${server.address().port}`;
  const call=async(who,method,path,body)=>{const r=await fetch(base+path,{method,headers:{'x-demo-actor':who,...(body!==undefined?{'content-type':'application/json'}:{})},body:body!==undefined?JSON.stringify(body):undefined});let j=null;try{j=await r.json()}catch{}return {status:r.status,body:j}};
@@ -129,7 +129,7 @@ test('demo-document di un template eliminato: torna il default, mai un errore', 
 test('Supabase giù: il catalogo usa i default senza memorizzarli, le API admin rispondono 503', async()=>{
  let fail=true;
  const {createStore}=await import('../src/server/store.mjs');
- const real=await createStore(join(mkdtempSync(join(tmpdir(),'velora-503-')),'db.json'),{seed:true});
+ const real=await createStore(join(mkdtempSync(join(tmpdir(),'wedify-503-')),'db.json'),{seed:true});
  const flaky={...real,siteData:async()=>fail?null:{rows:[],settings:{hidden:['limoni-toscana']}}};
  const server=await createServer({demo:true,root:process.cwd(),storeFactory:async()=>flaky});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;

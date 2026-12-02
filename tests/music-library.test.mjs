@@ -26,7 +26,7 @@ test('ogni template parte con una musica di base valida', ()=>{
 });
 
 test('le musiche di base si servono a pezzi (Range), come chiede Safari', async ()=>{
- const server=await createServer({demo:false,root:process.cwd(),dataPath:join(mkdtempSync(join(tmpdir(),'velora-mus-')),'db.json')});
+ const server=await createServer({demo:false,root:process.cwd(),dataPath:join(mkdtempSync(join(tmpdir(),'wedify-mus-')),'db.json')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{const r=await fetch(`http://127.0.0.1:${server.address().port}${CATALOG.music[0].src}`,{headers:{range:'bytes=0-9'}});
   assert.equal(r.status,206);assert.equal(r.headers.get('content-type'),'audio/mpeg');assert.equal((await r.arrayBuffer()).byteLength,10);

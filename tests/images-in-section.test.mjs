@@ -26,7 +26,7 @@ test('un\'immagine aggiunta sta nella sezione scelta, coi suoi colori e più gra
 });
 
 test('paesaggio o location trascinati nell\'anteprima si aggiungono nella sezione e nel punto in cui si lasciano', ()=>{
- assert.match(inv,/type:'VELORA_ART_DROP',art:p\.art,value:p\.value,section:s\?\.dataset\.section\|\|'hero',box/);
+ assert.match(inv,/type:'WEDIFY_ART_DROP',art:p\.art,value:p\.value,section:s\?\.dataset\.section\|\|'hero',box/);
  assert.match(app,/dropArt\(e\.data\.art,e\.data\.value,e\.data\.section,e\.data\.box\)/);
  assert.match(app,/function dropArt\(field,value,section,box\)\{[^]*?addDeco\(piece,false,section,box\)/);
 });

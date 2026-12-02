@@ -9,7 +9,7 @@ const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../src/web/studio.css',import.meta.url),'utf8');
 
 test('la pagina /admin si apre (HTML dello studio)', async()=>{
- const server=await createServer({demo:true,root:process.cwd(),dataPath:join(mkdtempSync(join(tmpdir(),'velora-ui-')),'db.json')});
+ const server=await createServer({demo:true,root:process.cwd(),dataPath:join(mkdtempSync(join(tmpdir(),'wedify-ui-')),'db.json')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{const r=await fetch(`http://127.0.0.1:${server.address().port}/admin`);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/text\/html/);await r.text()}finally{server.close()}
 });

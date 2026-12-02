@@ -6,7 +6,7 @@ import {createStore} from '../src/server/store.mjs';
 
 // A database store is async and scoped per caller: the API must await it and use store.as(actor).
 test('API awaits an async store and scopes private calls to the verified actor',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-async-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-async-'));
  const inner=await createStore(join(dir,'db.json'));
  const scopedFor=[];
  const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
@@ -25,7 +25,7 @@ test('API awaits an async store and scopes private calls to the verified actor',
 });
 
 test('publish re-validates the stored draft even if it bypassed the API',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-pubval-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-pubval-'));
  const inner=await createStore(join(dir,'db.json'));
  const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
  const tampered=async(...x)=>{const p=inner.getProject(...x);p.document.couple.dateLocal='not-a-date';return p};
@@ -39,7 +39,7 @@ test('publish re-validates the stored draft even if it bypassed the API',async()
 });
 
 test('publish passes the validated revision to the store',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-pubrev-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-pubrev-'));
  const inner=await createStore(join(dir,'db.json'));let seen=null;
  const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
  const storeFactory=async()=>({...asyncify(inner),as(){return{...asyncify(inner),entitlement:async()=>({kind:'pro',plan:'agency',active:true,whiteLabel:true}),publishProject:async(id,o,opts)=>{seen=opts;return inner.publishProject(id,o,opts)}}}});

@@ -18,7 +18,7 @@ test('ogni stile, paesaggio e set floreale ha i suoi asset',()=>{
 });
 
 test('il server serve gli asset Atelier, i moduli e la mappa solo dove serve',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-atelier-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-atelier-'));
  const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd()});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base=`http://127.0.0.1:${server.address().port}`;

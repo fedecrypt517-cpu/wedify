@@ -25,7 +25,7 @@ function sectionContent(section,doc,ctx){
  }
 }
 export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
- if(target._veloraCleanup)target._veloraCleanup();
+ if(target._wedifyCleanup)target._wedifyCleanup();
  // Motore Atelier per i nuovi inviti; i documenti senza engine restano sul motore classico (versioni pubblicate immutabili).
  if(doc.design?.engine==='atelier')return mountAtelier(target,doc,{preview,slug,guestToken,greeting,maxGuests,focus});
  const d=doc.design,colors=d.palette||{},stageName=String(d.style||'botanical').replace(/[^a-z-]/g,'');
@@ -81,8 +81,8 @@ export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',
   }
  };
  root.addEventListener('click',onClick);const unRsvp=bindRsvp(root,{preview,slug,guestToken,maxGuests});
- target._veloraCleanup=()=>{destroyed=true;cleanupWax();timers.forEach(t=>clearTimeout(t));clearInterval(clockId);revealObserver?.disconnect();audio.pause();audio.src='';root.removeEventListener('click',onClick);unRsvp()};
- return target._veloraCleanup;
+ target._wedifyCleanup=()=>{destroyed=true;cleanupWax();timers.forEach(t=>clearTimeout(t));clearInterval(clockId);revealObserver?.disconnect();audio.pause();audio.src='';root.removeEventListener('click',onClick);unRsvp()};
+ return target._wedifyCleanup;
 }
 // Studio: le caselle di testo si selezionano, trascinano e ruotano nell'anteprima; lo studio riceve le modifiche e le salva.
 function editTextBoxes(root){
@@ -95,11 +95,11 @@ function editTextBoxes(root){
  trash.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';document.body.append(trash);
  let trashKey=null;const isDeco=t=>t.matches('.corner,.vborder,.divider,.deco-free,.wc');
  trash.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
- trash.addEventListener('click',()=>{if(!trashKey)return;window.parent.postMessage({type:'VELORA_DECO_DELETE',key:trashKey},location.origin);trashKey=null;key=null;place()});
+ trash.addEventListener('click',()=>{if(!trashKey)return;window.parent.postMessage({type:'WEDIFY_DECO_DELETE',key:trashKey},location.origin);trashKey=null;key=null;place()});
  // Col dito (telefono, tablet) i comandi si allontanano dalla casella: le maniglie hanno un'area da toccare più ampia.
  const coarse=matchMedia('(pointer:coarse)').matches;
  const el=()=>key&&root.querySelector(`[data-tb="${key}"]`);
- const post=(k,patch={})=>window.parent.postMessage({type:'VELORA_TEXTBOX',key:k,patch},location.origin);
+ const post=(k,patch={})=>window.parent.postMessage({type:'WEDIFY_TEXTBOX',key:k,patch},location.origin);
  const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-(coarse?40:22))+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,coarse?r.left+r.width/2+52:r.right+6))+'px';trash.style.top=Math.max(22,coarse?r.top-40:r.top-6)+'px';
   const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h,hz=p.replace(/[ns]/,''),vt=p.replace(/[we]/,'');d.hidden=false;d.style.left=(hz?X[hz]:r.left+r.width/2)+'px';d.style.top=(vt?Y[vt]:r.top+r.height/2)+'px'}};
  // La pagina dell'invito è ingrandita (zoom): le misure di layout vanno portate in pixel dello schermo come i movimenti del dito.
@@ -147,16 +147,16 @@ function editTextBoxes(root){
  // Parte dell'invito che si sta guardando (la più visibile): lo studio ci aggiunge i decori nuovi.
  let lastSec='';const reportSection=()=>{const main=root.querySelector('main'),open=!!main&&!main.hidden;let sec='hero',best=0;
   if(open)for(const s of root.querySelectorAll('[data-section]')){const r=s.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>best){best=v;sec=s.dataset.section}}
-  if(sec+open!==lastSec){lastSec=sec+open;window.parent.postMessage({type:'VELORA_SECTION',section:sec,open},location.origin)}};
+  if(sec+open!==lastSec){lastSec=sec+open;window.parent.postMessage({type:'WEDIFY_SECTION',section:sec,open},location.origin)}};
  // Decoro trascinato dal catalogo dello studio: si aggiunge nella sezione e nel punto in cui viene lasciato.
- const DT='application/x-velora-deco';
+ const DT='application/x-wedify-deco';
  document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes(DT)){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
  document.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes(DT))return;e.preventDefault();let p;try{p=JSON.parse(e.dataTransfer.getData(DT))}catch{return}
   const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-section]');let box=null;
   // Posizione di partenza di un decoro libero (centro orizzontale, 30% dell'altezza, 110px): lo spostamento è in % della larghezza utile.
   if(s){const r=s.getBoundingClientRect(),cs=getComputedStyle(s),w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)||1;box={dx:(e.clientX-(r.left+r.width/2))/w*100,dy:(e.clientY-(r.top+r.height*.3+55))/w*100}}
-  if(p?.art){window.parent.postMessage({type:'VELORA_ART_DROP',art:p.art,value:p.value,section:s?.dataset.section||'hero',box},location.origin);return}
-  window.parent.postMessage({type:'VELORA_DECO_DROP',piece:p?.piece,mirror:!!p?.mirror,section:s?.dataset.section||'hero',box},location.origin)});
+  if(p?.art){window.parent.postMessage({type:'WEDIFY_ART_DROP',art:p.art,value:p.value,section:s?.dataset.section||'hero',box},location.origin);return}
+  window.parent.postMessage({type:'WEDIFY_DECO_DROP',piece:p?.piece,mirror:!!p?.mirror,section:s?.dataset.section||'hero',box},location.origin)});
  addEventListener('scroll',()=>{place();reportSection()},{passive:true,capture:true});addEventListener('resize',place);
  // Dopo ogni modifica l'anteprima si ricarica e i testi salgono con un'animazione: le maniglie si riallineano alla fine, altrimenti col dito si tocca quella sbagliata.
  for(const ev of ['transitionend','animationend'])root.addEventListener(ev,place,true);document.fonts?.ready.then(place);root.addEventListener('click',()=>setTimeout(reportSection,2600));
@@ -167,11 +167,11 @@ async function boot(){
  if(location.pathname==='/preview'){
   const demo=new URLSearchParams(location.search).has('demo');const boxes=demo?null:editTextBoxes(root);
   // Studio su PC: scorrendo le schede delle sezioni, l'anteprima va alla sezione corrispondente.
-  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='VELORA_SCROLL_TO')return;const s=root.querySelector(`[data-section="${CSS.escape(String(e.data.section))}"]`),m=root.querySelector('main');if(s&&m&&!m.hidden)scrollTo({top:s.getBoundingClientRect().top+scrollY-12,behavior:'smooth'})});
-  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='VELORA_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2,focus:e.data.focus});boxes?.update(e.data.document,e.data.selected);
+  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_SCROLL_TO')return;const s=root.querySelector(`[data-section="${CSS.escape(String(e.data.section))}"]`),m=root.querySelector('main');if(s&&m&&!m.hidden)scrollTo({top:s.getBoundingClientRect().top+scrollY-12,behavior:'smooth'})});
+  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2,focus:e.data.focus});boxes?.update(e.data.document,e.data.selected);
    // Prova senza account: filigrana sopra l'invito, fuori dal contenuto che mountInvitation ridisegna.
    let wm=document.querySelector('.preview-watermark');if(e.data.watermark&&!wm){wm=document.createElement('div');wm.className='preview-watermark';wm.setAttribute('aria-hidden','true');document.body.append(wm)}else if(!e.data.watermark)wm?.remove()});
-  window.parent.postMessage({type:'VELORA_PREVIEW_READY'},location.origin);
+  window.parent.postMessage({type:'WEDIFY_PREVIEW_READY'},location.origin);
  }else{
   const slug=decodeURIComponent(location.pathname.split('/')[2]||''),guest=new URLSearchParams(location.search).get('guest')||'';
   try{const r=await fetch(`/api/public/${encodeURIComponent(slug)}${guest?'?guest='+encodeURIComponent(guest):''}`);const data=await r.json();if(!r.ok)throw new Error(data.error||'Invito non disponibile');

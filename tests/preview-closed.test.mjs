@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
 
 test('il video della home parte sempre dalla busta chiusa', ()=>{
- assert.match(app,/postMessage\(\{type:'VELORA_PREVIEW',document:doc,watermark:true,focus:'closed'\}/);
+ assert.match(app,/postMessage\(\{type:'WEDIFY_PREVIEW',document:doc,watermark:true,focus:'closed'\}/);
 });
 
 test('colori, busta, sigillo e testi dell\'apertura riportano l\'anteprima alla busta chiusa', ()=>{

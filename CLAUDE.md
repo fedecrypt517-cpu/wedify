@@ -1,4 +1,4 @@
-# Istruzioni per Claude Code — VÉLORA
+# Istruzioni per Claude Code — Wedify
 
 Obiettivo: completare e pubblicare il SaaS di inviti matrimoniali, preservando **le scelte approvate**. Non riscrivere arbitrariamente template, palette, testi, stile o flusso; non sostituire fotorealismo con cartoon. Verifica prima di dichiarare funzionalità pronte.
 

@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {createServer} from '../src/server/api.mjs';
 
 test('editor preview is frameable only by its own origin and artwork is served',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-studio-ui-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-studio-ui-'));
  const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd()});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base=`http://127.0.0.1:${server.address().port}`;

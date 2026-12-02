@@ -270,11 +270,11 @@ const clockSep=(k,a)=>!CLOCK_SEPS.includes(k)||k==='none'?'':`<i class="sep sep-
 export const columnZoom=w=>(w<=820?w:640)/DESIGN_W;
 export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  // In anteprima editor l'invito resta aperto tra una modifica e l'altra (anche se l'iframe si ricarica); ?replay=1 riparte dalla busta.
- const store=preview?sessionStorage:null;if(store&&/[?&]replay=1/.test(location.search)&&!target._atelierReplayed){store.removeItem('velora-atelier-open');target._atelierReplayed=true}
+ const store=preview?sessionStorage:null;if(store&&/[?&]replay=1/.test(location.search)&&!target._atelierReplayed){store.removeItem('wedify-atelier-open');target._atelierReplayed=true}
  // Studio: busta cambiata = di nuovo chiusa; decoro cambiato = apri alla sua sezione.
- if(preview&&focus==='closed'){store.removeItem('velora-atelier-open');store.removeItem('velora-atelier-y');target._atelierOpened=false;target._atelierScroll=0}
+ if(preview&&focus==='closed'){store.removeItem('wedify-atelier-open');store.removeItem('wedify-atelier-y');target._atelierOpened=false;target._atelierScroll=0}
  const sec=preview&&/^[a-zA-Z]+$/.test(focus||'')&&focus!=='closed'?focus:null;
- const keepOpen=preview&&(target._atelierOpened||store?.getItem('velora-atelier-open')==='1'),restoreY=target._atelierScroll||Number(store?.getItem('velora-atelier-y'))||0;
+ const keepOpen=preview&&(target._atelierOpened||store?.getItem('wedify-atelier-open')==='1'),restoreY=target._atelierScroll||Number(store?.getItem('wedify-atelier-y'))||0;
  target.innerHTML=renderAtelier(doc,{greeting,maxGuests,preview});
  const root=target.firstElementChild,$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const stage=$('.stage'),seal=$('.seal'),flap=$('.flap'),card=$('.card'),main=$('main'),env=root.className.match(/env-(\w+)/)?.[1]||'classic';
@@ -377,7 +377,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   stage.hidden=true;main.hidden=false;document.body.style.overflow='';target._atelierOpened=true;fitNames();
   const hint=$('.scroll-hint');if(hint&&!preview){const f=()=>hint.classList.toggle('gone',scrollY>40);addEventListener('scroll',f,{passive:true});cleanups.push(()=>removeEventListener('scroll',f))}
   if(sec){const s=$(`[data-section="${sec}"]`);if(s)scrollY=Math.max(0,Math.round(s.getBoundingClientRect().top+pageYOffset-12))}
-  if(store){store.setItem('velora-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('velora-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
+  if(store){store.setItem('wedify-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('wedify-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
   startScroll();if(!reduce)startFall();
@@ -444,5 +444,5 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  if(keepOpen||sec){opening=true;reveal(restoreY)}
 
  const cleanup=()=>{dead=true;if(target._atelierOpened)target._atelierScroll=scrollY;timers.forEach(clearTimeout);clearInterval(clock);cleanups.forEach(f=>f());music.stop();unRsvp();root.removeEventListener('click',onClick);document.body.style.overflow=''};
- target._veloraCleanup=cleanup;return cleanup;
+ target._wedifyCleanup=cleanup;return cleanup;
 }

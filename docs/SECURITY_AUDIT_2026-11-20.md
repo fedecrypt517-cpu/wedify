@@ -1,4 +1,4 @@
-# VÉLORA Wedding Studio — Audit codice e sicurezza (20 novembre 2026)
+# Wedify Wedding Studio — Audit codice e sicurezza (20 novembre 2026)
 
 **Ambito:** archivio V3 `velora_wedding_studio_sigilli_realistici_v3.zip`. Il codice analizzato è Node.js senza dipendenze npm di terze parti, con editor e inviti statici, storage demo JSON e contratti di provider cloud non ancora implementati. Le modifiche di questo audit producono la versione V4.
 

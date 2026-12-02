@@ -7,7 +7,7 @@ import {createStore} from '../src/server/store.mjs';
 import {makeInvitation} from '../src/domain/catalog.mjs';
 import {makeProviders} from '../deploy/providers.production.mjs';
 
-const tmp=()=>join(mkdtempSync(join(tmpdir(),'velora-site-')),'db.json');
+const tmp=()=>join(mkdtempSync(join(tmpdir(),'wedify-site-')),'db.json');
 const row=id=>({id,name:'Mio tema',description:'',collection:"Buste d'autore",document:makeInvitation('salvia-oro')});
 
 test('store demo: solo studio-demo è amministratore', async()=>{

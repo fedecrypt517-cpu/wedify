@@ -8,7 +8,7 @@ import {ENVELOPE_COLORS} from './envelope-colors.js';
 import {createMusic} from './invite-runtime.js';
 
 const app=document.getElementById('app');
-const state={actor:localStorage.getItem('velora_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
+const state={actor:localStorage.getItem('wedify_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'style',openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
 const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin',home:'/home'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
@@ -313,7 +313,7 @@ function sectionCards(doc){
   const extra=s==='countdown'?listSelect('Stile del countdown','design.layout.clock',[['classic','Classico'],['tiles','Tessere a ribalta']])+listSelect('Separatori del countdown','design.layout.clockSep',[['none','Nessuno'],['template','Come il template'],['line','Linea sottile'],['diamond','Rombo'],['colon','Due punti'],['heart','Cuoricino'],['dot','Punto']]):'';
   return `<section class="sec-card${state.viewSection===s?' is-active':''}" data-sec-card="${s}"><h3>${sectionLabel(s)}</h3><div class="sec-items">${items}</div>${extra}${SEC_FORM[s]?fold(`sec-${s}`,'Contenuti della sezione',editorInspector(SEC_FORM[s])):''}<button class="simple-button" data-tb-add data-sec="${s}">＋ Aggiungi testo qui</button></section>`}).join('');
 }
-// Sincronia: l'anteprima dice quale sezione si vede (VELORA_SECTION) e la scheda si allinea; scorrendo le schede, l'anteprima va alla sezione. Il blocco evita i rimbalzi.
+// Sincronia: l'anteprima dice quale sezione si vede (WEDIFY_SECTION) e la scheda si allinea; scorrendo le schede, l'anteprima va alla sezione. Il blocco evita i rimbalzi.
 matchMedia('(min-width:1200px)').addEventListener('change',()=>{if(state.step==='texts'&&document.querySelector('.step-body'))editorPage()});
 let syncLock=0,syncTarget=null,syncUntil=0;
 function syncCardToSection(s){if(syncTarget&&Date.now()<syncUntil){if(s===syncTarget)syncTarget=null;return}if(Date.now()<syncLock)return;const c=document.querySelector(`[data-sec-card="${s}"]`);if(!c||c.classList.contains('is-active'))return;
@@ -322,7 +322,7 @@ addEventListener('scroll',()=>{if(Date.now()<syncLock||!document.querySelector('
  const cards=[...document.querySelectorAll('.sec-card')],c=cards.find(x=>x.getBoundingClientRect().bottom>220)||cards[0];if(!c||c.classList.contains('is-active'))return;
  goToSection(c.dataset.secCard)},150)},{passive:true});
 function goToSection(s,delay=0){document.querySelectorAll('.sec-card').forEach(x=>x.classList.toggle('is-active',x.dataset.secCard===s));syncLock=Date.now()+1100+delay;syncTarget=s;syncUntil=Date.now()+2500+delay;
- setTimeout(()=>document.getElementById('invite-preview')?.contentWindow?.postMessage({type:'VELORA_SCROLL_TO',section:s},location.origin),delay)}
+ setTimeout(()=>document.getElementById('invite-preview')?.contentWindow?.postMessage({type:'WEDIFY_SCROLL_TO',section:s},location.origin),delay)}
 function textBoxPanel(doc){
  const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox;
  const sel=boxEditor(doc)||'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo, usa gli angoli per la dimensione, i lati per la larghezza e ↻ per ruotarlo.</p>';
@@ -361,7 +361,7 @@ function editorPage(){
  const focus=state.previewFocus;state.previewFocus=null;const iframe=document.getElementById('invite-preview');if(iframe)iframe.addEventListener('load',()=>sendPreview(focus));
 }
 
-function sendPreview(focus=null){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'VELORA_PREVIEW',document:state.current?.document,watermark:!!state.guest,selected:state.selectedBox,focus},location.origin)}catch{}}
+function sendPreview(focus=null){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'WEDIFY_PREVIEW',document:state.current?.document,watermark:!!state.guest,selected:state.selectedBox,focus},location.origin)}catch{}}
 async function guestsPage(){
  const id=query().get('id')||state.projects[0]?.id,p=state.projects.find(x=>x.id===id);if(!p){shell('<div class="empty-state">Nessun progetto disponibile.</div>');return}
  let links=[],rsvps=[];
@@ -463,7 +463,7 @@ function openDemo(){
  if(!d){
   document.body.insertAdjacentHTML('beforeend','<dialog class="lp-demo" aria-label="Demo dell’invito"><button class="lp-demo-close" aria-label="Chiudi">×</button><iframe title="Demo dell’invito" src="/preview?demo=1"></iframe></dialog>');
   d=document.querySelector('dialog.lp-demo');const f=d.querySelector('iframe');
-  addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==f.contentWindow||e.data?.type!=='VELORA_PREVIEW_READY')return;const doc=(await api(`/api/demo-document?template=${encodeURIComponent(state.homeVideo||'rosa-avorio')}`)).document;f.contentWindow.postMessage({type:'VELORA_PREVIEW',document:doc,watermark:true,focus:'closed'},location.origin)});
+  addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==f.contentWindow||e.data?.type!=='WEDIFY_PREVIEW_READY')return;const doc=(await api(`/api/demo-document?template=${encodeURIComponent(state.homeVideo||'rosa-avorio')}`)).document;f.contentWindow.postMessage({type:'WEDIFY_PREVIEW',document:doc,watermark:true,focus:'closed'},location.origin)});
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.lp-demo-close'))d.close()});d.addEventListener('close',()=>{f.src='/preview?demo=1'});
  }
  d.showModal();
@@ -527,7 +527,7 @@ async function saveCurrent(){
 }
 async function flushSave(){clearTimeout(state.saveTimer);if(state.saving){await new Promise(r=>setTimeout(r,200));return flushSave()}if(state.dirty)await saveCurrent();if(state.dirty)throw new Error('Modifiche non salvate')}
 async function publishCurrent(){await flushSave();const p=await api(`/api/projects/${state.current.id}/publish`,{method:'POST'});state.current=p;const at=state.projects.findIndex(x=>x.id===p.id);if(at>=0)state.projects[at]=p;toast('Invito pubblicato. Il link è attivo!');editorPage();}
-async function changeActor(actor){if(!['couple-demo','studio-demo'].includes(actor))return;if(!state.server?.demo){toast('Il tipo di account (sposi o professionista) si sceglie alla registrazione');return}clearTimeout(state.saveTimer);await flushSave().catch(()=>{});state.actor=actor;state.lastLink='';state.current=null;state.undo=[];localStorage.setItem('velora_actor',actor);navigate('/')}
+async function changeActor(actor){if(!['couple-demo','studio-demo'].includes(actor))return;if(!state.server?.demo){toast('Il tipo di account (sposi o professionista) si sceglie alla registrazione');return}clearTimeout(state.saveTimer);await flushSave().catch(()=>{});state.actor=actor;state.lastLink='';state.current=null;state.undo=[];localStorage.setItem('wedify_actor',actor);navigate('/')}
 function changeActiveSection(name,enabled){const arr=state.current.document.sections;state.undo.push(structuredClone(state.current.document));state.redo=[];if(enabled&&!arr.includes(name))arr.push(name);if(!enabled){const i=arr.indexOf(name);if(i>=0)arr.splice(i,1)}markModified();editorPage();}
 function reorderSection(name,direction){const arr=state.current.document.sections,i=arr.indexOf(name),to=i+(direction==='up'?-1:1);if(i<0||to<0||to>=arr.length)return;state.undo.push(structuredClone(state.current.document));[arr[i],arr[to]]=[arr[to],arr[i]];markModified();editorPage()}
 async function copyToClipboard(v){try{await navigator.clipboard.writeText(v);toast('Link copiato')}catch{const txt=document.createElement('textarea');txt.value=v;document.body.append(txt);txt.select();document.execCommand('copy');txt.remove();toast('Link copiato')}}
@@ -620,13 +620,13 @@ app.addEventListener('submit',async e=>{
  try{const data=new FormData(form),p=await api(`/api/projects/${form.dataset.project}/guest-links`,{method:'POST',body:{label:data.get('label'),maxGuests:Number(data.get('maxGuests'))}});state.lastLink=location.origin+p.link;await guestsPage();toast('Link personalizzato creato: copialo subito')}catch(err){toast(err.message,'error')}
 });
 window.addEventListener('popstate',route);
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)
- else if(e.origin===location.origin&&e.data?.type==='VELORA_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection);if(state.step==='texts'&&pcSections())syncCardToSection(state.viewSection)}
- else if(e.origin===location.origin&&e.data?.type==='VELORA_ART_DROP')dropArt(e.data.art,e.data.value,e.data.section,e.data.box)
- else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DROP')addDeco(e.data.piece,e.data.mirror,e.data.section,e.data.box)});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='WEDIFY_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='WEDIFY_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='WEDIFY_DECO_DELETE')deleteDeco(e.data.key)
+ else if(e.origin===location.origin&&e.data?.type==='WEDIFY_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection);if(state.step==='texts'&&pcSections())syncCardToSection(state.viewSection)}
+ else if(e.origin===location.origin&&e.data?.type==='WEDIFY_ART_DROP')dropArt(e.data.art,e.data.value,e.data.section,e.data.box)
+ else if(e.origin===location.origin&&e.data?.type==='WEDIFY_DECO_DROP')addDeco(e.data.piece,e.data.mirror,e.data.section,e.data.box)});
 // Trascinamento dal catalogo decori all'anteprima (computer).
-app.addEventListener('dragstart',e=>{const a=e.target.closest?.('[draggable="true"][data-choose]');if(a&&DRAG_ART.includes(a.dataset.choose)){e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({art:a.dataset.choose,value:a.dataset.value}));e.dataTransfer.effectAllowed='copy';return}
- const b=e.target.closest?.('[data-deco-add]');if(!b)return;e.dataTransfer.setData('application/x-velora-deco',JSON.stringify({piece:b.dataset.decoAdd,mirror:b.dataset.mirror==='1'}));e.dataTransfer.effectAllowed='copy'});
+app.addEventListener('dragstart',e=>{const a=e.target.closest?.('[draggable="true"][data-choose]');if(a&&DRAG_ART.includes(a.dataset.choose)){e.dataTransfer.setData('application/x-wedify-deco',JSON.stringify({art:a.dataset.choose,value:a.dataset.value}));e.dataTransfer.effectAllowed='copy';return}
+ const b=e.target.closest?.('[data-deco-add]');if(!b)return;e.dataTransfer.setData('application/x-wedify-deco',JSON.stringify({piece:b.dataset.decoAdd,mirror:b.dataset.mirror==='1'}));e.dataTransfer.effectAllowed='copy'});
 window.addEventListener('beforeunload',e=>{if(state.dirty||state.saving){e.preventDefault();e.returnValue='Modifiche in salvataggio'}});
 route();
 // Navbar della home: sfondo pieno appena si scorre; il menu del telefono si chiude scegliendo una voce.

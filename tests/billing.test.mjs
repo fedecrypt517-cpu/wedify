@@ -72,7 +72,7 @@ test('a failed application forgets the event so the Stripe retry is processed',a
 test('webhook route: 503 when payments are not configured, 400 on bad signature, 200 when signed',async()=>{
  const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
  const {createServer}=await import('../src/server/api.mjs');const {createStore}=await import('../src/server/store.mjs');
- const dir=await mkdtemp(join(tmpdir(),'velora-wh-'));const inner=await createStore(join(dir,'db.json'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-wh-'));const inner=await createStore(join(dir,'db.json'));
  const handled=[];
  const common={demo:false,root:process.cwd(),appOrigin:'https://app.example',storeFactory:async()=>inner,authProvider:{verifyRequest:async()=>({id:'u1',token:'t'})},storageProvider:{upload:async()=>({url:'https://x'})}};
  const off=await createServer(common);
@@ -107,7 +107,7 @@ test('checkout refuses products that would have no effect for this account kind'
 test('checkout route: only the project owner can pay for it and the account kind is passed on',async()=>{
  const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
  const {createServer}=await import('../src/server/api.mjs');const {createStore}=await import('../src/server/store.mjs');
- const dir=await mkdtemp(join(tmpdir(),'velora-co-'));const inner=await createStore(join(dir,'db.json'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-co-'));const inner=await createStore(join(dir,'db.json'));
  const p=await inner.createProject('owner-1',(await import('../src/domain/catalog.mjs')).makeInvitation('amalfi-botanico'));
  let seen=null;const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
  // The collaborator can read the project (org membership) but is not its owner.

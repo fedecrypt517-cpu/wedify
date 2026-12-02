@@ -7,7 +7,7 @@ import {createServer} from '../src/server/api.mjs';
 
 // Safari (iPhone, iPad) riproduce e fa saltare l'audio solo se il server risponde a pezzi (Range → 206).
 test('l\'audio si serve a pezzi: Safari può riprodurlo e saltare al punto scelto', async ()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-range-'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-range-'));
  const server=await createServer({demo:false,root:process.cwd(),dataPath:join(dir,'db.json')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/assets/demo-original.wav`;
  try{

@@ -29,7 +29,7 @@ test('una bozza Atelier con id vecchio cambia solo l\'id e conserva le scelte',(
 test('il server consegna già convertita una bozza vecchia, senza modificarla nel database',async()=>{
  const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
  const {createServer}=await import('../src/server/api.mjs');const {createStore}=await import('../src/server/store.mjs');
- const dir=await mkdtemp(join(tmpdir(),'velora-conv-')),inner=await createStore(join(dir,'db.json'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-conv-')),inner=await createStore(join(dir,'db.json'));
  const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
  const server=await createServer({demo:false,root:process.cwd(),storeFactory:async()=>({...asyncify(inner),as(){return asyncify(inner)}}),
   authProvider:{async verifyRequest(){return{id:'user-a',token:'jwt-a'}}},storageProvider:{upload:async()=>({url:'https://x/y'})}});

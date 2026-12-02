@@ -1,4 +1,4 @@
-# Infrastruttura di produzione VÉLORA — Piano di implementazione
+# Infrastruttura di produzione Wedify — Piano di implementazione
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -71,7 +71,7 @@ Funzioni:
 
 **Interfaces:**
 - `makeProviders(env)` → `{authProvider, storeFactory, storageProvider, paymentProvider:null, domainProvider:null}`; richiede `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_ORIGIN` o lancia errore.
-- `authProvider.verifyRequest(req)` → `{id, token}` dal cookie `velora_at` (verifica `GET /auth/v1/user`), altrimenti 401.
+- `authProvider.verifyRequest(req)` → `{id, token}` dal cookie `wedify_at` (verifica `GET /auth/v1/user`), altrimenti 401.
 - `storeFactory()` → oggetto con la stessa API di `createStore` più `as({id, token})`; ogni metodo privato usa `Authorization: Bearer <token utente>`.
 - `storageProvider.upload({kind, ext, content, owner, token})` → `{url:'/media/<owner>/<random>.<ext>'}` (URL interno; l'API lo accetta in produzione oltre a `https://`).
 
@@ -81,8 +81,8 @@ Funzioni:
 
 **Files:** Modify `src/server/api.mjs` (route `/api/auth/*`), Create `src/server/auth-routes.mjs`; Test `tests/auth.test.mjs`
 
-- `POST /api/auth/signup {email,password,accountKind}`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/recover {email}`, `POST /api/auth/refresh` (cookie `velora_rt`), `POST /api/auth/password {password}` (dopo link di recupero).
-- Cookie `velora_at` / `velora_rt`: `HttpOnly; Secure; SameSite=Lax; Path=/`; `Secure` omesso solo in test locale.
+- `POST /api/auth/signup {email,password,accountKind}`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/recover {email}`, `POST /api/auth/refresh` (cookie `wedify_rt`), `POST /api/auth/password {password}` (dopo link di recupero).
+- Cookie `wedify_at` / `wedify_rt`: `HttpOnly; Secure; SameSite=Lax; Path=/`; `Secure` omesso solo in test locale.
 - CSRF: in produzione le mutazioni con cookie richiedono header `Origin` uguale ad `APP_ORIGIN`.
 - Rate limit login/recover/signup: 10/15 min per IP+email (in memoria; `shortcut:` documentato, Redis/Upstash quando ci saranno più istanze).
 - [ ] Test: login riuscito imposta cookie HttpOnly; mutazione senza Origin → 403; 11° tentativo → 429; logout cancella i cookie. Commit.

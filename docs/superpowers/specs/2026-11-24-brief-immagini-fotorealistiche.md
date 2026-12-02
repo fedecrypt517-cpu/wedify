@@ -332,5 +332,5 @@ Il gelsomino della Fase 1 copre il concept; questi sono **10 × 6 = 60 immagini*
 
 - Metti i file in `velora/assets-sorgente/` (cartella che escludo da git), rispettando i nomi di file indicati.
 - Prima consegna: **solo la Fase 1**. Con quella rifaccio il prototipo e verifichi se il realismo è quello del concept prima di generare le altre 145 della Fase 2.
-- Licenza: usa uno strumento che ti dia diritti d'uso commerciale sulle immagini generate (VÉLORA le rivende dentro un SaaS). Non usare foto di terzi né immagini degli inviti concorrenti.
+- Licenza: usa uno strumento che ti dia diritti d'uso commerciale sulle immagini generate (Wedify le rivende dentro un SaaS). Non usare foto di terzi né immagini degli inviti concorrenti.
 - Font: non sono immagini. Il concept usa un serif italico ad alto contrasto; propongo **Cormorant Garamond** (licenza OFL, ospitato in locale), è una mia scelta e la confermiamo insieme.

@@ -31,9 +31,9 @@ test('l\'illustrazione della location scelta vince sulla foto caricata', ()=>{
 
 test('da computer paesaggi e location si trascinano dal catalogo nell\'anteprima', ()=>{
  assert.match(app,/draggable="\$\{DRAG_ART\.includes\(path\)\}"/);
- assert.match(app,/setData\('application\/x-velora-deco',JSON\.stringify\(\{art:a\.dataset\.choose,value:a\.dataset\.value\}\)\)/);
- assert.match(inv,/type:'VELORA_ART_DROP',art:p\.art,value:p\.value,/);
- assert.match(app,/e\.data\?\.type==='VELORA_ART_DROP'\)dropArt\(e\.data\.art,e\.data\.value,/);
+ assert.match(app,/setData\('application\/x-wedify-deco',JSON\.stringify\(\{art:a\.dataset\.choose,value:a\.dataset\.value\}\)\)/);
+ assert.match(inv,/type:'WEDIFY_ART_DROP',art:p\.art,value:p\.value,/);
+ assert.match(app,/e\.data\?\.type==='WEDIFY_ART_DROP'\)dropArt\(e\.data\.art,e\.data\.value,/);
 });
 
 test('i decori non oscillano', ()=>{

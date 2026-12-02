@@ -1,4 +1,4 @@
--- VÉLORA: schema multi-tenant. Il browser non parla mai direttamente con il DB:
+-- Wedify: schema multi-tenant. Il browser non parla mai direttamente con il DB:
 -- il server usa il JWT dell'utente (RLS attiva) e la service role solo per
 -- transizioni di sistema (pubblicazione dopo verifica licenza, pagamenti).
 

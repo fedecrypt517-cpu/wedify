@@ -6,7 +6,7 @@ const start=async path=>{const s=await createServer({dataPath:path,demo:true,roo
 const stop=s=>new Promise(r=>s.close(r));
 
 test('l\'amministratore pubblica senza piano, con opzioni Luxury e White Label; gli altri no',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'velora-admin-')),path=join(dir,'db.json');
+ const dir=await mkdtemp(join(tmpdir(),'wedify-admin-')),path=join(dir,'db.json');
  const H=actor=>({'content-type':'application/json','x-demo-actor':actor});
  let [s,base]=await start(path);
  try{

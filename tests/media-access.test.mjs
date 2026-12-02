@@ -7,12 +7,12 @@ import {createStore} from '../src/server/store.mjs';
 const OWNER='11111111-1111-4111-8111-111111111111',OTHER='22222222-2222-4222-8222-222222222222';
 const draft=`${OWNER}/${'a'.repeat(36)}.png`,live=`${OWNER}/${'b'.repeat(36)}.mp3`;
 async function boot(){
- const dir=await mkdtemp(join(tmpdir(),'velora-media-'));const inner=await createStore(join(dir,'db.json'));
+ const dir=await mkdtemp(join(tmpdir(),'wedify-media-'));const inner=await createStore(join(dir,'db.json'));
  const storageProvider={upload:async()=>({url:'https://x/y'}),signedUrl:async p=>`https://cdn.example/signed/${p}?token=t`,mediaIsPublic:async p=>p===live};
- const authProvider={async verifyRequest(req){const m=/velora_at=(\w+)/.exec(req.headers.cookie||'');if(m?.[1]==='owner')return{id:OWNER,token:'o'};if(m?.[1]==='other')return{id:OTHER,token:'x'};throw Object.assign(new Error('no'),{status:401})}};
+ const authProvider={async verifyRequest(req){const m=/wedify_at=(\w+)/.exec(req.headers.cookie||'');if(m?.[1]==='owner')return{id:OWNER,token:'o'};if(m?.[1]==='other')return{id:OTHER,token:'x'};throw Object.assign(new Error('no'),{status:401})}};
  const server=await createServer({demo:false,root:process.cwd(),storeFactory:async()=>inner,authProvider,storageProvider});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
- const get=(p,cookie)=>fetch(base+'/media/'+p,{redirect:'manual',headers:cookie?{cookie:'velora_at='+cookie}:{}});
+ const get=(p,cookie)=>fetch(base+'/media/'+p,{redirect:'manual',headers:cookie?{cookie:'wedify_at='+cookie}:{}});
  return {get,close:async()=>{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}};
 }
 

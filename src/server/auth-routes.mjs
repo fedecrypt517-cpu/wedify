@@ -7,8 +7,8 @@ export function readCookie(req,name){
  return '';
 }
 const cookie=(name,value,maxAge,path='/')=>`${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
-const sessionCookies=s=>[cookie('velora_at',s.access_token,Math.min(Number(s.expires_in)||3600,86400)),cookie('velora_rt',s.refresh_token,2592000,'/api/auth')];
-const clearCookies=()=>[cookie('velora_at','',0),cookie('velora_rt','',0,'/api/auth')];
+const sessionCookies=s=>[cookie('wedify_at',s.access_token,Math.min(Number(s.expires_in)||3600,86400)),cookie('wedify_rt',s.refresh_token,2592000,'/api/auth')];
+const clearCookies=()=>[cookie('wedify_at','',0),cookie('wedify_rt','',0,'/api/auth')];
 
 // shortcut: limite in memoria per istanza; con più istanze (serverless) usare uno store condiviso (es. Upstash Redis).
 export function createLimiter(){
@@ -40,13 +40,13 @@ export function createAuthRoutes({authProvider,limit,clientIp,actor}){
    return send(res,200,{ok:true},{'set-cookie':sessionCookies(s)}),true;
   }
   if(op==='refresh'){
-   const rt=readCookie(req,'velora_rt');
+   const rt=readCookie(req,'wedify_rt');
    if(!rt||!limit(`auth:refresh:${ip}`,60,15*60000))return send(res,401,{error:'Sessione scaduta'},{'set-cookie':clearCookies()}),true;
    try{const s=await authProvider.refresh(rt);return send(res,200,{ok:true},{'set-cookie':sessionCookies(s)}),true}
    catch{return send(res,401,{error:'Sessione scaduta'},{'set-cookie':clearCookies()}),true}
   }
   if(op==='logout'){
-   const at=readCookie(req,'velora_at');if(at)await authProvider.signOut(at);
+   const at=readCookie(req,'wedify_at');if(at)await authProvider.signOut(at);
    return send(res,200,{ok:true},{'set-cookie':clearCookies()}),true;
   }
   if(op==='recover'){
@@ -56,7 +56,7 @@ export function createAuthRoutes({authProvider,limit,clientIp,actor}){
   if(op==='session'){
    // Token arrivati dal link email (conferma o recupero password): validati prima di diventare cookie.
    if(typeof b.access_token!=='string'||typeof b.refresh_token!=='string'||!limit(`auth:session:${ip}`,20,15*60000))throw invalid('Collegamento non valido',401);
-   try{await authProvider.verifyRequest({headers:{cookie:`velora_at=${encodeURIComponent(b.access_token)}`}})}catch{throw invalid('Collegamento non valido o scaduto',401)}
+   try{await authProvider.verifyRequest({headers:{cookie:`wedify_at=${encodeURIComponent(b.access_token)}`}})}catch{throw invalid('Collegamento non valido o scaduto',401)}
    return send(res,200,{ok:true},{'set-cookie':sessionCookies({access_token:b.access_token,refresh_token:b.refresh_token,expires_in:3600})}),true;
   }
   if(op==='password'){
