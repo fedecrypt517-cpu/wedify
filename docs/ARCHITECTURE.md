@@ -64,3 +64,9 @@ Non confondere gli endpoint `demo` con un checkout: in produzione sono disabilit
 ## Invito proporzionale su ogni schermo (2/12/2026)
 
 Le sezioni dell'invito Atelier (`.atelier main`) sono progettate su una pagina di 430 px e ingrandite tutte insieme con `zoom` (`columnZoom` in `src/web/atelier.js`): a tutta larghezza su telefono e tablet (fino a 820 px), in una colonna di 640 px sul PC; fuori dalla colonna lo sfondo è `design.layout.outer` (bianco di base), modificabile nello studio. Nel CSS delle sezioni non si usano `vw`/`svh` (vietati da `tests/proportional-invite.test.mjs`): le misure sono pixel di progetto (1vw = 4,3 px, 1svh = 9,32 px della pagina 430×932). Così spostamenti (`--dx/--dy` in `cqw`), dimensioni e testi restano identici in proporzione su ogni dispositivo, qualunque sia la modalità usata nell'editor. La scena della busta resta a schermo intero. Nell'editor le misure del trascinamento sono moltiplicate per lo zoom (`zoomOf` in `src/web/invite.js`).
+
+## Countdown, comparsa e studio a sezioni (dicembre 2026)
+
+- Countdown: `design.layout.clock` (`classic` | `tiles`) e `design.layout.clockSep` (`none` | `template` | `line` | `diamond` | `colon` | `heart` | `dot`); «template» usa il rametto del set di decori.
+- Comparsa nelle sezioni (non nell'apertura): `design.effects.order` (permutazioni di decori/testi/immagini o `together`, di base `decor-text-image`) diventa i ritardi `--st-decor/--st-text/--st-img`; `design.effects.anim` (`rise` | `fade` | `zoom`); `design.effects.textAnim='typewriter'` scrive i testi lettera per lettera (saltato con riduci movimento).
+- Studio su PC (≥1200 px), passo Testi: una scheda per sezione (`sectionCards` in `src/web/app.js`) sincronizzata con l'anteprima: l'anteprima invia `VELORA_SECTION`, lo studio risponde con `VELORA_SCROLL_TO`. Tablet e telefono mantengono il pannello precedente.

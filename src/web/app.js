@@ -153,6 +153,7 @@ const fold=(id,title,body,open=false)=>{const o=state.openGroups[id]??open;retur
 function templatePicker(doc){return `<div class="studio-group"><div class="studio-field-caption">Template di partenza</div><div class="real-tiles">${state.templates.map(t=>`<button class="real-tile ${doc.templateId===t.id?'active':''}" data-select-template="${t.id}" aria-pressed="${doc.templateId===t.id}"><span class="real-art">${atelierThumb(templatePreview(t))}</span><small>${h(t.name)}</small></button>`).join('')}</div><p class="inspector-note">Cambiare template sostituisce busta, carta e decori; i testi restano.</p></div>`}
 function stepBody(step,doc){
  if(step==='style')return studioStylePane(doc);
+ if(step==='texts'&&pcSections())return `<div class="sec-cards">${sectionCards(doc)}</div>`;
  if(step==='texts')return textBoxPanel(doc)+fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'))+fold('album','Album foto e QR',editorInspector('album'))+fold('sections','Sezioni dell’invito',editorInspector('sections'));
  if(step==='effects')return studioEffectsPane(doc)+fold('music','Musica',editorInspector('music'))+fold('rsvp','Conferme RSVP',editorInspector('rsvp'));
  if(state.guest)return `<div class="share-card"><h3>Ti piace il tuo invito?</h3><p class="inspector-note">Per pubblicarlo, condividere il link con gli invitati, ricevere le conferme o scaricarlo serve un account Wedify. La bozza che hai creato passa nel tuo account.</p><button class="primary-button full" data-signup>Crea il tuo account gratuito</button><button class="outline-button full" data-nav="/accedi">Ho già un account · Accedi</button></div>`;
@@ -298,6 +299,30 @@ function boxEditor(doc,decoOnly=false){
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
   ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':ART_KEYS.includes(k)?'Nascondi immagine':isStdDeco(k)?'Nascondi decoro':'🗑 Elimina testo'}</button>`}</div></div>`;
 }
+// Studio su PC: una scheda per ogni sezione dell'invito, con i suoi testi, decori e opzioni; segue lo scorrimento dell'anteprima.
+const pcSections=()=>matchMedia('(min-width:1200px)').matches;
+const SEC_PREFIX={hero:['Apertura','Busta chiusa'],countdown:['Countdown'],location:['Luogo'],map:['Mappa'],schedule:['Programma'],photoAlbum:['Album'],rsvp:['RSVP'],thankYou:['Grazie']};
+const SEC_FORM={hero:'content',location:'location',schedule:'schedule',photoAlbum:'album'};
+function sectionCards(doc){
+ const d=doc.design,k=state.selectedBox,sel=boxEditor(doc);
+ const label=id=>{const c=(d.customTexts||[]).find(x=>x.id===id);return c?`Testo aggiunto · «${c.text.slice(0,30)}»`:boxLabel(doc,id).replace(/^(Apertura|Busta chiusa|Countdown|Luogo|Mappa|Programma|Album|RSVP|Grazie) · /,'').replace(/ · [^·]+$/,m=>/^Decoro/.test(boxLabel(doc,id))?'':m)};
+ return ['hero',...doc.sections.filter(s=>s!=='hero'&&SEC_PREFIX[s])].map(s=>{
+  const ids=[...TEXT_BOXES,...STD_DECOS].filter(([,l])=>SEC_PREFIX[s].includes(l.split(' · ')[0])).map(([id])=>id)
+   .concat((d.customTexts||[]).filter(c=>c.section===s).map(c=>c.id),(d.decorations||[]).filter(c=>c.section===s).map(c=>c.id));
+  const items=ids.map(id=>id===k&&sel?`<div class="sec-selected">${sel}</div>`:`<button class="sec-item" data-tb-select="${id}">${h(label(id))}${d.textBoxes?.[id]?.hidden?' <small>(eliminato)</small>':''}</button>`).join('');
+  const extra=s==='countdown'?listSelect('Stile del countdown','design.layout.clock',[['classic','Classico'],['tiles','Tessere a ribalta']])+listSelect('Separatori del countdown','design.layout.clockSep',[['none','Nessuno'],['template','Come il template'],['line','Linea sottile'],['diamond','Rombo'],['colon','Due punti'],['heart','Cuoricino'],['dot','Punto']]):'';
+  return `<section class="sec-card${state.viewSection===s?' is-active':''}" data-sec-card="${s}"><h3>${sectionLabel(s)}</h3><div class="sec-items">${items}</div>${extra}${SEC_FORM[s]?fold(`sec-${s}`,'Contenuti della sezione',editorInspector(SEC_FORM[s])):''}<button class="simple-button" data-tb-add data-sec="${s}">＋ Aggiungi testo qui</button></section>`}).join('');
+}
+// Sincronia: l'anteprima dice quale sezione si vede (VELORA_SECTION) e la scheda si allinea; scorrendo le schede, l'anteprima va alla sezione. Il blocco evita i rimbalzi.
+matchMedia('(min-width:1200px)').addEventListener('change',()=>{if(state.step==='texts'&&document.querySelector('.step-body'))editorPage()});
+let syncLock=0,syncTarget=null,syncUntil=0;
+function syncCardToSection(s){if(syncTarget&&Date.now()<syncUntil){if(s===syncTarget)syncTarget=null;return}if(Date.now()<syncLock)return;const c=document.querySelector(`[data-sec-card="${s}"]`);if(!c||c.classList.contains('is-active'))return;
+ document.querySelectorAll('.sec-card.is-active').forEach(x=>x.classList.remove('is-active'));c.classList.add('is-active');syncLock=Date.now()+1100;scrollTo({top:c.getBoundingClientRect().top+scrollY-140,behavior:'smooth'})}
+addEventListener('scroll',()=>{if(Date.now()<syncLock||!document.querySelector('.sec-card'))return;clearTimeout(syncCardToSection.t);syncCardToSection.t=setTimeout(()=>{
+ const cards=[...document.querySelectorAll('.sec-card')],c=cards.find(x=>x.getBoundingClientRect().bottom>220)||cards[0];if(!c||c.classList.contains('is-active'))return;
+ goToSection(c.dataset.secCard)},150)},{passive:true});
+function goToSection(s,delay=0){document.querySelectorAll('.sec-card').forEach(x=>x.classList.toggle('is-active',x.dataset.secCard===s));syncLock=Date.now()+1100+delay;syncTarget=s;syncUntil=Date.now()+2500+delay;
+ setTimeout(()=>document.getElementById('invite-preview')?.contentWindow?.postMessage({type:'VELORA_SCROLL_TO',section:s},location.origin),delay)}
 function textBoxPanel(doc){
  const boxes=doc.design.textBoxes||{},customs=doc.design.customTexts||[],k=state.selectedBox;
  const sel=boxEditor(doc)||'<p class="inspector-note">Tocca un testo nell’anteprima per selezionarlo: trascinalo per spostarlo, usa gli angoli per la dimensione, i lati per la larghezza e ↻ per ruotarlo.</p>';
@@ -321,7 +346,7 @@ function applyTextBox(key,patch,panel=false){
  state.selectedBox=key;
  if(key&&patch&&Object.keys(patch).length){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.textBoxes??={};d.textBoxes[key]={...d.textBoxes?.[key],...patch};if(panel&&/^(hero-|intro-)/.test(key))state.previewFocus='closed';markModified()}
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento. I testi si modificano in Testi, i decori nella scheda Decori.
- const deco=!!key&&!isTextKey(key),tab=ART_KEYS.includes(key)?'landscape':'florals',here=deco?state.step==='style'&&state.styleTab===tab:state.step==='texts',body=document.querySelector('.step-body');
+ const deco=!!key&&!isTextKey(key),tab=ART_KEYS.includes(key)?'landscape':'florals',here=deco&&!(state.step==='texts'&&pcSections())?state.step==='style'&&state.styleTab===tab:state.step==='texts',body=document.querySelector('.step-body');
  if(body&&here){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null}else if(key){if(deco){state.step='style';state.styleTab=tab}else state.step='texts';editorPage()}
 }
 function editorPage(){
@@ -527,7 +552,7 @@ async function handleAction(el){
  if(el.dataset.openProject){if(guestGate('aprire i progetti salvati'))return;await flushSave().catch(()=>{});state.step='style';navigate(`/editor?id=${el.dataset.openProject}`);return}
  if(el.dataset.guestsProject){if(guestGate('gestire invitati e link'))return;await flushSave().catch(()=>{});state.lastLink='';navigate(`/guests?id=${el.dataset.guestsProject}`);return}
  if(el.dataset.openLink){window.open(el.dataset.openLink,'_blank','noopener,noreferrer');return}
- if(el.dataset.step){state.step=el.dataset.step;editorPage();document.querySelector('.step-panel')?.scrollTo(0,0);if(innerWidth<1000)document.querySelector('.step-panel')?.scrollIntoView({block:'start'});return}
+ if(el.dataset.step){state.step=el.dataset.step;if(state.step==='texts'&&pcSections()&&!state.viewOpen)state.previewFocus='hero';editorPage();document.querySelector('.step-panel')?.scrollTo(0,0);if(innerWidth<1000)document.querySelector('.step-panel')?.scrollIntoView({block:'start'});return}
  if(el.dataset.panel){state.step=PANEL_STEP[el.dataset.panel]||'style';state.openGroups[el.dataset.panel]=true;if(currentPage()==='editor')editorPage();else navigate(`/editor?id=${state.current?.id||''}`);return}
  if(el.dataset.replaceIncluded!==undefined){state.undo.push(structuredClone(state.current.document));state.redo=[];state.current.document.design=includedAlternatives(state.current.document.design,projectPlanTier());markModified();editorPage();toast('Elementi sostituiti con alternative incluse nel piano');return}
  if(el.dataset.device){state.deviceMode=el.dataset.device;editorPage();return}
@@ -546,7 +571,7 @@ async function handleAction(el){
  if(el.dataset.styleTab){state.styleTab=el.dataset.styleTab;const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('style',state.current.document);return}
  if(el.dataset.tbStep){const k=state.selectedBox,b=state.current?.document.design.textBoxes?.[k];applyTextBox(k,{[el.dataset.tbStep]:stepBox(b,el.dataset.tbStep,Number(el.dataset.delta))},true);return}
  if(el.dataset.tbAdd!==undefined||el.dataset.tbHide||el.dataset.tbDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];
-  if(el.dataset.tbAdd!==undefined){d.customTexts??=[];if(d.customTexts.length>=20){toast('Puoi aggiungere al massimo 20 testi','error');state.undo.pop();return}const id=newCustomId();d.customTexts.push({id,section:document.getElementById('tb-add-section')?.value||'hero',text:'Il vostro testo'});state.selectedBox=id}
+  if(el.dataset.tbAdd!==undefined){d.customTexts??=[];if(d.customTexts.length>=20){toast('Puoi aggiungere al massimo 20 testi','error');state.undo.pop();return}const id=newCustomId();d.customTexts.push({id,section:el.dataset.sec||document.getElementById('tb-add-section')?.value||'hero',text:'Il vostro testo'});state.selectedBox=id}
   else if(el.dataset.tbHide){const k=el.dataset.tbHide;d.textBoxes??={};const b={...d.textBoxes[k]};if(b.hidden)delete b.hidden;else b.hidden=true;if(Object.keys(b).length)d.textBoxes[k]=b;else delete d.textBoxes[k]}
   else{const k=el.dataset.tbDelete;d.customTexts=(d.customTexts||[]).filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];state.selectedBox=null}
   markModified();const body=document.querySelector('.step-body');if(body)body.innerHTML=stepBody('texts',state.current.document);return}
@@ -558,7 +583,7 @@ async function handleAction(el){
  if(el.dataset.decoDelete){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));if(state.undo.length>40)state.undo.shift();state.redo=[];d.decorations??=[];
   {const k=el.dataset.decoDelete;d.decorations=d.decorations.filter(c=>c.id!==k);if(d.textBoxes)delete d.textBoxes[k];if(state.selectedBox===k)state.selectedBox=null}
   markModified();editorPage();return}
- if(el.dataset.tbSelect){state.selectedBox=el.dataset.tbSelect;editorPage();return}
+ if(el.dataset.tbSelect){if(state.step==='texts'&&pcSections()){const s=el.closest('[data-sec-card]')?.dataset.secCard;applyTextBox(el.dataset.tbSelect);sendPreview();if(s)goToSection(s,700);return}state.selectedBox=el.dataset.tbSelect;editorPage();return}
  if(el.dataset.tbReset){const d=state.current.document.design;state.undo.push(structuredClone(state.current.document));state.redo=[];if(d.textBoxes)delete d.textBoxes[el.dataset.tbReset];markModified();editorPage();return}
  if(el.dataset.redo!==undefined){if(state.redo.length){state.undo.push(structuredClone(state.current.document));state.current.document=state.redo.pop();markModified();editorPage()}return}
  if(el.dataset.csv){try{const csv=await api(`/api/projects/${el.dataset.csv}/rsvp.csv`);const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rsvp-ospiti.csv';a.click();URL.revokeObjectURL(url)}catch(e){toast(e.message,'error')}return}
@@ -596,7 +621,7 @@ app.addEventListener('submit',async e=>{
 });
 window.addEventListener('popstate',route);
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='VELORA_PREVIEW_READY'){sendPreview()}else if(e.origin===location.origin&&e.data?.type==='VELORA_TEXTBOX')applyTextBox(e.data.key,e.data.patch);else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DELETE')deleteDeco(e.data.key)
- else if(e.origin===location.origin&&e.data?.type==='VELORA_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection)}
+ else if(e.origin===location.origin&&e.data?.type==='VELORA_SECTION'){state.viewSection=e.data.section;state.viewOpen=!!e.data.open;const l=document.getElementById('deco-add-section');if(l)l.textContent=sectionLabel(state.viewSection);if(state.step==='texts'&&pcSections())syncCardToSection(state.viewSection)}
  else if(e.origin===location.origin&&e.data?.type==='VELORA_ART_DROP')dropArt(e.data.art,e.data.value,e.data.section,e.data.box)
  else if(e.origin===location.origin&&e.data?.type==='VELORA_DECO_DROP')addDeco(e.data.piece,e.data.mirror,e.data.section,e.data.box)});
 // Trascinamento dal catalogo decori all'anteprima (computer).

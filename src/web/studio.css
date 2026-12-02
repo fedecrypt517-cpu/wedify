@@ -236,3 +236,9 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .admin-btn.on{background:#45401a;border-color:#45401a;color:#fff}.admin-btn.danger{border-color:#c0392b;color:#c0392b}.admin-btn:disabled{opacity:.4;cursor:default}
 .admin-save .admin-actions{margin-top:12px}
 @media(max-width:690px){.admin-card{grid-template-columns:1fr}.admin-thumb{max-width:220px}}
+
+/* Studio su PC: schede delle sezioni, quella visibile nell'anteprima è evidenziata. */
+.sec-cards{padding-bottom:60vh}.sec-card{border:1px solid #e8dccb;border-radius:8px;background:#fff;padding:14px 16px;margin:12px 0;transition:border-color .3s,box-shadow .3s}
+.sec-card h3{font:400 20px var(--font-serif);margin:0 0 8px}.sec-card.is-active{border-color:#b79c76;box-shadow:0 6px 18px #8c754322}
+.sec-items{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.sec-item{text-align:left;border:0;background:none;padding:7px 8px;border-radius:5px;color:#604526;font:12px var(--font-sans)}.sec-item:hover{background:#f4eee4}
+.sec-selected{border-left:3px solid #b79c76;padding-left:10px;margin:6px 0}
