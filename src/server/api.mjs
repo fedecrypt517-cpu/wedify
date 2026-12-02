@@ -4,7 +4,7 @@ import {join,resolve,extname,dirname,sep} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
-import {createAuthRoutes,createLimiter} from './auth-routes.mjs';
+import {createAuthRoutes,createLimiter,clearCookies} from './auth-routes.mjs';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 import {DEFAULT_SETTINGS,effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
@@ -123,6 +123,23 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
    if(method==='GET'&&pathname==='/api/demo-document'){if(u.searchParams.get('start')==='zero')return send(res,200,{document:blankInvitation()});const doc=await startDoc(u.searchParams.get('template')||'limoni-toscana')??makeInvitation(DEFAULT_SETTINGS.homeVideo);return send(res,200,{document:doc})}   // template eliminato o sconosciuto: quello di default
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id),isAdmin:!!(await S(a).isAdmin?.(a.id))});}
+   // GDPR: l'utente scarica tutti i suoi dati (portabilità) o cancella l'account (oblio).
+   if(method==='GET'&&pathname==='/api/account/export'){
+    const a=await actor(req),projects=[];
+    for(const p of await S(a).listProjects(a.id))projects.push({...p,guestLinks:(await S(a).listGuestLinks(p.id,a.id)).map(({tokenHash,...g})=>g),rsvps:await S(a).listRSVP(p.id,a.id)});
+    const body=JSON.stringify({exportedAt:new Date().toISOString(),account:{id:a.id,entitlement:await S(a).entitlement(a.id)},projects},null,2);
+    res.writeHead(200,{'content-type':'application/json; charset=utf-8','content-disposition':`attachment; filename="wedify-dati-${new Date().toISOString().slice(0,10)}.json"`,'cache-control':'no-store'});return res.end(body);
+   }
+   if(method==='POST'&&pathname==='/api/account/delete'){
+    const a=await actor(req);if(!authProvider?.deleteAccount)throw invalid('Non disponibile in questa modalità',404);
+    const b=await jsonBody(req),email=String(b.email??'').trim().toLowerCase();
+    if(!await limit('account:delete:'+a.id,5,15*60000))throw invalid('Troppi tentativi, riprova tra qualche minuto',429);
+    // Riconferma con la password: una sessione rubata o lasciata aperta non basta a cancellare tutto.
+    const s=await authProvider.signIn({email,password:String(b.password??'')});
+    if(s?.user?.id!==a.id)throw invalid('Le credenziali non corrispondono a questo account',403);
+    await authProvider.deleteAccount(a.id);
+    return send(res,200,{ok:true},{'set-cookie':clearCookies()});
+   }
    if(method==='GET'&&pathname==='/api/projects'){const a=await actor(req);return send(res,200,{projects:await S(a).listProjects(a.id)});}
    if(method==='POST'&&pathname==='/api/projects'){
     const a=await actor(req),b=await jsonBody(req);await enforceProjectQuota(a);const doc=await startDoc(String(b.templateId||'limoni-toscana'));if(!doc)throw invalid('Template non disponibile');

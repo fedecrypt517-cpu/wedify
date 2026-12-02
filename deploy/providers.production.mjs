@@ -41,6 +41,17 @@ export async function makeProviders(env){
   refresh:refreshToken=>db.auth('token?grant_type=refresh_token',{method:'POST',body:{refresh_token:refreshToken}}),
   signOut:token=>db.auth('logout',{method:'POST',token}).catch(()=>null),
   recover:email=>db.auth('recover',{method:'POST',body:{email},headers:{}}).catch(()=>null).then(()=>({ok:true})),
+  // Cancellazione account (GDPR): prima i file nella cartella dell'utente, poi l'utente; il DB elimina il resto a cascata.
+  async deleteAccount(id){
+   if(!/^[0-9a-f-]{36}$/.test(id))throw fail(400,'Utente non valido');
+   for(;;){
+    const files=await db.storage('object/list/media',{method:'POST',service:true,body:{prefix:id,limit:1000,offset:0}});
+    if(!files?.length)break;
+    await db.storage('object/media',{method:'DELETE',service:true,body:{prefixes:files.map(f=>`${id}/${f.name}`)}});
+    if(files.length<1000)break;
+   }
+   await db.auth(`admin/users/${id}`,{method:'DELETE',service:true});
+  },
   updatePassword:(token,password)=>db.auth('user',{method:'PUT',token,body:{password}}).then(()=>({ok:true})),
  };
 

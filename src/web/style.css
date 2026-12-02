@@ -193,3 +193,4 @@ body.landing .body-shell{overflow-x:clip}
 @media(max-width:690px){body.menu-open .sidebar{z-index:130}body.menu-open .menu-scrim{z-index:125}}
 /* La colonna del menu non comprime testata e voci (su schermi bassi scorre il menu, non si taglia la testata). */
 .sidebar>:not(.side-bottom){flex:none}
+.outline-button.danger{color:#a34b49;border-color:#d3aaa7}

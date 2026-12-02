@@ -8,7 +8,7 @@ export function readCookie(req,name){
 }
 const cookie=(name,value,maxAge,path='/')=>`${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 const sessionCookies=s=>[cookie('wedify_at',s.access_token,Math.min(Number(s.expires_in)||3600,86400)),cookie('wedify_rt',s.refresh_token,2592000,'/api/auth')];
-const clearCookies=()=>[cookie('wedify_at','',0),cookie('wedify_rt','',0,'/api/auth')];
+export const clearCookies=()=>[cookie('wedify_at','',0),cookie('wedify_rt','',0,'/api/auth')];
 
 // Limite in memoria per istanza: usato in locale e come riserva se il limite condiviso (Supabase rate_hit) non risponde.
 export function createLimiter(){
