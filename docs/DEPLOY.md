@@ -73,3 +73,16 @@ Prerequisito: autorizzazione esplicita del proprietario.
   2. oppure ripristinare via SQL con i trigger disattivati (`session_replication_role = replica`), dall'editor SQL di Supabase.
 - **Piano Free:** non ha backup automatici né PITR. Il piano Pro (25 $/mese) aggiunge backup giornalieri per 7 giorni. Va deciso prima del lancio.
 - **Prova di ripristino:** non eseguita su un database reale, perché servirebbe un secondo progetto Supabase vuoto.
+
+## Rinomina in Wedify (02/12/2026)
+
+**Fatto su Vercel:**
+- Il progetto Vercel si chiama `wedify` (prima `velora-staging`).
+- Nuovo indirizzo: `https://wedify-studio.vercel.app`. `wedify.vercel.app` appartiene a un altro account.
+- Lo script di deploy usa il progetto `wedify` e carica solo i file che Vercel non ha già. Il piano free ha un tetto di 5000 caricamenti al giorno: il 02/12 è stato raggiunto.
+
+**Ancora da fare:**
+- `APP_ORIGIN` su Vercel punta ancora a `https://velora-staging-pi.vercel.app`, che resta l'indirizzo funzionante per login e salvataggi. La modifica attende l'autorizzazione dell'utente. Dopo il cambio:
+  1. reindirizzare il vecchio indirizzo al nuovo;
+  2. aggiornare Site URL e Redirect URLs in Supabase › Authentication › URL Configuration.
+- Il nome del progetto Supabase (`velora-staging`) si cambia dalla dashboard, in Settings › General. L'id e l'URL del database non cambiano.
