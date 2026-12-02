@@ -47,3 +47,23 @@ test('nello studio si ascolta il brano e si sceglie il momento esatto e la disso
  assert.match(app,/updateDocField\('music\.startAtSeconds',/);
  assert.match(app,/updateDocField\('music\.fadeInMs',/);
 });
+
+test('il tasto Musica toglie e ridà l\'audio senza fermare il brano e senza mostrare l\'avviso',async()=>{
+ FakeAudio.fixed=false;delete globalThis.AudioContext;
+ const cls=new Set(),button={classList:{toggle:(c,v)=>v?cls.add(c):cls.delete(c)}},warning={hidden:true};
+ const m=createMusic(doc({fadeInMs:0}),{button,warning});m.play();await Promise.resolve();await Promise.resolve();
+ assert.equal(last.paused,false);assert.ok(cls.has('is-on'));
+ m.toggle();
+ assert.equal(last.paused,false,'il brano continua');assert.equal(last.muted,true,'solo muto');
+ assert.equal(warning.hidden,true,'niente avviso');assert.ok(!cls.has('is-on'));
+ m.toggle();
+ assert.equal(last.muted,false);assert.equal(last.paused,false);assert.equal(warning.hidden,true);assert.ok(cls.has('is-on'));
+});
+
+test('su iPhone (volume fisso) il muto passa dal guadagno Web Audio, senza fermare il brano',async()=>{
+ FakeAudio.fixed=true;globalThis.AudioContext=FakeCtx;ramps.length=0;
+ const warning={hidden:true},m=createMusic(doc({fadeInMs:0}),{warning});m.play();await Promise.resolve();await Promise.resolve();
+ m.toggle();assert.equal(last.paused,false);assert.deepEqual(ramps.at(-1),['set',0,3]);assert.equal(warning.hidden,true);
+ m.toggle();assert.deepEqual(ramps.at(-1),['set',.8,3]);
+ delete globalThis.AudioContext;FakeAudio.fixed=false;
+});

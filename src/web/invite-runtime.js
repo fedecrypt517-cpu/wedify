@@ -39,7 +39,7 @@ export function createMusic(doc,{button,warning}={}){
  audio.volume=.5;const fixedVol=audio.volume!==.5,AC=globalThis.AudioContext||globalThis.webkitAudioContext,web=fixedVol&&!!AC&&!!src;
  if(web)audio.crossOrigin='anonymous';
  audio.preload='none';audio.loop=true;audio.volume=fadeMs?0:max;if(src)audio.src=src;
- const on=v=>{button?.classList.toggle('is-on',v);if(warning)warning.hidden=v};
+ let muted=false;const on=v=>button?.classList.toggle('is-on',v),ok=()=>{on(true);if(warning)warning.hidden=true};
  function fadeIn(){
   if(gain){const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(fadeMs?0:max,t);if(fadeMs)gain.gain.linearRampToValueAtTime(max,t+fadeMs/1000);return}
   if(!fadeMs){audio.volume=max;return}audio.volume=0;const t0=performance.now();
@@ -53,8 +53,10 @@ export function createMusic(doc,{button,warning}={}){
    ctx?.resume?.();
    // Safari ignora il salto se il brano non ha ancora i metadati: si salta appena arrivano.
    const seek=()=>{try{audio.currentTime=start}catch{}};if(audio.readyState>=1)seek();else audio.addEventListener('loadedmetadata',seek,{once:true});
-   const r=audio.play();if(r?.then)r.then(()=>{if(!destroyed){on(true);fadeIn()}}).catch(fail);else fadeIn()}catch{fail()}},
-  toggle(){if(!src)return;if(audio.paused){try{ctx?.resume?.();const r=audio.play();if(r?.then)r.then(()=>on(true)).catch(()=>{if(warning)warning.hidden=false})}catch{if(warning)warning.hidden=false}}else{audio.pause();on(false)}},
+   const r=audio.play();if(r?.then)r.then(()=>{if(!destroyed){ok();fadeIn()}}).catch(fail);else fadeIn()}catch{fail()}},
+  // Tasto Musica: a brano avviato toglie e ridà solo l'audio (il brano continua); se non era partito prova ad avviarlo. Mai l'avviso.
+  toggle(){if(!src)return;if(audio.paused){muted=false;audio.muted=false;try{ctx?.resume?.();const r=audio.play();if(r?.then)r.then(()=>{if(!destroyed){ok();if(gain)gain.gain.setValueAtTime(max,ctx.currentTime);else audio.volume=max}}).catch(()=>{})}catch{}return}
+   muted=!muted;if(gain){gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setValueAtTime(muted?0:max,ctx.currentTime)}else audio.muted=muted;on(!muted)},
   stop(){destroyed=true;audio.pause();audio.src='';ctx?.close?.()}
  };
 }
