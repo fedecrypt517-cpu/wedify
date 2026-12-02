@@ -70,3 +70,7 @@ Le sezioni dell'invito Atelier (`.atelier main`) sono progettate su una pagina d
 - Countdown: `design.layout.clock` (`classic` | `tiles`) e `design.layout.clockSep` (`none` | `template` | `line` | `diamond` | `colon` | `heart` | `dot`); «template» usa il rametto del set di decori.
 - Comparsa nelle sezioni (non nell'apertura): `design.effects.order` (permutazioni di decori/testi/immagini o `together`, di base `decor-text-image`) diventa i ritardi `--st-decor/--st-text/--st-img`; `design.effects.anim` (`rise` | `fade` | `zoom`); `design.effects.textAnim='typewriter'` scrive i testi lettera per lettera (saltato con riduci movimento).
 - Studio su PC (≥1200 px), passo Testi: una scheda per sezione (`sectionCards` in `src/web/app.js`) sincronizzata con l'anteprima: l'anteprima invia `VELORA_SECTION`, lo studio risponde con `VELORA_SCROLL_TO`. Tablet e telefono mantengono il pannello precedente.
+
+## Amministratori senza vincoli di piano
+
+Gli account con `profiles.is_admin` (modificabile solo con la service role) pubblicano senza piano, con tutte le opzioni (Luxury, White Label) e la durata Luxury, e non hanno limite di progetti: nel server (`publish` e `enforceProjectQuota` in `src/server/api.mjs`) e nel database (migrazione `20261202000007_admin_no_quota.sql`). Il link pubblicato è un invito normale.

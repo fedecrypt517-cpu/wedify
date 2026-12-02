@@ -64,7 +64,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  const slugify=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'template';
  async function projectDoc(a,projectId){const d=structuredClone((await S(a).getProject(String(projectId||''),a.id)).document);delete d.adminTemplateId;return d}
  async function enforceProjectQuota(a){
-  if(demo)return;
+  if(demo||await S(a).isAdmin?.(a.id))return;   // gli amministratori non hanno limite di progetti
   const license=await S(a).entitlement(a.id);
   const max=planLimits(license.plan).projects;
   if((await S(a).listProjects(a.id)).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
@@ -193,7 +193,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
      const original=await S(a).getProject(id,a.id);await enforceProjectQuota(a);const p=await S(a).createProject(a.id,original.document);return send(res,201,p);
     }
     if(method==='POST'&&sub==='publish'){
-      const p=await S(a).getProject(id,a.id),license=await S(a).entitlement(a.id);const entitlement=license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
+      const p=await S(a).getProject(id,a.id),license=await S(a).entitlement(a.id);
+      // Amministratore: pubblica senza piano, con tutte le opzioni (Luxury, White Label) e la durata più lunga.
+      const entitlement=await S(a).isAdmin?.(a.id)?{kind:'pro',plan:'luxury',active:true,whiteLabel:true}:license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
       const check=validateConfig(p.document);if(!check.valid)throw invalid(check.errors.join('; '));
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
       const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
