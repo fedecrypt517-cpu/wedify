@@ -30,3 +30,10 @@ test('nell\'editor spostamenti e larghezze si misurano sulla pagina ingrandita',
  assert.match(inv,/const width=t=>\{[^}]*\)\*zoomOf\(t\)\|\|1\}/);
  assert.match(inv,/ow:t\.offsetWidth\*zoomOf\(t\)/);
 });
+
+test('la busta chiusa sta fuori dalla pagina ingrandita: ogni busta si adatta allo schermo e non esce dai telefoni stretti',()=>{
+ const css=readFileSync(new URL('../src/web/atelier.css',import.meta.url),'utf8');
+ const envs=[...css.matchAll(/\.atelier(\.env-[\w-]+)? \.env\{[^}]*width:([^;}]+)/g)];
+ assert.ok(envs.length>=9,'trovate '+envs.length+' buste');
+ for(const [,cls,w] of envs)assert.match(w,/^min\(\d+vw,\d+svh,\d+px\)$/,(cls||'.env')+': '+w);
+});
