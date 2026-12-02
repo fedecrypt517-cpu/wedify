@@ -395,7 +395,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   const QF={light:.5,normal:1,rich:1.8}[root.dataset.amount]||1,petals=tint.map(petal),leafSet=atelierAssets(doc.design).leaves.map(src=>{const i=new Image();i.src=src;return i});
   let parts=[],lastY=scrollY,wind=0;
   const spawn=top=>{const depth=Math.random(),leaf=mode==='petals'?Math.random()<.4:mode==='leaves'?Math.random()<.75:true,img=leaf?leafSet[(Math.random()*leafSet.length)|0]:petals[(Math.random()*3)|0];
-   parts.push({img,depth,size:(leaf?22:14)+depth*(leaf?20:16),x:Math.random()*innerWidth,y:top?-40-Math.random()*innerHeight*.6:-40,vy:.35+depth*.6,vx:-.15+Math.random()*.3,ph:Math.random()*6.28,spin:(Math.random()-.5)*.02,rot:Math.random()*6.28,flip:Math.random()*6.28,fs:.02+Math.random()*.03,a:(leaf?.45:.6)+depth*.35})};
+   parts.push({img,depth,size:(leaf?22:14)+depth*(leaf?20:16),x:Math.random()*innerWidth,y:top?Math.random()*innerHeight*.9-40:-40,vy:.35+depth*.6,vx:-.15+Math.random()*.3,ph:Math.random()*6.28,spin:(Math.random()-.5)*.02,rot:Math.random()*6.28,flip:Math.random()*6.28,fs:.02+Math.random()*.03,a:(leaf?.45:.6)+depth*.35})};
   for(let i=0;i<14*QF;i++)spawn(true);
   raf(()=>{const dy=scrollY-lastY;lastY=scrollY;wind+=(Math.min(40,Math.abs(dy))*.012-wind)*.08;
    if(parts.length<(12+Math.min(16,Math.abs(dy)*.6))*QF&&Math.random()<(.06+Math.abs(dy)*.01)*QF)spawn(false);
