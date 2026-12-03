@@ -4,7 +4,7 @@ import {safeLink,zonedTimestamp} from './shared.js';
 export function formatWeddingDate(c){try{return new Intl.DateTimeFormat('it-IT',{timeZone:c.timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(zonedTimestamp(c.dateLocal,c.timezone)))}catch{return String(c.dateLocal||'').slice(0,10)}}
 
 export function rsvpFormHtml(h,ctx){
- return `<form class="rsvp-form" data-rsvp><label>Il tuo nome<input name="name" maxlength="100" required autocomplete="name" placeholder="Nome e cognome" value="${h(ctx.greeting||'')}"/></label><label>Indirizzo email <span class="optional">facoltativo</span><input name="email" type="email" autocomplete="email" maxlength="160" placeholder="nome@email.it"/></label><fieldset><legend>Sei invitato da parte di</legend><label class="radio-choice"><input type="radio" name="side" value="sposo" required/> Sposo</label><label class="radio-choice"><input type="radio" name="side" value="sposa"/> Sposa</label><label class="radio-choice"><input type="radio" name="side" value="amici"/> Amici</label></fieldset><fieldset><legend>Parteciperai?</legend><label class="radio-choice"><input type="radio" name="attending" value="yes" checked/> Sarò presente</label><label class="radio-choice"><input type="radio" name="attending" value="no"/> Non potrò esserci</label></fieldset><div class="people-block" data-people-block><label>Le tue intolleranze o allergie <span class="optional">facoltativo</span><input name="pdiet" maxlength="120" placeholder="Celiachia, lattosio…"/></label><div class="people-names" data-people></div><button type="button" class="btn add-person" data-add-person>＋ Aggiungi un partecipante</button></div><label>Un messaggio per noi <span class="optional">facoltativo</span><textarea name="notes" maxlength="400" rows="2" placeholder="Scrivi un pensiero…"></textarea></label><label class="consent"><input type="checkbox" name="consent" required/> Ho preso visione che i dati inseriti (nomi, presenza, esigenze alimentari e messaggio) saranno usati dagli sposi esclusivamente per l’organizzazione del matrimonio e non saranno ceduti a terzi</label><details class="consent-info"><summary>Leggi l’informativa</summary><p>I dati che scrivi qui sono visibili solo agli sposi, che ne sono responsabili, e servono soltanto a organizzare il matrimonio: conferme, tavoli e menu. Wedify li conserva per conto degli sposi e li cancella quando gli sposi eliminano il loro progetto. Puoi chiedere agli sposi di modificarli o cancellarli in qualsiasi momento</p></details><label class="honeypot" aria-hidden="true">Sito web<input name="website" tabindex="-1" autocomplete="off"/></label>`;
+ return `<form class="rsvp-form" data-rsvp><label>Il tuo nome<input name="name" maxlength="100" required autocomplete="name" placeholder="Nome e cognome" value="${h(ctx.greeting||'')}"/></label><label>Indirizzo email <span class="optional">facoltativo</span><input name="email" type="email" autocomplete="email" maxlength="160" placeholder="nome@email.it"/></label><fieldset><legend>Sei invitato da parte di</legend><label class="radio-choice"><input type="radio" name="side" value="sposo" required/> Sposo</label><label class="radio-choice"><input type="radio" name="side" value="sposa"/> Sposa</label><label class="radio-choice"><input type="radio" name="side" value="amici"/> Amici</label></fieldset><fieldset><legend>Parteciperai?</legend><label class="radio-choice"><input type="radio" name="attending" value="yes" checked/> Sarò presente</label><label class="radio-choice"><input type="radio" name="attending" value="no"/> Non potrò esserci</label></fieldset><div class="people-block" data-people-block><label>Le tue intolleranze o allergie <span class="optional">facoltativo</span><input name="pdiet" maxlength="120" placeholder="Celiachia, lattosio…"/></label><div class="people-names" data-people></div><button type="button" class="btn add-person" data-add-person>＋ Aggiungi persona</button></div><label>Un messaggio per noi <span class="optional">facoltativo</span><textarea name="notes" maxlength="400" rows="2" placeholder="Scrivi un pensiero…"></textarea></label><label class="consent"><input type="checkbox" name="consent" required/> Ho preso visione che i dati inseriti (nomi, presenza, esigenze alimentari e messaggio) saranno usati dagli sposi esclusivamente per l’organizzazione del matrimonio e non saranno ceduti a terzi</label><details class="consent-info"><summary>Leggi l’informativa</summary><p>I dati che scrivi qui sono visibili solo agli sposi, che ne sono responsabili, e servono soltanto a organizzare il matrimonio: conferme, tavoli e menu. Wedify li conserva per conto degli sposi e li cancella quando gli sposi eliminano il loro progetto. Puoi chiedere agli sposi di modificarli o cancellarli in qualsiasi momento</p></details><label class="honeypot" aria-hidden="true">Sito web<input name="website" tabindex="-1" autocomplete="off"/></label>`;
 }
 
 // Altri partecipanti (chi risponde è il primo): nome, bambino sì/no e intolleranze, aggiunti uno alla volta.
@@ -23,7 +23,18 @@ function syncPeople(form,max){
 /** Collega il modulo RSVP (change, aggiunta partecipanti, submit). Ritorna la funzione di pulizia. */
 // Nessun limite per invito: solo il tetto tecnico per risposta, lo stesso del server e del database.
 const maxGuests=30;
+// La risposta già inviata resta solo su questo dispositivo: riaprendo l'invito il modulo è compilato e si può aggiornare.
+function fillSaved(form,saved){
+ const set=(n,v)=>{const el=form.querySelector(`[name="${n}"]`);if(el&&v)el.value=v};
+ set('name',saved.name);set('email',saved.email);set('notes',saved.notes);
+ for(const n of ['side','attending']){const r=form.querySelector(`input[name="${n}"][value="${saved[n]}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}
+ const [me,...others]=saved.people||[];if(me)set('pdiet',me.dietary);
+ const box=form.querySelector('[data-people]');if(box)others.forEach((p,i)=>{const row=personRow(i+2);row.querySelector('[name="pname"]').value=p.name||'';row.querySelector('[name="pchild"]').checked=!!p.child;row.querySelector('[name="pdiet"]').value=p.dietary||'';box.append(row)});
+ form.querySelector('.form-message').textContent='Hai già risposto da questo dispositivo: puoi modificare e inviare di nuovo';
+ const b=form.querySelector('[type=submit]');if(b&&!b.querySelector('.stamp-inner'))b.textContent='Aggiorna la conferma';
+}
 export function bindRsvp(root,{preview=false,slug='',guestToken='',onDone}={}){
+ const dataKey=`wedify-rsvp-data-${slug}-${guestToken?'p'+guestToken.slice(0,12):'g'}`;
  root.querySelectorAll('[data-rsvp]').forEach(f=>syncPeople(f,maxGuests));
  const onChange=event=>{if(event.target?.name!=='attending')return;
   const form=event.target.closest('form');if(!form)return;const no=form.querySelector('input[name="attending"]:checked')?.value==='no',block=form.querySelector('[data-people-block]');
@@ -52,7 +63,8 @@ export function bindRsvp(root,{preview=false,slug='',guestToken='',onDone}={}){
     // Link generale: la chiave ricevuta alla prima conferma permette di modificarla da questo browser.
     const store=`wedify-rsvp-${slug}`;if(!guestToken){try{const k=localStorage.getItem(store);if(k)payload.editKey=k}catch{}}
     const res=await fetch(`/api/public/${encodeURIComponent(slug)}/rsvp`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const out=await res.json();if(!res.ok)throw new Error(out.error||'Errore invio');
-    if(out.editKey){try{localStorage.setItem(store,out.editKey)}catch{}}}
+    if(out.editKey){try{localStorage.setItem(store,out.editKey)}catch{}}
+    try{localStorage.setItem(dataKey,JSON.stringify({name:payload.name,email:payload.email,side:payload.side,attending:attending?'yes':'no',people:payload.people||[],notes:payload.notes}))}catch{}}
    msg.textContent='Grazie! La tua risposta è stata registrata';form.classList.add('is-submitted');
    const inner=button.querySelector('.stamp-inner'),sub=button.querySelector('.stamp-sub');
    if(inner){inner.textContent='✓';if(sub)sub.textContent='Confermato'}else button.textContent='✓ Confermato';
@@ -60,6 +72,7 @@ export function bindRsvp(root,{preview=false,slug='',guestToken='',onDone}={}){
   }catch(e){msg.textContent=e.message;button.disabled=false}
  };
  root.addEventListener('change',onChange);root.addEventListener('click',onClick);root.addEventListener('submit',onSubmit);
+ if(!preview)root.querySelectorAll('[data-rsvp]').forEach(f=>{try{const s=JSON.parse(localStorage.getItem(dataKey)||'null');if(s){fillSaved(f,s);syncPeople(f,maxGuests)}}catch{}});
  return()=>{root.removeEventListener('change',onChange);root.removeEventListener('click',onClick);root.removeEventListener('submit',onSubmit)};
 }
 

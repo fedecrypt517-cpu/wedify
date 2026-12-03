@@ -19,7 +19,7 @@ export function startTour(){
  root=document.createElement('div');root.className='tour';
  root.innerHTML='<div class="tour-spot"></div><div class="tour-bubble" role="dialog" aria-modal="true" aria-labelledby="tour-title"></div>';
  document.body.append(root);
- root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tourNext!==undefined)at<TOUR_STEPS.length-1?(at++,show()):endTour();else if(b.dataset.tourPrev!==undefined){at--;show()}else if(b.dataset.tourEnd!==undefined)endTour()});
+ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(!e.target.closest('.tour-bubble'))endTour();return}if(b.dataset.tourNext!==undefined)at<TOUR_STEPS.length-1?(at++,show()):endTour();else if(b.dataset.tourPrev!==undefined){at--;show()}else if(b.dataset.tourEnd!==undefined)endTour()});
  addEventListener('keydown',onKey);addEventListener('resize',show);
  show();
 }

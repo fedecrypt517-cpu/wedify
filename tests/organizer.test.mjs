@@ -100,3 +100,12 @@ test('l’Organizer è una pagina dello studio con le sue sezioni', ()=>{
  for(const s of ['overview','guests','tables','budget','vendors','tasks','day'])assert.match(org,new RegExp(`\\['${s}',`),s);
  assert.match(org,/Wedding Day Mode/);assert.match(org,/window\.print\(\)/);
 });
+
+test('contatore delle esigenze alimentari: prima per famiglia, poi generale', async ()=>{
+ const {dietaryCount}=await import('../src/web/organizer-calc.js');
+ const rsvps=[{id:'r1',attending:true,people:[{name:'Anna',dietary:'Celiachia, lattosio'},{name:'Luca'},{name:'Sofia',dietary:'celiachia'}]},{id:'r2',attending:true,dietary:'Vegano',people:[{name:'Bea'}]},{id:'r3',attending:false,people:[{name:'No',dietary:'Noci'}]}];
+ assert.deepEqual(dietaryCount(people(rsvps).filter(p=>p.family==='r1')),[['Celiachia',2],['Lattosio',1]]);
+ assert.deepEqual(dietaryCount(people(rsvps)),[['Celiachia',2],['Lattosio',1],['Vegano',1]]);
+ const org=read('src/web/organizer.js');
+ assert.match(org,/dietaryCount\(pp\)/);assert.match(org,/dietaryCount\(pp\.filter\(p=>p\.family===r\.id\)\)/);
+});

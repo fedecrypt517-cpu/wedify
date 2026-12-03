@@ -24,8 +24,8 @@ export function formatDuration(ms){
  const days=Math.floor(s/86400);s%=86400;const hours=Math.floor(s/3600);s%=3600;
  return{days,hours,minutes:Math.floor(s/60),seconds:s%60};
 }
-// QR Code Model 2, version 5, error correction L, byte mode, fixed mask 0.
-// Encodes URLs up to 106 UTF-8 bytes. For longer URLs, the app shows a direct link,
+// QR Code Model 2, version 5 or 6, error correction L, byte mode, fixed mask 0.
+// Encodes URLs up to 134 UTF-8 bytes (personal guest links included). For longer URLs, the app shows a direct link,
 // never a fake/non-scannable QR code. Entire implementation is dependency-free.
 function gfMultiply(x,y){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);z^=((y>>>i)&1)*x;}return z;}
 function ecc(data,degree){
@@ -39,21 +39,24 @@ function ecc(data,degree){
  for(const b of data){const factor=b^remainder[0];remainder.shift();remainder.push(0);for(let i=0;i<degree;i++)remainder[i]^=gfMultiply(coeff[i],factor)}
  return remainder;
 }
+// Version 5: one block of 108 data + 26 ec; version 6: two blocks of 68 data + 18 ec each, interleaved.
+const QR_V=[{size:37,data:108,blocks:1,ec:26,align:30},{size:41,data:136,blocks:2,ec:18,align:34}];
 function qrMatrix(value){
- const bytes=new TextEncoder().encode(value);if(bytes.length>106)throw new Error('Link troppo lungo per QR');
+ const bytes=new TextEncoder().encode(value),V=QR_V.find(v=>bytes.length<=v.data-2);if(!V)throw new Error('Link troppo lungo per QR');
  const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
  push(4,4);push(bytes.length,8);for(const b of bytes)push(b,8);
- push(0,Math.min(4,864-bits.length));while(bits.length%8)bits.push(0);
+ push(0,Math.min(4,V.data*8-bits.length));while(bits.length%8)bits.push(0);
  const data=[];for(let i=0;i<bits.length;i+=8)data.push(bits.slice(i,i+8).reduce((a,b)=>(a<<1)|b,0));
- for(let p=0;data.length<108;p++)data.push(p%2===0?0xec:0x11);
- const all=[...data,...ecc(data,26)];const size=37;
+ for(let p=0;data.length<V.data;p++)data.push(p%2===0?0xec:0x11);
+ const n=V.data/V.blocks,blocks=Array.from({length:V.blocks},(_,i)=>data.slice(i*n,(i+1)*n)),ecs=blocks.map(b=>ecc(b,V.ec));
+ const all=[];for(let i=0;i<n;i++)blocks.forEach(b=>all.push(b[i]));for(let i=0;i<V.ec;i++)ecs.forEach(e=>all.push(e[i]));const size=V.size,A=V.align;
  const matrix=Array.from({length:size},()=>Array(size).fill(false));
  const reserved=Array.from({length:size},()=>Array(size).fill(false));
  const set=(r,c,black)=>{if(r<0||r>=size||c<0||c>=size)return;matrix[r][c]=!!black;reserved[r][c]=true;};
  const finder=(r,c)=>{for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){const d=Math.max(Math.abs(dr-3),Math.abs(dc-3));set(r+dr,c+dc,(dr>=0&&dr<=6&&dc>=0&&dc<=6)&&(d===3||d<=1))}};
  finder(0,0);finder(0,size-7);finder(size-7,0);
  for(let i=8;i<size-8;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
- for(let r=28;r<=32;r++)for(let c=28;c<=32;c++){const d=Math.max(Math.abs(r-30),Math.abs(c-30));set(r,c,d===2||d===0)}
+ for(let r=A-2;r<=A+2;r++)for(let c=A-2;c<=A+2;c++){const d=Math.max(Math.abs(r-A),Math.abs(c-A));set(r,c,d===2||d===0)}
  for(let i=0;i<9;i++){if(i!==6){set(8,i,false);set(i,8,false)}}
  for(let i=0;i<8;i++){set(8,size-1-i,false);set(size-1-i,8,false)}
  set(size-8,8,true);
@@ -78,11 +81,12 @@ function qrMatrix(value){
  set(size-8,8,true);
  return matrix;
 }
-export function renderQRCodeSvg(url){
+export function renderQRCodeSvg(url,label='Codice QR per album fotografico'){
  try{
   if(!safeLink(url)||!/^https?:/.test(url))return'<span class="qr-unavailable">Link album non valido</span>';
   const m=qrMatrix(url),cells=[];
   m.forEach((row,r)=>row.forEach((black,c)=>{if(black)cells.push(`M${c+4} ${r+4}h1v1h-1z`)}));
-  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Codice QR per album fotografico" viewBox="0 0 45 45" shape-rendering="crispEdges"><rect width="45" height="45" fill="white"/><path d="${cells.join('')}" fill="#24211e"/></svg>`;
+  const w=m.length+8;
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" viewBox="0 0 ${w} ${w}" shape-rendering="crispEdges"><rect width="${w}" height="${w}" fill="white"/><path d="${cells.join('')}" fill="#24211e"/></svg>`;
  }catch{return'<span class="qr-unavailable">Link troppo lungo per il QR: usa un link breve</span>'}
 }

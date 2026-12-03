@@ -1,6 +1,6 @@
 // Wedding Organizer: pagina dello studio collegata al progetto (RSVP dal database, il resto in un documento con revisione).
 import {escapeHtml as h} from './shared.js';
-import {PHASES,taskPhase,expenseStatus,moneySummary,people,seatingIssues,reminders,emptyOrganizer} from './organizer-calc.js';
+import {PHASES,taskPhase,expenseStatus,moneySummary,people,seatingIssues,reminders,emptyOrganizer,dietaryCount} from './organizer-calc.js';
 
 const TABS=[['overview','Panoramica'],['guests','Invitati e conferme'],['tables','Tavoli'],['budget','Spese e pagamenti'],['vendors','Fornitori'],['tasks','Attività'],['day','Programma del giorno']];
 const L={
@@ -70,14 +70,15 @@ export function mountOrganizer(root,{project,projects,api,toast}){
  // 3. Invitati e conferme (dati solo dall'RSVP degli invitati)
  function guests(){
   const f=st.filter.g||'tutti',q=(st.filter.q||'').toLowerCase(),seat=st.org.seating,tname=id=>st.org.tables.find(t=>t.id===id)?.name;
-  const pending=st.links.filter(l=>!st.rsvps.some(r=>r.linkId===l.id));
+  const pending=st.links.filter(l=>!st.rsvps.some(r=>r.linkId===l.id)),pp=people(st.rsvps),diet=dietaryCount(pp),chips=c=>c.map(([k,n])=>pill('tag',`${k} · ${n}`)).join(' ');
   const rows=st.rsvps.filter(r=>(f==='tutti'||(f==='si'?r.attending:f==='no'?!r.attending:f==='allergie'?!!r.dietary:r.side===f))&&JSON.stringify([r.name,r.people]).toLowerCase().includes(q));
   const F=[['tutti','Tutti'],['si','Confermati'],['no','Non vengono'],['allergie','Con esigenze alimentari'],['sposo','Sposo'],['sposa','Sposa'],['amici','Amici']];
   return `<div class="org-toolbar"><input type="search" data-org-q placeholder="Cerca per nome…" value="${h(st.filter.q||'')}" aria-label="Cerca un invitato"><div class="org-chips">${F.map(([k,l])=>`<button data-org-gf="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
    <span class="org-spacer"></span><button class="outline-button" data-csv="${project.id}">Esporta CSV</button><button class="outline-button" data-org-catering>Lista per il catering</button><button class="outline-button" data-nav="/guests?id=${project.id}">Link</button></div>
+  <div class="white-card org-diet"><h2>Esigenze alimentari di tutti i confermati</h2>${diet.length?`<div class="org-chips">${chips(diet)}</div>`:'<p class="muted">Nessuna esigenza segnalata.</p>'}</div>
   <div class="white-card org-table-card"><table class="org-table"><thead><tr><th>Risposta</th><th>Partecipanti</th><th>Lato</th><th>Stato</th><th>Tavolo</th><th>Esigenze alimentari</th><th>Messaggio</th></tr></thead><tbody>
   ${rows.map(r=>{const ps=r.people?.length?r.people:[{name:r.name}];return `<tr><td data-l="Risposta"><b>${h(r.name)}</b><small>${dt(r.updatedAt)}</small></td><td data-l="Partecipanti">${r.attending?ps.map(p=>h(p.name)+(p.child?' <small class="org-inline">bambino</small>':'')+(p.dietary?' <small class="org-inline">'+h(p.dietary)+'</small>':'')).join('<br>'):'—'}</td><td data-l="Lato">${h(L.side[r.side||''])}</td><td data-l="Stato">${r.attending?pill('ok','Confermato'):pill('no','Non viene')}</td>
-   <td data-l="Tavolo">${r.attending?[...new Set(ps.map((_,i)=>tname(seat[`${r.id}:${i}`])||'Da assegnare'))].map(h).join(', '):'—'}</td><td data-l="Esigenze">${r.dietary?pill('tag',r.dietary):'—'}</td><td data-l="Messaggio">${h(r.notes||'—')}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Nessuna risposta per ora. Le conferme arrivano dal modulo RSVP dell’invito.</td></tr>'}</tbody></table></div>
+   <td data-l="Tavolo">${r.attending?[...new Set(ps.map((_,i)=>tname(seat[`${r.id}:${i}`])||'Da assegnare'))].map(h).join(', '):'—'}</td><td data-l="Esigenze">${r.attending&&dietaryCount(pp.filter(p=>p.family===r.id)).length?chips(dietaryCount(pp.filter(p=>p.family===r.id))):'—'}</td><td data-l="Messaggio">${h(r.notes||'—')}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Nessuna risposta per ora. Le conferme arrivano dal modulo RSVP dell’invito.</td></tr>'}</tbody></table></div>
   ${pending.length?`<div class="white-card"><h2>In attesa di risposta</h2><div class="org-chips">${pending.map(l=>pill('wait',l.label)).join(' ')}</div><p class="muted">Promemoria manuale: copia il link dalla pagina Link e condividilo tu.</p></div>`:''}`;
  }
 

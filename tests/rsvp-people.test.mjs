@@ -18,7 +18,7 @@ test('Organizer: intolleranze per persona; le risposte vecchie usano quelle del 
 
 test('modulo: pulsante per aggiungere partecipanti con bambino e intolleranze, senza contatori',()=>{
  const rt=read('src/web/invite-runtime.js');
- assert.match(rt,/data-add-person/);assert.match(rt,/Aggiungi un partecipante/);assert.match(rt,/name="pdiet"/);
+ assert.match(rt,/data-add-person/);assert.match(rt,/Aggiungi persona/);assert.match(rt,/name="pdiet"/);
  assert.doesNotMatch(rt,/name="adults"/);
  const sql=read('supabase/migrations/20261203000011_rsvp_person_dietary.sql');
  assert.match(sql,/- 'name' - 'child' - 'dietary'/);assert.match(sql,/'general:'\s*\|\|\s*v_edit/);
@@ -42,4 +42,10 @@ test('nessun numero massimo di partecipanti per invito: resta solo il tetto tecn
  const app=read('src/web/app.js');assert.doesNotMatch(app,/Ospiti massimi|Massimo ospiti per link generale|max \$\{x\.maxGuests\}/);
  assert.doesNotMatch(read('src/web/organizer.js'),/fino a \$\{l\.maxGuests\}/);
  assert.match(read('supabase/migrations/20261203000011_rsvp_person_dietary.sql'),/v_max := 30;/);
+});
+
+test('l’invitato ritrova la sua conferma sullo stesso dispositivo e può modificarla',()=>{
+ const rt=read('src/web/invite-runtime.js');
+ assert.match(rt,/function fillSaved\(form,saved\)/);assert.match(rt,/wedify-rsvp-data-\$\{slug\}/);
+ assert.match(rt,/Hai già risposto da questo dispositivo/);assert.match(rt,/Aggiorna la conferma/);
 });

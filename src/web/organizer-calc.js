@@ -64,6 +64,11 @@ export function moneySummary(org,today){
 export function people(rsvps){
  return rsvps.filter(r=>r.attending).flatMap(r=>(r.people?.length?r.people:[{name:r.name}]).map((p,i)=>({key:`${r.id}:${i}`,name:p.name,child:!!p.child,family:r.id,side:r.side||'',dietary:p.dietary??(r.people?.some(x=>'dietary' in x)?'':r.dietary||'')})));
 }
+// Esigenze alimentari contate per voce ("Celiachia, lattosio" vale due voci), senza distinguere maiuscole.
+export function dietaryCount(list){
+ const m=new Map();for(const p of list)for(const v of String(p.dietary||'').split(/[,;/]/)){const t=v.trim();if(!t)continue;const k=t.toLowerCase(),e=m.get(k);if(e)e[1]++;else m.set(k,[t[0].toUpperCase()+t.slice(1).toLowerCase(),1])}
+ return [...m.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'));
+}
 export function seatingIssues(org,rsvps){
  const tables=org.tables||[],ids=new Set(tables.map(t=>t.id)),seat=org.seating||{},list=people(rsvps);
  const count=Object.fromEntries(tables.map(t=>[t.id,list.filter(p=>seat[p.key]===t.id).length]));
