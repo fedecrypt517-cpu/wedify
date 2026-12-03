@@ -149,6 +149,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier main .rise>:has([data-tb][style*="z-index:20"]){z-index:20}
 .atelier main .rise>:has([data-tb][style*="z-index:2;"],[data-tb][style$="z-index:2"]){z-index:2}
 .atelier main .wc{z-index:4}
+.atelier main section>:is(.rsvp-seal,.tap,.rsvp-form-wrap,.address){position:relative;z-index:4}
 .atelier main :is(.corner,.vborder,.deco-free:not(.deco-img)){z-index:5}
 .atelier main .deco-img{z-index:4}
 .atelier .wc.own-photo img{filter:url(#photo-paint)}

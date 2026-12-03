@@ -63,3 +63,8 @@ test('database: identità generale dalla chiave di modifica e partecipanti con s
  const js=await readFile(new URL('../src/web/invite-runtime.js',import.meta.url),'utf8');
  assert.match(js,/localStorage/);assert.match(js,/editKey/);
 });
+
+test('il foglio strappato non copre sigillo RSVP, modulo e indirizzo',async()=>{
+ const css=await readFile(new URL('../src/web/atelier.css',import.meta.url),'utf8');
+ assert.match(css,/\.atelier main section>:is\(\.rsvp-seal,\.tap,\.rsvp-form-wrap,\.address\)\{position:relative;z-index:4\}/);
+});
