@@ -12,7 +12,7 @@ Dopo Editor e Link, l'utente vuole che tutte le sezioni dello studio abbiano lo 
 - Le voci del menu fanno cose vere:
   - Progetti: Riepilogo (in cima), un'voce per invito (apre l'editor), Nuovo invito (Collezioni).
   - Collezioni: i filtri di oggi con il numero di template.
-  - Organizer: le 7 schede di oggi, Stampa / PDF, Wedding Day Mode; selettore del matrimonio in cima al menu.
+  - Organizer: aggiornato il 03/12/2026 su mockup dell’utente — niente menu sinistro; testata con busta e sigillo oro (corona d’alloro in rilievo, senza iniziali); le 7 schede restano come pillole sotto la testata (nel mockup non c’erano, scelta mia per non perdere funzioni).
   - Piani, Impostazioni, Gestione sito: portano alle parti della pagina (scorrimento).
 - Sotto i 1000 px il menu diventa la striscia scorrevole già usata da Link.
 

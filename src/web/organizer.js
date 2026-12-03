@@ -1,5 +1,6 @@
 // Wedding Organizer: pagina dello studio collegata al progetto (RSVP dal database, il resto in un documento con revisione).
 import {escapeHtml as h} from './shared.js';
+import {waxSealAsset} from './wax-assets.js';
 import {PHASES,taskPhase,expenseStatus,moneySummary,people,seatingIssues,reminders,emptyOrganizer,dietaryCount} from './organizer-calc.js';
 
 const TABS=[['overview','Panoramica'],['guests','Invitati e conferme'],['tables','Tavoli'],['budget','Spese e pagamenti'],['vendors','Fornitori'],['tasks','Attività'],['day','Programma del giorno']];
@@ -23,9 +24,12 @@ const dt=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'numeric',month:'short
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
 const pill=(cls,t)=>`<span class="org-pill ${cls}">${h(t)}</span>`;
-const metric=(l,v,s='')=>`<div class="metric"><span>${h(l)}</span><strong>${v}</strong><small>${h(s)}</small></div>`;
+// Icone dello studio (passate da mountOrganizer); i riquadri della panoramica hanno icona e rametto come il mockup del 03/12/2026.
+let ICO=()=>'';
+const metric=(l,v,s='',i='')=>`<div class="metric${i?' has-ic':''}">${i?`<i class="metric-ic">${ICO(i)}</i>`:''}<span>${h(l)}</span><strong>${v}</strong><small>${h(s)}</small></div>`;
 
 export function mountOrganizer(root,{project,projects,api,toast,ico=()=>''}){
+ ICO=ico;
  const st={org:null,rev:0,rsvps:[],links:[],tab:new URLSearchParams(location.search).get('sez')||'overview',timer:null,saving:false,view:{},filter:{},dayMode:false};
  const doc=project.document,wedding=String(doc.couple?.dateLocal||'').slice(0,10);
  const vendorName=id=>st.org.vendors.find(v=>v.id===id)?.name||'';
@@ -45,11 +49,11 @@ export function mountOrganizer(root,{project,projects,api,toast,ico=()=>''}){
  function render(){
   if(st.dayMode)return renderDayMode();
   const sel=projects.length>1?`<select data-org-project aria-label="Matrimonio">${projects.map(x=>`<option value="${x.id}" ${x.id===project.id?'selected':''}>${h(x.document.couple.one)} &amp; ${h(x.document.couple.two)}</option>`).join('')}</select>`:'';
-  const pick=sel?`<div class="rail-group org-pick"><div class="rail-label">MATRIMONIO</div>${sel}</div>`:'',on=k=>st.tab===k?' active" aria-current="page':'';
-  // Schede nel menu sinistro, come Editor e Link (03/12/2026).
-  root.innerHTML=`<div class="editor-shell link-shell section-shell"><div class="editor-body link-body"><nav class="editor-rail" aria-label="Sezioni dell’organizer">${pick}<div class="rail-group"><div class="rail-label">ORGANIZER</div>${TABS.map(([k,l])=>`<button class="rail-item${on(k)}" data-org-tab="${k}">${ico(TAB_ICONS[k])}<span>${l}</span></button>`).join('')}</div><div class="rail-group"><div class="rail-label">STRUMENTI</div><button class="rail-item" data-org-print>${ico('print')}<span>Stampa / PDF</span></button><button class="rail-item" data-org-daymode>${ico('heart')}<span>Wedding Day Mode</span></button></div><div class="rail-flor flor-organizer" aria-hidden="true"></div></nav><section class="link-main section-main">
-  <div class="page-head org-head"><div><p class="kicker">WEDDING ORGANIZER</p><h1>${h(doc.couple.one)} <em>&amp;</em> ${h(doc.couple.two)}</h1><p class="lead">${wedding?dt(wedding):'Data da definire'}${countdown()} · <span data-org-status>Salvato</span></p></div><div class="org-head-actions"><button class="outline-button" data-org-print>Stampa / PDF</button><button class="primary-button" data-org-daymode>Wedding Day Mode</button></div></div>
-  <section class="org-pane">${({overview,guests,tables,budget,vendors,tasks,day}[st.tab]||overview)()}</section></section></div></div>`;
+  // Organizer come il mockup del 03/12/2026: testata con busta e sigillo in cera (corona in rilievo, senza iniziali), schede a pillola.
+  root.innerHTML=`<div class="org-page"><div class="org-flor org-flor-bl" aria-hidden="true"></div><div class="org-flor org-flor-br" aria-hidden="true"></div>
+  <div class="page-head org-head"><div><p class="kicker">WEDDING ORGANIZER</p><h1>${h(doc.couple.one)} <em>&amp;</em> ${h(doc.couple.two)}</h1><p class="lead">${wedding?dt(wedding):'Data da definire'}${countdown()} · <span data-org-status>Salvato</span></p></div><div class="org-env" aria-hidden="true"><img class="org-env-paper" src="/assets/atelier/avorio-bordeaux/flap-out.webp" alt=""><img class="org-env-seal" src="${waxSealAsset('gold')}" alt=""><img class="org-env-flor" src="/assets/atelier/florals/lemons/leaf-c.webp" alt=""></div><div class="org-head-actions">${sel}<button class="outline-button" data-org-print>${ico('print')}<span>Stampa / PDF</span></button><button class="primary-button" data-org-daymode>${ico('calendar')}<span>Wedding Day Mode</span></button></div></div>
+  <nav class="org-tabs filter-strip" aria-label="Sezioni dell’organizer">${TABS.map(([k,l])=>`<button class="filter-pill${st.tab===k?' active':''}" data-org-tab="${k}" aria-pressed="${st.tab===k}">${l}</button>`).join('')}</nav>
+  <section class="org-pane">${({overview,guests,tables,budget,vendors,tasks,day}[st.tab]||overview)()}</section></div>`;
  }
  const countdown=()=>{if(!wedding)return '';const d=Math.round((new Date(wedding)-new Date(today()))/864e5);return d>0?` · mancano ${d} giorni`:d===0?' · è oggi!':''};
 
@@ -60,13 +64,13 @@ export function mountOrganizer(root,{project,projects,api,toast,ico=()=>''}){
   const next=o.tasks.filter(x=>x.status!=='completata'&&x.due>=t).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
   const pays=o.expenses.map(e=>({e,s:expenseStatus(e,t)})).filter(x=>x.s.due>0&&x.e.dueDate).sort((a,b)=>a.e.dueDate.localeCompare(b.e.dueDate)).slice(0,5);
   const i=o.info;
-  return `<div class="org-grid4">${metric('Confermati',pp.length,`${kids} bambini · ${Math.max(0,pp.length-st.rsvps.filter(r=>r.attending).length)} accompagnatori`)}${metric('In attesa',pending.length,'link personali senza risposta')}${metric('Non vengono',no.length,'risposte negative')}${metric('Fornitori confermati',o.vendors.filter(v=>v.status==='confermato').length,`su ${o.vendors.length}`)}
-   ${metric('Budget',eur(m.budget),'complessivo')}${metric('Spese',eur(m.committed),'concordate o effettive')}${metric('Pagato',eur(m.paid),`di cui acconti ${eur(m.deposits)}`)}${metric('Da pagare',eur(m.due),`residuo budget ${eur(m.left)}`)}</div>
-  <div class="org-cols"><div class="white-card"><h2>Da non dimenticare</h2>${rem.length?`<ul class="org-list">${rem.slice(0,7).map(r=>`<li><button class="org-link" data-org-tab="${r.tab}">${pill(r.level==='alta'?'no':'wait',r.level==='alta'?'Urgente':'Presto')} ${h(r.text)}</button></li>`).join('')}</ul>${rem.length>7?`<button class="simple-button" data-org-tab="tasks">e altre ${rem.length-7}: vedi le attività</button>`:''}`:'<p class="muted">Tutto in ordine.</p>'}
-   <h2>Attività</h2><div class="org-bar"><i style="width:${o.tasks.length?done/o.tasks.length*100:0}%"></i></div><p class="muted">${done} completate · ${o.tasks.length-done} da svolgere</p></div>
-   <div class="white-card"><div class="org-card-head"><h2>Il matrimonio</h2><button class="simple-button" data-org-edit="info">Modifica</button></div>
+  return `<div class="org-grid4">${metric('Confermati',pp.length,`${kids} bambini · ${Math.max(0,pp.length-st.rsvps.filter(r=>r.attending).length)} accompagnatori`,'users')}${metric('In attesa',pending.length,'link personali senza risposta','clock')}${metric('Non vengono',no.length,'risposte negative','x')}${metric('Fornitori confermati',o.vendors.filter(v=>v.status==='confermato').length,`su ${o.vendors.length}`,'shop')}
+   ${metric('Budget',eur(m.budget),'complessivo','euro')}${metric('Spese',eur(m.committed),'concordate o effettive','coins')}${metric('Pagato',eur(m.paid),`di cui acconti ${eur(m.deposits)}`,'card')}${metric('Da pagare',eur(m.due),`residuo budget ${eur(m.left)}`,'doc')}</div>
+  <div class="org-cols"><div class="white-card org-card-flor"><h2 class="org-h">${ICO('clip')}Da non dimenticare</h2>${rem.length?`<ul class="org-list">${rem.slice(0,7).map(r=>`<li><button class="org-link" data-org-tab="${r.tab}">${pill(r.level==='alta'?'no':'wait',r.level==='alta'?'Urgente':'Presto')} ${h(r.text)}</button></li>`).join('')}</ul>${rem.length>7?`<button class="simple-button" data-org-tab="tasks">e altre ${rem.length-7}: vedi le attività</button>`:''}`:'<p class="muted">Tutto in ordine.</p>'}
+   <h2 class="org-h">${ICO('chart')}Attività</h2><div class="org-bar"><i style="width:${o.tasks.length?done/o.tasks.length*100:0}%"></i></div><p class="muted">${done} completate · ${o.tasks.length-done} da svolgere</p></div>
+   <div class="white-card"><div class="org-card-head"><h2 class="org-h">${ICO('rings')}Il matrimonio</h2><button class="simple-button org-edit-btn" data-org-edit="info">${ICO('pen')}Modifica</button></div>
    <ul class="org-list"><li><span>Cerimonia</span><span>${h(i.ceremonyPlace||'—')} · ${h(L.ceremony[i.ceremonyType]||'')}</span></li><li><span>Ricevimento</span><span>${h(i.receptionPlace||'—')}</span></li><li><span>Orari</span><span>${h(i.ceremonyTime||'—')} cerimonia · ${h(i.receptionTime||'—')} ricevimento</span></li></ul>
-   <h2>Prossime scadenze</h2><ul class="org-list">${next.map(x=>`<li><span>${h(x.title)}</span><small>${dt(x.due)}</small></li>`).join('')||'<li class="muted">Nessuna</li>'}</ul>
+   <h2 class="org-h">${ICO('calendar')}Prossime scadenze</h2><ul class="org-list org-checks">${next.map(x=>`<li><span>${ICO('okc')}${h(x.title)}</span><small>${dt(x.due)}</small></li>`).join('')||'<li class="muted">Nessuna</li>'}</ul>
    <h2>Pagamenti imminenti</h2><ul class="org-list">${pays.map(x=>`<li><span>${h(x.e.desc||L.expenseCat[x.e.cat])}<br><small>${dt(x.e.dueDate)}</small></span><b>${eur(x.s.due)}</b></li>`).join('')||'<li class="muted">Nessuno</li>'}</ul></div></div>`;
  }
 
