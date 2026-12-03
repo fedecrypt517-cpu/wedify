@@ -62,7 +62,7 @@ export function moneySummary(org,today){
 
 // Persone confermate dall'RSVP: una per nome, raggruppate per risposta (famiglia).
 export function people(rsvps){
- return rsvps.filter(r=>r.attending).flatMap(r=>(r.people?.length?r.people:[{name:r.name}]).map((p,i)=>({key:`${r.id}:${i}`,name:p.name,child:!!p.child,family:r.id,side:r.side||'',dietary:r.dietary||''})));
+ return rsvps.filter(r=>r.attending).flatMap(r=>(r.people?.length?r.people:[{name:r.name}]).map((p,i)=>({key:`${r.id}:${i}`,name:p.name,child:!!p.child,family:r.id,side:r.side||'',dietary:p.dietary??(r.people?.some(x=>'dietary' in x)?'':r.dietary||'')})));
 }
 export function seatingIssues(org,rsvps){
  const tables=org.tables||[],ids=new Set(tables.map(t=>t.id)),seat=org.seating||{},list=people(rsvps);

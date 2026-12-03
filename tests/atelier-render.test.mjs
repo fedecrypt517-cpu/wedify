@@ -49,7 +49,7 @@ test('RSVP con sigillo che pulsa e modulo reale',()=>{
  const html=renderAtelier(doc(),{maxGuests:3,greeting:'Anna'});
  assert.match(html,/class="rsvp-seal"/);
  assert.match(html,/data-rsvp/);
- assert.match(html,/max="3"/);
+ assert.match(html,/Massimo 3 partecipanti/);
  assert.match(html,/value="Anna"/);
 });
 

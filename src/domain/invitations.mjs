@@ -52,7 +52,7 @@ export function normalizeRSVP(body,{maxGuests=2}={}){
  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Email non valida');
  // Nome e cognome di ogni partecipante (il primo è chi risponde) e lato degli invitati.
  const side=String(body.side??'');if(!['','sposo','sposa','amici'].includes(side))throw new Error('Indica da parte di chi sei invitato');
- const list=(Array.isArray(body.people)?body.people.slice(0,31):[{name}]).map(x=>({name:String(x?.name??'').trim().slice(0,100),child:x?.child===true}));
+ const list=(Array.isArray(body.people)?body.people.slice(0,31):[{name}]).map(x=>{const d=String(x?.dietary??'').trim().slice(0,120);return {name:String(x?.name??'').trim().slice(0,100),child:x?.child===true,...(d&&{dietary:d})}});
  if(list.length>30)throw new Error('Troppi partecipanti');
  if(attending){if(list.length!==adults+children||list.some(x=>!x.name))throw new Error('Scrivi nome e cognome di ogni partecipante');if(list.filter(x=>x.child).length!==children)throw new Error('I bambini indicati non corrispondono ai nomi')}
  const people=attending?list:[{name,child:false}];
