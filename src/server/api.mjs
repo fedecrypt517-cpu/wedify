@@ -4,9 +4,9 @@ import {join,resolve,extname,dirname,sep} from 'node:path';
 import {randomBytes,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
-import {createAuthRoutes,createLimiter,clearCookies} from './auth-routes.mjs';
+import {createAuthRoutes,createLimiter,clearCookies,readCookie} from './auth-routes.mjs';
 import {createShield} from './shield.mjs';
-import {unveilPath} from '../web/veil.js';
+import {unveilPath,veilPath} from '../web/veil.js';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
@@ -42,6 +42,8 @@ function detectMedia(buf,kind){
  }
  return null;
 }
+const FONT_HINTS=['cormorant','cormorant-italic','inter'].map(f=>['font',`/assets/${f}.woff2`,' type="font/woff2" crossorigin']);
+const HOME_HINTS=[['image','/assets/home-photo.webp',' fetchpriority="high"'],...['home-olive-a','home-olive-b','home-olive-c','wedify-mark'].map(f=>['image',`/assets/${f}.webp`,''])];
 export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
@@ -319,7 +321,12 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini'].includes(pathname))return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),veilPage);
+   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini'].includes(pathname)){
+    // Font e (solo per la home dei visitatori) immagini della parte alta partono con l'HTML, non dopo il codice che disegna la pagina.
+    const home=pathname==='/home'||pathname==='/'&&!readCookie(req,'wedify_at')&&!readCookie(req,'wedify_rt');
+    const v=shield?veilPath:x=>x,hints=[...FONT_HINTS,...(home?HOME_HINTS:[])].map(([as,path,extra])=>`<link rel="preload" as="${as}" href="${v(path)}"${extra}/>`).join('');
+    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>(veilPage?veilPage(t):t).replace('</head>',hints+'</head>'));
+   }
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}
