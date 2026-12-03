@@ -16,7 +16,7 @@ test('niente doppioni: nomi e luogo restano in Dati del matrimonio, tappe solo q
  assert.match(app,/data-step="details">Nomi, data e luogo si cambiano in Dati del matrimonio/);
  assert.match(app,/filter\(id=>!\/\^step-\/\.test\(id\)\|\|id===k\)/);
  assert.doesNotMatch(app,/replace\(\/\^\(Apertura\|Busta chiusa\|/,'«Busta chiusa · frase» non diventa un secondo «frase»');
- assert.match(app,/const t=previewText\(id\)/,'accanto al nome, il testo vero');
+ assert.match(app,/,previewText\(id\)\]\}/,'accanto al nome, il testo vero');
 });
 
 test('Programma: 4 tappe di default, compatte, apribili una per una, con il loro aspetto',()=>{
@@ -35,4 +35,14 @@ test('nelle Sezioni l’editor del testo toccato si apre dentro la sua scheda',(
  assert.match(app,/if\(sel&&step!=='sections'\)return/);
  assert.match(app,/const open=sel\?ids\.includes\(k\):state\.viewSection===s/);
  assert.match(app,/<div class="sec-selected"><button type="button" class="text-link sec-close" data-deselect>/);
+});
+
+test('righe di Testi e decori: nome in grassetto, contenuto a parte, Nascondi o Elimina con conferma',()=>{
+ assert.match(app,/<button class="sec-item" data-tb-select="\$\{id\}"><strong>\$\{h\(name\)\}<\/strong>/);
+ assert.match(app,/<span class="sec-text">/);
+ assert.match(app,/class="sec-act"/);
+ assert.match(app,/data-confirm="Eliminare questo testo\?"/);
+ assert.match(app,/data-confirm="Eliminare questo decoro\?"/);
+ assert.match(app,/if\(el\.dataset\.confirm&&!await confirmDialog\(el\.dataset\.confirm/);
+ assert.match(css,/\.sec-item strong\{[^}]*font-weight:600/);
 });

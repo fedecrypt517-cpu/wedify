@@ -339,7 +339,7 @@ function boxEditor(doc,decoOnly=false){
   <div class="studio-field-caption">Livello</div><div class="envc-row">${[['back','⬇ Secondo piano'],['','Normale'],['front','⬆ Primo piano']].map(([v,l])=>`<button data-choose="design.textBoxes.${k}.layer" data-value="${v}" class="${(b.layer||'')===v?'active':''}" aria-pressed="${(b.layer||'')===v}">${l}</button>`).join('')}</div>
   <div class="tb-row2">${stepper('Dimensione','scale',Math.round((b.scale??1)*100),40,300,'%')}${stepper('Rotazione','rot',Math.round(b.rot??0),-180,180,'°')}</div>
   <div class="tb-row2"><button class="outline-button" data-tb-reset="${k}"${boxes[k]&&!(Object.keys(boxes[k]).length===1&&boxes[k].hidden)?'':' disabled'}>↺ Rimetti al suo posto</button>
-  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':ART_KEYS.includes(k)?'Nascondi immagine':isStdDeco(k)?'Nascondi decoro':'🗑 Elimina testo'}</button>`}</div></div>`;
+  ${decoOf(doc,k)?`<button class="outline-button" data-deco-mirror="${k}" aria-pressed="${!!decoOf(doc,k).mirror}">↔ Specchia</button><button class="outline-button" data-deco-delete="${k}" data-confirm="Eliminare questo decoro?">🗑 Elimina decoro</button>`:ci>=0?`<button class="outline-button" data-tb-delete="${k}" data-confirm="Eliminare questo testo?">🗑 Elimina testo</button>`:`<button class="outline-button" data-tb-hide="${k}">${b.hidden?'Mostra di nuovo':ART_KEYS.includes(k)?'Nascondi immagine':isStdDeco(k)?'Nascondi decoro':'🗑 Elimina testo'}</button>`}</div></div>`;
 }
 // Sezioni dell'invito: una scheda per sezione, con i suoi testi, decori e opzioni; segue lo scorrimento dell'anteprima.
 const SEC_PREFIX={hero:['Apertura','Busta chiusa'],countdown:['Countdown'],location:['Luogo'],map:['Mappa'],schedule:['Programma'],photoAlbum:['Album'],rsvp:['RSVP'],thankYou:['Grazie']};
@@ -347,16 +347,22 @@ const SEC_FORM={schedule:'schedule',photoAlbum:'album'};
 function sectionCards(doc){
  const d=doc.design,k=state.selectedBox,sel=boxEditor(doc);
  // Accanto al nome, il testo vero che si vede nell'anteprima: due righe non sembrano più uguali.
- const label=id=>{const c=(d.customTexts||[]).find(x=>x.id===id);if(c)return `Testo aggiunto · «${c.text.slice(0,30)}»`;
+ const label=id=>{const c=(d.customTexts||[]).find(x=>x.id===id);if(c)return ['Testo aggiunto',c.text];
   const base=boxLabel(doc,id).replace(/^(Apertura|Countdown|Luogo|Mappa|Programma|Album|RSVP|Grazie) · /,'').replace(/ · [^·]+$/,m=>/^Decoro/.test(boxLabel(doc,id))?'':m);
-  const t=previewText(id),B=base.charAt(0).toUpperCase()+base.slice(1);return t?`${B} · «${t.length>28?t.slice(0,28)+'…':t}»`:B};
+  return [base.charAt(0).toUpperCase()+base.slice(1),previewText(id)]};
  return ['hero',...doc.sections.filter(s=>s!=='hero'&&SEC_PREFIX[s])].map(s=>{
   const ids=[...TEXT_BOXES,...STD_DECOS].filter(([,l])=>SEC_PREFIX[s].includes(l.split(' · ')[0])).map(([id])=>id)
    .concat((d.customTexts||[]).filter(c=>c.section===s).map(c=>c.id),(d.decorations||[]).filter(c=>c.section===s).map(c=>c.id))
    .filter(id=>!/^step-/.test(id)||id===k);   // le tappe si cambiano dall'elenco Tappe, non una per casella
   // Con un testo o decoro toccato si apre la sua sezione, con il suo editor dentro.
   const open=sel?ids.includes(k):state.viewSection===s;
-  const items=ids.map(id=>id===k&&sel?`<div class="sec-selected"><button type="button" class="text-link sec-close" data-deselect>✕ Chiudi</button>${sel}</div>`:`<button class="sec-item" data-tb-select="${id}">${h(label(id))}${d.textBoxes?.[id]?.hidden?' <small>(eliminato)</small>':''}</button>`).join('');
+  const items=ids.map(id=>{if(id===k&&sel)return `<div class="sec-selected"><button type="button" class="text-link sec-close" data-deselect>✕ Chiudi</button>${sel}</div>`;
+   const [name,t]=label(id),hid=d.textBoxes?.[id]?.hidden;
+   // Testi aggiunti e decori aggiunti si eliminano (con conferma); quelli del template si nascondono e si possono rimostrare.
+   const act=(d.customTexts||[]).some(c=>c.id===id)?`<button type="button" class="sec-act" data-tb-delete="${id}" data-confirm="Eliminare questo testo?">Elimina</button>`
+    :decoOf(doc,id)?`<button type="button" class="sec-act" data-deco-delete="${id}" data-confirm="Eliminare questo decoro?">Elimina</button>`
+    :`<button type="button" class="sec-act" data-tb-hide="${id}">${hid?'Mostra':'Nascondi'}</button>`;
+   return `<div class="sec-row${hid?' is-hidden':''}"><button class="sec-item" data-tb-select="${id}"><strong>${h(name)}</strong>${t?`<span class="sec-text">${h(t.length>40?t.slice(0,40)+'…':t)}</span>`:''}${hid?'<small>nascosto</small>':''}</button>${act}</div>`}).join('');
   const extra=s==='countdown'?listSelect('Stile del countdown','design.layout.clock',[['classic','Classico'],['tiles','Tessere a ribalta']])+listSelect('Separatori del countdown','design.layout.clockSep',[['none','Nessuno'],['template','Come il template'],['line','Linea sottile'],['diamond','Rombo'],['colon','Due punti'],['heart','Cuoricino'],['dot','Punto']])
    :s==='schedule'?listSelect('Disegno del programma','design.layout.timeline',[['left','Linea a sinistra'],['right','Linea a destra'],['path','Sentiero curvo verticale'],['oblique','Sentiero curvo obliquo']])+checkbox('Elemento lungo il programma','design.effects.traveler',d.effects?.traveler!==false,'Scende seguendo lo scorrimento'):'';
   const link=s==='hero'||s==='location'?'<button type="button" class="text-link sec-link" data-step="details">Nomi, data e luogo si cambiano in Dati del matrimonio →</button>':'';
@@ -620,6 +626,7 @@ async function uploadFile(input){if(guestGate('caricare foto, musica o logo')){i
  }catch(e){toast(e.message,'error')}
 }
 async function handleAction(el){
+ if(el.dataset.confirm&&!await confirmDialog(el.dataset.confirm,'Puoi recuperarlo con Indietro.','Elimina'))return;
  if(el.dataset.carousel){const t=document.querySelector('.lp-track');t?._pause?.(5000);t?.scrollBy({left:Number(el.dataset.carousel)*t.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  if(el.dataset.demo!==undefined){openDemo();return}
  if(el.dataset.menuToggle!==undefined){const open=document.body.classList.toggle('menu-open');document.querySelectorAll('button[data-menu-toggle]').forEach(b=>b.setAttribute('aria-expanded',open));return}
