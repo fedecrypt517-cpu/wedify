@@ -398,7 +398,6 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .link-card .guest-link-list>div{padding:12px 0;font:17px var(--font-serif);color:#3a3a32}.link-card .guest-link-list button{padding:5px 12px;border:1px solid #ddd5c6;border-radius:6px;background:#fbf8f3;color:#7a4b3a;text-decoration:none;font:14px var(--font-sans);cursor:pointer}.link-card .guest-link-list button:hover{background:#f1ede4}
 /* Sezioni dello studio nello stile della pagina Link (03/12/2026): un decoro con foglie diverso per sezione. */
 .rail-flor.flor-studio::before{background-image:url(/assets/atelier/florals/lemons/leaf-b.webp)}
-.rail-flor.flor-templates::before{background-image:url(/assets/atelier/florals/goldleaf/corner-br.webp)}
 .rail-flor.flor-organizer::before{background-image:url(/assets/atelier/florals/hydrangea/corner-br.webp)}
 .rail-flor.flor-plans::before{background-image:url(/assets/atelier/florals/edelweiss/corner-br.webp)}
 .rail-flor.flor-settings::before{background-image:url(/assets/atelier/florals/grass/corner-br.webp)}
@@ -430,3 +429,33 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .section-main .admin-btn.on{background:#4d5d41;border-color:#4d5d41}
 .section-main .admin-info strong{font:500 25px var(--font-serif);color:#2f2e27}
 @media(max-width:690px){.section-main .stat-grid{gap:10px}.section-main .metric:has(.metric-ic){padding:16px}.metric-ic{position:static;translate:none;width:36px;height:36px;margin-bottom:8px}}
+/* Collezioni d'autore come il mockup del 03/12/2026 (barra principale invariata). */
+.tpl-page{position:relative;overflow:hidden;min-height:calc(100vh - var(--topbar-h));padding:52px clamp(20px,4.4vw,74px) 80px;background:radial-gradient(120% 80% at 50% 0,#fbf4ea 0,#f7ede1 60%,#f4e9dc 100%)}
+.tpl-page::before,.tpl-page::after{content:'';position:absolute;pointer-events:none;background:url(/assets/atelier/florals/lemons/leaf-b.webp) center/contain no-repeat;opacity:.09;filter:grayscale(1) sepia(.5)}
+.tpl-page::before{left:-30px;top:40px;width:180px;height:180px;transform:rotate(-30deg)}
+.tpl-page::after{right:-20px;bottom:30px;width:220px;height:220px;transform:rotate(150deg)}
+.tpl-flor{position:absolute;pointer-events:none;background:url(/assets/atelier/extra/roses.webp) left bottom/contain no-repeat;filter:drop-shadow(0 8px 10px #5a46300f)}
+.tpl-flor-top{top:-6px;right:-4px;width:min(580px,38vw);height:270px;transform:rotate(180deg)}
+.tpl-flor-bottom{left:-4px;bottom:-6px;width:min(360px,26vw);height:210px}
+.tpl-page>*:not(.tpl-flor){position:relative;z-index:1}
+.tpl-page .page-head{margin:0 0 34px;padding-left:36px}
+.tpl-page .page-head .kicker{margin:0 0 14px;font:600 15px var(--font-sans);letter-spacing:.2em;color:#8a6a2e}
+.tpl-page .page-head h1{margin:0 0 14px;font:500 clamp(44px,4.3vw,66px)/1.05 var(--font-serif);letter-spacing:-.01em;color:#1f1d18}
+.tpl-page .page-head .lead{max-width:720px;margin:0;font:italic 400 22px/1.35 var(--font-serif);color:#5a4a35}
+.tpl-page .filter-strip{flex-wrap:wrap;gap:26px;padding:0 0 0 28px;margin:0 0 42px;overflow:visible}
+.tpl-page .filter-pill{height:42px;padding:0 22px;border:1px solid #e7dccb;border-radius:21px;background:#fdf9f3;box-shadow:0 2px 6px #6b552f14;font:17px var(--font-serif);color:#3a3328}
+.tpl-page .filter-pill.active{background:#66652d;border-color:#66652d;color:#fff;box-shadow:0 3px 8px #4d4b1f40}
+.tpl-page .template-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:22px}
+.tpl-page .template-card{display:flex;flex-direction:column;background:#fdf9f3;border:1px solid #efe5d6;border-radius:10px;box-shadow:0 8px 22px #6b552f17}
+.tpl-page .template-card .at-thumb{aspect-ratio:20/21;border-radius:10px 10px 0 0}
+.tpl-page .template-details{display:flex;flex-direction:column;flex:1;padding:16px 20px 18px}
+.tpl-page .template-row{align-items:flex-start}
+.tpl-page .template-row .kicker{font:600 11.5px/1.15 var(--font-sans);letter-spacing:.08em;color:#4a3d28;text-transform:none}
+.tpl-page .tier-label{padding:4px 8px;border-radius:3px;font:600 10px var(--font-sans);letter-spacing:.06em;background:#efe6d6;color:#5d4a2c}
+.tpl-page .tier-label.luxury{background:#4a3c2a;color:#f3e6cc}
+.tpl-page .template-details h3{margin:10px 0 8px;font:500 27px/1.05 var(--font-serif);color:#1f1d18}
+.tpl-page .template-details p{min-height:0;margin:0 0 16px;font:12.5px/1.5 var(--font-sans);color:#4f473b}
+.tpl-page .template-details .outline-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;margin:auto 0 0;align-self:center;height:38px;padding:0 16px;border:1px solid #d9cdb9;border-radius:10px;background:#fff;font:16px var(--font-serif);color:#1f1d18;white-space:nowrap}
+.tpl-page .template-details .outline-button .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:690px){.tpl-page{padding:32px 16px 60px}.tpl-page .page-head,.tpl-page .filter-strip{padding-left:0}.tpl-page .filter-strip{gap:10px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:26px}.tpl-flor-top{width:40vw;height:110px;opacity:.55}.tpl-page .filter-strip{scrollbar-width:none}.tpl-page .page-head .lead{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.tpl-page .template-card{transition:none}}
