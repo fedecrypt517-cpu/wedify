@@ -112,13 +112,18 @@ function editTextBoxes(root){
  root.addEventListener('pointerdown',e=>{
   const t=e.target.closest('[data-tb]');
   if(!t){trashKey=null;if(key){key=null;place();post(null)}return}
-  e.preventDefault();if(t.dataset.tb!==trashKey)trashKey=null;const was=key;key=t.dataset.tb;place();if(key!==was)post(key);
-  // Un tocco seleziona soltanto; lo spostamento parte con doppio clic (mouse) o pressione prolungata (dito/penna), così lo scorrimento resta libero.
+  e.preventDefault();
+  // Col dito la pressione può essere l'inizio di uno scorrimento: si seleziona al rilascio se il dito non si è mosso (tocco)
+  // o dopo la pressione prolungata, che avvia anche lo spostamento. Così scorrere l'invito non apre il pannello.
+  if(e.pointerType!=='mouse'){clearTimeout(hold?.id);const p={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};hold={t,x:p.clientX,y:p.clientY,id:setTimeout(()=>{hold=null;select(t);arm(t,p);navigator.vibrate?.(15)},HOLD_MS)};return}
+  select(t);
+  // Un clic seleziona soltanto; lo spostamento parte con doppio clic.
   // PointerEvent.detail vale sempre 0: il doppio clic si riconosce da due pressioni sullo stesso testo entro 400 ms.
-  const dbl=e.pointerType==='mouse'&&lastDown.k===key&&e.timeStamp-lastDown.t<400;lastDown={k:key,t:e.timeStamp};
+  const dbl=lastDown.k===key&&e.timeStamp-lastDown.t<400;lastDown={k:key,t:e.timeStamp};
   if(dbl)return arm(t,e);
-  if(e.pointerType!=='mouse'){clearTimeout(hold?.id);const p={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};hold={x:p.clientX,y:p.clientY,id:setTimeout(()=>{hold=null;arm(t,p);navigator.vibrate?.(15)},HOLD_MS)}}
  });
+ const select=t=>{if(t.dataset.tb!==trashKey)trashKey=null;const was=key;key=t.dataset.tb;place();if(key!==was)post(key)};
+ root.addEventListener('pointerup',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<=8){clearTimeout(hold.id);const t=hold.t;hold=null;select(t)}});
  root.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8){clearTimeout(hold.id);hold=null}});
  root.addEventListener('pointercancel',()=>{clearTimeout(hold?.id);hold=null;end()});
  root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tb]'))e.preventDefault()});

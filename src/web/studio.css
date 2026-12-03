@@ -687,3 +687,7 @@ body.studio-mode{background:#f7eee4}
 #app .tpl-page .filter-pill:not(.active){background:#fbf5ecd9;border-color:#d9c9ac;color:#16170c}
 #app .org-page .org-tab.active{color:#16170c}#app .org-page .org-tab.active::after{background:#45401a}
 #app :is(.pl-page,.editor-shell) :is(.studio-banner,.white-label-banner){background:linear-gradient(135deg,#565124,#45401a)}
+/* Telefono (04/12/2026): tendina dei progetti sopra il menu a striscia; X del pannello destro sopra le schede Proprietà/Livelli/Stili */
+.editor-bar:has(.pb-switch[open]){z-index:20}
+.step-panel .sheet-handle{z-index:5}
+@media(max-width:1000px){.step-panel .panel-tabs{padding-right:52px}}
