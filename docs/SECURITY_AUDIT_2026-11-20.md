@@ -100,4 +100,6 @@ Fuori dal perimetro di questo giro: misure prestazionali, separazione del codice
 | Home, ritorno dopo 65 s: LCP | 2,55 s | 1,73 s | idem |
 | Prova gratuita: LCP | 3,07 s | 3,07 s | nessun cambiamento (già servita dalla cache) |
 
-Nessuna modifica visibile; 468 test verdi. Ancora sopra l'obiettivo di 2,5 s la sola prima visita della home: la pagina viene disegnata dal JavaScript, quindi le immagini partono solo dopo il codice. Ogni file passa ancora dalla funzione serverless (scelta dello scudo anti-estrazione): la cache CDN di Vercel non viene usata.
+Secondo passo: font e immagini della parte alta della home (solo visitatori su `/` e `/home`) precaricati con l'HTML (`<link rel="preload">`, percorsi mascherati come nel resto del sito). Tre prime visite consecutive: LCP 4,1 s (funzione serverless fredda), 2,7 s, 2,6 s; pagina pronta 1,1–1,5 s; nessun file scaricato due volte, nessun errore. Le altre pagine precaricano solo i font.
+
+Nessuna modifica visibile; 469 test verdi. Costruire la home già pronta sul server è stato valutato e scartato per ora: duplicherebbe il codice della pagina tra server e browser per guadagnare pochi decimi di secondo. Ancora sopra l'obiettivo di 2,5 s la sola prima visita della home: la pagina viene disegnata dal JavaScript, quindi le immagini partono solo dopo il codice. Ogni file passa ancora dalla funzione serverless (scelta dello scudo anti-estrazione): la cache CDN di Vercel non viene usata.
