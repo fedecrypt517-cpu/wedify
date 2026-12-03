@@ -18,7 +18,7 @@ test('un decoro diverso per ogni sezione, con foglie',()=>{
   assert.match(css,new RegExp(`\\.rail-flor\\.flor-${k}::before\\{background-image:url\\(/assets/atelier/florals/${f}\\.webp\\)`),k);
 });
 test('ogni sezione usa lo scheletro con il proprio decoro',()=>{
- for(const [f,k] of [['dashboard','studio'],['plansPage','plans'],['settingsPage','settings'],['adminPage','admin']])assert.match(fn(f),new RegExp(String.raw`shell\(sectionPage\(rail,[\s\S]*'${k}'\)\)`),f);
+ for(const [f,k] of [['dashboard','studio'],['settingsPage','settings'],['adminPage','admin']])assert.match(fn(f),new RegExp(String.raw`shell\(sectionPage\(rail,[\s\S]*'${k}'\)\)`),f);
  assert.match(fn('dashboard'),/data-open-project=/);
 });
 test('organizer come il mockup del 03/12/2026: testata con busta e sigillo senza iniziali, schede a pillola, riquadri con icona',()=>{
@@ -56,4 +56,11 @@ test('Link come il mockup del 03/12/2026: decori ritagliati, funzioni invariate'
  const g=fn('guestsPage');
  for(const s of ['editor-shell link-shell link-page','class="lp-flor lp-flor-top"','class="lp-flor lp-flor-bottom"','data-copy=','id="new-guest-link"','data-revoke-link=','linkTools(url','data-open-project='])assert.ok(g.includes(s),s);
  for(const p of ['top','bottom','card','sprig'])assert.match(css,new RegExp(`/assets/atelier/link/${p}\.webp`),p);
+});
+test('Piani e licenze come il mockup del 03/12/2026: niente menu sinistro, decori ritagliati, funzioni invariate',()=>{
+ const g=fn('plansPage');
+ assert.doesNotMatch(g,/sectionPage\(/);
+ for(const s of ['class="pl-page"','class="pl-flor pl-flor-top"','class="pl-flor pl-flor-left"','id="piani"','id="white-label"','data-demo-plan=','data-demo-eventplan=','license-project-select','price-placeholder'])assert.ok(g.includes(s),s);
+ for(const p of ['top','left'])assert.match(css,new RegExp(`/assets/atelier/piani/${p}\.webp`),p);
+ assert.match(css,/\.pl-page \.price-card\.is-current\{[^}]*border:2px solid #56663a/);
 });
