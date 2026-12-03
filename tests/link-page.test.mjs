@@ -26,9 +26,9 @@ test('modulo: "Aggiungi persona" breve per il telefono; il tour si chiude toccan
  assert.match(read('editor-tour.js'),/if\(!b\)\{if\(!e\.target\.closest\('\.tour-bubble'\)\)endTour\(\);return\}/);
 });
 
-test('pagina Link come il mockup del 03/12/2026: barra del progetto, menu dell’editor con Link attivo, due card',()=>{
+test('pagina Link: menu dell’editor con Link attivo e due card (la barra del progetto sta solo nell’editor, 03/12/2026)',()=>{
  const app=read('app.js'),page=app.slice(app.indexOf('async function guestsPage'),app.indexOf('\n}',app.indexOf('async function guestsPage')));
- assert.match(page,/projectBar\(doc,true\)/);assert.match(page,/editorRail\(doc,true\)/);
+ assert.match(page,/editorRail\(doc,true\)/);
  assert.match(app,/function editorRail\(doc,onLink=false\)/);assert.match(app,/data-guests-project="\$\{state\.current\.id\}"\$\{onLink\?' class="rail-item active" aria-current="page"'/);
  assert.match(page,/Condividi il tuo invito con amici e familiari/);assert.match(page,/Torna all’editor/);
  assert.match(page,/Un invito, tutti gli ospiti/);assert.match(page,/Copia/);assert.match(page,/dopo la pubblicazione dell’invito/);
@@ -37,9 +37,8 @@ test('pagina Link come il mockup del 03/12/2026: barra del progetto, menu dell�
  assert.doesNotMatch(app,/guest-project-select/,'il progetto si sceglie da «I miei progetti»');
 });
 
-test('dalla pagina Link le voci del menu e la barra del progetto portano all’editor',()=>{
+test('dalla pagina Link le voci del menu portano all’editor',()=>{
  const app=read('app.js');
- assert.match(app,/function projectBar\(doc,onLink=false\)/);
  assert.match(app,/if\(el\.dataset\.step\)\{[^\n]*currentPage\(\)==='guests'\?navigate\(`\/editor\?id=\$\{state\.current\.id\}`\):editorPage\(\)/);
  assert.match(app,/if\(el\.dataset\.gotoSec&&\(state\.step!=='sections'\|\|currentPage\(\)==='guests'\)\)/);
  assert.match(app,/if\(el\.dataset\.openFull!==undefined\)\{if\(currentPage\(\)==='guests'\)/);

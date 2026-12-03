@@ -264,10 +264,11 @@ body.landing .body-shell{overflow-x:clip}
 /* Home su computer: la foto entra in diagonale sotto la barra; le voci stanno a sinistra del suo bordo */
 @media(min-width:1101px){body.landing .guest-nav{flex:none;margin:0 auto 0 0}body.landing .guest-nav::before{flex:none;width:120px}body.landing .guest-nav::after{display:none}}
 /* Barra principale dello studio (mockup 03/12/2026). Solo con account: la home e le pagine pubbliche restano com'erano. */
-.layout:not(.guest) .topbar{height:88px;background:#f9f5ee;border-bottom:1px solid #eee7dc;padding:0 26px 0 30px}
+.layout:not(.guest){--topbar-h:68px}
+.layout:not(.guest) .topbar{height:var(--topbar-h);background:#f9f5ee;border-bottom:1px solid #eee7dc;padding:0 26px 0 30px}
 .layout:not(.guest) .top-brand{gap:20px}.layout:not(.guest) .top-brand .brand-mark{height:56px}.layout:not(.guest) .top-brand strong{font:600 19px var(--font-serif);letter-spacing:.14em;color:#3d3b33;white-space:nowrap}
 .layout:not(.guest) .topnav{flex:1;justify-content:center;gap:0;margin:0}
-.layout:not(.guest) .topnav .nav-link{position:relative;display:flex;align-items:center;gap:9px;height:88px;padding:0 15px;background:none;border:0;border-radius:0;font:600 18px var(--font-serif);color:#3a3a32;white-space:nowrap;box-shadow:none;cursor:pointer;list-style:none}
+.layout:not(.guest) .topnav .nav-link{position:relative;display:flex;align-items:center;gap:9px;height:var(--topbar-h);padding:0 15px;background:none;border:0;border-radius:0;font:600 18px var(--font-serif);color:#3a3a32;white-space:nowrap;box-shadow:none;cursor:pointer;list-style:none}
 .layout:not(.guest) .topnav .nav-link::-webkit-details-marker{display:none}
 .layout:not(.guest) .topnav .nav-link:hover{color:#4f5e43}
 .layout:not(.guest) .topnav .nav-link.active{color:#2f3a2a;font-weight:700}

@@ -16,7 +16,7 @@ test('menu dell\'avatar: piano, guida dell\'editor, demo Sposi/Professionisti ed
  for(const s of ['class="avatar-menu"','data-nav="/plans"','data-tour','data-actor="couple-demo"','data-logout'])assert.ok(m.includes(s),s);
 });
 test('stile della barra principale (solo studio, la home resta com\'è)', ()=>{
- assert.match(css,/\.layout:not\(\.guest\) \.topbar\{[^}]*height:88px[^}]*background:#f9f5ee/);
+ assert.match(css,/\.layout:not\(\.guest\) \.topbar\{[^}]*height:var\(--topbar-h\)[^}]*background:#f9f5ee/);
  assert.match(css,/\.layout:not\(\.guest\) \.topnav \.nav-link\.active::after\{[^}]*background:#4f5e43/);
  assert.match(css,/\.drop-menu\{/);
 });
