@@ -29,7 +29,7 @@ export function atelierAssets(d={}){
  const paperId=pick(d.art?.paper,PAPERS,null),fall=pick(E.falling,FALLING,'petals'),trav=pick(E.travelerArt,[...Object.keys(TRAV),'set','none'],'set');
  const own=S.legacy?['a','b','c'].map(x=>`${fl}/leaf-${x}.webp`):null;
  const fallSet=k=>FALL[k]?FALL[k].map(pc):own||FALL[S.fall==='petals'||!S.fall?'green':S.fall].map(pc);
- return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
+ return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',tinted:['kraft','blush','navy'].includes(paperId),envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
   paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
   pano:!!pano,vista:pano?`${b}/${SCENES.includes(pano)?'venues':'landscapes'}/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
@@ -184,7 +184,7 @@ export function renderAtelier(doc,ctx={}){
  const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
  // Filtri SVG solo se un decoro o il paesaggio usa rilievo a secco o incisione.
  const themeLook=[d.art?.landscapeLook,...Object.values(d.textBoxes||{}).map(b=>b?.look)].map(lookOf).some(k=>k==='emboss'||k==='etching')?LOOK_SVG:'';
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>${X('intro-title','Un invito speciale per te')}<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
@@ -193,7 +193,7 @@ export function renderAtelier(doc,ctx={}){
     <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`,!!tint)}
   <div class="hint">${a.envelope==='folder'?'Tocca il fiocco':'Tocca il sigillo'}</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
  <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
- <main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
+ ${doc.branding?.watermark?'<div class="wedify-watermark" aria-hidden="true"></div>':''}<main hidden>${(doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
  <button class="music" type="button" data-action="music" hidden aria-label="Attiva o disattiva musica">♫ <span>Musica</span></button>
  <div class="audio-warning" hidden role="status">La musica non è partita automaticamente <button type="button" data-action="music">Attiva musica</button></div>
  </div>`;

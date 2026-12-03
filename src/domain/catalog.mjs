@@ -253,7 +253,7 @@ export function validateConfig(doc) {
  if(!Array.isArray(doc.schedule)||doc.schedule.some(x=>!x||typeof x!=='object'||typeof x.title!=='string'||x.title.length>120||typeof x.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)||typeof(x.detail??'')!=='string'||String(x.detail??'').length>400))errors.push('Programma malformato');
  if(!doc.rsvp||typeof doc.rsvp!=='object'||!['enabled','general','personal'].every(k=>typeof doc.rsvp[k]==='boolean')||!Number.isInteger(doc.rsvp.maxGeneralGuests)||doc.rsvp.maxGeneralGuests<1||doc.rsvp.maxGeneralGuests>30||!(doc.rsvp.deadline===''||validDate(doc.rsvp.deadline)))errors.push('Configurazione RSVP non valida');
  if(doc.design?.palette==null||!['paper','ink','accent','accentSoft','background'].every(k=>/^#[0-9a-fA-F]{6}$/.test(doc.design?.palette?.[k]??'')))errors.push('Palette colori non valida');
- if(!doc.branding||!['boolean'].includes(typeof doc.branding.whiteLabel))errors.push('Branding non valido');
+ if(!doc.branding||!['boolean'].includes(typeof doc.branding.whiteLabel)||!['undefined','boolean'].includes(typeof doc.branding.watermark))errors.push('Branding non valido');
  const size=JSON.stringify(doc).length;if(size>125000)errors.push('Progetto troppo grande');
  return{valid:errors.length===0,errors};
 }

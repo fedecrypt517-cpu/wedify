@@ -7,8 +7,8 @@ test('ogni cambio di pagina o scheda riparte dall’alto, in tutto il sito ed ed
  const app=read('app.js'),org=read('organizer.js');
  assert.match(app,/history\.scrollRestoration='manual'/);
  assert.match(app,/const toTop=\(\)=>\{scrollTo\(\{top:0,left:0,behavior:'instant'\}\);document\.querySelectorAll\('\.step-panel,\.inspector-scroll'\)/);
- assert.match(app,/const navigate=async\(path\)=>\{history\.pushState\(\{\},'',path\);await route\(\);toTop\(\)\}/);
- assert.match(app,/addEventListener\('popstate',async\(\)=>\{await route\(\);toTop\(\)\}\)/);
+ assert.match(app,/const navigate=async\(path\)=>\{history\.pushState\(\{\},'',path\);await route\(\);toHash\(\)\|\|toTop\(\)\}/);
+ assert.match(app,/addEventListener\('popstate',async\(\)=>\{await route\(\);toHash\(\)\|\|toTop\(\)\}\)/);
  assert.match(app,/if\(el\.dataset\.step\)\{[^\n]*editorPage\(\);toTop\(\);return\}/);
  assert.match(app,/if\(el\.dataset\.styleTab\)\{[^\n]*toTop\(\);return\}/);
  assert.match(org,/if\(ds\.orgTab\)\{[^\n]*render\(\);scrollTo\(\{top:0,left:0,behavior:'instant'\}\)\}/);

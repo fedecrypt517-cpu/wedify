@@ -25,3 +25,11 @@ test('paesaggi, illustrazioni e foto non prendono il colore della carta', ()=>{
  assert.match(css,/\.atelier \.wc:is\(\.pano,\.loc-art,\.own-photo\)\{mix-blend-mode:normal\}/);
  assert.match(css,/\.atelier \.wc:is\(\.pano,\.loc-art,\.own-photo\)::after\{display:none\}/);
 });
+
+test('carte colorate (kraft, cipria, blu notte): illustrazioni e decori tengono i loro colori', ()=>{
+ const html=p=>{const d=makeInvitation('rosa-avorio');d.design.art.paper=p;return renderAtelier(d)};
+ for(const p of ['kraft','blush','navy'])assert.match(html(p),/class="atelier [^"]*\btinted\b/,p);
+ assert.doesNotMatch(html('ivory'),/class="atelier [^"]*\btinted\b/);
+ assert.match(css,/\.atelier\.tinted \.wc\{mix-blend-mode:normal\}\.atelier\.tinted \.wc::after\{display:none\}\.atelier\.tinted\.wc-decor \.corner\{mix-blend-mode:normal\}/);
+ assert.match(css,/\.atelier\.tinted\.wc-decor :is\(\.corner,\.vborder\) img\{filter:drop-shadow/);
+});

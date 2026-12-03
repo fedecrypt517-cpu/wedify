@@ -40,8 +40,8 @@ test('navbar ospiti: logo, menu centrale con Collezioni a tendina, Accedi e Crea
  assert.match(shell,/<nav class="guest-nav"/);
  assert.match(shell,/<details class="guest-drop"><summary>Collezioni<\/summary>/);
  for(const l of ['Servizi','Chi siamo'])assert.ok(shell.includes(`>${l}</a>`),l);
- assert.ok(shell.includes('<span class="guest-plain">Contatti</span>')&&!shell.includes('#contatti'),'Contatti senza collegamento');
- assert.ok(!home.includes('id="contatti"'));
+ assert.ok(shell.includes('#contatti">Contatti</a>'),'Contatti porta al piè di pagina');
+ assert.ok(home.includes('id="contatti"'));
  assert.match(shell,/data-nav="\/accedi">Accedi/);
  assert.match(css,/body\.menu-open \.guest-nav\{/);
  assert.match(app,/classList\.toggle\('scrolled',scrollY>8\)/);

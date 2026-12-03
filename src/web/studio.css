@@ -14,7 +14,7 @@ body.studio-mode #app{min-height:100vh}
 .studio-device-controls button{background:transparent;border:0;border-radius:5px;min-width:31px;height:33px;color:#72624e;font-size:21px}
 .studio-device-controls button.active{background:#e8dccb;color:#704d2e}
 .studio-preview-stage{position:relative;min-height:510px;padding:17px 36px 12px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 70% 100% at 50% 20%,#fdf8ec 0,#e9decf 67%,#d6c5ae 120%);overflow:hidden}
-.studio-preview-stage:before,.studio-preview-stage:after{content:'❀';pointer-events:none;position:absolute;font:155px var(--font-serif);color:#e6d5af40;text-shadow:0 1px #fff9;transform:rotate(-25deg);left:-55px;bottom:15px}
+.studio-preview-stage{isolation:isolate}.studio-preview-stage:before,.studio-preview-stage:after{content:'❀';pointer-events:none;position:absolute;z-index:-1;font:155px var(--font-serif);color:#e6d5af40;text-shadow:0 1px #fff9;transform:rotate(-25deg);left:-55px;bottom:15px}
 .studio-preview-stage:after{font-size:125px;left:auto;right:-45px;bottom:auto;top:-45px;transform:rotate(22deg)}
 .studio-phone{position:relative;width:clamp(155px,14vw,226px);height:clamp(320px,28vw,473px);border:6px solid #292725;border-radius:38px;background:#eee2d0;box-shadow:0 8px 0 #6d62531f,0 12px 16px #3b322335,inset 0 0 0 2px #a9a099;overflow:hidden;flex:none}
 .studio-phone:before{content:'';position:absolute;z-index:4;top:0;left:50%;transform:translateX(-50%);width:45%;height:15px;background:#292725;border-radius:0 0 12px 12px}

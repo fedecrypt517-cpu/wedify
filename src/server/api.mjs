@@ -238,6 +238,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
       // Amministratore: pubblica senza piano, con tutte le opzioni (Luxury, White Label) e la durata più lunga.
       const entitlement=await S(a).isAdmin?.(a.id)?{kind:'pro',plan:'luxury',active:true,whiteLabel:true}:license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
       const check=validateConfig(p.document);if(!check.valid)throw invalid(check.errors.join('; '));
+      if(p.document.branding?.watermark&&!(await S(a).isAdmin?.(a.id)))throw invalid('La filigrana Wedify è riservata agli amministratori',403);
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
       const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
       const published=await S(a).publishProject(id,a.id,{expiresAt,revision:p.revision});return send(res,200,published);
