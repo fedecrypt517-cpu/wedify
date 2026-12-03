@@ -2,6 +2,7 @@
 // Il repository resta leggibile; solo i byte caricati online cambiano. Uso locale per verifica: `node scripts/protect.mjs <cartella>`.
 import {transform} from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
+import {veilText} from '../src/web/veil.js';
 import {readFile,writeFile,mkdir,readdir,stat} from 'node:fs/promises';
 import {join,relative,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -10,7 +11,7 @@ export const INCLUDE=['api','src','config','deploy','vercel.json','package.json'
 const PROTECTED=/^src\/web\/[^/]+\.(js|css)$/;
 // Motore grafico e flusso dell'invito: oltre alla minificazione, testi e nomi spostati in tabelle cifrate.
 // Opzioni leggere (niente flussi appiattiti né codice morto) per non rallentare i telefoni.
-export const ENGINE=/^src\/web\/(atelier|atelier-thumb|atelier-tiers|wax-assets|envelope-colors|text-boxes|invite-runtime|shared|app|organizer|organizer-calc|editor-tour|invite)\.js$/;
+export const ENGINE=/^src\/web\/(atelier|atelier-thumb|atelier-tiers|wax-assets|envelope-colors|text-boxes|invite-runtime|shared|app|organizer|organizer-calc|editor-tour|invite|veil)\.js$/;
 const OBF={compact:true,sourceType:'module',target:'browser',renameGlobals:false,identifierNamesGenerator:'mangled-shuffled',
  stringArray:true,stringArrayThreshold:0.8,stringArrayRotate:true,stringArrayShuffle:true,stringArrayIndexShift:true,
  stringArrayWrappersCount:1,stringArrayWrappersType:'variable',stringArrayEncoding:[],splitStrings:false,
@@ -23,6 +24,7 @@ export async function protect(rel,data){
  const m=PROTECTED.exec(rel);if(!m)return data;
  // format esm: import/export e nomi esportati restano identici, così moduli e server continuano a trovarsi.
  const r=await transform(data.toString('utf8'),{loader:m[1],minify:true,legalComments:'none',charset:'utf8',...(m[1]==='js'?{format:'esm'}:{})});
+ if(m[1]==='css')return Buffer.from(veilText(r.code),'utf8');   // sfondi e font dei fogli di stile con nome illeggibile
  return Buffer.from(ENGINE.test(rel)?JavaScriptObfuscator.obfuscate(r.code,{...OBF,...lock()}).getObfuscatedCode():r.code,'utf8');
 }
 

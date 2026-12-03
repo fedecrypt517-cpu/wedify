@@ -1,3 +1,4 @@
+import './veil.js';   // per primo: maschera i nomi delle grafiche prima di ogni disegno
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {initWaxSealRenderer} from './seal3d.js';
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg} from './shared.js';

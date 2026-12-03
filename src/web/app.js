@@ -1,3 +1,4 @@
+import './veil.js';   // per primo: maschera i nomi delle grafiche prima di ogni disegno
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {atelierThumb} from './atelier-thumb.js';
 import {TIER_LABEL,OPTION_TIERS,OPTION_LABELS,requiredTier,includedAlternatives,planTier,tierRank} from './atelier-tiers.js';

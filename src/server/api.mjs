@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter,clearCookies} from './auth-routes.mjs';
 import {createShield} from './shield.mjs';
+import {unveilPath} from '../web/veil.js';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
@@ -52,7 +53,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   const user=await authProvider.verifyRequest(req);if(!user?.id)throw invalid('Accesso richiesto',401);return user;
  }
  // Scudo attivo solo con una chiave (online): la demo locale e i test restano aperti.
- const shield=shieldKey?createShield(shieldKey,{secure:!demo}):null,hidden=req=>!!shield&&!shield.fromSite(req),pageCookie=()=>shield?{'set-cookie':shield.cookie()}:{};
+ const shield=shieldKey?createShield(shieldKey,{secure:!demo}):null,hidden=req=>!!shield&&!shield.fromSite(req),pageCookie=()=>shield?{'set-cookie':shield.cookie()}:{},veilPage=shield?t=>t.replace('<html lang="it">','<html lang="it" data-veil>'):null;
  const limit=rateLimit||createLimiter();   // condiviso tra istanze se il provider lo fornisce (Supabase)
  // Behind a trusted proxy (Vercel) the socket address is the proxy: use the first forwarded address.
  const clientIp=req=>(trustProxy&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket?.remoteAddress||'unknown';
@@ -75,9 +76,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if((await S(a).listProjects(a.id)).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
  }
 
- async function serveFile(res,file,cache='no-cache',extra={}){
+ async function serveFile(res,file,cache='no-cache',extra={},edit=null){
   const f=resolve(file);if(!f.startsWith(rootAbs+sep))return send(res,403,{error:'Percorso non consentito'});
-  try{const data=await readFile(f),size=data.length,head={'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff','accept-ranges':'bytes',...extra};
+  try{const raw=await readFile(f),data=edit?Buffer.from(edit(raw.toString('utf8'))):raw,size=data.length,head={'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff','accept-ranges':'bytes',...extra};
    // Richieste a pezzi (Range): Safari su iPhone e iPad le usa per riprodurre l'audio e saltare al punto scelto.
    const m=/^bytes=(\d*)-(\d*)$/.exec(res.req?.headers?.range||'');
    if(m&&(m[1]||m[2])){const a=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),b=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
@@ -90,7 +91,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if(!res.req)res.req=req;
   const method=req.method||'GET';let u;
   try{u=new URL(req.url||'/',`http://${req.headers.host||'localhost'}`)}catch{return send(res,400,{error:'Indirizzo non valido'})}
-  const pathname=u.pathname;
+  // Grafiche con nome illeggibile (/v/<codice>): da qui in poi seguono le stesse regole di /assets/.
+  const pathname=method==='GET'&&u.pathname.startsWith('/v/')?unveilPath(u.pathname.slice(3))||'/v/':u.pathname;
   // Un solo indirizzo pubblico: su Vercel ogni altro host (es. il vecchio nome del progetto) rimanda ad APP_ORIGIN.
   if(trustProxy&&appOrigin&&['GET','HEAD'].includes(method)&&req.headers.host!==new URL(appOrigin).host){res.writeHead(308,{location:appOrigin+pathname+u.search});return res.end()}
   // Defense in depth. Host-controlled origins in production must be configured by the reverse proxy.
@@ -298,7 +300,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    }
    if(method==='GET'&&pathname.startsWith('/api/'))return send(res,404,{error:'API sconosciuta'});
    if(method==='GET'&&hidden(req)&&(pathname.startsWith('/assets/')&&!pathname.startsWith('/assets/music/')||/^\/[a-z0-9-]+\.(?:js|css)$/.test(pathname)))return send(res,404,{error:'Risorsa non trovata'});
-   if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie());
+   if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    if(method==='GET'&&pathname==='/favicon.svg')return serveFile(res,join(webDir,'favicon.svg'),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/mockup\/[a-z0-9-]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/atelier\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.(?:webp|png)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
@@ -306,14 +308,14 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/fonts\/[a-z-]+\.woff2$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=31536000, immutable');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|woff2)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js','/veil.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
-    return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie());
+    return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home'].includes(pathname))return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie());
+   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home'].includes(pathname))return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),veilPage);
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}
