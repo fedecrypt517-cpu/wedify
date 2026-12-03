@@ -1,4 +1,4 @@
-import {textBoxErrors,customTextErrors,decorationErrors,lookOf} from '../web/text-boxes.js';
+import {textBoxErrors,customTextErrors,decorationErrors,textStyleErrors,lookOf} from '../web/text-boxes.js';
 import {isEnvelopeColor} from '../web/envelope-colors.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
@@ -234,7 +234,7 @@ export function validateConfig(doc) {
  if(doc.design?.envelope==='gate' && doc.design?.flap!=='double')errors.push('La busta a doppia anta richiede patta doppia');
  if(doc.design?.envelope==='folio' && !['straight','double'].includes(doc.design?.flap))errors.push('Patta incompatibile con folio');
  if(doc.design&&doc.design.engine!==undefined)errors.push(...atelierErrors(doc.design));
- errors.push(...textBoxErrors(doc.design?.textBoxes),...customTextErrors(doc.design?.customTexts),...decorationErrors(doc.design?.decorations));
+ errors.push(...textBoxErrors(doc.design?.textBoxes),...customTextErrors(doc.design?.customTexts),...decorationErrors(doc.design?.decorations),...textStyleErrors(doc.design?.textStyles));
  if(doc.title!==undefined&&(typeof doc.title!=='string'||!doc.title.trim()||doc.title.length>120))errors.push('Titolo del progetto non valido');
  if(doc.favorite!==undefined&&typeof doc.favorite!=='boolean')errors.push('Preferito non valido');
  if(typeof doc.design?.monogram!=='string'||[...doc.design.monogram].length>16)errors.push('Monogramma non valido');

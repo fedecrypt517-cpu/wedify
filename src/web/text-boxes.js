@@ -83,6 +83,21 @@ export function textBoxErrors(boxes){
  }
  return [];
 }
+// Stili di testo salvati nell'invito: un nome e solo campi di aspetto, con le stesse regole delle caselle.
+export const STYLE_FIELDS=['font','color','bold','italic','underline','scale','align','style'];
+export function textStyleErrors(list){
+ if(list===undefined)return [];
+ const bad=['Stili di testo non validi'];
+ if(!Array.isArray(list)||list.length>20)return bad;
+ const ids=new Set();
+ for(const st of list){
+  if(!st||typeof st!=='object'||!CUSTOM_ID.test(st.id)||ids.has(st.id)||typeof st.name!=='string'||!st.name.trim()||st.name.length>40)return bad;
+  const {id,name,...rest}=st;
+  if(Object.keys(rest).some(f=>!STYLE_FIELDS.includes(f))||textBoxErrors({'hero-lead':rest}).length)return bad;
+  ids.add(id);
+ }
+ return [];
+}
 /** Nuovo valore di dimensione (scale) o rotazione (rot) dopo un passo ±delta, oppure da un valore scritto (abs, in % per la dimensione). */
 export function stepBox(b,field,delta,abs){
  if(field==='scale'){const cur=Number.isFinite(abs)?abs:Math.round((b?.scale??1)*100)+delta;return clamp(cur,[40,300])/100}
