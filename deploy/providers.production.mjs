@@ -124,16 +124,16 @@ export async function makeProviders(env){
  const store={
   as:scoped,
   async getPublished(slug){
-   const p=await db.rpc('public_invitation',{p_slug:slug});
+   const p=await db.rpc('public_invitation',{p_slug:slug},{service:true});
    return p?{id:p.id,slug:p.slug,document:p.document,publishedAt:p.publishedAt,expiresAt:p.expiresAt,branding:p.document?.branding}:null;
   },
   async findGuest(projectId,token){
    if(!token)return null;
-   return (await db.rpc('public_guest',{p_project:projectId,p_token_hash:tokenHash(token)}))||null;
+   return (await db.rpc('public_guest',{p_project:projectId,p_token_hash:tokenHash(token)},{service:true}))||null;
   },
   async addRSVP(projectId,response,slug){
    const {tokenHash:hash,...payload}=response;
-   const id=await db.rpc('submit_rsvp',{p_slug:slug,p_token_hash:hash||null,p_payload:payload});
+   const id=await db.rpc('submit_rsvp',{p_slug:slug,p_token_hash:hash||null,p_payload:payload},{service:true});
    return {id,updatedAt:new Date().toISOString()};
   },
   // Catalogo del sito: letto dal server con la service role. Senza chiave o con Supabase giù si torna ai valori di codice.

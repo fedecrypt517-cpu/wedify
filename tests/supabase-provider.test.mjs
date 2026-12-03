@@ -50,13 +50,14 @@ test('a stale revision at publish time is a 409 conflict',async()=>{
  assert.equal(mapError(400,{code:'P0001',message:'stale_revision'}).status,409);
 });
 
-test('public RSVP goes through submit_rsvp with the anon key and hashes personal tokens',async()=>{
- const fetch=fakeFetch([[u=>u.includes('/rpc/submit_rsvp'),{body:'x'}],[u=>u.includes('/rpc/public_guest'),{body:{id:'g',label:'Rossi',maxGuests:3,tokenHash:'h'}}]]);
+test('public invite, guest and RSVP functions run only with the server key and hash personal tokens',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rpc/submit_rsvp'),{body:'x'}],[u=>u.includes('/rpc/public_guest'),{body:{id:'g',label:'Rossi',maxGuests:3,tokenHash:'h'}}],[u=>u.includes('/rpc/public_invitation'),{body:'null'}]]);
  const store=await (await makeProviders({...env,fetch})).storeFactory();
  const guest=await store.findGuest(row.id,'secret-token');assert.equal(guest.label,'Rossi');
  const g=JSON.parse(fetch.calls[0].body);assert.notEqual(g.p_token_hash,'secret-token');assert.match(g.p_token_hash,/^[a-f0-9]{64}$/);
  await store.addRSVP(row.id,{name:'Mario',attending:true,adults:1,children:0,email:'',dietary:'',notes:'',consent:true,tokenHash:null},row.slug);
- const call=fetch.calls[1];assert.equal(call.apikey,'anon-key');assert.equal(call.auth,undefined);assert.equal(JSON.parse(call.body).p_slug,row.slug);
+ assert.equal(fetch.calls[0].apikey,'service-key');const call=fetch.calls[1];assert.equal(call.apikey,'service-key');assert.equal(call.auth,undefined);assert.equal(JSON.parse(call.body).p_slug,row.slug);
+ await store.getPublished(row.slug);assert.equal(fetch.calls[2].apikey,'service-key');
 });
 
 test('verifyRequest reads the HttpOnly session cookie and validates it with Supabase Auth',async()=>{
@@ -127,4 +128,13 @@ test('without the secret key the studio works and service-only features answer 5
  await assert.rejects(store.publishProject(row.id,'u1',{expiresAt:'x',revision:1}),e=>e.status===503);
  await assert.rejects(p.storageProvider.signedUrl('a/b.png'),e=>e.status===503);
  assert.ok(!fetch.calls.some(c=>c.url.includes('/rpc/publish_project')),'no service call attempted');
+});
+
+test('database: le funzioni pubbliche dell’invito non sono più chiamabili con la chiave pubblica',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const sql=await readFile(new URL('../supabase/migrations/20261203000012_public_rpc_server_only.sql',import.meta.url),'utf8');
+ for(const f of ['public_invitation(text)','public_guest(uuid, text)','submit_rsvp(text, text, jsonb)']){
+  assert.ok(sql.includes(`revoke execute on function public.${f} from public, anon, authenticated;`),f);
+  assert.ok(sql.includes(`grant execute on function public.${f} to service_role;`),f);
+ }
 });
