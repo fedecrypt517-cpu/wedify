@@ -86,6 +86,6 @@ L'audit esterno guardava il sito solo da fuori. Ogni punto è stato riscontrato 
 | W-6 | Iframe e `X-Frame-Options` | **Già gestito** | `frame-ancestors 'self'` solo per l'anteprima dell'editor, `'none'` altrove. |
 | W-7 | Funzioni commerciali decise dal server | **Verificato** | Piano letto da `entitlements` (nessun permesso di scrittura per l'utente), `canPublish` + `validateConfig` a ogni pubblicazione, filigrana solo admin (403), attivazioni/White Label/estensioni rispondono 503 senza checkout verificato, licenze scritte solo dal webhook firmato. |
 | W-8 | Pagamenti (webhook, rimborsi, fuori ordine) | **Non verificabile** | Stripe non collegato per scelta. Codice presente (firma, idempotenza, ordinamento per evento); da collaudare in modalità test. |
-| W-9 | Password compromesse | **Da attivare** | Advisor Supabase: "Leaked password protection" disattivata (Auth → impostazioni password). |
+| W-9 | Password compromesse | **Aperto (richiede piano Pro Supabase)** | Advisor Supabase: "Leaked password protection" disattivata. La funzione (controllo HaveIBeenPwned) è disponibile solo dal piano Pro; il progetto è sul piano gratuito. Impostazione: Authentication → Sign In / Providers → Email. Nel frattempo valgono lunghezza minima e rate limit sul login. |
 
 Fuori dal perimetro di questo giro: misure prestazionali, separazione del codice per pagina, test cross-device.
