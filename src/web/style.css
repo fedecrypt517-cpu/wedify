@@ -254,3 +254,8 @@ body.landing .body-shell{overflow-x:clip}
 @media print{.sidebar,.topbar,.org-tabs,.org-toolbar,.org-head-actions,.org-sub,button.outline-button,button.primary-button{display:none!important}.organizer{max-width:none}
  body.org-printing #app{display:none}body.org-printing .org-print{display:block;font:12px/1.5 var(--font-sans);color:#000}.org-print h1{font:400 30px var(--font-serif);margin:0}.org-print h2{font:400 20px var(--font-serif);margin:18px 0 6px}.org-print table{width:100%;border-collapse:collapse}.org-print th,.org-print td{border-bottom:1px solid #ccc;padding:6px;text-align:left}}
 .link-tools{display:flex;gap:18px;align-items:center;margin-top:16px;flex-wrap:wrap}.link-qr svg{display:block;width:132px;height:132px;border:1px solid var(--line)}.link-actions{display:flex;flex-direction:column;gap:8px}.link-actions .simple-button{text-align:center;text-decoration:none}
+/* Navbar più leggibile: voci più grandi, barra dello studio distribuita sullo spazio libero */
+.guest-nav{font-size:20px}.guest-drop summary{font-size:inherit}
+@media(max-width:1100px){.guest-nav{font-size:17px}}
+.topnav{flex:1;justify-content:center}.topnav .nav-link{font-size:18px;padding:0 11px}
+@media(min-width:1360px){.topnav .nav-link{font-size:19.5px;padding:0 14px}}
