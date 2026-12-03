@@ -12,7 +12,7 @@ Dopo Editor e Link, l'utente vuole che tutte le sezioni dello studio abbiano lo 
 - Le voci del menu fanno cose vere:
   - Progetti: Riepilogo (in cima), un'voce per invito (apre l'editor), Nuovo invito (Collezioni).
   - Collezioni: i filtri di oggi con il numero di template.
-  - Organizer: aggiornato il 03/12/2026 su mockup dell’utente — niente menu sinistro; testata con busta e sigillo oro (corona d’alloro in rilievo, senza iniziali); le 7 schede restano come pillole sotto la testata (nel mockup non c’erano, scelta mia per non perdere funzioni).
+  - Organizer: identico al mockup v2 dell’utente (03/12/2026) — niente menu sinistro; schede come linguette sottolineate; busta, fiori, nastri e rametti ritagliati dal mockup (`assets/atelier/organizer/`), con sopra il sigillo oro del catalogo (corona d’alloro, senza iniziali) al posto della spiga. Liste come nel mockup: 4 promemoria e 3 scadenze; "Pagamenti imminenti" compare solo se ce ne sono.
   - Piani, Impostazioni, Gestione sito: portano alle parti della pagina (scorrimento).
 - Sotto i 1000 px il menu diventa la striscia scorrevole già usata da Link.
 

@@ -23,13 +23,18 @@ test('ogni sezione usa lo scheletro con il proprio decoro',()=>{
 });
 test('organizer come il mockup del 03/12/2026: testata con busta e sigillo senza iniziali, schede a pillola, riquadri con icona',()=>{
  assert.doesNotMatch(org,/editor-rail/);
- for(const s of ['class="org-page"','class="org-env"',"waxSealAsset('gold')",'class="org-tabs filter-strip"','data-org-tab="${k}"','org-flor org-flor-bl','org-flor org-flor-br'])assert.ok(org.includes(s),s);
+ for(const s of ['class="org-page"','class="org-env"',"waxSealAsset('gold')",'class="org-tabs" role="tablist"',"org-tab${st.tab===k?' active'",'role="tab"','data-org-tab="${k}"','org-flor org-flor-bl','org-flor org-flor-br'])assert.ok(org.includes(s),s);
  assert.match(org,/import \{waxSealAsset\} from '\.\/wax-assets\.js'/);
- assert.doesNotMatch(org.slice(org.indexOf('class="org-env"'),org.indexOf('class="org-env"')+400),/couple|monogram/,'sigillo senza iniziali');
+ assert.doesNotMatch(org.slice(org.indexOf('class="org-env"'),org.indexOf('</div>',org.indexOf('class="org-env"'))),/couple|monogram/,'sigillo senza iniziali');
  assert.match(org,/metric\('Confermati',[^\n]*,'users'\)/);
  assert.match(org,/const metric=\(l,v,s='',i=''\)=>/);
  assert.match(app,/mountOrganizer\(.*\{project:p,projects:state\.projects,api,toast,ico\}\)/);
  assert.match(css,/\.org-page \.org-grid4 \.metric\{/);
+ assert.doesNotMatch(org,/org-tabs filter-strip|filter-pill/,'schede come linguette, non pillole (mockup v2)');
+ assert.match(css,/\.org-page \.org-tab\.active::after\{[^}]*background:#4f511e/);
+ for(const p of ['envelope','ribbon-tr','flor-left','flor-right','sprig','branch'])assert.match(css+org,new RegExp(`/assets/atelier/organizer/${p}\.webp`),p);
+ assert.ok(org.includes('src="/assets/atelier/organizer/envelope.webp"'),'busta del mockup con il sigillo del catalogo sopra');
+ assert.match(org,/\$\{pays\.length\?`<h2 class="org-h">/,'pagamenti imminenti solo se ce ne sono');
 });
 test('Collezioni come il mockup del 03/12/2026: niente menu sinistro, filtri a pillola, decori floreali, card a 6 colonne',()=>{
  const g=fn('templateGallery');
