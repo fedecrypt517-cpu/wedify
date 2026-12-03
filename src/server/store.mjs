@@ -60,7 +60,10 @@ export async function createStore(filePath,{seed=false}={}){
   db.site.templates=old?db.site.templates.map(t=>t.id===row.id?next:t):[...db.site.templates,next];await persist();return clone(next)}
  async function deleteSiteTemplate(id){db.site.templates=db.site.templates.filter(t=>t.id!==id);await persist()}
  async function saveSiteSettings(partial,by){db.site.settings={...db.site.settings,...clone(partial)};await persist();return clone(db.site.settings)}
- async function deleteProject(id,owner){access(id,owner);db.projects=db.projects.filter(x=>x.id!==id);db.rsvps=db.rsvps.filter(x=>x.projectId!==id);db.guestLinks=db.guestLinks.filter(x=>x.projectId!==id);await persist();}
+ async function deleteProject(id,owner){access(id,owner);db.projects=db.projects.filter(x=>x.id!==id);db.rsvps=db.rsvps.filter(x=>x.projectId!==id);db.guestLinks=db.guestLinks.filter(x=>x.projectId!==id);delete db.organizers?.[id];await persist();}
+ // Wedding Organizer: un documento per progetto, con revisione come il progetto.
+ async function getOrganizer(id,owner){access(id,owner);const o=db.organizers?.[id];return o?clone(o):null}
+ async function saveOrganizer(id,owner,data,expectedRevision){access(id,owner);const o=db.organizers?.[id],rev=o?.revision||0;if(expectedRevision!==rev)throw Object.assign(new Error('L’organizer è stato modificato in un’altra sessione: ricarica prima di salvare'),{status:409});(db.organizers??={})[id]={data:clone(data),revision:rev+1,updatedAt:new Date().toISOString()};await persist();return clone(db.organizers[id])}
  if(fresh&&seed){
   const couple=await createProject('couple-demo',makeInvitation('limoni-toscana'));await activatePrivatePlan(couple.id,'couple-demo','premium');
   const proDoc=makeInvitation('velluto-notte');proDoc.couple.one='Giulia';proDoc.couple.two='Riccardo';proDoc.title='Giulia & Riccardo — Noir Velvet';
@@ -69,13 +72,13 @@ export async function createStore(filePath,{seed=false}={}){
  if(fresh)await persist();
  return {
    isAdmin,saveSiteTemplate,deleteSiteTemplate,saveSiteSettings,siteData:async()=>clone({rows:db.site.templates.map(({id,name,description,collection,document})=>({id,name,description,collection,document})),settings:db.site.settings}),
-   createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,changeEntitlement,grantWhiteLabelEvent,extendProject,updateExpiry,deleteProject,
+   createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,getOrganizer,saveOrganizer,changeEntitlement,grantWhiteLabelEvent,extendProject,updateExpiry,deleteProject,
    getProject:(id,owner)=>clone(access(id,owner)),
    listProjects:(owner)=>db.projects.filter(p=>p.owner===owner).map(clone),
    getPublished:(slug)=>{const p=db.projects.find(x=>x.slug===slug&&x.published);if(!p)return null;if(p.expiresAt&&Date.parse(p.expiresAt)<Date.now())return null;return clone({id:p.id,slug:p.slug,document:p.published.document,publishedAt:p.published.publishedAt,expiresAt:p.expiresAt,branding:p.published.document.branding})},
    listGuestLinks:(id,owner)=>{access(id,owner);return db.guestLinks.filter(x=>x.projectId===id).map(clone)},
    findGuest:(id,token)=>{if(!token)return null;return clone(db.guestLinks.find(x=>x.projectId===id&&x.tokenHash===tokenHash(token))||null)},
-   listRSVP:(id,owner)=>{access(id,owner);return db.rsvps.filter(x=>x.projectId===id).map(clone)},
+   listRSVP:(id,owner)=>{access(id,owner);return db.rsvps.filter(x=>x.projectId===id).map(r=>({...clone(r),linkId:r.tokenHash?db.guestLinks.find(g=>g.tokenHash===r.tokenHash)?.id||null:null}))},
    entitlement:(owner)=>clone(db.entitlements[owner]||{kind:'private',plan:'essential',active:false,whiteLabel:false}),
    stats:(owner)=>{const projects=db.projects.filter(x=>x.owner===owner);const ids=new Set(projects.map(x=>x.id));const rsvps=db.rsvps.filter(x=>ids.has(x.projectId));return{projects:projects.length,live:projects.filter(x=>x.published).length,confirmed:rsvps.filter(r=>r.attending).reduce((s,r)=>s+r.adults+r.children,0),responses:rsvps.length}},
    allRawForTests:()=>clone(db)

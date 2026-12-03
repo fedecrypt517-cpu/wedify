@@ -50,13 +50,19 @@ export function normalizeRSVP(body,{maxGuests=2}={}){
  if(!attending&&(adults!==0||children!==0))throw new Error('Chi non partecipa non può indicare accompagnatori');
  const email=String(body.email??'').trim().slice(0,160);
  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Email non valida');
- return {name,attending,adults,children,email,dietary:String(body.dietary??'').trim().slice(0,280),notes:String(body.notes??'').trim().slice(0,400),consent:true};
+ // Nome e cognome di ogni partecipante (il primo è chi risponde) e lato degli invitati.
+ const side=String(body.side??'');if(!['','sposo','sposa','amici'].includes(side))throw new Error('Indica da parte di chi sei invitato');
+ const list=(Array.isArray(body.people)?body.people.slice(0,31):[{name}]).map(x=>({name:String(x?.name??'').trim().slice(0,100),child:x?.child===true}));
+ if(list.length>30)throw new Error('Troppi partecipanti');
+ if(attending){if(list.length!==adults+children||list.some(x=>!x.name))throw new Error('Scrivi nome e cognome di ogni partecipante');if(list.filter(x=>x.child).length!==children)throw new Error('I bambini indicati non corrispondono ai nomi')}
+ const people=attending?list:[{name,child:false}];
+ return {name,attending,adults,children,side,people,email,dietary:String(body.dietary??'').trim().slice(0,280),notes:String(body.notes??'').trim().slice(0,400),consent:true};
 }
 export function guestView(doc,guest){
  const copy=structuredClone(doc);delete copy.favorite;
  return {...copy,greeting:guest?.label||'',maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests||2};
 }
-export function csv(rows){const head=['Nome','Email','Partecipa','Adulti','Bambini','Intolleranze','Note','Aggiornamento'];
+export function csv(rows){const head=['Nome','Email','Partecipa','Adulti','Bambini','Partecipanti','Lato','Intolleranze','Note','Aggiornamento'],SIDE={sposo:'Sposo',sposa:'Sposa',amici:'Amici'};
  const escape=v=>{const raw=String(v??'');const safe=/^[\s\uFEFF]*[=+\-@]/u.test(raw)?"'"+raw:raw;return '"'+safe.replaceAll('"','""')+'"'};
- return '\ufeff'+[head,...rows.map(r=>[r.name,r.email,r.attending?'Sì':'No',r.adults,r.children,r.dietary,r.notes,r.updatedAt])].map(row=>row.map(escape).join(';')).join('\r\n');
+ return '\ufeff'+[head,...rows.map(r=>[r.name,r.email,r.attending?'Sì':'No',r.adults,r.children,(r.people||[]).map(x=>x.name+(x.child?' (bambino)':'')).join(', '),SIDE[r.side]||'',r.dietary,r.notes,r.updatedAt])].map(row=>row.map(escape).join(';')).join('\r\n');
 }

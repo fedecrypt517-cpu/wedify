@@ -7,6 +7,8 @@ import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter,clearCookies} from './auth-routes.mjs';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
+import {validateOrganizer} from '../domain/organizer.mjs';
+import {emptyOrganizer} from '../web/organizer-calc.js';
 import {DEFAULT_SETTINGS,effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
 
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json','.woff2':'font/woff2'};
@@ -227,6 +229,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
       const b=await jsonBody(req);const p=await S(a).getProject(id,a.id),g=await S(a).createGuestLink(id,a.id,b);return send(res,201,{id:g.id,label:g.label,maxGuests:g.maxGuests,link:`/i/${p.slug}?guest=${g.token}`});
     }
     if(method==='DELETE'&&sub.startsWith('guest-links/')){await S(a).revokeGuestLink(id,a.id,sub.slice('guest-links/'.length));return send(res,200,{ok:true});}
+    if(sub==='organizer'&&method==='GET'){const o=await S(a).getOrganizer(id,a.id);if(o)return send(res,200,o);const p=await S(a).getProject(id,a.id);return send(res,200,{data:emptyOrganizer(String(p.document.couple?.dateLocal||'').slice(0,10)||null),revision:0})}
+    if(sub==='organizer'&&method==='PUT'){const b=await jsonBody(req);const v=validateOrganizer(b?.data);if(!v.valid)throw invalid(v.errors.join('; '),400);if(!Number.isInteger(b.revision))throw invalid('Revisione mancante',400);return send(res,200,await S(a).saveOrganizer(id,a.id,b.data,b.revision))}
     if(method==='GET'&&sub==='rsvp')return send(res,200,{responses:await S(a).listRSVP(id,a.id)});
     if(method==='GET'&&sub==='rsvp.csv'){const data=csv(await S(a).listRSVP(id,a.id));res.writeHead(200,{'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename="ospiti-rsvp.csv"','cache-control':'no-store'});res.end(data);return}
     if(method==='POST'&&sub==='activate-demo'){
@@ -285,14 +289,14 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/fonts\/[a-z-]+\.woff2$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=31536000, immutable');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/atelier.css','/editor-tour.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'));
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
+   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}

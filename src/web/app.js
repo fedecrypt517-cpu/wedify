@@ -7,10 +7,11 @@ import {atelierAssets} from './atelier.js';
 import {ENVELOPE_COLORS} from './envelope-colors.js';
 import {createMusic} from './invite-runtime.js';
 import {startTour} from './editor-tour.js';
+import {mountOrganizer} from './organizer.js';
 
 const app=document.getElementById('app');
 const state={panelW:Number(localStorage.getItem('wedify_panel_w'))||null,actor:localStorage.getItem('wedify_actor')||'couple-demo',catalog:null,templates:[],projects:[],me:null,server:null,current:null,tab:'content',activePage:'studio',filter:'Tutte',dirty:false,saving:false,saveTimer:null,undo:[],redo:[],lastLink:'',toast:'',openDialog:false,previewReady:false,step:'collection',sheetClosed:true,openGroups:{},previewMode:false,deviceMode:'tablet',selectedScene:3};
-const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin',home:'/home'};
+const PATH={studio:'/',templates:'/templates',editor:'/editor',guests:'/guests',organizer:'/organizer',plans:'/plans',settings:'/settings',demo:'/prova',login:'/accedi',create:'/crea',admin:'/admin',home:'/home'};
 // Bozza della prova senza account: resta solo nel browser finché il visitatore non si iscrive.
 const GUEST_KEY='wedify_guest_draft';
 const isPro=()=>state.me?.entitlement?.kind==='pro';
@@ -29,7 +30,7 @@ async function api(path,{method='GET',body,raw=false,retried=false}={}){
 }
 const navigate=(path)=>{history.pushState({},'',path);route()};
 const query=()=>new URLSearchParams(location.search);
-const icon=(n)=>{const d={home:'⌂',studio:'⌂',templates:'▦',editor:'✒',guests:'♧',plans:'◇',settings:'⚙',plus:'＋',arrow:'↗',check:'✓',seal:'✷',music:'♫',photo:'▧',star:'✦',save:'◫'};return d[n]||'•'};
+const icon=(n)=>{const d={home:'⌂',studio:'⌂',templates:'▦',editor:'✒',guests:'♧',organizer:'✓',plans:'◇',settings:'⚙',plus:'＋',arrow:'↗',check:'✓',seal:'✷',music:'♫',photo:'▧',star:'✦',save:'◫'};return d[n]||'•'};
 const statusBadge=(p)=>p.status==='published'?'<span class="status-pill published">● Pubblicato</span>':'<span class="status-pill draft">● Bozza</span>';
 function toast(message,type='success'){let node=document.getElementById('toast');if(node)node.remove();node=document.createElement('div');node.id='toast';node.className='toast '+type;node.textContent=message;document.body.append(node);setTimeout(()=>node.remove(),4500);}
 const getByPath=(o,path)=>path.split('.').reduce((a,b)=>a?.[b],o);
@@ -39,13 +40,13 @@ function currentPage(){return Object.entries(PATH).find(([,v])=>v===location.pat
 function selectedTemplate(id){return state.templates.find(t=>t.id===id)}
 // Menu laterale: icone a linea, voce attiva evidenziata, contatore RSVP.
 const SIDE_ICONS={admin:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',studio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',templates:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
- editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',guests:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+ editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',organizer:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14l2 2 4-4"/>',guests:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
  plans:'<path d="M12 3l8 4v5c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 function sideItem(page,label,count=0){const on=currentPage()===page;return `<button class="nav-link side-item ${on?'active':''}" data-nav="${PATH[page]}"${on?' aria-current="page"':''}><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS[page]}</svg><span>${label}</span>${count?`<span class="side-count">${count}</span>`:on?'':'<svg class="side-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'}</button>`}
 function navItem(page,label){return `<button class="nav-link ${currentPage()===page?'active':''}" data-nav="${PATH[page]}"><span class="nav-symbol">${icon(page)}</span><span>${label}</span></button>`}
 // Voce "Gestione sito" solo per gli amministratori (il server controlla comunque ogni operazione).
 const navItems=()=>[...NAV_ITEMS,...(state.me?.isAdmin?[['admin','Gestione sito']]:[])];
-const NAV_ITEMS=[['studio','Panoramica'],['templates','Collezioni'],['editor','Editor inviti'],['guests','Invitati e RSVP'],['plans','Piani e licenze'],['settings','Impostazioni']];
+const NAV_ITEMS=[['studio','Panoramica'],['templates','Collezioni'],['editor','Editor inviti'],['guests','Invitati e RSVP'],['organizer','Organizer'],['plans','Piani e licenze'],['settings','Impostazioni']];
 // Tasto per tornare alla home, in ogni pagina tranne la home.
 const HOME_BTN='<button class="home-btn" data-nav="/" aria-label="Torna alla home"><span aria-hidden="true">←</span><span class="home-btn-label">Home</span></button>';
 // Un solo menu per tutto lo studio: in alto su PC, a sinistra sotto i 1200 px, a pannello (☰) su telefono.
@@ -59,8 +60,8 @@ function shell(content){
  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),ent=state.me?.entitlement,plan=h(cap(String(isPro()?ent?.plan||'Professionista':'Per evento'))),wl=ent?.whiteLabel?' · WHITE LABEL':'',rsvp=state.me?.stats?.responses||0;
  const sidebar=g?'':`<aside class="sidebar" id="studio-menu"><div class="side-head"><div class="side-brand"><button class="brand" aria-label="Wedify · home" data-nav="/">${brand}</button><button class="side-close" data-menu-toggle aria-label="Chiudi il menu">✕</button></div>
   <div class="side-user"><span class="side-avatar" aria-hidden="true">${isPro()?'P':'S'}</span><div><strong>${isPro()?'Account professionista':'Account sposi'}</strong><span class="side-badge">✦ ${plan.toUpperCase()}${wl}</span></div></div></div>
-  <div class="sidebar-label">WORKSPACE</div><nav>${NAV_ITEMS.slice(0,4).map(([k,l])=>sideItem(k,l,k==='guests'&&rsvp?rsvp:0)).join('')}</nav>
-  <div class="sidebar-label">ACCOUNT &amp; BUSINESS</div><nav>${navItems().slice(4).map(([k,l])=>sideItem(k,l)).join('')}</nav>
+  <div class="sidebar-label">WORKSPACE</div><nav>${NAV_ITEMS.slice(0,5).map(([k,l])=>sideItem(k,l,k==='guests'&&rsvp?rsvp:0)).join('')}</nav>
+  <div class="sidebar-label">ACCOUNT &amp; BUSINESS</div><nav>${navItems().slice(5).map(([k,l])=>sideItem(k,l)).join('')}</nav>
   <div class="side-bottom"><div class="plan-info"><span class="tiny-label">PIANO ATTIVO</span><strong>${plan}</strong>${ent?.whiteLabel?'<span>White Label Plus incluso</span>':''}<button data-nav="/plans" class="text-link">Gestisci piano ↗</button></div>
   <button class="side-logout" data-logout><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Esci dall’account</button></div></aside>`;
  app.innerHTML=`<div class="layout ${g?'guest':''}">${sidebar}<div class="body-shell"><header class="topbar">${`<button class="menu-toggle" data-menu-toggle aria-controls="${g?'guest-nav':'studio-menu'}" aria-expanded="false" aria-label="Apri il menu">☰</button>`}<button class="brand top-brand" aria-label="Wedify · home" data-nav="${g&&editing?'/prova':'/'}">${brand}</button>${p==='home'||g&&p==='studio'?'':homeBtn}${g?`<nav class="guest-nav" id="guest-nav" aria-label="Sezioni del sito"><details class="guest-drop"><summary>Collezioni</summary><div><a href="${hp}#collezioni">Tutte le collezioni</a><a href="/crea?da=template">Parti da un template</a><a href="/prova?start=zero">Crea da zero</a></div></details><a href="${hp}#servizi">Servizi</a><a href="${hp}#chi-siamo">Chi siamo</a><span class="guest-plain">Contatti</span></nav>`:''}${g?'':`<nav class="topnav" aria-label="Sezioni dello studio">${navItems().map(([k,l])=>navItem(k,l)).join('')}</nav>`}<div class="top-actions">${actions}</div></header><main class="content${editing?' content-editor':''}" id="content">${content}</main></div><div class="menu-scrim" data-menu-toggle></div></div>`;
@@ -399,6 +400,11 @@ function editorPage(){
 }
 
 function sendPreview(focus=null){const frame=document.getElementById('invite-preview');try{frame?.contentWindow?.postMessage({type:'WEDIFY_PREVIEW',document:state.current?.document,watermark:!!state.guest,selected:state.selectedBox,focus},location.origin)}catch{}}
+// Wedding Organizer: modulo a parte (organizer.js), collegato al matrimonio scelto.
+function organizerPage(){
+ const id=query().get('id')||state.projects[0]?.id,p=state.projects.find(x=>x.id===id);if(!p){shell('<div class="empty-state">Crea prima un invito: l’organizer si collega al tuo matrimonio.</div>');return}
+ shell('<div class="organizer" id="organizer-root"></div>');mountOrganizer(document.getElementById('organizer-root'),{project:p,projects:state.projects,api,toast});
+}
 async function guestsPage(){
  const id=query().get('id')||state.projects[0]?.id,p=state.projects.find(x=>x.id===id);if(!p){shell('<div class="empty-state">Nessun progetto disponibile.</div>');return}
  let links=[],rsvps=[];
@@ -465,7 +471,7 @@ async function route(){
   state.guest=false;state.fromScratch=false;
   await loadBase();const page=currentPage();state.activePage=page;
   if(!state.importTried&&localStorage.getItem(GUEST_KEY)){state.importTried=true;if(await importGuestDraft())return}
-  if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();else if(page==='admin')await adminPage();
+  if(page==='studio')dashboard();else if(page==='templates')templateGallery();else if(page==='plans')plansPage();else if(page==='settings')settingsPage();else if(page==='guests')await guestsPage();else if(page==='organizer')organizerPage();else if(page==='admin')await adminPage();
   else if(page==='editor'){
    const id=query().get('id')||state.current?.id||state.projects[0]?.id;
    if(id)state.current=await api(`/api/projects/${id}`);else state.current=null;
