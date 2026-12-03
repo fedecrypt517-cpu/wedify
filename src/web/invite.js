@@ -112,7 +112,7 @@ function editTextBoxes(root){
  root.addEventListener('pointerdown',e=>{
   const t=e.target.closest('[data-tb]');
   if(!t){trashKey=null;if(key){key=null;place();post(null)}return}
-  e.preventDefault();if(t.dataset.tb!==trashKey)trashKey=null;key=t.dataset.tb;place();
+  e.preventDefault();if(t.dataset.tb!==trashKey)trashKey=null;const was=key;key=t.dataset.tb;place();if(key!==was)post(key);
   // Un tocco seleziona soltanto; lo spostamento parte con doppio clic (mouse) o pressione prolungata (dito/penna), così lo scorrimento resta libero.
   // PointerEvent.detail vale sempre 0: il doppio clic si riconosce da due pressioni sullo stesso testo entro 400 ms.
   const dbl=e.pointerType==='mouse'&&lastDown.k===key&&e.timeStamp-lastDown.t<400;lastDown={k:key,t:e.timeStamp};

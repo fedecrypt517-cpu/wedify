@@ -28,5 +28,5 @@ test('l\'anteprima Atelier sa chiudersi o andare a una sezione', ()=>{
 });
 
 test('selezionare un testo o un decoro aggiorna solo il pannello, senza ricaricare l\'anteprima', ()=>{
- assert.match(app,/if\(body\)\{body\.innerHTML=stepBody\(state\.step,state\.current\.document\);state\.previewFocus=null\}else if\(key\)editorPage\(\)/);
+ assert.match(app,/if\(body\)\{body\.innerHTML=stepBody\(state\.step,state\.current\.document\);state\.previewFocus=null;[^\n]*?\}else if\(key\)editorPage\(\)/);
 });

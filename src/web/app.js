@@ -124,7 +124,7 @@ function editorInspector(tab){const doc=state.current.document;
  switch(tab){
   case 'content':return `<h3>Il vostro invito</h3><p class="inspector-note">Ogni testo compare nella pagina interattiva.</p>${fields('Nome partner 1','couple.one',doc.couple.one)}${fields('Nome partner 2','couple.two',doc.couple.two)}${fields('Titolo del progetto','title',doc.title)}${fields('Data e ora','couple.dateLocal',doc.couple.dateLocal,'datetime-local')}${fields('Fuso orario','couple.timezone',doc.couple.timezone)}${fields('Testo introduttivo','couple.intro',doc.couple.intro,'textarea')}${fields('Testo finale','couple.closing',doc.couple.closing,'textarea')}${fields('Ringraziamenti','thankYou',doc.thankYou,'textarea')}`;
   case 'location':return `<h3>Luogo della cerimonia</h3>${fields('Nome location','venue.name',doc.venue.name)}${fields('Indirizzo','venue.address',doc.venue.address)}${fields('Descrizione','venue.description',doc.venue.description,'textarea')}${fields('Link Google Maps','venue.mapsUrl',doc.venue.mapsUrl,'url')}<label class="prop-field"><span>Fotografie (JPG, PNG, WEBP)</span><input type="file" data-upload="venue" accept="image/jpeg,image/png,image/webp"/></label><div class="upload-stack">${doc.venue.images.map((img,i)=>`<div class="upload-item"><img src="${h(safeLink(img))}" alt="Foto ${i+1}"/><button data-remove-image="${i}">×</button></div>`).join('')}</div>`;
-  case 'schedule':return `<h3>Timeline matrimonio</h3><p class="inspector-note">Ogni momento appare progressivamente durante lo scorrimento.</p><div class="event-editor">${doc.schedule.map((x,i)=>`<div class="event-edit-card"><div class="event-edit-head"><strong>Momento ${i+1}</strong><button type="button" data-remove-event="${i}" title="Elimina">×</button></div>${fields('Orario',`schedule.${i}.time`,x.time,'time')}${fields('Titolo',`schedule.${i}.title`,x.title)}${fields('Descrizione',`schedule.${i}.detail`,x.detail)}</div>`).join('')}</div><button class="secondary-button full" data-add-event>＋ Aggiungi momento</button>`;
+  case 'schedule':return `<h3>Tappe</h3><p class="inspector-note">Tocca una tappa per cambiarla. Compaiono una alla volta scorrendo.</p><div class="event-editor">${doc.schedule.map((x,i)=>`<details class="event-edit-card" data-group="ev${i}"${state.openGroups['ev'+i]?' open':''}><summary><strong>${h(x.time||'--:--')}</strong><span>${h(x.title||'Nuova tappa')}</span></summary>${fields('Orario',`schedule.${i}.time`,x.time,'time')}${fields('Titolo',`schedule.${i}.title`,x.title)}${fields('Descrizione',`schedule.${i}.detail`,x.detail)}<button type="button" class="text-link event-remove" data-remove-event="${i}">Elimina tappa</button></details>`).join('')}</div><button class="secondary-button full" data-add-event>＋ Aggiungi tappa</button>`;
   case 'album':return `<h3>Album fotografico</h3><p class="inspector-note">Collega un album Google Foto condiviso e genera automaticamente il QR sulla pagina dell'invito.</p>${fields('Link album Google Foto','albumUrl',doc.albumUrl,'url')}<div class="help-panel">Il QR è scansionabile per collegamenti brevi (massimo 106 byte). La possibilità di caricare foto dipende dai permessi dell'album Google.</div>`;
   case 'music':return `<h3>Colonna sonora</h3><p class="inspector-note">Una sola musica in loop durante tutto l'invito. Parte al tocco del sigillo.</p>${musicLibrary(doc.music)}<label class="prop-field"><span>Oppure carica un tuo brano (MP3, WAV, OGG)</span><input type="file" data-upload="music" accept="audio/mpeg,audio/wav,audio/ogg"/></label><p class="property-footnote music-rights">Carica solo brani di cui hai i diritti o una licenza: le canzoni famose sono protette da copyright e i brani segnalati vengono rimossi.</p><div class="audio-range"><label>Volume · ${Math.round(doc.music.volume*100)}% <input type="range" data-field="music.volume" data-ratio="true" min="0" max="100" value="${Math.round(doc.music.volume*100)}"/></label></div>${musicPicker(doc.music)}<p class="property-footnote">Musiche di base da Pixabay, libere per uso commerciale: ${(state.catalog?.music||[]).map(m=>`${h(m.label)} di ${h(m.author)}`).join(', ')}.</p>`;
   case 'rsvp':return `<h3>Risposte RSVP</h3>${checkbox('Attiva conferme','rsvp.enabled',doc.rsvp.enabled)}${checkbox('Link generale','rsvp.general',doc.rsvp.general,'Tutti possono confermare inserendo il nome')}${checkbox('Link personale','rsvp.personal',doc.rsvp.personal,'Un token per invitato o famiglia')}${fields('Scadenza RSVP','rsvp.deadline',doc.rsvp.deadline,'date')}<div class="help-panel">I link personali sono gestiti nella sezione Invitati, senza invii WhatsApp o email automatici.</div>`;
@@ -189,7 +189,7 @@ function templatePicker(doc){return `<div class="studio-group"><div class="studi
 function stepBody(step,doc){
  // Proprietà contestuali: con un testo o un decoro selezionato il pannello mostra solo quello.
  const sel=boxEditor(doc);
- if(sel)return `<button class="simple-button back-part" data-deselect>← ${PART_TITLE[step]}</button>${sel}`;
+ if(sel&&step!=='sections')return `<button class="simple-button back-part" data-deselect>← ${PART_TITLE[step]}</button>${sel}`;
  if(step==='collection')return (state.fromScratch?'<p class="inspector-note">Stai creando l’invito da zero: busta, carta e decori si scelgono nelle altre parti.</p>':templatePicker(doc));
  if(step==='details')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'));
  if(step==='envelope')return studioStylePane(doc,['envelope','seal']);
@@ -343,27 +343,34 @@ function boxEditor(doc,decoOnly=false){
 }
 // Sezioni dell'invito: una scheda per sezione, con i suoi testi, decori e opzioni; segue lo scorrimento dell'anteprima.
 const SEC_PREFIX={hero:['Apertura','Busta chiusa'],countdown:['Countdown'],location:['Luogo'],map:['Mappa'],schedule:['Programma'],photoAlbum:['Album'],rsvp:['RSVP'],thankYou:['Grazie']};
-const SEC_FORM={hero:'content',location:'location',schedule:'schedule',photoAlbum:'album'};
+const SEC_FORM={schedule:'schedule',photoAlbum:'album'};
 function sectionCards(doc){
  const d=doc.design,k=state.selectedBox,sel=boxEditor(doc);
- const label=id=>{const c=(d.customTexts||[]).find(x=>x.id===id);return c?`Testo aggiunto · «${c.text.slice(0,30)}»`:boxLabel(doc,id).replace(/^(Apertura|Busta chiusa|Countdown|Luogo|Mappa|Programma|Album|RSVP|Grazie) · /,'').replace(/ · [^·]+$/,m=>/^Decoro/.test(boxLabel(doc,id))?'':m)};
+ // Accanto al nome, il testo vero che si vede nell'anteprima: due righe non sembrano più uguali.
+ const label=id=>{const c=(d.customTexts||[]).find(x=>x.id===id);if(c)return `Testo aggiunto · «${c.text.slice(0,30)}»`;
+  const base=boxLabel(doc,id).replace(/^(Apertura|Countdown|Luogo|Mappa|Programma|Album|RSVP|Grazie) · /,'').replace(/ · [^·]+$/,m=>/^Decoro/.test(boxLabel(doc,id))?'':m);
+  const t=previewText(id),B=base.charAt(0).toUpperCase()+base.slice(1);return t?`${B} · «${t.length>28?t.slice(0,28)+'…':t}»`:B};
  return ['hero',...doc.sections.filter(s=>s!=='hero'&&SEC_PREFIX[s])].map(s=>{
   const ids=[...TEXT_BOXES,...STD_DECOS].filter(([,l])=>SEC_PREFIX[s].includes(l.split(' · ')[0])).map(([id])=>id)
-   .concat((d.customTexts||[]).filter(c=>c.section===s).map(c=>c.id),(d.decorations||[]).filter(c=>c.section===s).map(c=>c.id));
-  const items=ids.map(id=>id===k&&sel?`<div class="sec-selected">${sel}</div>`:`<button class="sec-item" data-tb-select="${id}">${h(label(id))}${d.textBoxes?.[id]?.hidden?' <small>(eliminato)</small>':''}</button>`).join('');
-  const extra=s==='countdown'?listSelect('Stile del countdown','design.layout.clock',[['classic','Classico'],['tiles','Tessere a ribalta']])+listSelect('Separatori del countdown','design.layout.clockSep',[['none','Nessuno'],['template','Come il template'],['line','Linea sottile'],['diamond','Rombo'],['colon','Due punti'],['heart','Cuoricino'],['dot','Punto']]):'';
-  return `<section class="sec-card${state.viewSection===s?' is-active':''}" data-sec-card="${s}"><h3>${sectionLabel(s)}</h3><div class="sec-items">${items}</div>${extra}${SEC_FORM[s]?fold(`sec-${s}`,'Contenuti della sezione',editorInspector(SEC_FORM[s])):''}<button class="simple-button" data-tb-add data-sec="${s}">＋ Aggiungi testo qui</button></section>`}).join('');
+   .concat((d.customTexts||[]).filter(c=>c.section===s).map(c=>c.id),(d.decorations||[]).filter(c=>c.section===s).map(c=>c.id))
+   .filter(id=>!/^step-/.test(id)||id===k);   // le tappe si cambiano dall'elenco Tappe, non una per casella
+  // Con un testo o decoro toccato si apre la sua sezione, con il suo editor dentro.
+  const open=sel?ids.includes(k):state.viewSection===s;
+  const items=ids.map(id=>id===k&&sel?`<div class="sec-selected"><button type="button" class="text-link sec-close" data-deselect>✕ Chiudi</button>${sel}</div>`:`<button class="sec-item" data-tb-select="${id}">${h(label(id))}${d.textBoxes?.[id]?.hidden?' <small>(eliminato)</small>':''}</button>`).join('');
+  const extra=s==='countdown'?listSelect('Stile del countdown','design.layout.clock',[['classic','Classico'],['tiles','Tessere a ribalta']])+listSelect('Separatori del countdown','design.layout.clockSep',[['none','Nessuno'],['template','Come il template'],['line','Linea sottile'],['diamond','Rombo'],['colon','Due punti'],['heart','Cuoricino'],['dot','Punto']])
+   :s==='schedule'?listSelect('Disegno del programma','design.layout.timeline',[['left','Linea a sinistra'],['right','Linea a destra'],['path','Sentiero curvo verticale'],['oblique','Sentiero curvo obliquo']])+checkbox('Elemento lungo il programma','design.effects.traveler',d.effects?.traveler!==false,'Scende seguendo lo scorrimento'):'';
+  const link=s==='hero'||s==='location'?'<button type="button" class="text-link sec-link" data-step="details">Nomi, data e luogo si cambiano in Dati del matrimonio →</button>':'';
+  return `<section class="sec-card${open?' is-active':''}" data-sec-card="${s}"><button type="button" class="sec-head" data-goto-sec="${s}" aria-expanded="${open}"><h3>${sectionLabel(s)}</h3></button>${SEC_FORM[s]?`<div class="sec-form">${editorInspector(SEC_FORM[s])}</div>`:''}${extra}${link}<div class="studio-field-caption">Testi e decori · toccali anche nell’anteprima</div><div class="sec-items">${items}</div><button class="simple-button" data-tb-add data-sec="${s}">＋ Aggiungi testo qui</button></section>`}).join('');
 }
 // Telefono e tablet: la barra delle parti si nasconde scorrendo verso il basso e ricompare risalendo.
 let lastY=0;addEventListener('scroll',()=>{const r=document.querySelector('.editor-rail');if(r)r.classList.toggle('rail-hidden',scrollY>lastY&&scrollY>120);lastY=scrollY},{passive:true});
 // Sincronia: l'anteprima dice quale sezione si vede (WEDIFY_SECTION) e la scheda si allinea; scorrendo le schede, l'anteprima va alla sezione. Il blocco evita i rimbalzi.
 let syncLock=0,syncTarget=null,syncUntil=0;
 function syncCardToSection(s){if(syncTarget&&Date.now()<syncUntil){if(s===syncTarget)syncTarget=null;return}if(Date.now()<syncLock)return;const c=document.querySelector(`[data-sec-card="${s}"]`);if(!c||c.classList.contains('is-active'))return;
- document.querySelectorAll('.sec-card.is-active').forEach(x=>x.classList.remove('is-active'));c.classList.add('is-active');syncLock=Date.now()+1100;c.scrollIntoView({block:'start',behavior:'smooth'})}
-addEventListener('scroll',()=>{if(Date.now()<syncLock||!document.querySelector('.sec-card'))return;clearTimeout(syncCardToSection.t);syncCardToSection.t=setTimeout(()=>{
- const cards=[...document.querySelectorAll('.sec-card')],top=Math.max(220,(document.querySelector('.step-panel')?.getBoundingClientRect().top||0)+60),c=cards.find(x=>x.getBoundingClientRect().bottom>top)||cards[0];if(!c||c.classList.contains('is-active'))return;
- goToSection(c.dataset.secCard)},150)},{passive:true,capture:true});
-function goToSection(s,delay=0){document.querySelectorAll('.sec-card').forEach(x=>x.classList.toggle('is-active',x.dataset.secCard===s));syncLock=Date.now()+1100+delay;syncTarget=s;syncUntil=Date.now()+2500+delay;
+ openCard(s);syncLock=Date.now()+1100;c.scrollIntoView({block:'start',behavior:'smooth'})}
+// Una sola scheda aperta: le altre restano in elenco, chiuse.
+const openCard=s=>document.querySelectorAll('.sec-card').forEach(x=>{const on=x.dataset.secCard===s;x.classList.toggle('is-active',on);x.querySelector('.sec-head')?.setAttribute('aria-expanded',on)});
+function goToSection(s,delay=0){openCard(s);syncLock=Date.now()+1100+delay;syncTarget=s;syncUntil=Date.now()+2500+delay;
  setTimeout(()=>document.getElementById('invite-preview')?.contentWindow?.postMessage({type:'WEDIFY_SCROLL_TO',section:s},location.origin),delay)}
 // Cestino dell'anteprima: i decori aggiunti si eliminano, quelli del template si nascondono (si rimostrano dalla loro sezione in "Sezioni dell’invito").
 function deleteDeco(key){
@@ -381,7 +388,7 @@ function applyTextBox(key,patch,panel=false){
  // Solo il pannello: ridisegnare tutto ricaricherebbe l'anteprima a ogni trascinamento.
  if(key){state.sheetClosed=false;document.querySelector('.step-panel')?.classList.remove('sheet-closed')}
  const body=document.querySelector('.step-body');
- if(body){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null}else if(key)editorPage()
+ if(body){body.innerHTML=stepBody(state.step,state.current.document);state.previewFocus=null;if(key&&!Object.keys(patch||{}).length)body.querySelector('.sec-selected')?.scrollIntoView({block:'nearest'})}else if(key)editorPage()
 }
 // Colonna sinistra (barra in basso su telefono e tablet): le parti dell'invito.
 function editorRail(doc){
@@ -641,7 +648,7 @@ async function handleAction(el){
  if(el.dataset.copy){copyToClipboard(el.dataset.copy);return}
  if(el.dataset.share){navigator.share({url:el.dataset.share}).catch(()=>{});return}
  if(el.dataset.sectionMove){const [section,direction]=el.dataset.sectionMove.split(':');reorderSection(section,direction);return}
- if(el.dataset.addEvent!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.schedule.push({time:'12:00',title:'Nuovo momento',detail:'Aggiungi una descrizione'});markModified();editorPage();return}
+ if(el.dataset.addEvent!==undefined){state.undo.push(structuredClone(state.current.document));const sch=state.current.document.schedule;sch.push({time:'12:00',title:'Nuova tappa',detail:'Aggiungi una descrizione'});state.openGroups['ev'+(sch.length-1)]=true;markModified();editorPage();return}
  if(el.dataset.removeEvent!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.schedule.splice(Number(el.dataset.removeEvent),1);markModified();editorPage();return}
  if(el.dataset.removeImage!==undefined){state.undo.push(structuredClone(state.current.document));state.current.document.venue.images.splice(Number(el.dataset.removeImage),1);markModified();editorPage();return}
  if(el.dataset.undo!==undefined){if(state.undo.length){state.redo.push(structuredClone(state.current.document));state.current.document=state.undo.pop();markModified();editorPage()}return}

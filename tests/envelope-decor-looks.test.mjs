@@ -46,7 +46,7 @@ test('stili artistici dei decori e dei paesaggi (29/11): acquerello, botanico, r
 
 test('un decoro selezionato si modifica nel pannello delle proprietà, con la scelta dello stile', ()=>{
  const app=read('app.js');
- assert.match(app,/const sel=boxEditor\(doc\)[^\n]*\n if\(sel\)return/);
+ assert.match(app,/const sel=boxEditor\(doc\)[^\n]*\n if\(sel&&step!=='sections'\)return/);
  assert.match(app,/data-choose="design\.textBoxes\.\$\{k\}\.look"/);
  assert.match(app,/florals:\(\)=>boxEditor\(doc,true\)\+decoPicker\(doc\)/);
 });

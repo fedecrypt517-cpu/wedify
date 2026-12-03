@@ -264,7 +264,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .sec-cards{padding-bottom:60vh}.sec-card{border:1px solid #e8dccb;border-radius:8px;background:#fff;padding:14px 16px;margin:12px 0;transition:border-color .3s,box-shadow .3s}
 .sec-card h3{font:400 20px var(--font-serif);margin:0 0 8px}.sec-card.is-active{border-color:#b79c76;box-shadow:0 6px 18px #8c754322}
 .sec-items{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.sec-item{text-align:left;border:0;background:none;padding:7px 8px;border-radius:5px;color:#604526;font:12px var(--font-sans)}.sec-item:hover{background:#f4eee4}
-.sec-selected{border-left:3px solid #b79c76;padding-left:10px;margin:6px 0}
+.sec-selected{border-left:3px solid #b79c76;padding-left:10px;margin:6px 0}.sec-close{display:block;width:max-content;margin:0 0 0 auto;font-size:14px}
 /* Testi dei pannelli più leggibili: Dati del matrimonio, Stile generale (Disposizione, Effetti…), Sezioni dell'invito */
 .step-group-body .prop-field>span{font-size:14px}.step-group-body .prop-field :is(input,textarea,select){font-size:15.5px}
 .studio-pane .prop-field{font-size:13.5px;gap:6px;margin-top:8px}.studio-pane .prop-field>span{font-size:13.5px}
@@ -272,3 +272,12 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .studio-pane .prop-check strong{font-size:15.5px}.studio-pane .prop-check small{font-size:13px}.studio-pane .studio-field-caption{font-size:14px}
 .sec-item{font-size:14.5px}
 .style-tabs{flex-wrap:wrap;overflow:visible}.step-group summary{font-size:17px}.step-body .inspector-note{font-size:13.5px}
+/* Sezioni dell'invito a fisarmonica: tutte in elenco, aperta solo quella scelta */
+.sec-card:not(.is-active)>:not(.sec-head){display:none}.sec-card:not(.is-active){padding:4px 16px;margin:8px 0}
+.sec-head{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:8px 0;cursor:pointer;text-align:left;color:inherit}.sec-head h3{margin:0}
+.sec-head::after{content:'+';font:300 22px var(--font-serif);color:#8b806d}.sec-card.is-active .sec-head::after{content:'−'}
+.sec-form h3{font:500 15px var(--font-sans);margin:6px 0 2px}.sec-link{display:block;margin:10px 0;font-size:14px}
+.event-edit-card{border:1px solid #e8dccb;border-radius:8px;margin:6px 0;background:#fdf8f1}.event-edit-card>summary{display:flex;gap:12px;align-items:baseline;padding:10px 12px;cursor:pointer;list-style:none;font-size:15px}
+.event-edit-card>summary::-webkit-details-marker{display:none}.event-edit-card>summary span{flex:1;color:#5b4a36}.event-edit-card>summary::after{content:'›';color:#8b806d}.event-edit-card[open]>summary::after{content:'⌄'}
+.event-edit-card,.event-edit-card[open]{padding:0 12px 4px;margin:6px 0}.event-edit-card>summary{padding:11px 0}.event-edit-card>.prop-field{margin:0 0 10px}.event-remove{display:inline-block;margin:0 0 10px}
+.sec-card [data-add-event]{margin:4px 0 14px}.sec-card .prop-field>span{font-size:14px}.sec-card .prop-field :is(input,textarea,select){font-size:15px}.sec-card .prop-check strong{font-size:15px}.sec-card .prop-check small{font-size:13px}.event-remove{color:#b03a2e;font-size:13.5px;margin-top:4px}
