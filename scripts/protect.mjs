@@ -3,6 +3,7 @@
 import {transform} from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import {veilText} from '../src/web/veil.js';
+import {watermark} from './watermark.mjs';
 import {readFile,writeFile,mkdir,readdir,stat} from 'node:fs/promises';
 import {join,relative,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -21,6 +22,7 @@ const OBF={compact:true,sourceType:'module',target:'browser',renameGlobals:false
 const lock=()=>process.env.APP_ORIGIN?{domainLock:[new URL(process.env.APP_ORIGIN).hostname],domainLockRedirectUrl:'about:blank'}:{};
 
 export async function protect(rel,data){
+ if(/^src\/web\/assets\/.+\.(?:webp|png)$/.test(rel))return watermark(rel,data);
  const m=PROTECTED.exec(rel);if(!m)return data;
  // format esm: import/export e nomi esportati restano identici, così moduli e server continuano a trovarsi.
  const r=await transform(data.toString('utf8'),{loader:m[1],minify:true,legalComments:'none',charset:'utf8',...(m[1]==='js'?{format:'esm'}:{})});
