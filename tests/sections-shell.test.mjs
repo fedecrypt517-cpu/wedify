@@ -39,9 +39,11 @@ test('organizer come il mockup del 03/12/2026: testata con busta e sigillo senza
 test('Collezioni come il mockup del 03/12/2026: niente menu sinistro, filtri a pillola, decori floreali, card a 6 colonne',()=>{
  const g=fn('templateGallery');
  assert.doesNotMatch(g,/sectionPage\(/);
- for(const s of ['class="tpl-page"','tpl-flor tpl-flor-top','tpl-flor tpl-flor-bottom','class="filter-strip"','data-filter=','data-new-template=','Personalizza questo invito'])assert.ok(g.includes(s),s);
+ for(const s of ['class="tpl-page"','tpl-flor tpl-flor-tr','tpl-flor tpl-flor-tl','class="filter-strip"','data-filter=','data-new-template=','Personalizza questo invito'])assert.ok(g.includes(s),s);
  assert.match(css,/\.tpl-page \.template-grid\{[^}]*grid-template-columns:repeat\(auto-fill,minmax\(/);
- assert.match(css,/\.tpl-page \.filter-pill\.active\{[^}]*background:#66652d/);
+ assert.match(css,/\.tpl-page \.filter-pill\.active\{[^}]*background:#5f6219/);
+ for(const p of ['ribbon-rose','leaves'])assert.match(css,new RegExp(`/assets/atelier/collezioni/${p}\.webp`),p);
+ assert.doesNotMatch(css,/\.tpl-flor\{[^}]*extra\/roses/,'via le rose del catalogo, non sono nel mockup');
 });
 test('I miei progetti come il mockup del 03/12/2026: decori ritagliati, rametti oro, testi e collegamenti sotto ogni busta',()=>{
  assert.ok(fn('sectionPage').includes('section-shell sec-${flor}'),'classe per sezione');
