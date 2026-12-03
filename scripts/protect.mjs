@@ -19,7 +19,9 @@ const OBF={compact:true,sourceType:'module',target:'browser',renameGlobals:false
  controlFlowFlattening:false,deadCodeInjection:false,selfDefending:false,debugProtection:false,transformObjectKeys:false,
  numbersToExpressions:false,simplify:true,unicodeEscapeSequence:false,log:false};
 // Secondo livello: il codice gira solo sul dominio del sito (APP_ORIGIN al deploy); copiato altrove apre una pagina vuota.
-const lock=()=>process.env.APP_ORIGIN?{domainLock:[new URL(process.env.APP_ORIGIN).hostname],domainLockRedirectUrl:'about:blank'}:{};
+// I moduli usati anche dal server (Node, senza pagina) restano offuscati ma senza blocco: lì il controllo li farebbe fallire.
+export const SERVER_SHARED=/^src\/web\/(atelier-tiers|envelope-colors|organizer-calc|shared|text-boxes|veil)\.js$/;
+const lock=rel=>process.env.APP_ORIGIN&&!SERVER_SHARED.test(rel)?{domainLock:[new URL(process.env.APP_ORIGIN).hostname],domainLockRedirectUrl:'about:blank'}:{};
 
 export async function protect(rel,data){
  if(/^src\/web\/assets\/.+\.(?:webp|png)$/.test(rel))return watermark(rel,data);
@@ -27,7 +29,7 @@ export async function protect(rel,data){
  // format esm: import/export e nomi esportati restano identici, così moduli e server continuano a trovarsi.
  const r=await transform(data.toString('utf8'),{loader:m[1],minify:true,legalComments:'none',charset:'utf8',...(m[1]==='js'?{format:'esm'}:{})});
  if(m[1]==='css')return Buffer.from(veilText(r.code),'utf8');   // sfondi e font dei fogli di stile con nome illeggibile
- return Buffer.from(ENGINE.test(rel)?JavaScriptObfuscator.obfuscate(r.code,{...OBF,...lock()}).getObfuscatedCode():r.code,'utf8');
+ return Buffer.from(ENGINE.test(rel)?JavaScriptObfuscator.obfuscate(r.code,{...OBF,...lock(rel)}).getObfuscatedCode():r.code,'utf8');
 }
 
 export async function walk(p){const s=await stat(p);if(s.isFile())return [p];return (await Promise.all((await readdir(p)).map(n=>walk(join(p,n))))).flat()}

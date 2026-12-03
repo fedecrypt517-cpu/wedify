@@ -19,3 +19,15 @@ test('secondo livello: col dominio del sito impostato, il codice si spegne su og
   assert.ok(locked.length>open.length+300,'controllo del dominio aggiunto');assert.ok(!locked.includes('wedify.example'),'il dominio non compare in chiaro')}
  finally{if(before===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=before}
 });
+
+test('copia protetta col dominio impostato: il server la importa senza errori (moduli condivisi senza blocco)',async()=>{
+ const {mkdtemp,writeFile,mkdir,rm,readdir}=await import('node:fs/promises');const {join}=await import('node:path');const {tmpdir}=await import('node:os');const {pathToFileURL}=await import('node:url');
+ const {readFileSync}=await import('node:fs');
+ const server=readFileSync('src/server/api.mjs','utf8')+readFileSync('src/domain/catalog.mjs','utf8');
+ const shared=[...new Set([...server.matchAll(/from '\.\.\/web\/([a-z-]+\.js)'/g)].map(m=>m[1]))];
+ const dir=await mkdtemp(join(tmpdir(),'wedify-prot-'));const before=process.env.APP_ORIGIN;process.env.APP_ORIGIN='https://wedify.example';
+ try{
+  for(const f of (await readdir('src/web')).filter(f=>f.endsWith('.js')))await writeFile(join(dir,f),await protect(`src/web/${f}`,await readFile(`src/web/${f}`)));
+  for(const f of shared)await import(pathToFileURL(join(dir,f)).href);
+ }finally{if(before===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=before;await rm(dir,{recursive:true,force:true})}
+});
