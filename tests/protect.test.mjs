@@ -13,11 +13,11 @@ test('motore offuscato online: stessi export, nomi interni e testi non più legg
 });
 
 test('secondo livello: col dominio del sito impostato, il codice si spegne su ogni altro dominio',async()=>{
- const before=process.env.APP_ORIGIN;process.env.APP_ORIGIN='https://wedify.example';
+ const before=process.env.LOCK_HOSTS;process.env.LOCK_HOSTS='wedify.example';
  const src=await readFile('src/web/invite-runtime.js');
- try{const locked=(await protect('src/web/invite-runtime.js',src)).toString();delete process.env.APP_ORIGIN;const open=(await protect('src/web/invite-runtime.js',src)).toString();
+ try{const locked=(await protect('src/web/invite-runtime.js',src)).toString();delete process.env.LOCK_HOSTS;const open=(await protect('src/web/invite-runtime.js',src)).toString();
   assert.ok(locked.length>open.length+300,'controllo del dominio aggiunto');assert.ok(!locked.includes('wedify.example'),'il dominio non compare in chiaro')}
- finally{if(before===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=before}
+ finally{if(before===undefined)delete process.env.LOCK_HOSTS;else process.env.LOCK_HOSTS=before}
 });
 
 test('copia protetta col dominio impostato: il server la importa senza errori (moduli condivisi senza blocco)',async()=>{
@@ -25,9 +25,9 @@ test('copia protetta col dominio impostato: il server la importa senza errori (m
  const {readFileSync}=await import('node:fs');
  const server=readFileSync('src/server/api.mjs','utf8')+readFileSync('src/domain/catalog.mjs','utf8');
  const shared=[...new Set([...server.matchAll(/from '\.\.\/web\/([a-z-]+\.js)'/g)].map(m=>m[1]))];
- const dir=await mkdtemp(join(tmpdir(),'wedify-prot-'));const before=process.env.APP_ORIGIN;process.env.APP_ORIGIN='https://wedify.example';
+ const dir=await mkdtemp(join(tmpdir(),'wedify-prot-'));const before=process.env.LOCK_HOSTS;process.env.LOCK_HOSTS='wedify.example';
  try{
   for(const f of (await readdir('src/web')).filter(f=>f.endsWith('.js')))await writeFile(join(dir,f),await protect(`src/web/${f}`,await readFile(`src/web/${f}`)));
   for(const f of shared)await import(pathToFileURL(join(dir,f)).href);
- }finally{if(before===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=before;await rm(dir,{recursive:true,force:true})}
+ }finally{if(before===undefined)delete process.env.LOCK_HOSTS;else process.env.LOCK_HOSTS=before;await rm(dir,{recursive:true,force:true})}
 });

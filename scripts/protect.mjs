@@ -18,10 +18,12 @@ const OBF={compact:true,sourceType:'module',target:'browser',renameGlobals:false
  stringArrayWrappersCount:1,stringArrayWrappersType:'variable',stringArrayEncoding:[],splitStrings:false,
  controlFlowFlattening:false,deadCodeInjection:false,selfDefending:false,debugProtection:false,transformObjectKeys:false,
  numbersToExpressions:false,simplify:true,unicodeEscapeSequence:false,log:false};
-// Secondo livello: il codice gira solo sul dominio del sito (APP_ORIGIN al deploy); copiato altrove apre una pagina vuota.
+// Secondo livello: il codice gira solo sui domini pubblici del sito (LOCK_HOSTS, li legge il deploy da Vercel); copiato altrove apre una pagina vuota.
+// Senza LOCK_HOSTS nessun blocco: meglio un codice non legato che un sito che si apre vuoto.
 // I moduli usati anche dal server (Node, senza pagina) restano offuscati ma senza blocco: lì il controllo li farebbe fallire.
 export const SERVER_SHARED=/^src\/web\/(atelier-tiers|envelope-colors|organizer-calc|shared|text-boxes|veil)\.js$/;
-const lock=rel=>process.env.APP_ORIGIN&&!SERVER_SHARED.test(rel)?{domainLock:[new URL(process.env.APP_ORIGIN).hostname],domainLockRedirectUrl:'about:blank'}:{};
+const lockHosts=()=>String(process.env.LOCK_HOSTS||'').split(',').map(s=>s.trim()).filter(Boolean);
+const lock=rel=>lockHosts().length&&!SERVER_SHARED.test(rel)?{domainLock:lockHosts(),domainLockRedirectUrl:'about:blank'}:{};
 
 export async function protect(rel,data){
  if(/^src\/web\/assets\/.+\.(?:webp|png)$/.test(rel))return watermark(rel,data);

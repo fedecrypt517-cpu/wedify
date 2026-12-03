@@ -15,6 +15,12 @@ const project=process.env.VERCEL_PROJECT||'wedify';
 if(!token)throw new Error('VERCEL_TOKEN mancante nel .env');
 
 const files=(await Promise.all(INCLUDE.map(x=>walk(join(root,x))))).flat();
+const api0=(path)=>fetch(`https://api.vercel.com${path}?teamId=${team}`,{headers:{authorization:`Bearer ${token}`}});
+// Il codice offuscato si lega ai domini pubblici del progetto (quelli registrati su Vercel), non all'APP_ORIGIN locale.
+{const r=await api0(`/v9/projects/${project}/domains`),d=await r.json();if(!r.ok)throw new Error(`Domini del progetto non leggibili: ${r.status}`);
+ process.env.LOCK_HOSTS=(d.domains||[]).filter(x=>!x.redirect).map(x=>x.name).join(',');
+ if(!process.env.LOCK_HOSTS)throw new Error('Nessun dominio pubblico: deploy fermato per non legare il codice al dominio sbagliato');
+ console.log('Codice legato a:',process.env.LOCK_HOSTS)}
 
 const api=(path,opts={})=>fetch(`https://api.vercel.com${path}${path.includes('?')?'&':'?'}teamId=${team}`,{...opts,headers:{authorization:`Bearer ${token}`,...opts.headers}});
 // Prima si crea il deployment col solo elenco dei file: Vercel risponde con quelli che non ha già,
