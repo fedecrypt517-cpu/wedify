@@ -99,6 +99,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   // La cartina Google dell'invito Atelier (caricata solo al tocco dell'invitato) è ammessa solo sulle pagine invito.
   const invitePage=editorPreview||/^\/i\/[^/]+$/.test(pathname);
   res.setHeader('x-frame-options',editorPreview?'SAMEORIGIN':'DENY');
+  // Grafiche, musiche e codice non si incorporano da altri siti; la pagina non chiede camera, microfono o posizione.
+  res.setHeader('cross-origin-resource-policy','same-origin');res.setHeader('permissions-policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   // Dynamic paper and wax properties are inline CSS variables; executable scripts remain self-only.
   res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self';"+(invitePage?" frame-src https://www.google.com;":"")+" form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
   try{
@@ -295,7 +297,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/music\/[a-z0-9-]+\.mp3$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=86400');
    if(method==='GET'&&/^\/assets\/fonts\/[a-z-]+\.woff2$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=31536000, immutable');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&pathname.startsWith('/assets/')&&/^\/assets\/[a-zA-Z0-9._-]+$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
+   if(method==='GET'&&/^\/assets\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|woff2)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
