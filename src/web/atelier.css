@@ -385,4 +385,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .scroll-hint{position:absolute;left:0;right:0;bottom:28px;z-index:4;--fs0:11px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink);opacity:.62;transition:opacity .6s}
 .atelier .scroll-hint span{display:block;margin-top:6px;font-size:16px;letter-spacing:0;animation:at-bob 1.8s ease-in-out infinite}.atelier .scroll-hint.gone{opacity:0;pointer-events:none}
 @keyframes at-bob{50%{transform:translateY(6px)}}
+/* Lettore Spotify/YouTube dell'invito: in basso, sempre visibile mentre suona (YouTube: almeno 200×200) */
+.music-embed{position:fixed;left:12px;bottom:12px;z-index:60;border-radius:14px;overflow:hidden;box-shadow:0 10px 28px #2a1d1240;background:#1a1410}
+.music-embed iframe{display:block;border:0}.music-embed.spotify{right:12px;max-width:300px}.music-embed.spotify iframe{width:100%;height:80px}
+.music-embed.youtube iframe{width:200px;height:200px}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

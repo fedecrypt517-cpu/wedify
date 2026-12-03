@@ -1,5 +1,6 @@
 import {textBoxErrors,customTextErrors,decorationErrors,lookOf} from '../web/text-boxes.js';
 import {isEnvelopeColor} from '../web/envelope-colors.js';
+import {validMusicEmbed} from '../web/shared.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
 const entries = (values) => values.map(([id,label,tier='essential',extra={}])=>({id,label,tier,...extra}));
@@ -244,6 +245,7 @@ export function validateConfig(doc) {
  if(!Array.isArray(doc.sections)||new Set(doc.sections).size!==doc.sections.length||doc.sections.some(s=>!allowedSections.includes(s)))errors.push('Sezioni non valide');
  if(!Array.isArray(doc.schedule)||doc.schedule.length>20)errors.push('Programma non valido');
  if(![doc.music?.src,doc.albumUrl,doc.venue?.mapsUrl,doc.branding?.logoUrl].every(x=>isSafeURL(x)))errors.push('URL esterno non valido');
+ if(doc.music?.embed!=null&&!validMusicEmbed(doc.music.embed))errors.push('Brano Spotify/YouTube non valido');
  if(typeof doc.music?.volume!=='number'||doc.music.volume<0||doc.music.volume>1)errors.push('Volume fuori intervallo');
  if(!(Number.isFinite(doc.music?.startAtSeconds)&&doc.music.startAtSeconds>=0&&doc.music.startAtSeconds<=3600))errors.push('Inizio audio non valido');
  if(!(Number.isFinite(doc.music?.fadeInMs)&&doc.music.fadeInMs>=0&&doc.music.fadeInMs<=10000))errors.push('Dissolvenza audio non valida');

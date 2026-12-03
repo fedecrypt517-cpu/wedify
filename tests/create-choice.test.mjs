@@ -23,7 +23,7 @@ test('la home invita a creare l\'invito e /crea offre da zero o da template',()=
  assert.match(c,/data-nav="\/prova\?start=zero"/);
  assert.match(c,/data-nav="\/crea\?da=template"/);
  assert.match(c,/data-nav="\/prova\?template=\$\{t\.id\}"/);
- assert.match(api,/'\/prova','\/accedi','\/crea'(,'\/admin')?(,'\/home')?\]\.includes\(pathname\)/);
+ assert.match(api,/'\/prova','\/accedi','\/crea'(,'\/admin')?(,'\/home')?(,'\/termini')?\]\.includes\(pathname\)/);
 });
 
 test('da zero l\'editor mostra i componenti senza il selettore dei template',()=>{

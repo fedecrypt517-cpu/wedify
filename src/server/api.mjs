@@ -109,7 +109,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   // Grafiche, musiche e codice non si incorporano da altri siti; la pagina non chiede camera, microfono o posizione.
   res.setHeader('cross-origin-resource-policy','same-origin');res.setHeader('permissions-policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   // Dynamic paper and wax properties are inline CSS variables; executable scripts remain self-only.
-  res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self';"+(invitePage?" frame-src https://www.google.com;":"")+" form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
+  res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:"+(demo?' http:':'')+" data:; media-src 'self' https:"+(demo?' http:':'')+"; connect-src 'self'; font-src 'self';"+(invitePage?" frame-src https://www.google.com https://www.youtube-nocookie.com https://open.spotify.com;":"")+" form-action 'self'; base-uri 'none'; frame-ancestors '"+(editorPreview?'self':'none')+"'; object-src 'none'");
   try{
    const mutation=['POST','PUT','PATCH','DELETE'].includes(method);
    if(mutation&&appOrigin&&!demo){

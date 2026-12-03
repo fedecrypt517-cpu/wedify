@@ -260,3 +260,4 @@ body.landing .body-shell{overflow-x:clip}
 .topnav{flex:1;justify-content:center}.topnav .nav-link{font-size:18px;padding:0 11px}
 @media(min-width:1360px){.topnav .nav-link{font-size:19.5px;padding:0 14px}}
 .white-card.terms{max-width:820px}.terms h2{font:500 24px var(--font-serif);margin:22px 0 6px}.terms h2:first-child{margin-top:0}.terms p{line-height:1.65;margin:0}
+.music-embed-pick{margin:14px 0}.music-embed-pick input{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fffdf9}.music-embed-on{margin:6px 0;font-weight:500}
