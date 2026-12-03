@@ -18,7 +18,7 @@ test('un decoro diverso per ogni sezione, con foglie',()=>{
   assert.match(css,new RegExp(`\\.rail-flor\\.flor-${k}::before\\{background-image:url\\(/assets/atelier/florals/${f}\\.webp\\)`),k);
 });
 test('ogni sezione usa lo scheletro con il proprio decoro',()=>{
- for(const [f,k] of [['dashboard','studio'],['templateGallery','templates'],['plansPage','plans'],['settingsPage','settings'],['adminPage','admin']])assert.match(fn(f),new RegExp(`sectionPage\\([\\s\\S]*'${k}'\\)`),f);
+ for(const [f,k] of [['dashboard','studio'],['templateGallery','templates'],['plansPage','plans'],['settingsPage','settings'],['adminPage','admin']])assert.match(fn(f),new RegExp(String.raw`shell\(sectionPage\(rail,[\s\S]*'${k}'\)\)`),f);
  const g=fn('templateGallery');assert.doesNotMatch(g,/filter-strip/);assert.match(g,/railItem\(`data-filter=/);
  assert.match(fn('dashboard'),/data-open-project=/);
 });

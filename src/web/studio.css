@@ -413,11 +413,20 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .section-main .page-head .lead{font:19px/1.35 var(--font-serif);color:#5d5d52;margin:0}
 .section-main .metric,.section-main .white-card,.section-main .price-card,.section-main .project-card,.section-main .template-card,.section-main .admin-card,.section-main .event-license-selector,.section-main .help-panel{background:#fbf8f3;border:1px solid #ebe4d8;border-radius:12px;box-shadow:0 6px 22px #3c372812}
 .section-main .stat-grid{margin:0 0 30px;gap:20px}
-.section-main .metric{position:relative;min-height:0;padding:20px 22px 20px 82px}
+.section-main .metric{position:relative;min-height:0}.section-main .metric:has(.metric-ic){padding:20px 22px 20px 82px}
 .metric-ic{position:absolute;left:20px;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;background:#e7e8d9;display:grid;place-items:center;color:#4d5d41}
 .metric-ic .ic{width:20px;height:20px}
 .section-main .metric strong{font-family:var(--font-serif)}
 .section-main .project-card,.section-main .template-card{overflow:hidden}
 .section-main .studio-banner,.section-main .white-label-banner{border-radius:12px;background:#3f4a36}
 .section-main .price-card.is-current{border:2px solid #4d5d41}
-@media(max-width:1000px){.section-main .page-head h1{font-size:42px}.section-main .page-head{align-items:flex-start}.section-main .metric{padding-left:76px}}
+@media(max-width:1000px){.section-main .page-head h1{font-size:42px}.section-main .page-head{align-items:flex-start}.section-main .metric:has(.metric-ic){padding-left:76px}}
+.link-shell .editor-rail{max-height:none}
+.organizer:has(>.section-shell){max-width:none;margin:0}
+.section-main .primary-button{background:#4d5d41;border-color:#4d5d41}
+.section-main .integration-icon .ic{width:22px;height:22px;color:#4d5d41}
+.section-main .integration-icon{width:44px;height:44px;border-radius:10px;background:#e7e8d9;display:grid;place-items:center;font-size:0}
+@media(max-width:1000px){.link-shell .editor-rail{height:auto}.org-pick select{width:170px;flex:none}}
+.section-main .admin-btn.on{background:#4d5d41;border-color:#4d5d41}
+.section-main .admin-info strong{font:500 25px var(--font-serif);color:#2f2e27}
+@media(max-width:690px){.section-main .stat-grid{gap:10px}.section-main .metric:has(.metric-ic){padding:16px}.metric-ic{position:static;translate:none;width:36px;height:36px;margin-bottom:8px}}
