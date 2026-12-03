@@ -229,6 +229,7 @@ export function validateConfig(doc) {
  for(const [key,cat] of [['envelope','envelopes'],['paper','papers'],['flap','flaps'],['wax','waxes'],['stamp','stamps'],['liner','liners'],['emboss','embossings'],['opening','openings'],['reveal','reveals']]){
    if(!findOption(cat,doc.design?.[key])) errors.push(`Opzione ${key} non valida`);
  }
+ if(doc.design?.rsvpWax!==undefined&&!findOption('waxes',doc.design.rsvpWax))errors.push('Opzione rsvpWax non valida');
  if(doc.design?.envelope==='arch' && !['arch','straight'].includes(doc.design?.flap)) errors.push('La busta ad arco richiede una patta ad arco oppure orizzontale');
  if(doc.design?.envelope==='gate' && doc.design?.flap!=='double')errors.push('La busta a doppia anta richiede patta doppia');
  if(doc.design?.envelope==='folio' && !['straight','double'].includes(doc.design?.flap))errors.push('Patta incompatibile con folio');

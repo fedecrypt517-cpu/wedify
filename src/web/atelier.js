@@ -40,7 +40,7 @@ export function atelierAssets(d={}){
    rfOpen:ev('folder-open'),rfLeft:ev('folder-left'),rfFront:ev('folder-front'),rfRight:ev('folder-right')},
   fx:{flare:`${b}/fx/flare.webp`,burst:`${b}/fx/burst.webp`,dust:`${b}/fx/dust.webp`},
   mVista:`${c}/m-vista.png`,mWide:`${c}/m-wide.png`,mTall:`${c}/m-tall.png`,tearTop:`${c}/tear-top.png`,tearBot:`${c}/tear-bot.png`,
-  seal:waxSealAsset(d.wax)};
+  seal:waxSealAsset(d.wax),rsvpSeal:waxSealAsset(d.rsvpWax||d.wax)};
 }
 function opts(d){
  const L=d.layout||{},E=d.effects||{};
@@ -135,7 +135,7 @@ function sectionBody(name,doc,ctx,a,o){
    ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
  case 'rsvp':
   return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>${X('rsvp-kicker','RSVP')}</div><h2${T('rsvp-title')}>${X('rsvp-title','Ci sarai?')}</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>${X('rsvp-lead',`Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}`)}</p>`:''}</div>
-   <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form"><span class="ring"></span><span class="ring r2"></span><img src="${a.seal}" alt=""><span class="mono">RSVP</span></button>
+   <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form" style="--mono:${waxMonogramTone(doc.design?.rsvpWax||doc.design?.wax)==='light'?'#efd8ba':'#4a3a2a'}"><span class="ring"></span><span class="ring r2"></span><img src="${a.rsvpSeal}" alt=""><span class="mono">RSVP</span></button>
    <div class="k tap"${T('rsvp-tap')}>${X('rsvp-tap','Tocca il sigillo per confermare')}</div>
    <div class="rsvp-form-wrap" id="rsvp-form" hidden>${rsvpFormHtml(h,ctx)}<button class="btn solid" type="submit">Invia la conferma</button><p class="form-message" aria-live="polite"></p></form></div></section>`;
  case 'thankYou':
