@@ -48,23 +48,26 @@ do $$ begin
   perform 1 from public.projects;
   insert into results values ('anon non legge tabelle', false, 'select riuscito');
 exception when others then insert into results values ('anon non legge tabelle', true, sqlerrm); end $$;
-insert into results select 'anon legge invito pubblicato', public.public_invitation('prova-a-0123456789') is not null, '';
-insert into results select 'RSVP generale valido', public.submit_rsvp('prova-a-0123456789', null, '{"name":"Mario","attending":true,"adults":2,"children":0,"consent":true}') is not null, '';
-insert into results select 'RSVP generale ripetuto', public.submit_rsvp('prova-a-0123456789', null, '{"name":"mario","attending":false,"adults":0,"children":0,"consent":true}') is not null, '';
-do $$ begin perform public.submit_rsvp('prova-a-0123456789', null, '{"name":"Troppi","attending":true,"adults":31,"children":0,"consent":true}');
+do $$ begin perform public.public_invitation('prova-a-0123456789');
+  insert into results values ('anon non chiama public_invitation (solo server)', false, 'eseguito');
+exception when others then insert into results values ('anon non chiama public_invitation (solo server)', true, sqlerrm); end $$;
+do $$ begin perform public.media_is_public('x');
+  insert into results values ('anon non chiama media_is_public', false, 'eseguito');
+exception when others then insert into results values ('anon non chiama media_is_public', true, sqlerrm); end $$;
+reset role;   -- da qui le funzioni pubbliche le chiama il server (service role), come in produzione
+insert into results select 'server legge invito pubblicato', public.public_invitation('prova-a-0123456789') is not null, '';
+insert into results select 'RSVP generale valido', public.submit_rsvp('prova-a-0123456789', null, '{"edit":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","name":"Mario","attending":true,"adults":2,"children":0,"consent":true,"people":[{"name":"Mario"},{"name":"Anna"}]}') is not null, '';
+insert into results select 'RSVP generale ripetuto', public.submit_rsvp('prova-a-0123456789', null, '{"edit":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","name":"mario","attending":false,"adults":0,"children":0,"consent":true}') is not null, '';
+do $$ begin perform public.submit_rsvp('prova-a-0123456789', null, '{"edit":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","name":"Troppi","attending":true,"adults":31,"children":0,"consent":true}');
   insert into results values ('RSVP oltre il massimo rifiutato', false, 'accettato');
 exception when others then insert into results values ('RSVP oltre il massimo rifiutato', true, sqlerrm); end $$;
 do $$ begin perform public.submit_rsvp('prova-a-0123456789', repeat('c',64), '{"name":"X","attending":false,"adults":0,"children":0,"consent":true}');
   insert into results values ('token sconosciuto rifiutato', false, 'accettato');
 exception when others then insert into results values ('token sconosciuto rifiutato', true, sqlerrm); end $$;
-insert into results select 'RSVP personale fino a 3', public.submit_rsvp('prova-a-0123456789', repeat('a',64), '{"name":"Rossi","attending":true,"adults":2,"children":1,"consent":true}') is not null, '';
-do $$ begin perform public.submit_rsvp('prova-a-0123456789', null, '{"name":"NoConsenso","attending":false,"adults":0,"children":0,"consent":false}');
+insert into results select 'RSVP personale fino a 3', public.submit_rsvp('prova-a-0123456789', repeat('a',64), '{"name":"Rossi","attending":true,"adults":2,"children":1,"consent":true,"people":[{"name":"Luca"},{"name":"Sara"},{"name":"Leo","child":true}]}') is not null, '';
+do $$ begin perform public.submit_rsvp('prova-a-0123456789', null, '{"edit":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","name":"NoConsenso","attending":false,"adults":0,"children":0,"consent":false}');
   insert into results values ('consenso obbligatorio', false, 'accettato');
 exception when others then insert into results values ('consenso obbligatorio', true, sqlerrm); end $$;
-do $$ begin perform public.media_is_public('x');
-  insert into results values ('anon non chiama media_is_public', false, 'eseguito');
-exception when others then insert into results values ('anon non chiama media_is_public', true, sqlerrm); end $$;
-reset role;
 insert into results select 'RSVP ripetuto aggiornato, non duplicato', count(*)=2, count(*)::text from public.rsvp_responses;
 update public.projects set expires_at = now() - interval '1 day' where id='aaaaaaaa-0000-0000-0000-000000000001';
 insert into results select 'invito scaduto non visibile', public.public_invitation('prova-a-0123456789') is null, '';
@@ -72,5 +75,18 @@ do $$ begin perform public.add_extra_months('aaaaaaaa-0000-0000-0000-00000000000
   insert into results values ('estensione solo per il proprietario', false, 'applicata');
 exception when others then insert into results values ('estensione solo per il proprietario', sqlerrm='not_found', sqlerrm); end $$;
 insert into results select 'estensione atomica +6', (public.add_extra_months('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 6)->>'extra')::int = 6, '';
+-- Pubblicazione: chi scrive direttamente via API non può rimettere una revisione già validata dal server.
+insert into public.organizations(id, name, owner_id) values ('bbbbbbbb-0000-0000-0000-000000000001','Studio B','22222222-2222-2222-2222-222222222222');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}',true);
+do $$ begin update public.projects set org_id='bbbbbbbb-0000-0000-0000-000000000001' where id='aaaaaaaa-0000-0000-0000-000000000001';
+  insert into results values ('A non sposta il progetto in un''organizzazione altrui', false, 'spostato');
+exception when others then insert into results values ('A non sposta il progetto in un''organizzazione altrui', true, sqlerrm); end $$;
+do $$ declare r int; begin
+  select revision into r from public.projects where id='aaaaaaaa-0000-0000-0000-000000000001';
+  update public.projects set document = document || '{"x":1}'::jsonb, revision = r where id='aaaaaaaa-0000-0000-0000-000000000001';
+  insert into results select 'cambiare il documento fa sempre avanzare la revisione', revision = r + 1, revision::text from public.projects where id='aaaaaaaa-0000-0000-0000-000000000001';
+end $$;
+reset role;
 select * from results;
 rollback;

@@ -71,3 +71,21 @@ Prima del deploy leggere `CLAUDE.md` e `docs/INTEGRATIONS.md`; fare partire i pr
 - Pubblicazione: il documento viene rivalidato (`validateConfig`) perché un utente può scrivere la propria bozza direttamente sul DB con il proprio JWT.
 
 **Nessuna vulnerabilità critica nota aperta nel codice; restano aperti i punti 5, 6 e 8 (alti) prima della vendita.**
+
+## Aggiornamento 3 dicembre 2026 — verifica dell'audit esterno (visitatore non autenticato)
+
+L'audit esterno guardava il sito solo da fuori. Ogni punto è stato riscontrato su codice, database di staging e Vercel.
+
+| ID | Punto | Stato | Evidenza |
+|---|---|---|---|
+| W-1 | Pubblicazione: revisione riutilizzabile | **Vulnerabilità confermata, corretta** | Con il proprio JWT un utente poteva scrivere `document` e rimettere `revision` al valore già validato dal server: `publish_project` avrebbe pubblicato un documento mai controllato (opzioni premium senza piano, White Label). Finestra stretta (tra controllo e RPC) ma sfruttabile ripetendo. Correzione: trigger `projects_revision` (ogni modifica del documento o della revisione la fa avanzare di 1), migrazione `20261203000013`, rollback in `supabase/rollback/`. |
+| W-2 | Progetto spostabile in un'organizzazione altrui | **Confermato (basso), corretto** | La policy di update non chiedeva l'appartenenza alla nuova `org_id` (l'insert sì). Stessa migrazione. |
+| W-3 | Isolamento tra account | **Protezione presente, verificata** | `tests/tenant-isolation.test.mjs`: B riceve 403/404 e l'anonimo 401 su lettura, modifica, eliminazione, duplicazione, pubblicazione, link ospiti, RSVP, CSV, organizer, export, area admin. Sul DB: `supabase/tests/rls_checks.sql` **26/26** (aggiornato: le funzioni pubbliche ora sono solo del server). |
+| W-4 | Rate limit in memoria | **Superato** | `SUPABASE_SERVICE_ROLE_KEY` presente su Vercel (production): il limite usa `rate_hit` in Postgres (righe recenti in `rate_limits`); il limite locale resta solo come ripiego. Il punto 5 della tabella V5 è chiuso. |
+| W-5 | `/app.js` e `/api/catalog` 404 | **Voluto** | Scudo `wd_v` (cookie HMAC, `src/server/shield.mjs`): risponde solo alle pagine del sito. È dissuasione: un browser vero riceve comunque codice e catalogo. Il codice è inoltre offuscato e legato ai domini al deploy; i nomi delle grafiche sono mascherati (`veil.js`); le immagini hanno metadati © (`scripts/watermark.mjs`). |
+| W-6 | Iframe e `X-Frame-Options` | **Già gestito** | `frame-ancestors 'self'` solo per l'anteprima dell'editor, `'none'` altrove. |
+| W-7 | Funzioni commerciali decise dal server | **Verificato** | Piano letto da `entitlements` (nessun permesso di scrittura per l'utente), `canPublish` + `validateConfig` a ogni pubblicazione, filigrana solo admin (403), attivazioni/White Label/estensioni rispondono 503 senza checkout verificato, licenze scritte solo dal webhook firmato. |
+| W-8 | Pagamenti (webhook, rimborsi, fuori ordine) | **Non verificabile** | Stripe non collegato per scelta. Codice presente (firma, idempotenza, ordinamento per evento); da collaudare in modalità test. |
+| W-9 | Password compromesse | **Da attivare** | Advisor Supabase: "Leaked password protection" disattivata (Auth → impostazioni password). |
+
+Fuori dal perimetro di questo giro: misure prestazionali, separazione del codice per pagina, test cross-device.
