@@ -10,7 +10,7 @@ Dopo Editor e Link, l'utente vuole che tutte le sezioni dello studio abbiano lo 
 - Ogni sezione ha un decoro diverso in fondo al menu (richiesta dell'utente: "non sempre lo stesso, qualche foglia"):
   progetti → foglie di limone (`lemons/leaf-b`), collezioni → foglie d'oro (`goldleaf/corner-br`), organizer → ortensia (`hydrangea/corner-br`), piani → stella alpina (`edelweiss/corner-br`), impostazioni → erba (`grass/corner-br`), gestione sito → foglia (`hydrangea/leaf-b`). Editor e Link restano con la salvia.
 - Le voci del menu fanno cose vere:
-  - Progetti: Riepilogo (in cima), un'voce per invito (apre l'editor), Nuovo invito (Collezioni).
+  - Progetti: Riepilogo (in cima), un'voce per invito (apre l'editor), Nuovo invito (Collezioni). Aspetto identico al mockup dell’utente del 03/12/2026: fiori, nastro, decoro del menu e rametti oro ritagliati dal mockup (`assets/atelier/studio/`); sotto ogni busta restano stato, nome, collezione, Apri editor e menu ⋯. Sotto 1450 px il nastro si nasconde.
   - Collezioni: i filtri di oggi con il numero di template.
   - Organizer: identico al mockup v2 dell’utente (03/12/2026) — niente menu sinistro; schede come linguette sottolineate; busta, fiori, nastri e rametti ritagliati dal mockup (`assets/atelier/organizer/`), con sopra il sigillo oro del catalogo (corona d’alloro, senza iniziali) al posto della spiga. Liste come nel mockup: 4 promemoria e 3 scadenze; "Pagamenti imminenti" compare solo se ce ne sono.
   - Piani, Impostazioni, Gestione sito: portano alle parti della pagina (scorrimento).

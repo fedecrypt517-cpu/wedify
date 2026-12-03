@@ -14,7 +14,7 @@ test('scheletro comune delle sezioni: menu sinistro con decoro e area principale
  assert.match(app,/editing\|\|p==='guests'\|\|!g&&SECTION_PAGES\.has\(p\)\?' content-editor'/,'gli ospiti non prendono lo scheletro');
 });
 test('un decoro diverso per ogni sezione, con foglie',()=>{
- for(const [k,f] of [['studio','lemons/leaf-b'],['plans','edelweiss/corner-br'],['settings','grass/corner-br'],['admin','hydrangea/leaf-b']])
+ for(const [k,f] of [['plans','edelweiss/corner-br'],['settings','grass/corner-br'],['admin','hydrangea/leaf-b']])
   assert.match(css,new RegExp(`\\.rail-flor\\.flor-${k}::before\\{background-image:url\\(/assets/atelier/florals/${f}\\.webp\\)`),k);
 });
 test('ogni sezione usa lo scheletro con il proprio decoro',()=>{
@@ -42,4 +42,11 @@ test('Collezioni come il mockup del 03/12/2026: niente menu sinistro, filtri a p
  for(const s of ['class="tpl-page"','tpl-flor tpl-flor-top','tpl-flor tpl-flor-bottom','class="filter-strip"','data-filter=','data-new-template=','Personalizza questo invito'])assert.ok(g.includes(s),s);
  assert.match(css,/\.tpl-page \.template-grid\{[^}]*grid-template-columns:repeat\(auto-fill,minmax\(/);
  assert.match(css,/\.tpl-page \.filter-pill\.active\{[^}]*background:#66652d/);
+});
+test('I miei progetti come il mockup del 03/12/2026: decori ritagliati, rametti oro, testi e collegamenti sotto ogni busta',()=>{
+ assert.ok(fn('sectionPage').includes('section-shell sec-${flor}'),'classe per sezione');
+ for(const p of ['top-flowers','ribbon','rail','sprig'])assert.match(css,new RegExp(`/assets/atelier/studio/${p}\.webp`),p);
+ assert.match(css,/\.rail-flor\.flor-studio::before\{background-image:url\(\/assets\/atelier\/studio\/rail\.webp\)/);
+ const d=fn('dashboard');
+ for(const s of ['class="dash-flor dash-flor-top"','class="dash-flor dash-flor-ribbon"','project-details','data-open-project=','data-project-rename=','Esplora collezioni'])assert.ok(d.includes(s),s);
 });

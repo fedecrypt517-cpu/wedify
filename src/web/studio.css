@@ -397,7 +397,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .link-shell .editor-rail{top:var(--topbar-h);height:calc(100vh - var(--topbar-h))}
 .link-card .guest-link-list>div{padding:12px 0;font:17px var(--font-serif);color:#3a3a32}.link-card .guest-link-list button{padding:5px 12px;border:1px solid #ddd5c6;border-radius:6px;background:#fbf8f3;color:#7a4b3a;text-decoration:none;font:14px var(--font-sans);cursor:pointer}.link-card .guest-link-list button:hover{background:#f1ede4}
 /* Sezioni dello studio nello stile della pagina Link (03/12/2026): un decoro con foglie diverso per sezione. */
-.rail-flor.flor-studio::before{background-image:url(/assets/atelier/florals/lemons/leaf-b.webp)}
+.rail-flor.flor-studio::before{background-image:url(/assets/atelier/studio/rail.webp)}
 .rail-flor.flor-organizer::before{background-image:url(/assets/atelier/florals/hydrangea/corner-br.webp)}
 .rail-flor.flor-plans::before{background-image:url(/assets/atelier/florals/edelweiss/corner-br.webp)}
 .rail-flor.flor-settings::before{background-image:url(/assets/atelier/florals/grass/corner-br.webp)}
@@ -513,3 +513,43 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 @media(max-width:960px){.org-page .org-cols{grid-template-columns:1fr}}
 @media(max-width:690px){.org-page{padding:28px 16px 60px}.org-page .org-head{min-height:0}.org-page .org-head-actions{gap:8px}.org-page .org-tab{padding:0 14px;font-size:18px}.org-page .org-grid4 .metric{padding:16px 14px}.org-page .metric-ic{position:static;width:40px;height:40px;margin-bottom:8px}.org-page .metric.has-ic::after{width:56px;height:56px}.org-page .org-pane .white-card{padding:20px 18px}.org-page .org-card-flor>*{max-width:none}.org-page .org-card-flor::after{display:none}.org-flor{opacity:.5}}
 @media(max-width:690px){.org-page .org-head{padding:0;align-items:stretch}.org-page .org-head h1{font-size:42px}}
+/* I miei progetti come il mockup del 03/12/2026: decori ritagliati dal mockup, card con rametto oro */
+.sec-studio .link-body{grid-template-columns:235px minmax(0,1fr)}
+.sec-studio .editor-rail{background:#fcf5ea;border-right:1px solid #f0e4d3;padding:22px 12px 0}
+.sec-studio .rail-label{margin:0 0 6px;font:500 13px var(--font-sans);letter-spacing:.03em;color:#3f3a30}
+.sec-studio .rail-group{margin-bottom:14px}
+.sec-studio .rail-item{height:37px;gap:16px;font:500 18.5px var(--font-serif);color:#2a2720}
+.sec-studio .rail-item .ic{width:20px;height:20px;color:#3a372e}
+.sec-studio .rail-item.active{background:#eae2ce}
+.sec-studio .rail-count{font-size:0;width:11px;height:11px;border-radius:50%;background:#8f8b7f;padding:0;margin-right:6px}
+.sec-studio .rail-flor.flor-studio{flex:0 1 471px;margin:auto -12px 0;filter:none;perspective:none}
+.rail-flor.flor-studio::before{inset:0;background-position:left bottom;background-size:contain;transform:none}
+.editor-rail:hover .rail-flor.flor-studio::before{transform:none}
+.sec-studio .section-main{position:relative;overflow:hidden;padding:44px 26px 60px 44px;background:radial-gradient(90% 70% at 40% 10%,#fbf2e8 0,#f9efe5 60%,#f7ebdf 100%)}
+.sec-studio .section-main>*:not(.dash-flor){position:relative;z-index:1}
+.dash-flor{position:absolute;z-index:0;top:0;pointer-events:none;background:no-repeat}
+.dash-flor-top{left:max(560px,calc(100% - 874px));width:434px;height:150px;background-image:url(/assets/atelier/studio/top-flowers.webp)}
+.dash-flor-ribbon{right:0;width:500px;height:164px;background-image:url(/assets/atelier/studio/ribbon.webp)}
+.sec-studio .page-head .kicker{font:500 14px var(--font-sans);letter-spacing:.26em;color:#4a4a2e}
+.sec-studio .page-head h1{margin:12px 0 10px;font:500 62px/1.02 var(--font-serif);color:#1d1b16}
+.sec-studio .page-head .lead{max-width:660px;font:21px/1.45 var(--font-serif);color:#2f2b24}
+.sec-studio .page-head .primary-button{height:52px;padding:0 30px;border-radius:9px;background:#4d5734;border-color:#4d5734;font:500 19px var(--font-serif);box-shadow:0 6px 14px #3c37282e}
+.sec-studio .stat-grid{gap:24px;margin:0 0 52px}
+.sec-studio .metric{min-height:176px;background:#fdf6ed;border:1px solid #f1e6d6;border-radius:16px;box-shadow:0 8px 24px #7a5a3017}
+.sec-studio .metric:has(.metric-ic){padding:32px 20px 24px 95px}
+.sec-studio .metric::after{content:'';position:absolute;right:8px;bottom:12px;width:82px;height:94px;background:url(/assets/atelier/studio/sprig.webp) center/contain no-repeat;pointer-events:none}
+.sec-studio .metric-ic{left:22px;top:62px;translate:none;width:52px;height:52px;background:#eee5d2;color:#3a372e}
+.sec-studio .metric-ic .ic{width:24px;height:24px}
+.sec-studio .metric span{font:500 13px var(--font-sans);letter-spacing:.1em;color:#4a3f2a}
+.sec-studio .metric strong{margin:8px 0 6px;font:500 54px/1 var(--font-serif);color:#1d1b16}
+.sec-studio .metric small{font:14px var(--font-sans);color:#2a2720}
+.sec-studio .section-heading .kicker{font:500 14px var(--font-sans);letter-spacing:.2em;color:#7a6a3e}
+.sec-studio .section-heading h2{font:500 38px var(--font-serif);color:#1d1b16}
+.sec-studio .section-heading .simple-button{font:500 16px var(--font-sans);color:#2a2720}
+.sec-studio .project-grid{gap:24px}
+.sec-studio .project-card{background:#fdf6ed;border:1px solid #f1e6d6;border-radius:16px;box-shadow:0 8px 24px #7a5a3017}
+@media(max-width:1450px){.dash-flor-ribbon{display:none}.sec-studio .metric:has(.metric-ic){padding:28px 46px 22px 84px}.sec-studio .metric-ic{left:18px}.sec-studio .metric::after{right:4px;bottom:6px;width:52px;height:60px}}
+@media(max-width:1199px){.sec-studio .link-body{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:1000px){.sec-studio .link-body{display:block}.dash-flor{display:none}.sec-studio .section-main{padding:24px 16px 40px}.sec-studio .page-head h1{font-size:44px}}
+@media(max-width:690px){.sec-studio .metric{min-height:0}.sec-studio .metric:has(.metric-ic){padding:16px}.sec-studio .metric-ic{position:static}.sec-studio .metric strong{font-size:40px}.sec-studio .metric::after{width:54px;height:62px}}
+
