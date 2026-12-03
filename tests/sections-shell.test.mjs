@@ -78,3 +78,14 @@ test('Gestione sito come il mockup del 03/12/2026: decori ritagliati, funzioni i
  for(const p of ['top','rail'])assert.match(css,new RegExp(`/assets/atelier/gestione/${p}\.webp`),p);
  assert.match(css,/\.sec-admin \.admin-btn\.on\{[^}]*background:#4f5e2c/);
 });
+test('sezioni normalizzate sulla home (04/12/2026): sfondo avorio, caratteri e tasti come la home',()=>{
+ const i=css.indexOf('/* Normalizzazione sulla home');assert.ok(i>0,'blocco di normalizzazione');
+ const n=css.slice(i);
+ assert.match(n,/background(-color)?:#f7eee4/,'sfondo avorio della home');
+ assert.match(n,/\.primary-button[^{]*\{[^}]*background:#45401a/,'tasto principale oliva della home');
+ assert.match(n,/:hover[^{]*\{[^}]*background:#565124/,'hover come la home');
+ assert.match(n,/\.outline-button[^{]*\{[^}]*border:1px solid #aba386/,'tasto secondario come «Accedi»');
+ assert.match(n,/\.kicker[^{]*\{[^}]*letter-spacing:3\.4px;color:#5a4420/,'occhiello come la home');
+ assert.match(n,/h1\{[^}]*font:600 [^}]*color:#16170c/,'titoli come la home');
+ for(const s of ['.tpl-page','.org-page','.pl-page','.editor-shell'])assert.ok(n.includes(s),s);
+});

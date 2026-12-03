@@ -665,3 +665,25 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 @media(max-width:1200px){.sec-settings .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){:is(.sec-settings,.sec-admin) .link-body{display:block}.st-flor,.ad-flor{display:none}:is(.sec-settings,.sec-admin) .section-main{padding:24px 16px 40px}:is(.sec-settings,.sec-admin) .page-head h1{font-size:44px}.sec-admin .admin-settings{grid-template-columns:1fr;gap:14px}}
 @media(max-width:690px){:is(.sec-settings,.sec-admin) .page-head .kicker::after{display:none}.sec-settings .settings-grid{grid-template-columns:1fr}.sec-admin .admin-card{grid-template-columns:1fr}.sec-admin .admin-info strong{font-size:26px}}
+/* Normalizzazione sulla home (04/12/2026): sfondo avorio caldo, caratteri, colori dei tasti e ombre uguali alla home in tutte le sezioni.
+   #app dà la precedenza su tutte le regole per pagina sopra; la home non usa queste classi. */
+body.studio-mode{background:#f7eee4}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell .section-main,.editor-shell .link-main,.editor-shell .link-body,.editor-shell .studio-canvas){background:#f7eee4}
+#app .editor-shell .editor-rail{background:#faf2e8;border-right-color:#eadcc8}
+#app .editor-shell .rail-item{color:#16170c}
+#app .editor-shell .rail-item.active{background:#efe3cb;color:#16170c}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.white-card,.metric,.price-card,.integration-card,.settings-doc,.admin-card,.link-card,.template-card,.event-license-selector){background-color:#fbf5ec;border-color:#e6d3b4;box-shadow:0 6px 18px #8a643217}
+#app .pl-page .price-card.is-current{border-color:#45401a}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.kicker,.link-kicker){font:500 13px/1.4 var(--font-sans);text-transform:uppercase;letter-spacing:3.4px;color:#5a4420}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.kicker,.link-kicker)::after{background:#ad9372}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.page-head,.org-head,.link-head) h1{font:600 clamp(40px,3.6vw,62px)/1.05 var(--font-serif);letter-spacing:-.01em;color:#16170c}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) h1 em{font-style:italic;font-weight:500;color:#977443}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.page-head .lead,.org-head .lead,.link-head .link-sub){font:500 clamp(17px,1.3vw,21px)/1.35 var(--font-serif);font-style:normal;color:#16170c}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(h2,h3){font-family:var(--font-serif);font-weight:500;color:#16170c}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.primary-button,.studio-publish,.filter-pill.active,.admin-btn.on){background:#45401a;border-color:#45401a;color:#fff;font-family:var(--font-serif);font-weight:500;box-shadow:0 6px 16px #45401a2e}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.primary-button,.studio-publish,.filter-pill.active,.admin-btn.on):hover{background:#565124;border-color:#565124}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.outline-button:not(.danger),.admin-btn:not(.on):not(.danger),.org-edit-btn){background:#fbf5ecd9;border:1px solid #aba386;border-radius:8px;color:#16170c;font-family:var(--font-serif);font-weight:500;box-shadow:none}
+#app :is(.tpl-page,.org-page,.pl-page,.editor-shell) :is(.outline-button:not(.danger),.admin-btn:not(.on):not(.danger),.org-edit-btn):hover:not(:disabled){background:#fffdf8}
+#app .tpl-page .filter-pill:not(.active){background:#fbf5ecd9;border-color:#d9c9ac;color:#16170c}
+#app .org-page .org-tab.active{color:#16170c}#app .org-page .org-tab.active::after{background:#45401a}
+#app :is(.pl-page,.editor-shell) :is(.studio-banner,.white-label-banner){background:linear-gradient(135deg,#565124,#45401a)}
