@@ -43,6 +43,7 @@ const CUSTOM_ID=/^custom-[a-z0-9]{4,12}$/;
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const clamp=(v,[a,b])=>Math.round(Math.min(b,Math.max(a,v))*100)/100;
 const HEX=/^#[0-9a-fA-F]{6}$/;
+export const ALIGNS=['left','center','right','justify'];
 
 export function boxStyle(b){
  if(!b||typeof b!=='object')return '';
@@ -56,6 +57,8 @@ export function boxStyle(b){
  if(Object.hasOwn(TEXT_FONTS,b.font))out.push(`font-family:${TEXT_FONTS[b.font]}`);
  if(b.bold===true)out.push('font-weight:700');
  if(b.italic===true)out.push('font-style:italic');
+ if(b.underline===true)out.push('text-decoration:underline');
+ if(ALIGNS.includes(b.align))out.push(`text-align:${b.align}`);
  if(Object.hasOwn(TEXT_STYLES,b.style))out.push(TEXT_STYLES[b.style]);
  // Centrata nel suo contenitore anche se più larga (margini negativi), a blocco o in colonna flex.
  if(num(b.w)){const w=clamp(b.w,LIMITS.w);out.push(`width:${w}cqw;margin-inline:calc(50% - ${w/2}cqw);max-width:none`)}
@@ -74,7 +77,7 @@ export function textBoxErrors(boxes){
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'?typeof v==='boolean':f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'||f==='underline'?typeof v==='boolean':f==='align'?ALIGNS.includes(v):f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
    if(!ok)return ['Caselle di testo non valide'];
   }
  }
