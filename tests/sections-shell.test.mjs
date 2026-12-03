@@ -14,7 +14,7 @@ test('scheletro comune delle sezioni: menu sinistro con decoro e area principale
  assert.match(app,/editing\|\|p==='guests'\|\|!g&&SECTION_PAGES\.has\(p\)\?' content-editor'/,'gli ospiti non prendono lo scheletro');
 });
 test('un decoro diverso per ogni sezione, con foglie',()=>{
- for(const [k,f] of [['plans','edelweiss/corner-br'],['settings','grass/corner-br'],['admin','hydrangea/leaf-b']])
+ for(const [k,f] of [['plans','edelweiss/corner-br']])
   assert.match(css,new RegExp(`\\.rail-flor\\.flor-${k}::before\\{background-image:url\\(/assets/atelier/florals/${f}\\.webp\\)`),k);
 });
 test('ogni sezione usa lo scheletro con il proprio decoro',()=>{
@@ -63,4 +63,18 @@ test('Piani e licenze come il mockup del 03/12/2026: niente menu sinistro, decor
  for(const s of ['class="pl-page"','class="pl-flor pl-flor-top"','class="pl-flor pl-flor-left"','id="piani"','id="white-label"','data-demo-plan=','data-demo-eventplan=','license-project-select','price-placeholder'])assert.ok(g.includes(s),s);
  for(const p of ['top','left'])assert.match(css,new RegExp(`/assets/atelier/piani/${p}\.webp`),p);
  assert.match(css,/\.pl-page \.price-card\.is-current\{[^}]*border:2px solid #56663a/);
+});
+test('Impostazioni come il mockup del 03/12/2026: decori ritagliati, funzioni invariate',()=>{
+ const g=fn('settingsPage');
+ assert.match(g,/shell\(sectionPage\(rail,[\s\S]*'settings'\)\)/);
+ for(const s of ['class="st-flor st-flor-top"','class="st-flor st-flor-bottom"','id="integrazioni"','data-logout','data-export-data','data-delete-account'])assert.ok(g.includes(s),s);
+ for(const p of ['top','bottom','rail'])assert.match(css,new RegExp(`/assets/atelier/impostazioni/${p}\.webp`),p);
+ assert.match(css,/\.sec-settings \.settings-grid\{[^}]*grid-template-columns:repeat\(4,/);
+});
+test('Gestione sito come il mockup del 03/12/2026: decori ritagliati, funzioni invariate',()=>{
+ const g=fn('adminPage');
+ assert.match(g,/shell\(sectionPage\(rail,[\s\S]*'admin'\)\)/);
+ for(const s of ['class="ad-flor ad-flor-top"','data-admin-setting="bestseller"','data-admin-setting="homeVideo"','Accesso riservato'])assert.ok(g.includes(s),s);
+ for(const p of ['top','rail'])assert.match(css,new RegExp(`/assets/atelier/gestione/${p}\.webp`),p);
+ assert.match(css,/\.sec-admin \.admin-btn\.on\{[^}]*background:#4f5e2c/);
 });

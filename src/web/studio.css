@@ -613,3 +613,55 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 @media(max-width:1000px){.pl-flor-top{opacity:.35}}
 @media(max-width:690px){.pl-flor{display:none}.pl-page{padding:28px 16px 50px}.pl-page .page-head h1{font-size:40px}.pl-page .price-card{padding:24px 20px}.pl-page .price-card h2{font-size:40px}.pl-page .white-label-banner{padding:30px 22px}.pl-page .page-head .kicker::after{width:60px}}
 
+/* Impostazioni e Gestione sito come i mockup del 03/12/2026: fiori e nastri ritagliati dal mockup, navbar invariata */
+:is(.sec-settings,.sec-admin) .link-body{grid-template-columns:214px minmax(0,1fr)}
+:is(.sec-settings,.sec-admin) .editor-rail{background:#fbf1e6;border-right:1px solid #efe1cd;padding:18px 9px 0}
+:is(.sec-settings,.sec-admin) .rail-label{margin:0 0 6px;font:500 13px var(--font-sans);letter-spacing:.03em;color:#2f2a22}
+:is(.sec-settings,.sec-admin) .rail-group{margin-bottom:14px}
+:is(.sec-settings,.sec-admin) .rail-item{height:34px;gap:16px;font:500 16.5px var(--font-serif);color:#1f1c17}
+:is(.sec-settings,.sec-admin) .rail-item .ic{width:19px;height:19px;color:#2f2a22}
+:is(.sec-settings,.sec-admin) .rail-item.active{background:#f0e3c6}
+.sec-admin .rail-count{font-size:12.5px;color:#4f4734}
+:is(.sec-settings,.sec-admin) .rail-flor{margin:auto -9px 0;filter:none;perspective:none}
+.sec-settings .rail-flor{flex:0 1 261px}.sec-admin .rail-flor{flex:0 1 595px;margin-bottom:6px}
+.rail-flor.flor-settings::before{background-image:url(/assets/atelier/impostazioni/rail.webp)}
+.rail-flor.flor-admin::before{background-image:url(/assets/atelier/gestione/rail.webp)}
+.rail-flor:is(.flor-settings,.flor-admin)::before{inset:0;background-position:left bottom;background-size:contain;transform:none}
+.editor-rail:hover .rail-flor:is(.flor-settings,.flor-admin)::before{transform:none}
+:is(.sec-settings,.sec-admin) .section-main{position:relative;overflow:hidden;min-height:calc(100vh - var(--topbar-h));padding:40px 24px 70px 39px;background:radial-gradient(120% 90% at 45% 25%,#fdf3e9 0,#faefe3 60%,#f6e8da 100%)}
+:is(.sec-settings,.sec-admin) .section-main>*:not(.st-flor,.ad-flor){position:relative;z-index:1}
+.st-flor,.ad-flor{position:absolute;z-index:0;pointer-events:none;background:no-repeat right top/contain}
+.st-flor-top{top:1px;right:0;width:min(1031px,calc(100% - 427px));aspect-ratio:1031/211;background-image:url(/assets/atelier/impostazioni/top.webp)}
+.st-flor-bottom{top:503px;right:0;width:449px;height:366px;background-image:url(/assets/atelier/impostazioni/bottom.webp)}
+.ad-flor-top{top:0;right:0;width:min(1033px,calc(100% - 427px));aspect-ratio:1033/218;background-image:url(/assets/atelier/gestione/top.webp)}
+:is(.sec-settings,.sec-admin) .page-head{margin:0 0 30px}
+:is(.sec-settings,.sec-admin) .page-head .kicker{display:flex;align-items:center;gap:14px;margin:0 0 14px;font:700 15px var(--font-sans);letter-spacing:.1em;color:#94661f}
+:is(.sec-settings,.sec-admin) .page-head .kicker::after{content:'';width:142px;height:1.5px;background:#c79d58}
+.sec-admin .page-head .kicker{font-weight:500;letter-spacing:.22em;color:#5e5240}.sec-admin .page-head .kicker::after{width:172px}
+:is(.sec-settings,.sec-admin) .page-head h1{margin:0 0 12px;font:500 58px/1.02 var(--font-serif);letter-spacing:-.01em;color:#1f1c17}
+:is(.sec-settings,.sec-admin) .page-head .lead{max-width:570px;font:italic 400 20px/1.42 var(--font-serif);color:#2c2820}
+.sec-settings .settings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:21px;margin:0 0 26px}
+.sec-settings .integration-card{display:flex;flex-direction:column;align-items:flex-start;min-height:278px;padding:27px 28px 26px;background:#fdf6ee;border:1.5px solid #e6cfa5;border-radius:14px;box-shadow:0 8px 22px #6a4a2414}
+.sec-settings .integration-icon{width:51px;height:51px;border-radius:8px;background:#efe4c4;margin:0 0 26px}
+.sec-settings .integration-icon .ic{width:26px;height:26px;color:#2f3420}
+.sec-settings .integration-card h3{margin:0 0 14px;font:500 26px/1.15 var(--font-serif);color:#1f1c17}
+.sec-settings .integration-card p{margin:0 0 20px;font:16.5px/1.45 var(--font-serif);color:#2c2820}
+.sec-settings .integration-card .status-pill{margin-top:auto;padding:6px 12px;border-radius:999px;font:600 13px var(--font-sans);border:0}
+.sec-settings .status-pill.published{background:#dfe5cb;color:#33401d}.sec-settings .status-pill.draft{background:#f4e2c6;color:#5c4120}
+.sec-settings .settings-doc{max-width:966px;margin:0 0 24px;padding:30px 30px 32px;background:#fdf6ee;border:1.5px solid #e6cfa5;border-radius:14px;box-shadow:0 8px 22px #6a4a2414}
+.sec-settings .settings-doc h2{margin:6px 0 18px;font:500 31px var(--font-serif);color:#1f1c17}
+.sec-settings .settings-doc p{font:16px/1.6 var(--font-serif);color:#1f1c17}
+.sec-settings .settings-doc code{padding:2px 6px;border-radius:4px;background:#f4e6c9;font-size:13.5px;color:#3a2f1c}
+.sec-admin .admin-settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin:0 0 36px}
+.sec-admin .admin-settings .prop-field span{font:500 15px var(--font-sans);color:#2c2820}
+.sec-admin .admin-settings select{height:41px;border:1px solid #dacdb5;border-radius:6px;background:#fffaf3;font:16px var(--font-sans);color:#2c2820}
+.sec-admin .admin-list{gap:14px}.sec-admin .admin-card.is-hidden{opacity:1}
+.sec-admin .admin-card{grid-template-columns:166px 1fr;gap:20px;padding:13px;background:#fdf7ef;border:1.5px solid #ecdcc1;border-radius:12px;box-shadow:0 6px 18px #6a4a2412}
+.sec-admin .admin-info strong{font:500 32px/1.15 var(--font-serif);color:#2a2620}
+.sec-admin .admin-info small{opacity:1;margin:2px 0 14px;font:16px var(--font-sans);color:#4f4a3c}
+.sec-admin .admin-btn{min-height:42px;padding:0 16px;border:1px solid #dccfb5;border-radius:8px;background:#fffaf2;font:16px var(--font-sans);color:#2f2c22;box-shadow:0 2px 4px #6a4a240d}
+.sec-admin .admin-btn.on{background:#4f5e2c;border-color:#4f5e2c;color:#fff}.sec-admin .admin-btn.danger{border-color:#c0392b;color:#a8321f}
+@media(max-width:1450px){.st-flor-bottom{display:none}}
+@media(max-width:1200px){.sec-settings .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){:is(.sec-settings,.sec-admin) .link-body{display:block}.st-flor,.ad-flor{display:none}:is(.sec-settings,.sec-admin) .section-main{padding:24px 16px 40px}:is(.sec-settings,.sec-admin) .page-head h1{font-size:44px}.sec-admin .admin-settings{grid-template-columns:1fr;gap:14px}}
+@media(max-width:690px){:is(.sec-settings,.sec-admin) .page-head .kicker::after{display:none}.sec-settings .settings-grid{grid-template-columns:1fr}.sec-admin .admin-card{grid-template-columns:1fr}.sec-admin .admin-info strong{font-size:26px}}
