@@ -33,9 +33,9 @@ test('il pannello mostra la casella selezionata con carattere, dimensione, color
 });
 
 test('Indietro e Avanti sono visibili nella barra e spenti quando non c\'è nulla',()=>{
- const e=fn(app,'function editorPage(');
- assert.match(e,/data-undo[^>]*\$\{state\.undo\.length\?'':' disabled'\}[^>]*>↶ <span>Indietro<\/span>/);
- assert.match(e,/data-redo[^>]*\$\{state\.redo\.length\?'':' disabled'\}[^>]*>↷ <span>Avanti<\/span>/);
+ const e=fn(app,'function projectBar(');
+ assert.match(e,/data-undo[^>]*\$\{state\.undo\.length\?'':' disabled'\}[^>]*>\$\{ico\('undo'\)\}/);
+ assert.match(e,/data-redo[^>]*\$\{state\.redo\.length\?'':' disabled'\}[^>]*>\$\{ico\('redo'\)\}/);
 });
 
 test('i campi delle caselle creano gli oggetti mancanti e la rotazione non viene divisa per 100',()=>{

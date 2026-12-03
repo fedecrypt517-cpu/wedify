@@ -12,6 +12,7 @@ test('barra dell\'editor: Indietro, Avanti, Tour e Rivedi apertura senza contorn
 
 test('su telefono e tablet i tasti a sola icona sono da 46px e hanno un nome per i lettori vocali', ()=>{
  assert.match(studio,/@media\(max-width:960px\)\{\.editor-actions \.studio-top-btn\{min-width:46px;min-height:46px;/);
- for(const [attr,name] of [['data-undo','Indietro'],['data-redo','Avanti'],['data-replay','Rivedi apertura']])
-  assert.match(app,new RegExp(`<button class="studio-top-btn" ${attr} aria-label="${name}"`),name);
+ for(const [attr,name] of [['data-undo','Annulla'],['data-redo','Rifai']])
+  assert.match(app,new RegExp(`<button class="studio-top-btn pb-icon" ${attr} aria-label="${name}"`),name);
+ assert.match(app,/<button data-replay title="Rivedi l’apertura della busta" aria-label="Rivedi apertura">/);
 });

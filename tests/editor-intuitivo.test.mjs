@@ -6,13 +6,13 @@ const app=read('app.js'),css=read('studio.css');
 const fn=name=>{const i=app.indexOf(name);assert.ok(i>=0,name);return app.slice(i,app.indexOf('\n}',i))};
 
 test('editor libero: tutte le parti dell’invito, senza percorso guidato',()=>{
- assert.match(app,/EDITOR_PARTS=\[\['collection','Collezione'\],\['details','Dati del matrimonio'\],\['envelope','Busta e sigillo'\],\['sections','Sezioni dell’invito'\],\['style','Stile generale'\],\['music','Musica'\],\['guests','Invitati e RSVP'\]\]/);
+ assert.match(app,/EDITOR_PARTS=\[\['collection','Collezione'\],\['details','Dati matrimonio'\],\['envelope','Busta e sigillo'\],\['sections','Sezioni dell’invito'\],\['style','Stile generale'\],\['music','Musica'\]\]/);
  assert.match(fn('function editorRail('),/data-step="\$\{id\}"/);
  for(const s of ['GUIDED_STEPS','editorMode','data-mode','wedify-editor-mode','Prossimo passo','rail-num'])assert.ok(!app.includes(s),s);
 });
 
 test('Pubblica resta libera nella barra in alto, con link e White Label nel suo pannello',()=>{
- assert.match(fn('function editorPage('),/class="studio-publish" data-step="publish"/);
+ assert.match(fn('function projectBar('),/class="studio-publish" data-step="publish"/);
  assert.match(fn('function stepBody('),/data-publish/);
 });
 
@@ -45,17 +45,17 @@ test('telefono e tablet: parti in una barra in alto che si nasconde scorrendo, i
  assert.match(app,/classList\.toggle\('rail-hidden',/);
 });
 
-test('tour a fumetti in 6 tappe, che si salta e si riapre in qualsiasi momento dalla barra in alto',async()=>{
+test('tour a fumetti in 7 tappe, che si salta e si riapre in qualsiasi momento dalla barra in alto',async()=>{
  const tour=read('editor-tour.js');
  assert.match(tour,/export function startTour\(/);
  const steps=tour.match(/export const TOUR_STEPS=\[[\s\S]*?\n\];/)?.[0];
  assert.ok(steps,'manca TOUR_STEPS');
- assert.equal((steps.match(/\{sel:/g)||[]).length,6);
- for(const s of ['.editor-rail','.studio-live-phone','.step-panel','.studio-publish'])assert.ok(steps.includes(`'${s}'`),s);
+ assert.equal((steps.match(/\{sel:/g)||[]).length,7);
+ for(const s of ['.editor-rail','.editor-toolbar','.studio-live-phone','.step-panel','[data-step="publish"]'])assert.ok(steps.includes(`'${s}'`),s);
  assert.match(tour,/Salta il tour/);
  assert.match(tour,/role="dialog"/);
  assert.match(tour,/Escape/);
- assert.match(fn('function editorPage('),/data-tour[^>]*>\?/);
+ assert.match(app,/<button data-tour>Guida dell’editor<\/button>/,'si riapre dal menu dell’account');
  assert.match(app,/if\(el\.dataset\.tour!==undefined\)\{startTour\(\);return\}/);
  assert.match(app,/localStorage\.getItem\('wedify-tour-visto'\)/,'al primo ingresso parte da solo');
  assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\/editor-tour\.js'/,'il server deve servire il file del tour');
