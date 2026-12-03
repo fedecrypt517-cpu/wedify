@@ -1,6 +1,5 @@
 import {textBoxErrors,customTextErrors,decorationErrors,lookOf} from '../web/text-boxes.js';
 import {isEnvelopeColor} from '../web/envelope-colors.js';
-import {validMusicEmbed} from '../web/shared.js';
 // Domain catalog. All IDs are stable: saved invitations reference them.
 export const TIERS = ['essential', 'premium', 'luxury'];
 const entries = (values) => values.map(([id,label,tier='essential',extra={}])=>({id,label,tier,...extra}));
@@ -100,7 +99,7 @@ export const ATELIER = {
 export function atelierDefaults(themeId){
  const th=CATALOG.themes.find(x=>x.id===themeId)||CATALOG.themes[0];
  return {engine:'atelier',theme:th.id,wax:th.wax,palette:{...th.palette},art:{landscape:th.landscape,florals:th.florals,envelope:'classic',paper:'theme'},
-  layout:{hero:'bottom',countdown:'above',location:'oval'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true,travelerArt:'set',amount:'normal'}};
+  layout:{hero:'bottom',countdown:'above',location:'oval',frame:'none'},effects:{falling:'petals',traveler:true,grain:true,torn:true,paintReveal:true,travelerArt:'set',amount:'normal'}};
 }
 const palette = (paper,ink,accent,accentSoft,background)=>({paper,ink,accent,accentSoft,background});
 // I 10 template sono preset del motore Atelier (spec 2026-11-26-studio-atelier-design): punto di partenza, ogni elemento resta modificabile.
@@ -183,7 +182,7 @@ export function makeInvitation(templateId='limoni-toscana') {
 // Invito "da zero": base sobria (carta avorio, niente paesaggi né effetti) da cui l'utente sceglie ogni componente.
 export function blankInvitation(){
  const d=makeInvitation('limoni-toscana');
- Object.assign(d.design.art,{paper:'ivory'});d.design.layout={hero:'none',countdown:'none',location:'none'};
+ Object.assign(d.design.art,{paper:'ivory'});d.design.layout={hero:'none',countdown:'none',location:'none',frame:'none'};
  Object.assign(d.design.effects,{falling:'none',traveler:false,travelerArt:'none'});d.title='Il mio invito';
  return d;
 }
@@ -214,7 +213,7 @@ function atelierErrors(d){
  if(d.engine==='classic')return e;
  if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
  const opt=(v,l)=>v===undefined||inList(v,l);   // campi aggiunti dopo: i progetti salvati prima restano validi
- if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor))||(d.art.landscapeLook!==undefined&&d.art.landscapeLook!==''&&!lookOf(d.art.landscapeLook))||(d.art.venueArt!==undefined&&!findOption('venueArts',d.art.venueArt)))e.push('Illustrazioni non valide');
+ if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor))||(d.art.landscapeLook!==undefined&&d.art.landscapeLook!==''&&!lookOf(d.art.landscapeLook))||(d.art.venueArt!==undefined&&!findOption('venueArts',d.art.venueArt))||(d.art.paperTone!==undefined&&!['double','single'].includes(d.art.paperTone)))e.push('Illustrazioni non valide');
  if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||!opt(d.layout.clock,['classic','tiles'])||!opt(d.layout.clockSep,['none','template','line','diamond','colon','heart','dot'])||(d.layout.outer!==undefined&&!/^#[0-9a-f]{6}$/i.test(d.layout.outer))||(d.layout.timeline!==undefined&&!['left','right','path','oblique'].includes(d.layout.timeline)))e.push('Posizioni non valide');
  if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean')||!opt(d.effects.travelerArt,ATELIER.travelerArt)||!opt(d.effects.amount,ATELIER.amount)||!opt(d.effects.order,['decor-text-image','decor-image-text','text-decor-image','text-image-decor','image-decor-text','image-text-decor','together'])||!opt(d.effects.anim,['rise','fade','zoom'])||!opt(d.effects.textAnim,['same','typewriter']))e.push('Effetti non validi');
  return e;
@@ -245,7 +244,6 @@ export function validateConfig(doc) {
  if(!Array.isArray(doc.sections)||new Set(doc.sections).size!==doc.sections.length||doc.sections.some(s=>!allowedSections.includes(s)))errors.push('Sezioni non valide');
  if(!Array.isArray(doc.schedule)||doc.schedule.length>20)errors.push('Programma non valido');
  if(![doc.music?.src,doc.albumUrl,doc.venue?.mapsUrl,doc.branding?.logoUrl].every(x=>isSafeURL(x)))errors.push('URL esterno non valido');
- if(doc.music?.embed!=null&&!validMusicEmbed(doc.music.embed))errors.push('Brano Spotify/YouTube non valido');
  if(typeof doc.music?.volume!=='number'||doc.music.volume<0||doc.music.volume>1)errors.push('Volume fuori intervallo');
  if(!(Number.isFinite(doc.music?.startAtSeconds)&&doc.music.startAtSeconds>=0&&doc.music.startAtSeconds<=3600))errors.push('Inizio audio non valido');
  if(!(Number.isFinite(doc.music?.fadeInMs)&&doc.music.fadeInMs>=0&&doc.music.fadeInMs<=10000))errors.push('Dissolvenza audio non valida');

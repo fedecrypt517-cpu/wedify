@@ -265,3 +265,10 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .sec-card h3{font:400 20px var(--font-serif);margin:0 0 8px}.sec-card.is-active{border-color:#b79c76;box-shadow:0 6px 18px #8c754322}
 .sec-items{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.sec-item{text-align:left;border:0;background:none;padding:7px 8px;border-radius:5px;color:#604526;font:12px var(--font-sans)}.sec-item:hover{background:#f4eee4}
 .sec-selected{border-left:3px solid #b79c76;padding-left:10px;margin:6px 0}
+/* Testi dei pannelli più leggibili: Dati del matrimonio, Stile generale (Disposizione, Effetti…), Sezioni dell'invito */
+.step-group-body .prop-field>span{font-size:14px}.step-group-body .prop-field :is(input,textarea,select){font-size:15.5px}
+.studio-pane .prop-field{font-size:13.5px;gap:6px;margin-top:8px}.studio-pane .prop-field>span{font-size:13.5px}
+.studio-pane .prop-field select,.studio-pane .prop-field input{font-size:14.5px;min-height:38px}
+.studio-pane .prop-check strong{font-size:15.5px}.studio-pane .prop-check small{font-size:13px}.studio-pane .studio-field-caption{font-size:14px}
+.sec-item{font-size:14.5px}
+.style-tabs{flex-wrap:wrap;overflow:visible}.step-group summary{font-size:17px}.step-body .inspector-note{font-size:13.5px}

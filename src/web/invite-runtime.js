@@ -1,5 +1,5 @@
 // Logica condivisa dai motori invito (classico e Atelier): RSVP, musica, data.
-import {safeLink,zonedTimestamp,validMusicEmbed,musicEmbedSrc} from './shared.js';
+import {safeLink,zonedTimestamp} from './shared.js';
 
 export function formatWeddingDate(c){try{return new Intl.DateTimeFormat('it-IT',{timeZone:c.timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(zonedTimestamp(c.dateLocal,c.timezone)))}catch{return String(c.dateLocal||'').slice(0,10)}}
 
@@ -76,26 +76,8 @@ export function bindRsvp(root,{preview=false,slug='',guestToken='',onDone}={}){
  return()=>{root.removeEventListener('change',onChange);root.removeEventListener('click',onClick);root.removeEventListener('submit',onSubmit)};
 }
 
-/** Brano di Spotify o YouTube: il lettore ufficiale compare (visibile, come chiedono i due servizi) e parte al tocco sul sigillo.
- *  Se il telefono blocca l'avvio automatico, l'invitato lo avvia dal lettore stesso. */
-function embedMusic(e,{button,start}){
- const yt=e.provider==='youtube',origin=yt?'https://www.youtube-nocookie.com':'https://open.spotify.com';let box=null,frame=null,paused=false;
- const send=m=>frame?.contentWindow?.postMessage(yt?JSON.stringify({event:'command',func:m,args:[]}):{command:m},origin);
- const onMsg=ev=>{if(ev.origin!==origin||ev.source!==frame?.contentWindow)return;if(!yt&&ev.data?.type==='ready')send('play')};
- return{has:true,
-  play(){if(box)return;box=document.createElement('div');box.className=`music-embed ${e.provider}`;
-   box.innerHTML=`<iframe title="Musica dell’invito" src="${musicEmbedSrc(e,start)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-   frame=box.firstChild;addEventListener('message',onMsg);
-   if(yt)frame.addEventListener('load',()=>{frame.contentWindow.postMessage(JSON.stringify({event:'listening'}),origin);send('playVideo')},{once:true});
-   document.body.append(box);button?.classList.add('is-on')},
-  toggle(){if(!box)return this.play();paused=!paused;send(yt?(paused?'pauseVideo':'playVideo'):(paused?'pause':'resume'));button?.classList.toggle('is-on',!paused)},
-  stop(){removeEventListener('message',onMsg);box?.remove();box=frame=null}
- };
-}
-
 /** Unica musica dell'invito: parte solo dal tocco sul sigillo, in loop, dal punto scelto e con dissolvenza. */
 export function createMusic(doc,{button,warning}={}){
- if(validMusicEmbed(doc.music?.embed))return embedMusic(doc.music.embed,{button,start:Number(doc.music?.startAtSeconds)||0});
  const audio=new Audio(),src=safeLink(doc.music?.src),max=Math.max(0,Math.min(1,Number(doc.music?.volume??.65))),start=Math.max(0,Number(doc.music?.startAtSeconds)||0),fadeMs=Math.max(0,Number(doc.music?.fadeInMs)||0);let destroyed=false,ctx=null,gain=null;
  // iPhone e iPad: il volume dell'elemento audio è di sola lettura, quindi la dissolvenza passa da Web Audio (serve crossOrigin prima della sorgente).
  audio.volume=.5;const fixedVol=audio.volume!==.5,AC=globalThis.AudioContext||globalThis.webkitAudioContext,web=fixedVol&&!!AC&&!!src;

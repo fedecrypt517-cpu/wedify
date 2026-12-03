@@ -28,7 +28,8 @@ test('l\'invito e le miniature applicano il colore solo alla busta, non al bigli
 
 test('cornice della prima pagina rimovibile, facoltativa per gli inviti già salvati',()=>{
  const d=makeInvitation('limoni-toscana');
- assert.ok(renderAtelier(d,{}).includes('<div class="frame"></div>'));
+ assert.ok(!renderAtelier(d,{}).includes('class="frame"'));
+ delete d.design.layout.frame;assert.ok(renderAtelier(d,{}).includes('<div class="frame"></div>'),'inviti già salvati senza scelta: cornice come prima');
  d.design.layout.frame='none';assert.ok(!renderAtelier(d,{}).includes('class="frame"'));
  assert.deepEqual(validateConfig(d).errors,[]);
  d.design.layout.frame='x';assert.ok(validateConfig(d).errors.includes('Posizioni non valide'));

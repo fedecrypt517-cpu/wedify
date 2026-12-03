@@ -17,7 +17,7 @@ test('i nuovi inviti usano il motore Atelier con default completi', () => {
   assert.equal(d.design.engine, 'atelier');
   assert.equal(d.design.theme, 'bianco-salvia');
   assert.deepEqual(d.design.art, { landscape: 'lake', florals: 'hydrangea', envelope: 'square', paper: 'theme' });
-  assert.deepEqual(d.design.layout, { hero: 'bottom', countdown: 'above', location: 'oval' });
+  assert.deepEqual(d.design.layout, { hero: 'bottom', countdown: 'above', location: 'oval', frame: 'none' });
   assert.equal(d.design.effects.falling, 'leaves');
   assert.equal(makeInvitation('amalfi-botanico').design.theme, 'avorio-bordeaux');
   assert.equal(validateConfig(d).valid, true);

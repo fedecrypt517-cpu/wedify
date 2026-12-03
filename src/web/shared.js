@@ -90,19 +90,3 @@ export function renderQRCodeSvg(url,label='Codice QR per album fotografico'){
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" viewBox="0 0 ${w} ${w}" shape-rendering="crispEdges"><rect width="${w}" height="${w}" fill="white"/><path d="${cells.join('')}" fill="#24211e"/></svg>`;
  }catch{return'<span class="qr-unavailable">Link troppo lungo per il QR: usa un link breve</span>'}
 }
-
-// Brano esterno scelto dagli sposi: solo Spotify (brano, album, playlist) e YouTube, ricondotti a un identificativo verificato.
-export function parseMusicLink(url){
- let u;try{u=new URL(String(url??'').trim())}catch{return null}
- if(u.protocol!=='https:')return null;
- const host=u.hostname.replace(/^(?:www|m|music)\./,''),yt=id=>/^[A-Za-z0-9_-]{11}$/.test(id||'')?{provider:'youtube',id}:null;
- if(host==='youtu.be')return yt(u.pathname.slice(1));
- if(host==='youtube.com'||host==='youtube-nocookie.com')return yt(u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]);
- const m=host==='open.spotify.com'&&u.pathname.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist)\/([A-Za-z0-9]{22})(?:\/|$)/);
- return m?{provider:'spotify',kind:m[1],id:m[2]}:null;
-}
-export const validMusicEmbed=e=>!!e&&typeof e==='object'&&(e.provider==='youtube'&&Object.keys(e).length===2&&/^[A-Za-z0-9_-]{11}$/.test(e.id)
- ||e.provider==='spotify'&&Object.keys(e).length===3&&['track','album','playlist'].includes(e.kind)&&/^[A-Za-z0-9]{22}$/.test(e.id));
-export const musicEmbedSrc=(e,start=0)=>e.provider==='youtube'
- ?`https://www.youtube-nocookie.com/embed/${e.id}?enablejsapi=1&playsinline=1&rel=0&loop=1&playlist=${e.id}${start>=1?`&start=${Math.floor(start)}`:''}`
- :`https://open.spotify.com/embed/${e.kind}/${e.id}`;
