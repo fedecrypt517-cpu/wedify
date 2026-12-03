@@ -89,3 +89,15 @@ L'audit esterno guardava il sito solo da fuori. Ogni punto è stato riscontrato 
 | W-9 | Password compromesse | **Aperto (richiede piano Pro Supabase)** | Advisor Supabase: "Leaked password protection" disattivata. La funzione (controllo HaveIBeenPwned) è disponibile solo dal piano Pro; il progetto è sul piano gratuito. Impostazione: Authentication → Sign In / Providers → Email. Nel frattempo valgono lunghezza minima e rate limit sul login. |
 
 Fuori dal perimetro di questo giro: misure prestazionali, separazione del codice per pagina, test cross-device.
+
+### Prestazioni (3 dicembre 2026, stesse condizioni: 4G simulato 16 Mbit/s e 150 ms, CPU rallentata 4×, una misura per caso)
+
+| Caso | Prima | Dopo | Intervento |
+|---|---|---|---|
+| Home, prima visita: LCP | 6,7 s | 4,5 s | `modulepreload` di tutti i moduli (niente cascata), catalogo chiesto una volta e in parallelo all'accesso |
+| Home, prima visita: pagina pronta | 4,0 s | 2,2 s | idem |
+| Home, ritorno dopo 65 s: dati scaricati | 275 kB | 110 kB | ETag/304: il codice già nel browser non si riscarica |
+| Home, ritorno dopo 65 s: LCP | 2,55 s | 1,73 s | idem |
+| Prova gratuita: LCP | 3,07 s | 3,07 s | nessun cambiamento (già servita dalla cache) |
+
+Nessuna modifica visibile; 468 test verdi. Ancora sopra l'obiettivo di 2,5 s la sola prima visita della home: la pagina viene disegnata dal JavaScript, quindi le immagini partono solo dopo il codice. Ogni file passa ancora dalla funzione serverless (scelta dello scudo anti-estrazione): la cache CDN di Vercel non viene usata.
