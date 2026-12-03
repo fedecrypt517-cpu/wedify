@@ -5,6 +5,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter,clearCookies} from './auth-routes.mjs';
+import {createShield} from './shield.mjs';
 import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
@@ -40,7 +41,7 @@ function detectMedia(buf,kind){
  }
  return null;
 }
-export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null}={}){
+export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
  // Local media folder only when files are stored on disk (demo); serverless filesystems are read-only.
@@ -50,6 +51,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if(!authProvider)throw invalid('Autenticazione da configurare: vedi INTEGRATIONS.md',503);
   const user=await authProvider.verifyRequest(req);if(!user?.id)throw invalid('Accesso richiesto',401);return user;
  }
+ // Scudo attivo solo con una chiave (online): la demo locale e i test restano aperti.
+ const shield=shieldKey?createShield(shieldKey,{secure:!demo}):null,hidden=req=>!!shield&&!shield.fromSite(req),pageCookie=()=>shield?{'set-cookie':shield.cookie()}:{};
  const limit=rateLimit||createLimiter();   // condiviso tra istanze se il provider lo fornisce (Supabase)
  // Behind a trusted proxy (Vercel) the socket address is the proxy: use the first forwarded address.
  const clientIp=req=>(trustProxy&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket?.remoteAddress||'unknown';
@@ -72,9 +75,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if((await S(a).listProjects(a.id)).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
  }
 
- async function serveFile(res,file,cache='no-cache'){
+ async function serveFile(res,file,cache='no-cache',extra={}){
   const f=resolve(file);if(!f.startsWith(rootAbs+sep))return send(res,403,{error:'Percorso non consentito'});
-  try{const data=await readFile(f),size=data.length,head={'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff','accept-ranges':'bytes'};
+  try{const data=await readFile(f),size=data.length,head={'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff','accept-ranges':'bytes',...extra};
    // Richieste a pezzi (Range): Safari su iPhone e iPad le usa per riprodurre l'audio e saltare al punto scelto.
    const m=/^bytes=(\d*)-(\d*)$/.exec(res.req?.headers?.range||'');
    if(m&&(m[1]||m[2])){const a=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),b=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
@@ -92,6 +95,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if(trustProxy&&appOrigin&&['GET','HEAD'].includes(method)&&req.headers.host!==new URL(appOrigin).host){res.writeHead(308,{location:appOrigin+pathname+u.search});return res.end()}
   // Defense in depth. Host-controlled origins in production must be configured by the reverse proxy.
   res.setHeader('referrer-policy','no-referrer');
+  // La stessa risorsa risponde in modo diverso alla pagina e alla barra degli indirizzi: le cache non devono confonderle.
+  if(shield)res.setHeader('vary','sec-fetch-site, sec-fetch-dest, cookie');
   // Solo la home pubblica va nei motori di ricerca: inviti, studio e API restano fuori dall'indice.
   if(!['/','/home','/robots.txt'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
   if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
@@ -127,6 +132,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,await paymentProvider.checkout({priceId:String(b.priceId||''),accountId:a.id,accountKind:kind,projectId:b.projectId?String(b.projectId):null}));
    }
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
+   // Solo le musiche restano un catalogo pubblico: il resto risponde alle sole pagine del sito.
+   if(method==='GET'&&hidden(req)&&(['/api/catalog','/api/demo-document'].includes(pathname)||pathname.startsWith('/api/public/')))return send(res,404,{error:'API sconosciuta'});
    if(method==='GET'&&pathname==='/api/catalog'){const c=effectiveCatalog(await siteData());return send(res,200,{catalog:CATALOG,templates:c.templates,homeVideo:c.homeVideo})}
    // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
    if(method==='GET'&&pathname==='/api/demo-document'){if(u.searchParams.get('start')==='zero')return send(res,200,{document:blankInvitation()});const doc=await startDoc(u.searchParams.get('template')||'limoni-toscana')??makeInvitation(DEFAULT_SETTINGS.homeVideo);return send(res,200,{document:doc})}   // template eliminato o sconosciuto: quello di default
@@ -290,7 +297,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return serveFile(res,join(mediaDir,filename),'private, max-age=300');
    }
    if(method==='GET'&&pathname.startsWith('/api/'))return send(res,404,{error:'API sconosciuta'});
-   if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'));
+   if(method==='GET'&&hidden(req)&&(pathname.startsWith('/assets/')&&!pathname.startsWith('/assets/music/')||/^\/[a-z0-9-]+\.(?:js|css)$/.test(pathname)))return send(res,404,{error:'Risorsa non trovata'});
+   if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie());
    if(method==='GET'&&pathname==='/favicon.svg')return serveFile(res,join(webDir,'favicon.svg'),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/mockup\/[a-z0-9-]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/atelier\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.(?:webp|png)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
@@ -303,9 +311,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
-    return serveFile(res,join(webDir,'invite.html'));
+    return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie());
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home'].includes(pathname))return serveFile(res,join(webDir,'index.html'));
+   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home'].includes(pathname))return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie());
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}
