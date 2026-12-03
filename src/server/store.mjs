@@ -39,11 +39,11 @@ export async function createStore(filePath,{seed=false}={}){
   db.guestLinks.push(guest);await persist();return {...clone(guest),token};
  }
  async function revokeGuestLink(projectId,owner,id){access(projectId,owner);const g=db.guestLinks.find(x=>x.id===id&&x.projectId===projectId);if(!g)throw Object.assign(new Error('Link non trovato'),{status:404});db.guestLinks=db.guestLinks.filter(x=>x.id!==id);await persist();}
- async function addRSVP(projectId,response){
+ async function addRSVP(projectId,{edit,...response}){
   if(!unsafeProject(projectId))throw Object.assign(new Error('Progetto non trovato'),{status:404});
   // Personalized tokens identify a guest group; general links use name/email as a best-effort dedupe key.
   const normalizedName=response.name.toLocaleLowerCase('it-IT').trim(),normalizedEmail=(response.email||'').toLowerCase().trim();
-  const identity=response.tokenHash?'personal:'+response.tokenHash:'general:'+normalizedName+'|'+normalizedEmail;
+  const identity=response.tokenHash?'personal:'+response.tokenHash:'general:'+(edit||normalizedName+'|'+normalizedEmail);
   const existing=db.rsvps.find(r=>r.projectId===projectId&&r.identity===identity);
   const now=new Date().toISOString();const record={...response,projectId,identity,updatedAt:now,id:existing?.id||randomUUID()};
   if(existing)db.rsvps[db.rsvps.indexOf(existing)]=record;else db.rsvps.push(record);

@@ -29,7 +29,11 @@ export function bindRsvp(root,{preview=false,slug='',guestToken='',maxGuests=2,o
   button.disabled=true;msg.textContent='Invio della conferma…';
   try{
    if(preview){await new Promise(r=>setTimeout(r,250));}
-   else{const res=await fetch(`/api/public/${encodeURIComponent(slug)}/rsvp`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const out=await res.json();if(!res.ok)throw new Error(out.error||'Errore invio');}
+   else{
+    // Link generale: la chiave ricevuta alla prima conferma permette di modificarla da questo browser.
+    const store=`wedify-rsvp-${slug}`;if(!guestToken){try{const k=localStorage.getItem(store);if(k)payload.editKey=k}catch{}}
+    const res=await fetch(`/api/public/${encodeURIComponent(slug)}/rsvp`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const out=await res.json();if(!res.ok)throw new Error(out.error||'Errore invio');
+    if(out.editKey){try{localStorage.setItem(store,out.editKey)}catch{}}}
    msg.textContent='Grazie! La tua risposta è stata registrata';form.classList.add('is-submitted');
    const inner=button.querySelector('.stamp-inner'),sub=button.querySelector('.stamp-sub');
    if(inner){inner.textContent='✓';if(sub)sub.textContent='Confermato'}else button.textContent='✓ Confermato';

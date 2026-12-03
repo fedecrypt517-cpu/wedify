@@ -1,7 +1,7 @@
 import http from 'node:http';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {join,resolve,extname,dirname,sep} from 'node:path';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter,clearCookies} from './auth-routes.mjs';
@@ -132,7 +132,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    // GDPR: l'utente scarica tutti i suoi dati (portabilità) o cancella l'account (oblio).
    if(method==='GET'&&pathname==='/api/account/export'){
     const a=await actor(req),projects=[];
-    for(const p of await S(a).listProjects(a.id))projects.push({...p,guestLinks:(await S(a).listGuestLinks(p.id,a.id)).map(({tokenHash,...g})=>g),rsvps:await S(a).listRSVP(p.id,a.id)});
+    for(const p of await S(a).listProjects(a.id))projects.push({...p,guestLinks:(await S(a).listGuestLinks(p.id,a.id)).map(({tokenHash,...g})=>g),rsvps:await S(a).listRSVP(p.id,a.id),organizer:await S(a).getOrganizer(p.id,a.id)});
     const body=JSON.stringify({exportedAt:new Date().toISOString(),account:{id:a.id,entitlement:await S(a).entitlement(a.id)},projects},null,2);
     res.writeHead(200,{'content-type':'application/json; charset=utf-8','content-disposition':`attachment; filename="wedify-dati-${new Date().toISOString().slice(0,10)}.json"`,'cache-control':'no-store'});return res.end(body);
    }
@@ -152,6 +152,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const p=await S(a).createProject(a.id,doc);return send(res,201,p);
    }
    if(method==='GET'&&pathname.startsWith('/api/public/')){
+    // Larga per le reti condivise (wifi della location, operatori mobili), ma ferma lo scaricamento in massa.
+    if(!await limit('pub:'+clientIp(req),600,600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
     const slug=decodePathSegment(pathname.split('/')[3]||'');const p=await store.getPublished(slug);
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     const token=u.searchParams.get('guest')||'';const guest=await store.findGuest(p.id,token);
@@ -168,14 +170,19 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const doc=p.document;if(!doc.rsvp.enabled)return send(res,403,{error:'RSVP non disponibile'});
     if(doc.rsvp.deadline && doc.rsvp.deadline < new Date().toISOString().slice(0,10))return send(res,403,{error:'Termine RSVP scaduto'});
     if(!await limit('rsvp:'+clientIp(req)+':'+slug,15,3600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
+    // Tetto per invito: molti indirizzi diversi non riescono a riempire le risposte del matrimonio in poco tempo.
+    if(!await limit('rsvp-slug:'+slug,300,3600000))return send(res,429,{error:'Troppe risposte in poco tempo, riprova più tardi'});
     const b=await jsonBody(req);if(b.website)return send(res,200,{ok:true});
     const guest=b.guestToken?await store.findGuest(p.id,b.guestToken):null;
     if(b.guestToken&&!guest)throw invalid('Link personale non valido',403);
     if(!b.guestToken&&!doc.rsvp.general)throw invalid('Richiesto link personale',403);
     if(b.guestToken&&!doc.rsvp.personal)throw invalid('Link personale disattivato',403);
+    // Link generale: la risposta è legata a una chiave casuale tenuta dal browser dell'invitato, non al nome (che altri potrebbero conoscere).
+    const editKey=guest?'':b.editKey===undefined?randomBytes(18).toString('base64url'):String(b.editKey);
+    if(!guest&&!/^[A-Za-z0-9_-]{24,64}$/.test(editKey))throw invalid('Chiave di modifica non valida',400);
     let response;try{response=normalizeRSVP(b,{maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests});}catch(e){throw invalid(e.message,400)}
-    await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null},slug);
-    return send(res,200,{ok:true,message:'Conferma registrata'});
+    await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null,edit:guest?null:createHash('sha256').update(editKey).digest('hex')},slug);
+    return send(res,200,{ok:true,message:'Conferma registrata',...(editKey?{editKey}:{})});
    }
    // Area amministratore: ogni rotta verifica sul server che l'account sia admin.
    if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(d);return send(res,200,{templates:c.all,settings:d.settings,homeVideo:c.homeVideo})}
