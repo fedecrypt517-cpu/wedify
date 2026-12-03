@@ -3,6 +3,7 @@ import {escapeHtml as h} from './shared.js';
 import {PHASES,taskPhase,expenseStatus,moneySummary,people,seatingIssues,reminders,emptyOrganizer,dietaryCount} from './organizer-calc.js';
 
 const TABS=[['overview','Panoramica'],['guests','Invitati e conferme'],['tables','Tavoli'],['budget','Spese e pagamenti'],['vendors','Fornitori'],['tasks','Attività'],['day','Programma del giorno']];
+const TAB_ICONS={overview:'home',guests:'users',tables:'table',budget:'coin',vendors:'shop',tasks:'check',day:'clock'};
 const L={
  taskCat:{generale:'Organizzazione generale',location:'Location e cerimonia',invitati:'Invitati e partecipazioni',catering:'Catering e menu',foto:'Fotografia e video',abiti:'Abiti e accessori',fiori:'Fiori e allestimenti',musica:'Musica e intrattenimento',bomboniere:'Bomboniere e regali',documenti:'Documenti e pratiche',viaggio:'Viaggio di nozze',giorno:'Giorno delle nozze'},
  priority:{bassa:'Bassa',media:'Media',alta:'Alta',urgente:'Urgente'},taskStatus:{'da-iniziare':'Da iniziare','in-corso':'In corso','in-attesa':'In attesa',completata:'Completata'},
@@ -24,7 +25,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const pill=(cls,t)=>`<span class="org-pill ${cls}">${h(t)}</span>`;
 const metric=(l,v,s='')=>`<div class="metric"><span>${h(l)}</span><strong>${v}</strong><small>${h(s)}</small></div>`;
 
-export function mountOrganizer(root,{project,projects,api,toast}){
+export function mountOrganizer(root,{project,projects,api,toast,ico=()=>''}){
  const st={org:null,rev:0,rsvps:[],links:[],tab:new URLSearchParams(location.search).get('sez')||'overview',timer:null,saving:false,view:{},filter:{},dayMode:false};
  const doc=project.document,wedding=String(doc.couple?.dateLocal||'').slice(0,10);
  const vendorName=id=>st.org.vendors.find(v=>v.id===id)?.name||'';
@@ -44,9 +45,11 @@ export function mountOrganizer(root,{project,projects,api,toast}){
  function render(){
   if(st.dayMode)return renderDayMode();
   const sel=projects.length>1?`<select data-org-project aria-label="Matrimonio">${projects.map(x=>`<option value="${x.id}" ${x.id===project.id?'selected':''}>${h(x.document.couple.one)} &amp; ${h(x.document.couple.two)}</option>`).join('')}</select>`:'';
-  root.innerHTML=`<div class="page-head org-head"><div><p class="kicker">WEDDING ORGANIZER</p><h1>${h(doc.couple.one)} <em>&amp;</em> ${h(doc.couple.two)}</h1><p class="lead">${wedding?dt(wedding):'Data da definire'}${countdown()} · <span data-org-status>Salvato</span></p></div><div class="org-head-actions">${sel}<button class="outline-button" data-org-print>Stampa / PDF</button><button class="primary-button" data-org-daymode>Wedding Day Mode</button></div></div>
-  <nav class="org-tabs" role="tablist" aria-label="Sezioni dell’organizer">${TABS.map(([k,l])=>`<button role="tab" data-org-tab="${k}" aria-selected="${st.tab===k}">${l}</button>`).join('')}</nav>
-  <section class="org-pane">${({overview,guests,tables,budget,vendors,tasks,day}[st.tab]||overview)()}</section>`;
+  const pick=sel?`<div class="rail-group org-pick"><div class="rail-label">MATRIMONIO</div>${sel}</div>`:'',on=k=>st.tab===k?' active" aria-current="page':'';
+  // Schede nel menu sinistro, come Editor e Link (03/12/2026).
+  root.innerHTML=`<div class="editor-shell link-shell section-shell"><div class="editor-body link-body"><nav class="editor-rail" aria-label="Sezioni dell’organizer">${pick}<div class="rail-group"><div class="rail-label">ORGANIZER</div>${TABS.map(([k,l])=>`<button class="rail-item${on(k)}" data-org-tab="${k}">${ico(TAB_ICONS[k])}<span>${l}</span></button>`).join('')}</div><div class="rail-group"><div class="rail-label">STRUMENTI</div><button class="rail-item" data-org-print>${ico('print')}<span>Stampa / PDF</span></button><button class="rail-item" data-org-daymode>${ico('heart')}<span>Wedding Day Mode</span></button></div><div class="rail-flor flor-organizer" aria-hidden="true"></div></nav><section class="link-main section-main">
+  <div class="page-head org-head"><div><p class="kicker">WEDDING ORGANIZER</p><h1>${h(doc.couple.one)} <em>&amp;</em> ${h(doc.couple.two)}</h1><p class="lead">${wedding?dt(wedding):'Data da definire'}${countdown()} · <span data-org-status>Salvato</span></p></div><div class="org-head-actions"><button class="outline-button" data-org-print>Stampa / PDF</button><button class="primary-button" data-org-daymode>Wedding Day Mode</button></div></div>
+  <section class="org-pane">${({overview,guests,tables,budget,vendors,tasks,day}[st.tab]||overview)()}</section></section></div></div>`;
  }
  const countdown=()=>{if(!wedding)return '';const d=Math.round((new Date(wedding)-new Date(today()))/864e5);return d>0?` · mancano ${d} giorni`:d===0?' · è oggi!':''};
 

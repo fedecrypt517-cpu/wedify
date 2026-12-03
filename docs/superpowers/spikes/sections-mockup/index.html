@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wedify Studio — anteprime statiche delle sezioni</title>
+<style>
+@font-face{font-family:Cormorant;font-weight:300 700;src:url(../../../../src/web/assets/cormorant.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../../../../src/web/assets/inter.woff2) format('woff2')}
+:root{--ink:#33352d;--muted:#6f6f63;--line:#ebe4d8;--olive:#4d5d41;--olive-soft:#e7e8d9;--sage:#5f6a52}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:#f7f2ea}
+button,select,input{font:inherit;color:inherit}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page{display:none}.page.on{display:block}
+
+/* navbar 68px come oggi */
+.top{position:relative;z-index:5;height:68px;display:flex;align-items:center;padding:0 24px;background:#f9f5ee;border-bottom:1px solid #eee7dc}
+.brand{display:flex;align-items:center;gap:14px;width:250px}
+.brand img{width:46px;height:40px;object-fit:contain}
+.brand b{font:600 16px/1 Cormorant,serif;letter-spacing:.16em;color:#3d3b33}
+.nav{display:flex;flex:1;justify-content:center;font:600 17px/1 Cormorant,serif;color:#3a3a32;white-space:nowrap}
+.nav a{display:flex;align-items:center;gap:7px;height:68px;padding:0 12px;position:relative}
+.nav a.on{font-weight:700;color:#2f3a2a}
+.nav a.on:after{content:'';position:absolute;left:12px;right:12px;bottom:16px;height:2px;background:var(--olive)}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e9ded1;display:grid;place-items:center;font:500 20px Cormorant,serif}
+
+/* struttura editor/Link: menu sinistro + area principale */
+.shell{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.rail{position:sticky;top:0;height:calc(100vh - 68px);display:flex;flex-direction:column;background:#f8f3ec;border-right:1px solid var(--line);padding:20px 10px 0}
+.grp{padding:0 10px;margin:14px 0 6px;font-size:11.5px;letter-spacing:.08em;color:#6a6a5e}
+.grp:first-child{margin-top:0}
+.it{display:flex;align-items:center;gap:11px;width:100%;height:32px;padding:0 10px;border-radius:7px;font:600 16.5px/1 Cormorant,serif;color:#3a3a32;border:0;background:none;text-align:left;white-space:nowrap;overflow:hidden}
+.it svg.i{width:16px;height:16px;color:#4a4a40}
+.it.on{background:#e9e8da;color:#2f3a2a}
+.it .n{margin-left:auto;font:500 11.5px Inter;color:#8a897c}
+.switch{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:6px;border:1px solid var(--line);border-radius:9px;background:#fbf8f3}
+.switch .th{width:46px;height:32px;border-radius:5px;background:#f2ede4 url(../../../../src/web/assets/atelier/florals/salvia/corner-tl.webp) 0 0/46px auto;box-shadow:inset 0 0 0 1px #e3dccf}
+.switch>div:nth-child(2){flex:1;min-width:0}.switch b{display:block;font:600 15px/1.15 Cormorant,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.switch small{display:block;font:11px Inter;color:var(--muted)}
+.flor{flex:0 1 196px;min-height:84px;margin:auto -10px 0;position:relative;perspective:520px;filter:drop-shadow(0 6px 8px #4c4a3a22)}
+.flor:before{content:'';position:absolute;inset:0;background:url(../../../../src/web/assets/atelier/florals/salvia/corner-br.webp) right bottom/contain no-repeat;transform-origin:50% 100%;transform:rotateX(14deg) rotateZ(2deg) scaleX(-1)}
+
+.main{padding:30px 34px 48px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}
+.kicker{margin:0;font-size:12px;letter-spacing:.24em;color:var(--sage)}
+h1{margin:6px 0 4px;font:500 56px/1 Cormorant,serif;color:#2f2e27;letter-spacing:-.01em}
+.lead{margin:0;font:19px/1.35 Cormorant,serif;color:#5d5d52}
+.acts{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 20px;border-radius:21px;border:1px solid #d9d1c2;background:#fbf8f3;font:17px Cormorant,serif;color:#3a3a32;white-space:nowrap}
+.btn.pri{background:var(--olive);border-color:var(--olive);color:#fff;box-shadow:0 2px 6px rgba(50,60,40,.22)}
+.btn.sm{height:34px;padding:0 14px;font-size:15.5px;border-radius:8px}
+.card{position:relative;overflow:hidden;background:#fbf8f3;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px #3c372812;padding:22px 26px}
+.card.flr:after{content:'';position:absolute;right:0;bottom:0;width:260px;height:170px;background:url(../../../../src/web/assets/atelier/florals/salvia/corner-tl.webp) 0 0/260px auto no-repeat;transform:scale(-1,-1);mix-blend-mode:multiply;opacity:.85;pointer-events:none}
+.card h2{margin:0 0 6px;font:500 28px/1.15 Cormorant,serif;color:#2f2e27}
+.card .k{margin:0 0 8px;font-size:11.5px;letter-spacing:.22em;color:var(--sage)}
+.card p{margin:0;color:var(--muted)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sec{margin:30px 0 14px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h3{margin:0;font:500 30px Cormorant,serif;color:#2f2e27}
+.sec a{font:16px Cormorant,serif;color:var(--sage)}
+.stat{display:flex;align-items:center;gap:16px;padding:18px 20px}
+.stat .ic{width:44px;height:44px;border-radius:50%;background:var(--olive-soft);display:grid;place-items:center;color:var(--olive)}
+.stat b{display:block;font:500 34px/1 Cormorant,serif;color:#2f2e27}
+.stat span{font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:#efeadf;font-size:12px;color:#5d5d52}
+.pill.ok{background:#e6eadb;color:#4a5a3d}.pill.warn{background:#f4e7d4;color:#8a5a26}.pill.dark{background:#3b3a32;color:#f3eee4}
+
+/* progetti */
+.proj{padding:0;display:flex;flex-direction:column}
+.proj .img{height:190px;background:#efe9df center/cover}
+.proj .bd{padding:18px 22px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.proj h2{font-size:27px;margin:0}
+.proj .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13.5px}
+.proj .row{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.proj.new{align-items:center;justify-content:center;border:1.5px dashed #d5ccbb;background:#f9f5ee;box-shadow:none;min-height:360px;color:var(--sage);text-align:center;gap:10px}
+.proj.new .plus{width:58px;height:58px;border-radius:50%;background:var(--olive-soft);display:grid;place-items:center}
+.proj.new b{font:500 26px Cormorant,serif;color:#2f2e27}
+.banner{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding:30px 34px;border-radius:12px;--img:url(../../../../src/web/assets/mockup/collection-botanical.webp);background:linear-gradient(90deg,#3f4a36 58%,#3f4a3600 80%),var(--img) right center/42% auto no-repeat,#3f4a36;color:#f3eee4}
+.banner h3{margin:0 0 6px;font:500 34px Cormorant,serif}.banner p{margin:0;color:#d9d6c6}
+
+/* collezioni */
+.chips{display:flex;gap:8px;margin-bottom:18px}
+.tpl{padding:0}.tpl .img{height:260px;background:#efe9df center/cover}
+.tpl .bd{padding:16px 20px 20px}.tpl .top2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tpl h2{font-size:26px}.tpl p{font-size:13px;margin-bottom:14px}
+.tpl .btn{width:100%;justify-content:center}
+
+/* organizer */
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.list{margin:12px 0 0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #ece5d9;font:17px Cormorant,serif;color:#3a3a32}
+.list li:last-child{border-bottom:0}
+.list .box{width:18px;height:18px;border:1.5px solid #b9b09f;border-radius:5px;flex:none}
+.list .box.d{background:var(--olive);border-color:var(--olive)}
+.list .r{margin-left:auto;font:13px Inter;color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:#ece5d9;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;background:var(--olive)}
+
+/* piani */
+.plan{display:flex;flex-direction:column;gap:12px;padding:26px 28px}
+.plan.cur{border:2px solid var(--olive)}
+.plan h2{font-size:38px}
+.plan .price{font:500 22px Cormorant,serif;color:#2f2e27;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plan ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.plan li{display:flex;gap:10px;font-size:14px}.plan li:before{content:'✓';color:var(--olive)}
+.plan .btn{justify-content:center;margin-top:auto}
+.sel{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px 22px}
+.sel select,.field select,.field input{height:42px;padding:0 14px;border:1px solid #ddd5c6;border-radius:8px;background:#fff;font:17px Cormorant,serif}
+.sel p{font-size:13px}
+
+/* impostazioni */
+.integ{display:flex;flex-direction:column;gap:8px}
+.integ .ic{width:42px;height:42px;border-radius:10px;background:var(--olive-soft);display:grid;place-items:center;color:var(--olive);margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:8px;font:16px Cormorant,serif;color:#3a3a32}
+.danger{color:#8b3b2c;border-color:#d9b3a8}
+
+/* gestione sito */
+.adm{display:flex;align-items:center;gap:18px;padding:12px 16px}
+.adm .th{width:84px;height:62px;border-radius:7px;background:#efe9df center/cover;flex:none}
+.adm b{font:500 22px Cormorant,serif;color:#2f2e27}.adm small{display:block;font-size:12.5px;color:var(--muted)}
+.adm .tg{margin-left:auto;display:flex;gap:6px}
+.tb{height:32px;padding:0 12px;border:1px solid #ddd5c6;border-radius:7px;background:#fbf8f3;font-size:13px}
+.tb.on{background:var(--olive-soft);border-color:#c9cdb5;color:#3d4b32}
+.adm.off{opacity:.6}
+</style></head><body>
+
+<header class="top">
+ <div class="brand"><img src="../../../../src/web/assets/wedify-mark.webp" alt=""><b>WEDIFY STUDIO</b></div>
+ <nav class="nav" id="nav"></nav>
+ <div class="avatar">S</div>
+</header>
+
+<!-- I MIEI PROGETTI -->
+<section class="page" id="progetti"><div class="shell">
+ <nav class="rail">
+  <div class="grp">PANORAMICA</div>
+  <button class="it on"><svg class="i"><use href="#i-home"/></svg>Riepilogo</button>
+  <div class="grp">I TUOI INVITI</div>
+  <button class="it"><svg class="i"><use href="#i-env"/></svg>Giulia &amp; Marco<span class="n">•</span></button>
+  <button class="it"><svg class="i"><use href="#i-env"/></svg>Sara &amp; Luca<span class="n" style="color:#5f7a48">●</span></button>
+  <button class="it"><svg class="i"><use href="#i-env"/></svg>Anna &amp; Paolo<span class="n">•</span></button>
+  <div class="grp">INIZIA</div>
+  <button class="it"><svg class="i"><use href="#i-plus"/></svg>Nuovo invito</button>
+  <button class="it"><svg class="i"><use href="#i-book"/></svg>Sfoglia collezioni</button>
+  <div class="flor"></div>
+ </nav>
+ <main class="main">
+  <div class="head"><div><p class="kicker">BENVENUTI IN WEDIFY</p><h1>I miei progetti</h1><p class="lead">Il vostro grande giorno, un invito alla volta.</p></div>
+   <div class="acts"><button class="btn pri"><svg class="i"><use href="#i-plus"/></svg>Crea un nuovo invito</button></div></div>
+  <div class="grid g4">
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-env"/></svg></div><div><b>3</b><span>Progetti totali</span></div></div>
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-globe"/></svg></div><div><b>1</b><span>Inviti online</span></div></div>
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-mail"/></svg></div><div><b>42</b><span>RSVP ricevuti</span></div></div>
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><div><b>87</b><span>Ospiti confermati</span></div></div>
+  </div>
+  <div class="sec"><h3>Inviti in lavorazione</h3></div>
+  <div class="grid g4">
+   <article class="card proj"><div class="img" style="background-image:url(../../../../src/web/assets/mockup/collection-garden.webp)"></div><div class="bd"><div class="meta"><span>12 settembre 2027</span><span class="pill">Bozza</span></div><h2>Giulia &amp; Marco</h2><p>Salvia e Oro · Premium</p><div class="row"><button class="btn sm pri">Apri editor</button><button class="btn sm">Link</button><button class="btn sm">Organizer</button></div></div></article>
+   <article class="card proj"><div class="img" style="background-image:url(../../../../src/web/assets/mockup/collection-classic.webp)"></div><div class="bd"><div class="meta"><span>6 giugno 2027</span><span class="pill ok">Online</span></div><h2>Sara &amp; Luca</h2><p>Barocco in Pergamena · Premium</p><div class="row"><button class="btn sm pri">Apri editor</button><button class="btn sm">Link</button><button class="btn sm">Organizer</button></div></div></article>
+   <article class="card proj"><div class="img" style="background-image:url(../../../../src/web/assets/mockup/collection-heritage.webp)"></div><div class="bd"><div class="meta"><span>21 maggio 2028</span><span class="pill">Bozza</span></div><h2>Anna &amp; Paolo</h2><p>Limoni di Toscana · Essential</p><div class="row"><button class="btn sm pri">Apri editor</button><button class="btn sm">Link</button><button class="btn sm">Organizer</button></div></div></article>
+   <article class="card proj new"><div class="plus"><svg class="i"><use href="#i-plus"/></svg></div><b>Nuovo invito</b><p>Parti da una collezione</p></article>
+  </div>
+  <div class="banner"><div><h3>Carte materiche. Ceralacca viva.</h3><p>18 collezioni d’autore pronte da personalizzare.</p></div><button class="btn">Sfoglia le collezioni</button></div>
+ </main>
+</div></section>
+
+<!-- COLLEZIONI -->
+<section class="page" id="collezioni"><div class="shell">
+ <nav class="rail">
+  <div class="grp">COLLEZIONI</div>
+  <button class="it on"><svg class="i"><use href="#i-book"/></svg>Tutte<span class="n">18</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Acquerello botanico<span class="n">2</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Giardino<span class="n">2</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Montagna<span class="n">1</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Classico italiano<span class="n">2</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Oro e luce<span class="n">2</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Notte<span class="n">1</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Buste d’autore<span class="n">5</span></button>
+  <button class="it"><svg class="i"><use href="#i-leaf"/></svg>Rilievo<span class="n">4</span></button>
+  <div class="flor"></div>
+ </nav>
+ <main class="main">
+  <div class="head"><div><p class="kicker">LA NOSTRA BIBLIOTECA</p><h1>Collezioni d’autore</h1><p class="lead">Ogni template è un punto di partenza: busta, carta, decori ed effetti si scambiano liberamente.</p></div></div>
+  <div class="grid g4" id="tpls"></div>
+ </main>
+</div></section>
+
+<!-- ORGANIZER -->
+<section class="page" id="organizer"><div class="shell">
+ <nav class="rail">
+  <div class="switch"><div class="th"></div><div><b>Giulia &amp; Marco</b><small>12 settembre 2027</small></div><svg class="i" style="width:14px"><use href="#i-chev"/></svg></div>
+  <div class="grp">ORGANIZER</div>
+  <button class="it on"><svg class="i"><use href="#i-home"/></svg>Panoramica</button>
+  <button class="it"><svg class="i"><use href="#i-users"/></svg>Invitati e conferme</button>
+  <button class="it"><svg class="i"><use href="#i-table"/></svg>Tavoli</button>
+  <button class="it"><svg class="i"><use href="#i-coin"/></svg>Spese e pagamenti</button>
+  <button class="it"><svg class="i"><use href="#i-shop"/></svg>Fornitori</button>
+  <button class="it"><svg class="i"><use href="#i-check"/></svg>Attività</button>
+  <button class="it"><svg class="i"><use href="#i-clock"/></svg>Programma del giorno</button>
+  <div class="grp">STRUMENTI</div>
+  <button class="it"><svg class="i"><use href="#i-print"/></svg>Stampa / PDF</button>
+  <button class="it"><svg class="i"><use href="#i-heart"/></svg>Wedding Day Mode</button>
+  <div class="flor"></div>
+ </nav>
+ <main class="main">
+  <div class="head"><div><p class="kicker">WEDDING ORGANIZER</p><h1>Giulia &amp; Marco</h1><p class="lead">Sabato 12 settembre 2027 · mancano 283 giorni</p></div>
+   <div class="acts"><button class="btn"><svg class="i"><use href="#i-print"/></svg>Stampa / PDF</button><button class="btn pri"><svg class="i"><use href="#i-heart"/></svg>Wedding Day Mode</button></div></div>
+  <div class="grid g4">
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><b>87</b><span>Confermati</span></div></div>
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-clock"/></svg></div><div><b>24</b><span>In attesa</span></div></div>
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-x"/></svg></div><div><b>6</b><span>Non vengono</span></div></div>
+   <div class="card stat"><div class="ic"><svg class="i"><use href="#i-shop"/></svg></div><div><b>5/8</b><span>Fornitori confermati</span></div></div>
+  </div>
+  <div class="cols">
+   <div class="card"><p class="k">BUDGET</p><h2>€ 18.400 spesi su € 25.000</h2><div class="bar"><i style="width:74%"></i></div><p>Pagato € 11.200 · Da pagare € 7.200</p>
+    <div class="sec" style="margin-top:22px"><h3 style="font-size:24px">Da non dimenticare</h3><a>Tutte le attività →</a></div>
+    <ul class="list"><li><span class="box d"></span>Prenotare la degustazione del menù<span class="r">Fatto</span></li><li><span class="box"></span>Scegliere i fiori per la chiesa<span class="r">entro 15 gen</span></li><li><span class="box"></span>Confermare il fotografo<span class="r">entro 30 gen</span></li><li><span class="box"></span>Inviare il link agli zii di Torino<span class="r">entro 10 feb</span></li></ul></div>
+   <div class="grid" style="gap:20px">
+    <div class="card"><p class="k">PROSSIME SCADENZE</p><ul class="list"><li>Acconto location<span class="r">20 gen</span></li><li>Prova abito<span class="r">3 mar</span></li><li>Musica cerimonia<span class="r">12 apr</span></li></ul></div>
+    <div class="card"><p class="k">PAGAMENTI IMMINENTI</p><ul class="list"><li>Fiorista · saldo<span class="r">€ 1.200</span></li><li>Catering · secondo acconto<span class="r">€ 4.000</span></li></ul></div>
+   </div>
+  </div>
+ </main>
+</div></section>
+
+<!-- PIANI E LICENZE -->
+<section class="page" id="piani"><div class="shell">
+ <nav class="rail">
+  <div class="switch"><div class="th"></div><div><b>Giulia &amp; Marco</b><small>Licenza Premium</small></div><svg class="i" style="width:14px"><use href="#i-chev"/></svg></div>
+  <div class="grp">LICENZE</div>
+  <button class="it on"><svg class="i"><use href="#i-star"/></svg>Piani per matrimonio</button>
+  <button class="it"><svg class="i"><use href="#i-tag"/></svg>White Label Plus</button>
+  <div class="flor"></div>
+ </nav>
+ <main class="main">
+  <div class="head"><div><p class="kicker">PAGAMENTI &amp; LICENZE</p><h1>Un invito, un acquisto</h1><p class="lead">Pagamento singolo per evento, senza rinnovi automatici. I prezzi definitivi saranno impostati prima del lancio.</p></div></div>
+  <div class="card sel"><svg class="i"><use href="#i-env"/></svg><label class="field" style="flex-direction:row;align-items:center;gap:12px">Matrimonio<select><option>Giulia &amp; Marco</option></select></label><p>Ogni matrimonio acquista la propria licenza: un altro evento non eredita il pagamento.</p></div>
+  <div class="grid g3">
+   <div class="card plan"><p class="k">WEDIFY · ESSENTIAL</p><h2>Essential</h2><p>Personalizzazione completa delle opzioni essenziali</p><div class="price">Prezzo da definire</div><ul><li>Editor parametrico completo</li><li>Collezioni essenziali</li><li>Durata inclusa: 6 mesi dopo il matrimonio</li><li>Anteprima di tutti gli elementi premium</li></ul><button class="btn">Simula attivazione · DEMO</button></div>
+   <div class="card plan cur"><p class="k">PIANO ATTIVO</p><h2>Premium</h2><p>Collezioni e animazioni avanzate</p><div class="price">Prezzo da definire</div><ul><li>Editor parametrico completo</li><li>Collezioni premium incluse</li><li>Durata inclusa: 12 mesi dopo il matrimonio</li><li>Anteprima di tutti gli elementi premium</li></ul><button class="btn pri">Piano attivo</button></div>
+   <div class="card plan"><p class="k">WEDIFY · LUXURY</p><h2>Luxury</h2><p>Tutti i materiali e le esperienze esclusive</p><div class="price">Prezzo da definire</div><ul><li>Editor parametrico completo</li><li>Tutte le collezioni</li><li>Durata inclusa: 24 mesi dopo il matrimonio</li><li>Anteprima di tutti gli elementi premium</li></ul><button class="btn">Simula attivazione · DEMO</button></div>
+  </div>
+  <div class="banner" style="--img:url(../../../../src/web/assets/mockup/collection-noir.webp)"><div><h3>White Label Plus</h3><p>Il tuo marchio al posto di Wedify, per un matrimonio o per tutto l’account.</p></div><button class="btn">Aggiungi White Label</button></div>
+ </main>
+</div></section>
+
+<!-- IMPOSTAZIONI -->
+<section class="page" id="impostazioni"><div class="shell">
+ <nav class="rail">
+  <div class="grp">PIATTAFORMA</div>
+  <button class="it on"><svg class="i"><use href="#i-plug"/></svg>Integrazioni</button>
+  <div class="grp">ACCOUNT</div>
+  <button class="it"><svg class="i"><use href="#i-down"/></svg>I tuoi dati</button>
+  <button class="it"><svg class="i"><use href="#i-x"/></svg>Elimina l’account</button>
+  <div class="flor"></div>
+ </nav>
+ <main class="main">
+  <div class="head"><div><p class="kicker">CONFIGURAZIONE PIATTAFORMA</p><h1>Impostazioni</h1><p class="lead">Panoramica delle integrazioni e gestione del tuo account.</p></div></div>
+  <div class="grid g4">
+   <div class="card integ"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><h2>Autenticazione</h2><p>Login, organizzazioni e permessi</p><span class="pill ok" style="align-self:flex-start;margin-top:8px">Attiva</span></div>
+   <div class="card integ"><div class="ic"><svg class="i"><use href="#i-coin"/></svg></div><h2>Pagamenti</h2><p>Checkout, abbonamenti, estensioni e White Label</p><span class="pill warn" style="align-self:flex-start;margin-top:8px">Da configurare</span></div>
+   <div class="card integ"><div class="ic"><svg class="i"><use href="#i-box"/></svg></div><h2>Archiviazione</h2><p>Texture, immagini e musica</p><span class="pill ok" style="align-self:flex-start;margin-top:8px">Attiva</span></div>
+   <div class="card integ"><div class="ic"><svg class="i"><use href="#i-globe"/></svg></div><h2>Dominio personalizzato</h2><p>DNS verificato, SSL e White Label</p><span class="pill warn" style="align-self:flex-start;margin-top:8px">Da configurare</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+   <div class="card flr"><p class="k">ACCOUNT</p><h2>I tuoi dati</h2><p style="max-width:420px;margin-bottom:18px">Scarica in un file tutti i tuoi inviti, i link degli invitati e le risposte RSVP.</p><button class="btn"><svg class="i"><use href="#i-down"/></svg>Scarica i miei dati</button></div>
+   <div class="card"><p class="k">ZONA DELICATA</p><h2>Elimina l’account</h2><p style="margin-bottom:16px">Cancella per sempre account, inviti, invitati, risposte e file caricati. Non si può annullare.</p>
+    <div class="grid g2" style="gap:12px;margin-bottom:16px"><label class="field">Email<input></label><label class="field">Password<input type="password"></label></div><button class="btn danger">Elimina definitivamente</button></div>
+  </div>
+ </main>
+</div></section>
+
+<!-- GESTIONE SITO -->
+<section class="page" id="admin"><div class="shell">
+ <nav class="rail">
+  <div class="grp">GESTIONE SITO</div>
+  <button class="it on"><svg class="i"><use href="#i-book"/></svg>Template pubblici<span class="n">18</span></button>
+  <button class="it"><svg class="i"><use href="#i-home"/></svg>Home del sito</button>
+  <div class="flor"></div>
+ </nav>
+ <main class="main">
+  <div class="head"><div><p class="kicker">AREA AMMINISTRATORE</p><h1>Gestione sito</h1><p class="lead">Template pubblici, ordine, Bestseller e video della home: le modifiche sono subito visibili a tutti.</p></div></div>
+  <div class="card grid g2" style="gap:24px;margin-bottom:20px"><label class="field">Bestseller<select><option>Salvia e Oro</option></select></label><label class="field">Template di «Guarda il video»<select><option>Rosa Avorio</option></select></label></div>
+  <div class="grid" style="gap:10px" id="adm"></div>
+ </main>
+</div></section>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></symbol>
+ <symbol id="i-env" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16"/></symbol>
+ <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 5 20 4c-1 9-5 15-15 15zM5 19l8-8"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .7 3.2 2.6 3.5 6"/></symbol>
+ <symbol id="i-table" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></symbol>
+ <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5a3.5 3.5 0 100 7M7.5 11h6M7.5 13h6"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.2"/></symbol>
+ <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></symbol>
+</defs></svg>
+
+<script>
+const A='../../../../src/web/assets/';
+const pages=[['progetti','I miei progetti','home'],['collezioni','Collezioni','book'],['editor','Editor inviti','pen'],['link','Link','link'],['organizer','Organizer','heart'],['piani','Piani e licenze','star'],['impostazioni','Impostazioni','plug'],['admin','Gestione sito','tag']];
+const cur=location.hash.slice(1)||'progetti';
+document.getElementById('nav').innerHTML=`<a><svg class="i"><use href="#i-home"/></svg>Home</a>`+pages.map(([id,l,ic])=>`<a class="${id===cur?'on':''}"><svg class="i"><use href="#i-${ic}"/></svg>${l}${id==='progetti'?' <svg class="i" style="width:13px"><use href="#i-chev"/></svg>':''}</a>`).join('');
+document.getElementById(cur)?.classList.add('on');
+const imgs=['mockup/collection-botanical.webp','mockup/collection-garden.webp','mockup/collection-classic.webp','mockup/collection-heritage.webp','mockup/collection-editorial.webp','mockup/collection-noir.webp','mockup/envelope-closed.webp','atelier/bianco-salvia/card.webp'];
+const tpl=[['Limoni di Toscana','Acquerello botanico','ESSENTIAL','Colline toscane, limoni e zagara, sigillo bordeaux'],['Ortensie sul Lago','Acquerello botanico','ESSENTIAL','Lago e montagne, ortensie e salvia'],['Rose d’Acquerello','Giardino','ESSENTIAL','Rose dipinte su cotone avorio'],['Giardino di Peonie','Giardino','PREMIUM','Cartella con nastro di raso, cipria e peonie'],['Stella Alpina','Montagna','PREMIUM','Cartella con nastro, carta a mano, stella alpina'],['Barocco in Pergamena','Classico italiano','PREMIUM','Pergamena, cornici barocche e sigillo bordeaux'],['Velluto Notte','Notte','LUSSO','Busta a due ante, carta blu notte, art déco'],['Salvia e Oro','Buste d’autore','PREMIUM','Eucalipto, rose bianche e oro: busta in rilievo']];
+document.getElementById('tpls').innerHTML=tpl.map(([n,c,t,d],i)=>`<article class="card tpl"><div class="img" style="background-image:url(${A+imgs[i]})"></div><div class="bd"><div class="top2"><span class="kicker" style="font-size:10.5px">${c.toUpperCase()}</span><span class="pill${t==='LUSSO'?' dark':''}">${t}</span></div><h2>${n}</h2><p>${d}</p><button class="btn sm">Personalizza questo invito ↗</button></div></article>`).join('');
+document.getElementById('adm').innerHTML=tpl.slice(0,6).map(([n,c,t],i)=>`<div class="card adm${i===4?' off':''}"><div class="th" style="background-image:url(${A+imgs[i]})"></div><div><b>${n}</b><small>${c} · ${t[0]+t.slice(1).toLowerCase()} · ${i===2?'Modificato':'Originale'}${i===0?' · Bestseller':''}</small></div><div class="tg"><button class="tb${i===4?'':' on'}">${i===4?'Nascosto':'Pubblico'}</button><button class="tb${i<2?' on':''}">In evidenza</button><button class="tb">↑</button><button class="tb">↓</button><button class="tb">Modifica</button></div></div>`).join('');
+</script>
+</body></html>

@@ -396,3 +396,28 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 /* Link senza barra del progetto: il menu sinistro si aggancia sotto la barra principale */
 .link-shell .editor-rail{top:var(--topbar-h);height:calc(100vh - var(--topbar-h))}
 .link-card .guest-link-list>div{padding:12px 0;font:17px var(--font-serif);color:#3a3a32}.link-card .guest-link-list button{padding:5px 12px;border:1px solid #ddd5c6;border-radius:6px;background:#fbf8f3;color:#7a4b3a;text-decoration:none;font:14px var(--font-sans);cursor:pointer}.link-card .guest-link-list button:hover{background:#f1ede4}
+/* Sezioni dello studio nello stile della pagina Link (03/12/2026): un decoro con foglie diverso per sezione. */
+.rail-flor.flor-studio::before{background-image:url(/assets/atelier/florals/lemons/leaf-b.webp)}
+.rail-flor.flor-templates::before{background-image:url(/assets/atelier/florals/goldleaf/corner-br.webp)}
+.rail-flor.flor-organizer::before{background-image:url(/assets/atelier/florals/hydrangea/corner-br.webp)}
+.rail-flor.flor-plans::before{background-image:url(/assets/atelier/florals/edelweiss/corner-br.webp)}
+.rail-flor.flor-settings::before{background-image:url(/assets/atelier/florals/grass/corner-br.webp)}
+.rail-flor.flor-admin::before{background-image:url(/assets/atelier/florals/hydrangea/leaf-b.webp)}
+.rail-flor.flor-studio::before,.rail-flor.flor-admin::before{inset:18px 18px 22px 10px}
+.section-shell .rail-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rail-count{margin-left:auto;padding-left:6px;font:11.5px var(--font-sans);color:#8a897c}
+.org-pick select{width:100%;height:36px;padding:0 10px;border:1px solid #e3dccf;border-radius:8px;background:#fbf8f3;font:600 15px var(--font-serif);color:#3a3a32}
+.section-main .page-head{align-items:flex-end;margin:0 0 26px}
+.section-main .page-head h1{margin:6px 0 4px;font:500 56px/1.02 var(--font-serif);letter-spacing:-.01em;color:#2f2e27}
+.section-main .page-head .kicker{font-size:12px;letter-spacing:.24em;color:#5f6a52}
+.section-main .page-head .lead{font:19px/1.35 var(--font-serif);color:#5d5d52;margin:0}
+.section-main .metric,.section-main .white-card,.section-main .price-card,.section-main .project-card,.section-main .template-card,.section-main .admin-card,.section-main .event-license-selector,.section-main .help-panel{background:#fbf8f3;border:1px solid #ebe4d8;border-radius:12px;box-shadow:0 6px 22px #3c372812}
+.section-main .stat-grid{margin:0 0 30px;gap:20px}
+.section-main .metric{position:relative;min-height:0;padding:20px 22px 20px 82px}
+.metric-ic{position:absolute;left:20px;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;background:#e7e8d9;display:grid;place-items:center;color:#4d5d41}
+.metric-ic .ic{width:20px;height:20px}
+.section-main .metric strong{font-family:var(--font-serif)}
+.section-main .project-card,.section-main .template-card{overflow:hidden}
+.section-main .studio-banner,.section-main .white-label-banner{border-radius:12px;background:#3f4a36}
+.section-main .price-card.is-current{border:2px solid #4d5d41}
+@media(max-width:1000px){.section-main .page-head h1{font-size:42px}.section-main .page-head{align-items:flex-start}.section-main .metric{padding-left:76px}}

@@ -1,0 +1,30 @@
+# Sezioni dello studio nello stile di Editor e Link — design
+
+Data: 3 dicembre 2026. Anteprime approvate dall'utente: `docs/superpowers/spikes/sections-mockup/` (1-progetti … 6-admin). La home non si tocca.
+
+## Perché
+Dopo Editor e Link, l'utente vuole che tutte le sezioni dello studio abbiano lo stesso aspetto: menu sinistro con decoro, titolo grande in Cormorant, card crema.
+
+## Obiettivi
+- I miei progetti, Collezioni, Organizer, Piani e licenze, Impostazioni, Gestione sito usano lo scheletro della pagina Link: menu sinistro da 208 px + area principale.
+- Ogni sezione ha un decoro diverso in fondo al menu (richiesta dell'utente: "non sempre lo stesso, qualche foglia"):
+  progetti → foglie di limone (`lemons/leaf-b`), collezioni → foglie d'oro (`goldleaf/corner-br`), organizer → ortensia (`hydrangea/corner-br`), piani → stella alpina (`edelweiss/corner-br`), impostazioni → erba (`grass/corner-br`), gestione sito → foglia (`hydrangea/leaf-b`). Editor e Link restano con la salvia.
+- Le voci del menu fanno cose vere:
+  - Progetti: Riepilogo (in cima), un'voce per invito (apre l'editor), Nuovo invito (Collezioni).
+  - Collezioni: i filtri di oggi con il numero di template.
+  - Organizer: le 7 schede di oggi, Stampa / PDF, Wedding Day Mode; selettore del matrimonio in cima al menu.
+  - Piani, Impostazioni, Gestione sito: portano alle parti della pagina (scorrimento).
+- Sotto i 1000 px il menu diventa la striscia scorrevole già usata da Link.
+
+## Non obiettivi
+- Home, invito, motore, dati: invariati. Nessuna funzione nuova o tolta.
+
+## Approccio
+Scelto: riuso delle classi della pagina Link (`editor-shell link-shell`, `editor-rail`, `rail-item`, `rail-flor`) tramite un helper `sectionPage(rail,main,flor)`; il CSS esistente delle card viene ritoccato dentro `.section-main`. Scartati: layout nuovo separato (doppio CSS da mantenere) e riscrittura delle pagine da zero (rischio di perdere azioni).
+
+## Vincoli
+TDD, `npm run verify` verde, nessun controllo finto, decoro che non copre testi, `prefers-reduced-motion`, deploy solo con lo script e verifica online.
+
+## Scelte mie
+- Il doppione "Sfoglia collezioni" dell'anteprima non entra: fa la stessa cosa di "Nuovo invito".
+- Icone nuove aggiunte a `SVG_ICONS` (casa, griglia, foglia, tavolo, euro, negozio, spunta, stampa, cuore, stella, etichetta, spina, lucchetto, scatola, globo, x); l'organizer le riceve da `mountOrganizer`.
