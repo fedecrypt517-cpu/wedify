@@ -75,11 +75,11 @@ const TL=['left','right','path','oblique'];
 // Testo di una casella predefinita: quello riscritto nell'editor (solo testo, mai HTML) o quello del template.
 const textOf=(doc,k,def)=>{const t=doc.design?.textBoxes?.[k]?.text;return typeof t==='string'&&t.trim()?h(t):def};
 function section(name,doc,ctx,a,o){
- const html=sectionBody(name,doc,ctx,a,o),D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece));
+ const html=sectionBody(name,doc,ctx,a,o),D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece,c.src));
  if(!(extra.length||decos.length)||!html)return html;
  const i=html.lastIndexOf('</section>');
  return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
-  +decos.map(c=>`<div class="deco-free${/^(landscapes|venues)\//.test(c.piece)?' deco-img':''} rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece)}" alt=""></div></div></div>`).join('')+html.slice(i);
+  +decos.map(c=>`<div class="deco-free${/^(landscapes|venues)\/|^photo$/.test(c.piece)?' deco-img':''} rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece,c.src)}" alt=""></div></div></div>`).join('')+html.slice(i);
 }
 // Sentiero del programma: una sinusoide regolare attorno a un asse dritto (verticale, o di traverso per l'obliquo).
 // Tappe alte uguali, così il passo è costante; ogni tappa sta su una cresta, alternata a sinistra e a destra.

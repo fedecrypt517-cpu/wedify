@@ -309,14 +309,18 @@ export const DECO_CATALOG=[
 const CATALOG_FILE=new Set(DECO_CATALOG.map(([k])=>k).filter(k=>k.includes('/')));
 const PIECE_IDS=new Set([...DECO_PIECES,...EXTRA_PIECES,...DECO_CATALOG].map(([k])=>k));
 /** URL del decoro: dal catalogo, oppure (documenti già salvati) il pezzo del set corrente da atelierAssets; null se manca. */
-export const decoSrc=(a,piece)=>!PIECE_IDS.has(piece)?null:CATALOG_FILE.has(piece)?`/assets/atelier/${piece}.webp`:EXTRA_FILE[piece]?`/assets/atelier/extra/${EXTRA_FILE[piece]}.webp`:piece.startsWith('leaf')?a.leaves?.[Number(piece.slice(4))]||null:a[piece]||null;
+// Foto propria dell'utente: solo file del proprio storage (locale: nome casuale; produzione: <utente>/<nome>), solo immagini.
+export const PHOTO_LIMIT=12;
+const PHOTO_SRC=/^\/media\/(?:[a-f0-9]{36}\.(?:png|jpg|webp)|[a-f0-9-]{36}\/[a-f0-9]{36}\.(?:png|jpg|webp))$/;
+export const isPhotoSrc=s=>typeof s==='string'&&PHOTO_SRC.test(s);
+export const decoSrc=(a,piece,src)=>piece==='photo'?(isPhotoSrc(src)?src:null):!PIECE_IDS.has(piece)?null:CATALOG_FILE.has(piece)?`/assets/atelier/${piece}.webp`:EXTRA_FILE[piece]?`/assets/atelier/extra/${EXTRA_FILE[piece]}.webp`:piece.startsWith('leaf')?a.leaves?.[Number(piece.slice(4))]||null:a[piece]||null;
 export function decorationErrors(list){
  if(list===undefined)return [];
  const bad=['Decori aggiunti non validi'];
- if(!Array.isArray(list)||list.length>20)return bad;
+ if(!Array.isArray(list)||list.length>20+PHOTO_LIMIT||list.filter(c=>c?.piece==='photo').length>PHOTO_LIMIT||list.filter(c=>c?.piece!=='photo').length>20)return bad;
  const ids=new Set();
  for(const c of list){
-  if(!c||typeof c!=='object'||!CUSTOM_ID.test(c.id)||ids.has(c.id)||!PIECE_IDS.has(c.piece)||typeof c.mirror!=='boolean'||!SECTION_IDS.has(c.section))return bad;
+  if(!c||typeof c!=='object'||!CUSTOM_ID.test(c.id)||ids.has(c.id)||!(PIECE_IDS.has(c.piece)||c.piece==='photo'&&isPhotoSrc(c.src))||typeof c.mirror!=='boolean'||!SECTION_IDS.has(c.section))return bad;
   ids.add(c.id);
  }
  return [];
