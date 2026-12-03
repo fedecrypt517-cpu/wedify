@@ -6,7 +6,7 @@ import {renderAtelier} from '../src/web/atelier.js';
 
 const css=readFileSync(new URL('../src/web/atelier.css',import.meta.url),'utf8');
 const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
-const IDS=['imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre'];
+const IDS=['imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele'];
 const withVenue=v=>{const d=makeInvitation('rosa-avorio');d.design.art.venueArt=v;return d};
 
 test('illustrazioni della location (tavoli allestiti) nel catalogo e nell\'invito', ()=>{
