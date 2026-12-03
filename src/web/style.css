@@ -259,3 +259,4 @@ body.landing .body-shell{overflow-x:clip}
 @media(max-width:1100px){.guest-nav{font-size:17px}}
 .topnav{flex:1;justify-content:center}.topnav .nav-link{font-size:18px;padding:0 11px}
 @media(min-width:1360px){.topnav .nav-link{font-size:19.5px;padding:0 14px}}
+.white-card.terms{max-width:820px}.terms h2{font:500 24px var(--font-serif);margin:22px 0 6px}.terms h2:first-child{margin-top:0}.terms p{line-height:1.65;margin:0}
