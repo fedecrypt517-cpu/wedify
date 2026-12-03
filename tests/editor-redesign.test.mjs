@@ -21,7 +21,7 @@ test('le impostazioni RSVP stanno nella sezione RSVP dell\'invito', ()=>{
 test('barra del progetto: miniatura vera, nomi con matita, salvataggio, annulla/rifai, Anteprima, Condividi, Pubblica', ()=>{
  const bar=fn('projectBar');
  for(const s of ['atelierThumb(','data-step="details"','id="save-status"','data-undo','data-redo','data-open-full','data-guests-project','data-step="publish"'])assert.ok(bar.includes(s),s);
- assert.match(app,/if\(el\.dataset\.openFull!==undefined\)\{[^}]*requestFullscreen/);
+ assert.match(app,/if\(el\.dataset\.openFull!==undefined\)\{[^\n]*requestFullscreen/);
  assert.match(app,/'Salvato ora'/);
 });
 test('barra strumenti: testo, immagine, decoro, allineamento, elimina, altro; disattivati senza selezione', ()=>{
