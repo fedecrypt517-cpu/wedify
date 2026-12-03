@@ -228,8 +228,8 @@ export function mountOrganizer(root,{project,projects,api,toast}){
 
  // Eventi
  root.addEventListener('click',e=>{const b=e.target.closest('button,[data-org-edit]');if(!b)return;const ds=b.dataset;
-  if(ds.orgTab){st.tab=ds.orgTab;history.replaceState({},'',`/organizer?id=${project.id}&sez=${st.tab}`);render()}
-  else if(ds.orgView){const [k,v]=ds.orgView.split(':');st.view[k]=v;render()}
+  if(ds.orgTab){st.tab=ds.orgTab;history.replaceState({},'',`/organizer?id=${project.id}&sez=${st.tab}`);render();scrollTo({top:0,left:0,behavior:'instant'})}
+  else if(ds.orgView){const [k,v]=ds.orgView.split(':');st.view[k]=v;render();scrollTo({top:0,left:0,behavior:'instant'})}
   else if(ds.orgGf){st.filter.g=ds.orgGf;render()}
   else if(ds.orgEdit){const [k,id]=ds.orgEdit.split(':');edit(k,id)}
   else if(ds.orgAdd)edit(ds.orgAdd);
