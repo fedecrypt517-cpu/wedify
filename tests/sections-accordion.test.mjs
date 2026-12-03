@@ -31,10 +31,10 @@ test('un tocco su un testo dell’anteprima apre subito il suo editor nel pannel
  assert.match(inv,/const was=key;key=t\.dataset\.tb;place\(\);if\(key!==was\)post\(key\)/);
 });
 
-test('nelle Sezioni l’editor del testo toccato si apre dentro la sua scheda',()=>{
+test('nelle Sezioni il testo toccato si evidenzia nella sua scheda e si modifica nella scheda Proprietà',()=>{
  assert.match(app,/if\(sel&&step!=='sections'\)return/);
  assert.match(app,/const open=sel\?ids\.includes\(k\):state\.viewSection===s/);
- assert.match(app,/<div class="sec-selected"><button type="button" class="text-link sec-close" data-deselect>/);
+ assert.match(app,/is-selected/);assert.match(app,/sel\|\|sectionProps\(doc/);
 });
 
 test('righe di Testi e decori: nome in grassetto, contenuto a parte, Nascondi o Elimina con conferma',()=>{
