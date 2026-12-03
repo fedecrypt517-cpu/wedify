@@ -10,18 +10,20 @@ export const INCLUDE=['api','src','config','deploy','vercel.json','package.json'
 const PROTECTED=/^src\/web\/[^/]+\.(js|css)$/;
 // Motore grafico e flusso dell'invito: oltre alla minificazione, testi e nomi spostati in tabelle cifrate.
 // Opzioni leggere (niente flussi appiattiti né codice morto) per non rallentare i telefoni.
-export const ENGINE=/^src\/web\/(atelier|atelier-thumb|atelier-tiers|wax-assets|envelope-colors|text-boxes|invite-runtime|shared)\.js$/;
+export const ENGINE=/^src\/web\/(atelier|atelier-thumb|atelier-tiers|wax-assets|envelope-colors|text-boxes|invite-runtime|shared|app|organizer|organizer-calc|editor-tour|invite)\.js$/;
 const OBF={compact:true,sourceType:'module',target:'browser',renameGlobals:false,identifierNamesGenerator:'mangled-shuffled',
  stringArray:true,stringArrayThreshold:0.8,stringArrayRotate:true,stringArrayShuffle:true,stringArrayIndexShift:true,
  stringArrayWrappersCount:1,stringArrayWrappersType:'variable',stringArrayEncoding:[],splitStrings:false,
  controlFlowFlattening:false,deadCodeInjection:false,selfDefending:false,debugProtection:false,transformObjectKeys:false,
  numbersToExpressions:false,simplify:true,unicodeEscapeSequence:false,log:false};
+// Secondo livello: il codice gira solo sul dominio del sito (APP_ORIGIN al deploy); copiato altrove apre una pagina vuota.
+const lock=()=>process.env.APP_ORIGIN?{domainLock:[new URL(process.env.APP_ORIGIN).hostname],domainLockRedirectUrl:'about:blank'}:{};
 
 export async function protect(rel,data){
  const m=PROTECTED.exec(rel);if(!m)return data;
  // format esm: import/export e nomi esportati restano identici, così moduli e server continuano a trovarsi.
  const r=await transform(data.toString('utf8'),{loader:m[1],minify:true,legalComments:'none',charset:'utf8',...(m[1]==='js'?{format:'esm'}:{})});
- return Buffer.from(ENGINE.test(rel)?JavaScriptObfuscator.obfuscate(r.code,OBF).getObfuscatedCode():r.code,'utf8');
+ return Buffer.from(ENGINE.test(rel)?JavaScriptObfuscator.obfuscate(r.code,{...OBF,...lock()}).getObfuscatedCode():r.code,'utf8');
 }
 
 export async function walk(p){const s=await stat(p);if(s.isFile())return [p];return (await Promise.all((await readdir(p)).map(n=>walk(join(p,n))))).flat()}
