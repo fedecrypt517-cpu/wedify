@@ -66,8 +66,8 @@ test('su telefono e tablet l’inquadratura dell’anteprima resta quella approv
  assert.match(css,/@media\(max-width:1000px\)\{[^\n]*\.studio-live-wrap \.studio-live-phone\{height:min\(62vh,620px\)\}/);
 });
 
-test('Busta e sigillo mostra subito anche carta, colori, decori, paesaggio, disposizione ed effetti; le schede restano nella parte aperta',()=>{
- assert.match(fn('function stepBody('),/step==='envelope'\)return studioStylePane\(doc,\['envelope','seal','paper','colors','florals','landscape','layout','effects'\]\)/);
+test('Busta e sigillo mostra solo Busta e Sigillo (il resto sta in Stile generale); le schede restano nella parte aperta',()=>{
+ assert.match(fn('function stepBody('),/step==='envelope'\)return studioStylePane\(doc,\['envelope','seal'\]\)/);
  assert.match(app,/if\(el\.dataset\.styleTab\)\{[^}]*stepBody\(state\.step,/);
 });
 

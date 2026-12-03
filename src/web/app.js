@@ -184,7 +184,7 @@ function stepBody(step,doc){
  if(sel)return `<button class="simple-button back-part" data-deselect>← ${PART_TITLE[step]}</button>${sel}`;
  if(step==='collection')return (state.fromScratch?'<p class="inspector-note">Stai creando l’invito da zero: busta, carta e decori si scelgono nelle altre parti.</p>':templatePicker(doc));
  if(step==='details')return fold('content','Coppia, data e testi',editorInspector('content'),true)+fold('location','Luogo e fotografie',editorInspector('location'))+fold('schedule','Programma della giornata',editorInspector('schedule'));
- if(step==='envelope')return studioStylePane(doc,['envelope','seal','paper','colors','florals','landscape','layout','effects']);
+ if(step==='envelope')return studioStylePane(doc,['envelope','seal']);
  if(step==='sections')return '<p class="inspector-note">Tocca un testo o un decoro nell’anteprima per modificarlo.</p>'+fold('sections','Sezioni visibili e ordine',editorInspector('sections'))+`<div class="sec-cards">${sectionCards(doc)}</div>`;
  if(step==='style')return studioStylePane(doc,['paper','colors','florals','landscape','layout','effects']);
  if(step==='music')return editorInspector('music');
