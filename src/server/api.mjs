@@ -79,6 +79,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  async function serveFile(res,file,cache='no-cache',extra={},edit=null){
   const f=resolve(file);if(!f.startsWith(rootAbs+sep))return send(res,403,{error:'Percorso non consentito'});
   try{const raw=await readFile(f),data=edit?Buffer.from(edit(raw.toString('utf8'))):raw,size=data.length,head={'content-type':MIME[extname(f)]||'application/octet-stream','cache-control':cache,'x-content-type-options':'nosniff','accept-ranges':'bytes',...extra};
+   // Stessa versione già nel browser: 304 senza corpo (il codice, oltre i 60 s di cache, non si riscarica intero).
+   head.etag='"'+createHash('sha1').update(data).digest('base64url')+'"';
+   if(!res.req?.headers?.range&&res.req?.headers?.['if-none-match']===head.etag){res.writeHead(304,{'cache-control':cache,etag:head.etag,...extra});return res.end()}
    // Richieste a pezzi (Range): Safari su iPhone e iPad le usa per riprodurre l'audio e saltare al punto scelto.
    const m=/^bytes=(\d*)-(\d*)$/.exec(res.req?.headers?.range||'');
    if(m&&(m[1]||m[2])){const a=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),b=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
