@@ -1,5 +1,6 @@
 -- Intolleranze per partecipante: ogni elemento di people può avere anche 'dietary' (testo, max 120 caratteri),
--- così l'Organizer le mostra persona per persona. Il resto di submit_rsvp è identico alla migrazione 10.
+-- così l'Organizer le mostra persona per persona. Niente più numero massimo per invito (link generale o personale):
+-- resta solo il tetto tecnico di 30 partecipanti per risposta. Il resto di submit_rsvp è identico alla migrazione 10.
 
 create or replace function public.submit_rsvp(p_slug text, p_token_hash text, p_payload jsonb) returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -23,13 +24,14 @@ begin
   end if;
   if p_token_hash is not null then
     if coalesce((rsvp->>'personal')::boolean, false) is not true then raise exception 'personal_disabled' using errcode = '42501'; end if;
-    select id, max_guests into v_guest, v_max from public.guest_links where project_id = proj.id and token_hash = p_token_hash;
+    select id into v_guest from public.guest_links where project_id = proj.id and token_hash = p_token_hash;
     if v_guest is null then raise exception 'bad_token' using errcode = '42501'; end if;
   else
     if coalesce((rsvp->>'general')::boolean, false) is not true then raise exception 'general_disabled' using errcode = '42501'; end if;
-    v_max := least(greatest(coalesce((rsvp->>'maxGeneralGuests')::integer, 2), 1), 30);
     if v_edit !~ '^[a-f0-9]{64}$' then raise exception 'invalid_rsvp' using errcode = '22023'; end if;
   end if;
+
+  v_max := 30;   -- nessun limite per invito: solo il tetto tecnico per singola risposta
 
   if jsonb_typeof(p_payload->'attending') <> 'boolean' or jsonb_typeof(p_payload->'consent') <> 'boolean'
      or (p_payload->>'consent')::boolean is not true

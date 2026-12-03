@@ -180,7 +180,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     // Link generale: la risposta è legata a una chiave casuale tenuta dal browser dell'invitato, non al nome (che altri potrebbero conoscere).
     const editKey=guest?'':b.editKey===undefined?randomBytes(18).toString('base64url'):String(b.editKey);
     if(!guest&&!/^[A-Za-z0-9_-]{24,64}$/.test(editKey))throw invalid('Chiave di modifica non valida',400);
-    let response;try{response=normalizeRSVP(b,{maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests});}catch(e){throw invalid(e.message,400)}
+    let response;try{response=normalizeRSVP(b);}catch(e){throw invalid(e.message,400)}
     await store.addRSVP(p.id,{...response,tokenHash:guest?.tokenHash||null,edit:guest?null:createHash('sha256').update(editKey).digest('hex')},slug);
     return send(res,200,{ok:true,message:'Conferma registrata',...(editKey?{editKey}:{})});
    }

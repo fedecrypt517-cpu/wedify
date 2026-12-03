@@ -37,7 +37,7 @@ export function expiryDate(dateLocal,timeZone,baseMonths,extraMonths){
 }
 export const generateToken=()=>randomBytes(24).toString('base64url');
 export const tokenHash=token=>createHash('sha256').update(token).digest('hex');
-export function normalizeRSVP(body,{maxGuests=2}={}){
+export function normalizeRSVP(body,{maxGuests=30}={}){
  const name=String(body.name??'').trim().slice(0,100);
  if(!name)throw new Error('Nome obbligatorio');
  if(body.consent!==true)throw new Error('Consenso privacy richiesto');
@@ -60,7 +60,7 @@ export function normalizeRSVP(body,{maxGuests=2}={}){
 }
 export function guestView(doc,guest){
  const copy=structuredClone(doc);delete copy.favorite;
- return {...copy,greeting:guest?.label||'',maxGuests:guest?.maxGuests||doc.rsvp.maxGeneralGuests||2};
+ return {...copy,greeting:guest?.label||'',maxGuests:30};
 }
 export function csv(rows){const head=['Nome','Email','Partecipa','Adulti','Bambini','Partecipanti','Lato','Intolleranze','Note','Aggiornamento'],SIDE={sposo:'Sposo',sposa:'Sposa',amici:'Amici'};
  const escape=v=>{const raw=String(v??'');const safe=/^[\s\uFEFF]*[=+\-@]/u.test(raw)?"'"+raw:raw;return '"'+safe.replaceAll('"','""')+'"'};
