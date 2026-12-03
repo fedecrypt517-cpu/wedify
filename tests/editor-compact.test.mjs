@@ -29,3 +29,13 @@ test('barra del progetto, menu sinistro e pannello destro più compatti',()=>{
 test('la voce della sezione visibile si accende nel menu solo quando è aperto il passo Sezioni',()=>{
  assert.match(app,/forEach\(b=>b\.classList\.toggle\('active',state\.step==='sections'&&b\.dataset\.gotoSec===state\.viewSection\)\)/);
 });
+
+test('decoro del menu sinistro intero, in primo piano con profondità e sotto le voci (mai sopra i testi)',()=>{
+ const rule=css.match(/\.rail-flor\{[^}]*\}/)[0],img=css.match(/\.rail-flor::before\{[^}]*\}/)?.[0]||'';
+ assert.match(rule,/margin-top:auto/);assert.match(rule,/flex:0 1 196px;min-height:84px/);assert.match(rule,/filter:drop-shadow\([^)]*\) drop-shadow/);
+ assert.doesNotMatch(rule,/mix-blend-mode|position:absolute|position:fixed/,'non va sovrapposto né stampato sullo sfondo');
+ assert.match(img,/corner-br\.webp\) right bottom\/contain no-repeat;transform-origin:50% 100%;transform:[^;]*scaleX\(-1\)/,'il mazzo si vede tutto');
+ assert.match(css,/\.editor-shell \.editor-rail\{position:sticky;top:calc\(var\(--topbar-h\) \+ 56px\);height:calc\(100vh - var\(--topbar-h\) - 56px\)/);
+ assert.match(css,/\.link-shell \.editor-rail\{top:var\(--topbar-h\);height:calc\(100vh - var\(--topbar-h\)\)\}/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.rail-flor::before\{transition:none\}\}/);
+});

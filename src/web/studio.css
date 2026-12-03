@@ -299,13 +299,17 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .editor-shell .editor-body:has(.studio-preview-stage:not([data-device='desktop'])){grid-template-columns:208px auto var(--panel-w,minmax(340px,1fr))}
 .editor-shell .editor-body:has(.studio-preview-stage[data-device='tablet']){grid-template-columns:208px minmax(0,1fr) var(--panel-w,400px)}
 /* Menu sinistro */
-.editor-shell .editor-rail{position:sticky;top:calc(var(--topbar-h) + 56px);max-height:calc(100vh - var(--topbar-h) - 56px);background:#f8f3ec;border-right:1px solid #ebe4d8;padding:16px 10px 0;gap:0;overflow:auto}
+.editor-shell .editor-rail{position:sticky;top:calc(var(--topbar-h) + 56px);height:calc(100vh - var(--topbar-h) - 56px);background:#f8f3ec;border-right:1px solid #ebe4d8;padding:16px 10px 0;gap:0;overflow:hidden auto}
 .rail-group{display:flex;flex-direction:column;margin-bottom:10px}
 .rail-label{padding:0 10px;margin:0 0 4px;font:11.5px var(--font-sans);letter-spacing:.04em;color:#5f5f55}
 .editor-shell .rail-item{display:flex;align-items:center;gap:14px;height:32px;padding:0 10px;border-radius:7px;font:600 16px var(--font-serif);color:#3a3a32;box-shadow:none;background:none}
 .editor-shell .rail-item .ic{width:20px;height:20px;color:#4a4a40}
 .editor-shell .rail-item:hover{background:#f0ebe1;color:#2f3a2a}.editor-shell .rail-item.active{background:#e9e8da;color:#2f3a2a;box-shadow:none}
-.rail-flor{flex:none;height:96px;margin:6px -10px 0;background:url(/assets/atelier/florals/salvia/corner-tl.webp) 0 0/236px auto no-repeat;transform:scaleY(-1);mix-blend-mode:multiply;opacity:.95}
+.rail-flor{flex:0 1 196px;min-height:84px;position:relative;z-index:2;margin-top:auto;margin-inline:-10px;pointer-events:none;perspective:520px;filter:drop-shadow(0 9px 7px #3c372833) drop-shadow(0 2px 2px #3c372840)}
+/* Mazzo intero (angolo specchiato), inclinato verso chi guarda: sta sotto le voci, non le copre e si rimpicciolisce se manca spazio */
+.rail-flor::before{content:'';position:absolute;inset:6px 6px 16px 4px;background:url(/assets/atelier/florals/salvia/corner-br.webp) right bottom/contain no-repeat;transform-origin:50% 100%;transform:rotateX(14deg) rotateZ(2deg) scaleX(-1);transition:transform .5s ease}
+.editor-rail:hover .rail-flor::before{transform:rotateX(6deg) rotateZ(1deg) translateZ(12px) scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.rail-flor::before{transition:none}}
 /* Tela */
 .editor-shell .studio-canvas{top:calc(var(--topbar-h) + 56px);height:calc(100vh - var(--topbar-h) - 56px);background:#ebe6dc;position:sticky}
 .editor-toolbar{position:absolute;z-index:6;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:50px;padding:0 10px;background:#fbf9f5;border-radius:14px;box-shadow:0 4px 16px #3c37281a}
@@ -322,7 +326,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 /* Pannello destro senza card */
 .editor-shell .step-panel{background:#fbf8f3;border-left:1px solid #e6dfd3}
 @media(max-width:1199px){.editor-shell .editor-body,.editor-shell .editor-body:has(.studio-preview-stage:not([data-device='desktop'])){grid-template-columns:200px minmax(0,1fr) var(--panel-w,320px)}.editor-shell .studio-publish{margin-left:18px;padding:0 20px}.pb-pill span{display:none}.pb-pill{padding:0 10px;margin-right:8px}.editor-shell .pb-saved{margin-left:14px}}
-@media(max-width:1000px){.editor-shell .editor-bar{height:auto;min-height:64px;padding:8px 12px;flex-wrap:wrap;gap:8px;position:static}.pb-thumb,.pb-sep{display:none}.editor-shell .editor-project{margin-left:0}.editor-shell .editor-project strong{font-size:16px;max-width:170px}.editor-shell .studio-publish{height:42px;margin-left:4px}.editor-shell .editor-rail{top:var(--topbar-h);max-height:none;padding:6px 8px;flex-direction:row}.rail-group{display:contents}.rail-label,.rail-flor{display:none}.editor-shell .rail-item{flex:none;gap:8px;height:40px;font-size:16px}.editor-shell .rail-item .ic{width:20px;height:20px}
+@media(max-width:1000px){.editor-shell .editor-bar{height:auto;min-height:64px;padding:8px 12px;flex-wrap:wrap;gap:8px;position:static}.pb-thumb,.pb-sep{display:none}.editor-shell .editor-project{margin-left:0}.editor-shell .editor-project strong{font-size:16px;max-width:170px}.editor-shell .studio-publish{height:42px;margin-left:4px}.editor-shell .editor-rail,.link-shell .editor-rail{top:var(--topbar-h);height:auto;max-height:none;padding:6px 8px;flex-direction:row}.rail-group{display:contents}.rail-label,.rail-flor{display:none}.editor-shell .rail-item{flex:none;gap:8px;height:40px;font-size:16px}.editor-shell .rail-item .ic{width:20px;height:20px}
  .editor-shell .studio-canvas{position:relative;top:0;height:auto}.editor-toolbar{position:relative;top:auto;left:auto;transform:none;margin:10px auto 0;width:max-content;max-width:calc(100% - 16px)}.editor-toolbar>button,.editor-toolbar .tool-pop>button,.tool-file{width:42px}.editor-shell .studio-preview-stage{padding:10px 8px 16px}}
 @media(max-width:690px){.editor-shell .pb-saved{display:none}.editor-shell .studio-publish span{display:none}.editor-shell .studio-publish{width:42px;padding:0;justify-content:center}}
 /* Pannello destro: schede e proprietà come il mockup, senza card */
@@ -390,5 +394,5 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .pb-switch .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.pb-switch .drop-menu{top:calc(100% + 6px);left:0}.pb-switch .drop-head{margin:4px 12px 6px;font:12.5px var(--font-sans);letter-spacing:.04em;color:#6d6a5d}
 .pb-switch .drop-menu button[aria-current=true]{background:#e9e8da;color:#2f3a2a}
 /* Link senza barra del progetto: il menu sinistro si aggancia sotto la barra principale */
-.link-shell .editor-rail{top:var(--topbar-h);max-height:calc(100vh - var(--topbar-h))}
+.link-shell .editor-rail{top:var(--topbar-h);height:calc(100vh - var(--topbar-h))}
 .link-card .guest-link-list>div{padding:12px 0;font:17px var(--font-serif);color:#3a3a32}.link-card .guest-link-list button{padding:5px 12px;border:1px solid #ddd5c6;border-radius:6px;background:#fbf8f3;color:#7a4b3a;text-decoration:none;font:14px var(--font-sans);cursor:pointer}.link-card .guest-link-list button:hover{background:#f1ede4}
