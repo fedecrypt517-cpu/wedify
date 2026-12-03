@@ -52,3 +52,8 @@ test('I miei progetti come il mockup del 03/12/2026: decori ritagliati, rametti 
  const d=fn('dashboard');
  for(const s of ['class="dash-flor dash-flor-top"','class="dash-flor dash-flor-ribbon"','project-details','data-open-project=','data-project-rename=','Esplora collezioni'])assert.ok(d.includes(s),s);
 });
+test('Link come il mockup del 03/12/2026: decori ritagliati, funzioni invariate',()=>{
+ const g=fn('guestsPage');
+ for(const s of ['editor-shell link-shell link-page','class="lp-flor lp-flor-top"','class="lp-flor lp-flor-bottom"','data-copy=','id="new-guest-link"','data-revoke-link=','linkTools(url','data-open-project='])assert.ok(g.includes(s),s);
+ for(const p of ['top','bottom','card','sprig'])assert.match(css,new RegExp(`/assets/atelier/link/${p}\.webp`),p);
+});

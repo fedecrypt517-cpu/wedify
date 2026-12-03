@@ -540,3 +540,42 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 @media(max-width:1199px){.sec-studio .link-body{grid-template-columns:200px minmax(0,1fr)}}
 @media(max-width:1000px){.sec-studio .link-body{display:block}.dash-flor{display:none}.sec-studio .section-main{padding:24px 16px 40px}.sec-studio .page-head h1{font-size:44px}}
 @media(max-width:690px){.sec-studio .metric{min-height:0}.sec-studio .metric:has(.metric-ic){padding:16px}.sec-studio .metric-ic{position:static}.sec-studio .metric strong{font-size:40px}.sec-studio .metric::after{width:54px;height:62px}}
+/* Link come il mockup del 03/12/2026: fiori e nastri ritagliati dal mockup */
+.link-page .link-body{position:relative;grid-template-columns:215px minmax(0,1fr)}
+.link-page .editor-rail{background:#fbefe2;border-right:1px solid #f3e4cf;padding:20px 12px 0}
+.link-page .rail-flor{display:none}
+.link-page .rail-label{margin:0 0 6px;font:600 12.5px var(--font-sans);letter-spacing:.09em;color:#3a3020}
+.link-page .rail-group{margin-bottom:12px}
+.link-page .rail-item{height:33px;gap:16px;font:600 16.5px var(--font-serif);color:#221f19}
+.link-page .rail-item .ic{width:19px;height:19px;color:#2f2a22}
+.link-page .rail-item.active{background:#ecdcb8}
+.lp-flor{position:absolute;pointer-events:none;background:no-repeat}
+.lp-flor-bottom{left:0;bottom:0;z-index:3;width:760px;height:251px;background-image:url(/assets/atelier/link/bottom.webp)}
+.link-page .link-main{position:relative;overflow:hidden;padding:36px 26px 60px 37px;background:#fbeee0}
+.link-page .link-main>*:not(.lp-flor){position:relative;z-index:1}
+.lp-flor-top{z-index:0;top:0;left:max(360px,calc(100% - 1060px));width:1038px;height:184px;background-image:url(/assets/atelier/link/top.webp)}
+.link-page .link-kicker{font:600 15px var(--font-sans);letter-spacing:.14em;color:#8a6a2e}.link-page .link-kicker::after{background:#d5b47f}
+.link-page .link-head{margin-bottom:26px}
+.link-page .link-head h1{margin:10px 0 8px;font:500 68px/1 var(--font-serif);color:#1a1814}
+.link-page .link-sub{font:italic 500 22px var(--font-serif);color:#221f19}
+.link-page .link-back{height:54px;padding:0 30px;border:1px solid #efe0c8;border-radius:10px;background:#fff7ec;box-shadow:0 6px 14px #7a5a3017;font:500 19px var(--font-serif);color:#1a1814}
+.link-page .link-cards{gap:24px}
+.link-page .link-card{background:#fdf5ea;border:1.5px solid #ecd8b6;border-radius:16px;box-shadow:0 8px 24px #7a5a3017;padding:28px 30px 32px}
+.link-page .link-card-head .kicker{font:600 16px var(--font-sans);letter-spacing:.16em;color:#4a5420}
+.link-page .link-ic{background:#f0dfc2;color:#4a3f2a}
+.link-page .link-card h2{margin:18px 0 22px;font:500 36px/1.15 var(--font-serif);color:#1a1814}
+.link-page .link-note,.link-page .link-empty,.link-page .link-card .guest-link-form label{font:500 18.5px/1.6 var(--font-serif);color:#1a1814}
+.link-page .link-card .copy-box{border:1px solid #ead9bd;background:#fbf4ea}
+.link-page .link-card .copy-box input{font:600 14.5px var(--font-sans);color:#1a1814}
+.link-page .link-card .copy-box button{border-left:1px solid #ead9bd;background:#f7e6c8;padding:0 18px;font:500 19px var(--font-serif);color:#1a1814}
+.link-page .link-divider{background:#d8c093}.link-page .link-divider::after{content:'';top:-12px;width:46px;height:25px;padding:0 8px;background:#fdf5ea url(/assets/atelier/link/sprig.webp) center/46px 25px no-repeat;box-sizing:content-box}
+.link-page .link-info{font:15.5px var(--font-sans);color:#1a1814}.link-page .link-info .ic{color:#8a8a5a}
+.link-page .link-card .link-qr svg{border-color:#efe5d6;box-shadow:0 6px 14px #7a5a3014}
+.link-page .link-card .link-actions>*{font:500 19px var(--font-serif);color:#1a1814;border-color:#e3d3b8}
+.link-page .link-card .guest-link-form input{border:1px solid #e6d9c3;border-radius:8px;background:#fff;font:500 18px var(--font-serif)}
+.link-page .link-card .guest-link-form .primary-button{background:#5f6a24;border-color:#5f6a24;font:500 22px var(--font-serif)}
+.link-page .link-card-flor::after{right:4px;bottom:4px;width:412px;height:215px;background:url(/assets/atelier/link/card.webp) right bottom/contain no-repeat;transform:none;mix-blend-mode:normal;opacity:1}
+@media(max-width:1199px){.link-page .link-body{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:1199px),(max-height:900px){.lp-flor-bottom{width:380px;height:126px;background-size:contain}}
+@media(max-width:1000px){.link-page .link-body{display:block}.lp-flor{display:none}.link-page .link-main{padding:22px 16px 40px}.link-page .link-head h1{font-size:50px}.link-page .link-card-flor::after{width:260px;height:136px}}
+

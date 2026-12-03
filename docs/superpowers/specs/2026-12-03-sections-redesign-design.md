@@ -28,3 +28,4 @@ TDD, `npm run verify` verde, nessun controllo finto, decoro che non copre testi,
 ## Scelte mie
 - Il doppione "Sfoglia collezioni" dell'anteprima non entra: fa la stessa cosa di "Nuovo invito".
 - Icone nuove aggiunte a `SVG_ICONS` (casa, griglia, foglia, tavolo, euro, negozio, spunta, stampa, cuore, stella, etichetta, spina, lucchetto, scatola, globo, x); l'organizer le riceve da `mountOrganizer`.
+- Link (03/12/2026): aspetto come il mockup dell’utente, navbar invariata; fiori, nastri e rametto del divisore ritagliati dal mockup (`assets/atelier/link/`), solo sulla pagina Link (classe `link-page`, l’editor non cambia). Funzioni invariate.
