@@ -5,7 +5,7 @@ const read=f=>readFileSync(new URL('../src/web/'+f,import.meta.url),'utf8');
 const app=read('app.js'),inv=read('invite.js'),css=read('atelier.css');
 
 test('tasto "Rivedi apertura" nella barra dell\'editor',()=>{
- assert.match(app,/<button data-replay title="Rivedi l’apertura della busta" aria-label="Rivedi apertura">\$\{ico\('replay'\)\}<\/button>/);
+ assert.match(app,/<button class="studio-top-btn pb-icon" data-replay title="Rivedi l’apertura della busta" aria-label="Rivedi apertura">\$\{ico\('replay'\)\}<\/button>/);
 });
 
 test('l\'anteprima parte in modalità tablet',()=>{

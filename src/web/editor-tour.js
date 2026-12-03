@@ -6,7 +6,7 @@ export const TOUR_STEPS=[
  {sel:'.editor-toolbar',title:'Aggiungi e sistema',text:'Aggiungi testi, tue immagini e decori; allinea, duplica o elimina l’elemento che hai toccato.',sheet:false},
  {sel:'.studio-live-phone',title:'Tocca e modifica',text:'Tocca un testo o un decoro sull’invito: lo sposti, lo ingrandisci o lo ruoti direttamente lì.',sheet:false},
  {sel:'.step-panel',title:'Le impostazioni',text:'Qui trovi le opzioni della parte aperta o dell’elemento che hai toccato.',sheet:true},
- {sel:'.studio-device-controls',title:'Telefono, tablet, computer',text:'Guarda l’invito come lo vedranno gli invitati su ogni schermo.',sheet:false},
+ {sel:'[data-replay]',title:'Rivedi l’apertura',text:'Fa ripartire l’invito dalla busta chiusa, come lo vedranno gli invitati.',sheet:false},
  {sel:'[data-undo]',title:'Niente paura di sbagliare',text:'Ogni modifica si salva da sola e con Indietro torni al passo precedente.',sheet:false},
  {sel:'[data-step="publish"]',title:'Pubblica quando vuoi',text:'Modifica l’invito tutte le volte che vuoi. Quando sei pronto, da qui attivi il link per gli invitati.',sheet:false},
 ];

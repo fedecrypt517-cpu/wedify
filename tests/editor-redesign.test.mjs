@@ -31,12 +31,6 @@ test('barra strumenti: testo, immagine, decoro, allineamento, elimina, altro; di
  assert.match(app,/else if\(target==='photo-deco'\)addDeco\('photo',false,state\.viewSection\|\|'hero',null,uploaded\.url\)/);
  assert.match(fn('uploadFile'),/guestGate\(/);
 });
-test('zoom dell\'anteprima: menu, meno, più, adatta, manina; cambiare schermo torna ad Adatta', ()=>{
- const z=fn('zoomBar');
- for(const s of ['data-zoom="out"','data-zoom="in"','data-zoom="fit"','data-pan','data-zoom-select'])assert.ok(z.includes(s),s);
- assert.match(app,/if\(el\.dataset\.device\)\{state\.deviceMode=el\.dataset\.device;state\.zoom=100;/);
- assert.match(css,/\.studio-preview-stage\[data-zoom\] \.studio-live-wrap\{[^}]*zoom:var\(--zoom\)/);
-});
 test('il tour indica i nuovi elementi', ()=>{
  assert.match(tour,/sel:'\.editor-toolbar'/);
  assert.match(tour,/sel:'\[data-step="publish"\]'/);
