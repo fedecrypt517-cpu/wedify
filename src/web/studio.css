@@ -393,3 +393,13 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .link-card .guest-link-list,.link-card .generated-link{position:relative;z-index:1}
 @media(max-width:1199px){.editor-shell .link-body{grid-template-columns:200px minmax(0,1fr)}}
 @media(max-width:1000px){.editor-shell .link-body{display:block}.link-main{padding:22px 16px 40px}.link-head{flex-wrap:wrap}.link-head h1{font-size:48px}.link-card{padding:22px 18px}.link-card h2{font-size:28px}}
+.link-card .guest-link-form,.link-card .guest-link-form label{align-items:stretch;text-align:left}.link-card .guest-link-form input,.link-card .guest-link-form .primary-button{width:100%}.link-card .guest-link-form label{font:16px var(--font-serif);color:#3a3a32}
+.link-card .copy-box button,.link-card .link-actions>*{text-decoration:none}
+.link-note,.link-empty,.link-card .guest-link-form label{font-size:18.5px}.link-card .guest-link-form input{font-size:18px}
+.editor-shell .rail-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.link-kicker{white-space:nowrap}
+@media(min-width:1001px){.editor-shell .studio-canvas:has(.studio-preview-stage:not([data-device='phone'])){container-type:inline-size}}
+@container (max-width:820px){.editor-toolbar{left:auto;right:12px;transform:none}.editor-shell .studio-device-controls{left:12px;right:auto}.editor-shell .studio-device-controls button{width:34px}.editor-toolbar>button,.editor-toolbar .tool-pop>button,.tool-file{width:44px}}
+.editor-toolbar{width:max-content}
+@container (max-width:560px){.editor-shell .studio-device-controls{top:78px}.editor-shell .studio-preview-stage{padding-top:124px}}
+@media(min-width:1001px){.editor-shell .studio-canvas:has(.studio-preview-stage[data-device='phone']) .studio-device-controls{top:78px}.editor-shell .studio-preview-stage[data-device='phone']{padding-top:124px}}
+@media(min-width:1001px){.editor-shell .studio-canvas:has(.studio-preview-stage[data-device='phone']) :is(.editor-toolbar>button,.editor-toolbar .tool-pop>button,.tool-file){width:42px}}

@@ -282,3 +282,6 @@ body.landing .body-shell{overflow-x:clip}
 .layout:not(.guest) .avatar{width:48px;height:48px;border-radius:50%;background:#e9ded1;display:grid;place-items:center;font:500 24px var(--font-serif);color:#2f2f28;box-shadow:0 1px 3px #0000001a}
 @media(min-width:1200px){.layout:not(.guest) .topbar .home-btn{display:none}}
 @media(max-width:1199px){.layout:not(.guest) .topbar{height:72px}}
+/* Editor e Link fra 691 e 1199 px: il menu laterale diventa un cassetto, lo spazio va alla tela */
+@media(min-width:691px) and (max-width:1199px){.layout:has(.content-editor){display:block}.layout:has(.content-editor) .sidebar{position:fixed;top:0;bottom:0;left:0;width:300px;height:auto;transform:translateX(-105%);transition:transform .25s;z-index:130;overflow:auto}body.menu-open .layout:has(.content-editor) .sidebar{transform:none;box-shadow:0 0 40px #0003}body.menu-open .layout:has(.content-editor) .menu-scrim{display:block;position:fixed;inset:0;background:#2c221c40;z-index:125}.layout:has(.content-editor) .menu-toggle{display:grid}}
+@media(min-width:691px) and (max-width:1199px) and (prefers-reduced-motion:reduce){.layout:has(.content-editor) .sidebar{transition:none}}
