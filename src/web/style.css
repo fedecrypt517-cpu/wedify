@@ -263,3 +263,22 @@ body.landing .body-shell{overflow-x:clip}
 #collezioni,#servizi,#chi-siamo,#contatti{scroll-margin-top:96px}
 /* Home su computer: la foto entra in diagonale sotto la barra; le voci stanno a sinistra del suo bordo */
 @media(min-width:1101px){body.landing .guest-nav{flex:none;margin:0 auto 0 0}body.landing .guest-nav::before{flex:none;width:120px}body.landing .guest-nav::after{display:none}}
+/* Barra principale dello studio (mockup 03/12/2026). Solo con account: la home e le pagine pubbliche restano com'erano. */
+.layout:not(.guest) .topbar{height:88px;background:#f9f5ee;border-bottom:1px solid #eee7dc;padding:0 26px 0 30px}
+.layout:not(.guest) .top-brand{gap:20px}.layout:not(.guest) .top-brand .brand-mark{height:56px}.layout:not(.guest) .top-brand strong{font:600 19px var(--font-serif);letter-spacing:.14em;color:#3d3b33;white-space:nowrap}
+.layout:not(.guest) .topnav{flex:1;justify-content:center;gap:0;margin:0}
+.layout:not(.guest) .topnav .nav-link{position:relative;display:flex;align-items:center;gap:9px;height:88px;padding:0 15px;background:none;border:0;border-radius:0;font:600 18px var(--font-serif);color:#3a3a32;white-space:nowrap;box-shadow:none;cursor:pointer;list-style:none}
+.layout:not(.guest) .topnav .nav-link::-webkit-details-marker{display:none}
+.layout:not(.guest) .topnav .nav-link:hover{color:#4f5e43}
+.layout:not(.guest) .topnav .nav-link.active{color:#2f3a2a;font-weight:700}
+.layout:not(.guest) .topnav .nav-link.active::after{content:'';position:absolute;left:15px;right:15px;bottom:21px;height:2px;background:#4f5e43}
+.topnav svg,.nav-drop .chev{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.nav-drop .chev{width:15px;height:15px;stroke-width:2}
+.nav-drop,.avatar-menu{position:relative}.avatar-menu>summary{list-style:none;cursor:pointer}.avatar-menu>summary::-webkit-details-marker{display:none}
+.drop-menu{position:absolute;top:calc(100% - 14px);left:6px;z-index:40;min-width:230px;max-height:60vh;overflow:auto;display:flex;flex-direction:column;padding:8px;background:#fffdf9;border:1px solid #e6dfd3;border-radius:12px;box-shadow:0 14px 34px #3c372824}
+.drop-menu.right{left:auto;right:0;top:calc(100% + 8px)}
+.drop-menu button{text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;font:500 15px var(--font-sans);color:#33352d;cursor:pointer}.drop-menu button:hover{background:#f1ede4}
+.drop-head{display:flex;flex-direction:column;gap:3px;padding:8px 12px 10px;border-bottom:1px solid #eee7dc;margin-bottom:6px;font-size:14px}.drop-head span{font-size:12px;letter-spacing:.06em;color:#6f6f63}
+.drop-menu .server-status{display:flex;padding:6px 12px}.drop-menu .account-toggle{margin:4px 8px 8px}
+.layout:not(.guest) .avatar{width:48px;height:48px;border-radius:50%;background:#e9ded1;display:grid;place-items:center;font:500 24px var(--font-serif);color:#2f2f28;box-shadow:0 1px 3px #0000001a}
+@media(min-width:1200px){.layout:not(.guest) .topbar .home-btn{display:none}}
+@media(max-width:1199px){.layout:not(.guest) .topbar{height:72px}}
