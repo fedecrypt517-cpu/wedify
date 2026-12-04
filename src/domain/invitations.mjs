@@ -59,7 +59,8 @@ export function normalizeRSVP(body,{maxGuests=30}={}){
  return {name,attending,adults,children,side,people,email,dietary:String(body.dietary??'').trim().slice(0,280),notes:String(body.notes??'').trim().slice(0,400),consent:true};
 }
 export function guestView(doc,guest){
- const copy=structuredClone(doc);delete copy.favorite;
+ // Agli invitati solo ciò che disegna l'invito: niente dati interni del progetto (nome, template di partenza).
+ const copy=structuredClone(doc);for(const k of ['favorite','title','templateId','templateVersion','adminTemplateId'])delete copy[k];
  return {...copy,greeting:guest?.label||'',maxGuests:30};
 }
 export function csv(rows){const head=['Nome','Email','Partecipa','Adulti','Bambini','Partecipanti','Lato','Intolleranze','Note','Aggiornamento'],SIDE={sposo:'Sposo',sposa:'Sposa',amici:'Amici'};

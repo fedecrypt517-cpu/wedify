@@ -178,7 +178,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const doc=p.document;
     if(!doc.rsvp.personal&&token)return send(res,404,{error:'Link personalizzati non attivi'});
     if(!doc.rsvp.general&&!token)return send(res,403,{error:'Invito accessibile solo con link personale'});
-    return send(res,200,{...guestView(doc,guest),projectId:p.id,slug:p.slug,guestToken:guest?token:'',expiresAt:p.expiresAt});
+    return send(res,200,{...guestView(doc,guest),slug:p.slug,guestToken:guest?token:''});
    }
    const publicRsvp=/^\/api\/public\/([^/]+)\/rsvp$/.exec(pathname);
    if(publicRsvp&&method==='POST'){

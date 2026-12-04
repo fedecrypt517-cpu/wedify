@@ -68,3 +68,11 @@ test('il foglio strappato non copre sigillo RSVP, modulo e indirizzo',async()=>{
  const css=await readFile(new URL('../src/web/atelier.css',import.meta.url),'utf8');
  assert.match(css,/\.atelier main section>:is\(\.rsvp-seal,\.tap,\.rsvp-form-wrap,\.address\)\{position:relative;z-index:4\}/);
 });
+test('ricetta pubblica: niente dati interni del progetto, invito completo (04/12/2026)',async()=>{
+ const f=await published();
+ try{
+  const j=await (await fetch(f.base+`/api/public/${f.p.slug}`)).json();
+  for(const k of ['projectId','expiresAt','adminTemplateId','title','templateId','templateVersion','favorite'])assert.ok(!(k in j),k);
+  for(const k of ['couple','venue','design','sections','rsvp','music','slug','guestToken','schemaVersion'])assert.ok(k in j,k);
+ }finally{await f.close()}
+});
