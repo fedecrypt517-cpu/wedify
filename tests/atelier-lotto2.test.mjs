@@ -44,10 +44,9 @@ test('carta, decori, elemento del programma e cosa cade seguono le scelte',()=>{
  assert.doesNotMatch(renderAtelier(doc({effects:{travelerArt:'none'}})),/class="traveler"/);
 });
 
-test('la mappa è una finestra incorniciata che carica Google solo al tocco',()=>{
+test('la mappa è una finestra incorniciata che carica Google da sola',()=>{
  const m=renderAtelier(doc());
- assert.match(m,/class="mapwin[\s\S]*class="mapart"[\s\S]*data-action="load-map"/);
- assert.doesNotMatch(m,/<iframe/);
+ assert.match(m,/class="mapwin[\s\S]*class="mapart"[\s\S]*<iframe/);
 });
 
 test('ogni busta, carta, decoro ed elemento ha i suoi file',()=>{

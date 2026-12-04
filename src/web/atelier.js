@@ -76,6 +76,8 @@ const TL=['left','right','path','oblique'];
 // Testi e decori aggiunti dall'utente in fondo alla loro parte dell'invito.
 // Testo di una casella predefinita: quello riscritto nell'editor (solo testo, mai HTML) o quello del template.
 const textOf=(doc,k,def)=>{const t=doc.design?.textBoxes?.[k]?.text;return typeof t==='string'&&t.trim()?h(t):def};
+// IBAN: formato e cifra di controllo (mod 97); un IBAN sbagliato non viene mostrato agli invitati.
+const ibanOk=s=>/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)&&[...s.slice(4)+s.slice(0,4)].reduce((r,c)=>(r*(c>='A'?100:10)+parseInt(c,36))%97,0)===1;
 function section(name,doc,ctx,a,o){
  const html=sectionBody(name,doc,ctx,a,o),D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece,c.src));
  if(!(extra.length||decos.length)||!html)return html;
@@ -124,8 +126,7 @@ function sectionBody(name,doc,ctx,a,o){
  case 'map':
   return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>${X('map-kicker','Come arrivare')}</div><h2${T('map-title')}>${X('map-title','La mappa')}</h2><p class="lead"${T('map-lead')}>${X('map-lead',`${h(venue.address)}`)}</p></div>${divider(a,T('map-div'))}
    <div class="mapwin rise"><div class="mapbar"><i></i><b>${h(venue.name)}</b><small>Mappa</small></div>
-    <div class="map-slot" data-map="${h(venue.address||venue.name)}">${MAP_ART}
-     <button class="mapload" type="button" data-action="load-map">Mostra la mappa interattiva</button></div></div>
+    <div class="map-slot live">${MAP_ART}<iframe title="Mappa: ${h(venue.address||venue.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(venue.address||venue.name||'')}&amp;output=embed"></iframe></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
    <p class="mapnote"${T('map-note')}>${X('map-note','La mappa di Google si carica solo quando la tocchi')}</p></section>`;
  case 'schedule':
@@ -134,7 +135,13 @@ function sectionBody(name,doc,ctx,a,o){
    ${(doc.schedule||[]).map((s,i)=>`<div class="step rise"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
  case 'photoAlbum':
   return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>${X('album-kicker','I nostri ricordi')}</div><h2${T('album-title')}>${X('album-title','Condividi un momento')}</h2><p class="lead"${T('album-lead')}>${X('album-lead','Durante la giornata raccogliamo insieme fotografie e ricordi')}</p></div>
-   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
+   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:ctx.preview?`<div class="qr demo rise">${renderQRCodeSvg('https://photos.google.com/')}</div><p class="lead soft">QR di esempio: inserisci il link del tuo album in Dati del matrimonio.</p>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
+ case 'gifts':{const g=doc.gifts||{},iban=String(g.iban||'').replace(/\s+/g,'').toUpperCase(),ok=ibanOk(iban);
+  if(!ok&&!ctx.preview)return '';
+  const row=(l,v)=>v?`<div class="iban-row"><small>${l}</small><b>${h(v)}</b></div>`:'';
+  return `<section class="gifts" data-section="gifts"><div class="rise"><div class="k"${T('gifts-kicker')}>${X('gifts-kicker','Lista nozze')}</div><h2${T('gifts-title')}>${X('gifts-title','Un pensiero per noi')}</h2><p class="lead"${T('gifts-lead')}>${X('gifts-lead','La vostra presenza è il dono più bello. Per chi desidera farci un regalo, ecco i nostri riferimenti')}</p></div>
+   <div class="iban-card rise">${ok?`${row('Intestatario',g.holder)}<div class="iban-row"><small>IBAN</small><b class="iban-code">${iban.replace(/(.{4})(?=.)/g,'$1 ')}</b></div>${row('Banca',g.bank)}${g.note?`<p class="iban-note">${h(g.note)}</p>`:''}<button class="btn" type="button" data-action="copy-iban" data-iban="${iban}">Copia IBAN</button>`
+    :`<p class="lead soft">Inserisci l’IBAN in Dati del matrimonio: comparirà qui nell’invito.</p>`}</div></section>`;}
  case 'rsvp':
   return `<section class="rsvp" data-section="rsvp">${sheet(o)}<div class="rise"><div class="k"${T('rsvp-kicker')}>${X('rsvp-kicker','RSVP')}</div><h2${T('rsvp-title')}>${X('rsvp-title','Ci sarai?')}</h2>${doc.rsvp?.deadline?`<p class="lead"${T('rsvp-lead')}>${X('rsvp-lead',`Ti chiediamo di confermare entro il ${h(new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}).format(new Date(doc.rsvp.deadline+'T12:00:00')))}`)}</p>`:''}</div>
    <button class="rsvp-seal" type="button" data-action="rsvp-open" aria-expanded="false" aria-controls="rsvp-form" style="--mono:${waxMonogramTone(doc.design?.rsvpWax||doc.design?.wax)==='light'?'#efd8ba':'#4a3a2a'}"><span class="ring"></span><span class="ring r2"></span><img src="${a.rsvpSeal}" alt=""><span class="mono">RSVP</span></button>
@@ -438,7 +445,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
 
  const onClick=e=>{const btn=e.target.closest('[data-action]');if(!btn||!root.contains(btn))return;const act=btn.dataset.action;
   if(act==='open')open(false);if(act==='untie')untie();if(act==='skip')open(true);if(act==='music')music.toggle();
-  if(act==='load-map'){const slot=btn.closest('.map-slot'),q=slot.dataset.map;slot.classList.add('live');slot.innerHTML=`<iframe title="Mappa: ${h(q)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(q)}&amp;output=embed"></iframe>`}
+  if(act==='copy-iban')navigator.clipboard?.writeText(btn.dataset.iban).then(()=>{btn.textContent='IBAN copiato ✓'},()=>{});
   if(act==='rsvp-open'){btn.animate([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.3,0,.2,1)'});navigator.vibrate?.(12);
    const wrap=$('#rsvp-form');wrap.hidden=false;btn.setAttribute('aria-expanded','true');wrap.classList.add('show');$('.rsvp .tap').hidden=true;timers.push(setTimeout(()=>wrap.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),450))}};
  root.addEventListener('click',onClick);

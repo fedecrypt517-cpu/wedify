@@ -38,10 +38,10 @@ test('posizione "nessuna" toglie l\'illustrazione, le altre la spostano',()=>{
  assert.match(html,/class="wc villa wide/);
 });
 
-test('la cartina non viene caricata finché l\'invitato non la chiede',()=>{
+test('la cartina si carica da sola (richiesta utente 04/12/2026)',()=>{
  const html=renderAtelier(doc(),{});
- assert.doesNotMatch(html,/<iframe/);
- assert.match(html,/data-action="load-map"/);
+ assert.match(html,/<iframe title="Mappa:[^>]*loading="lazy"/);
+ assert.doesNotMatch(html,/data-action="load-map"/);
  assert.match(html,/Apri in Maps/);
 });
 

@@ -11,7 +11,7 @@ test('all template defaults are valid and editable without destroying content', 
   for (const t of TEMPLATES) {
     const doc = makeInvitation(t.id);
     assert.equal(validateConfig(doc).valid, true, t.id);
-    assert.equal(doc.sections.length, 8);
+    assert.equal(doc.sections.length, 9);
   }
 });
 test('validation rejects an incompatible envelope-flap combination', () => {

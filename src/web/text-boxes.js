@@ -6,7 +6,7 @@ export const TEXT_BOXES=[
  ['location-kicker','Luogo · riga piccola'],['location-title','Luogo · nome'],['location-lead','Luogo · descrizione'],['location-address','Luogo · indirizzo'],
  ['map-kicker','Mappa · riga piccola'],['map-title','Mappa · titolo'],['map-lead','Mappa · indirizzo'],
  ['schedule-kicker','Programma · riga piccola'],['schedule-title','Programma · titolo'],
- ['album-kicker','Album · riga piccola'],['album-title','Album · titolo'],['album-lead','Album · frase'],['album-soon','Album · frase senza link'],['hero-scroll','Apertura · suggerimento Scorri'],
+ ['album-kicker','Album · riga piccola'],['album-title','Album · titolo'],['album-lead','Album · frase'],['album-soon','Album · frase senza link'],['gifts-kicker','Regalo · riga piccola'],['gifts-title','Regalo · titolo'],['gifts-lead','Regalo · frase'],['hero-scroll','Apertura · suggerimento Scorri'],
  ['intro-title','Busta chiusa · frase'],['countdown-clock','Countdown · numeri'],['map-note','Mappa · nota'],['rsvp-tap','RSVP · tocca il sigillo'],
  ...Array.from({length:12},(_,i)=>[`step-${'abcdefghijkl'[i]}`,`Programma · tappa ${i+1}`]),
  ['rsvp-kicker','RSVP · riga piccola'],['rsvp-title','RSVP · titolo'],['rsvp-lead','RSVP · scadenza'],
@@ -104,7 +104,7 @@ export function stepBox(b,field,delta,abs){
  return clamp(Number.isFinite(abs)?abs:(b?.rot??0)+delta,LIMITS.rot);
 }
 // Testi aggiunti dall'utente: una parte dell'invito e un testo semplice (mai HTML), poi posizionati come le altre caselle.
-export const CUSTOM_SECTIONS=[['hero','Apertura'],['countdown','Countdown'],['location','Luogo'],['map','Mappa'],['schedule','Programma'],['photoAlbum','Album'],['rsvp','RSVP'],['thankYou','Grazie']];
+export const CUSTOM_SECTIONS=[['hero','Apertura'],['countdown','Countdown'],['location','Luogo'],['map','Mappa'],['schedule','Programma'],['photoAlbum','Album'],['gifts','Regalo'],['rsvp','RSVP'],['thankYou','Grazie']];
 const SECTION_IDS=new Set(CUSTOM_SECTIONS.map(([s])=>s));
 export const newCustomId=()=>'custom-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'abcdefghijklmnopqrstuvwxyz0123456789'[n%36]).join('');
 export function customTextErrors(list){

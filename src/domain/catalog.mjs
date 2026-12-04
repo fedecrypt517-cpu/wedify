@@ -146,7 +146,9 @@ TEMPLATES.find(t=>t.id==='salvia-oro').atelier.art.venueArt='salvia-sala';
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
 export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
  'noir-velvet':'velluto-notte','heritage-italiano':'barocco-pergamena','lago-sereno':'ortensie-lago','alpine-promise':'stella-alpina','pure-gold':'perle-oro'};
-const allowedSections=['hero','countdown','location','map','schedule','photoAlbum','rsvp','thankYou'];
+const allowedSections=['hero','countdown','location','map','schedule','photoAlbum','gifts','rsvp','thankYou'];
+// Regalo: IBAN facoltativo, mostrato nell'invito solo se supera il controllo (lato invito).
+const giftsErrors=g=>g===undefined?[]:!g||typeof g!=='object'||Array.isArray(g)||[['holder',80],['bank',80],['note',300],['iban',42]].some(([k,n])=>g[k]!==undefined&&(typeof g[k]!=='string'||g[k].length>n))||!/^[A-Za-z0-9 ]*$/.test(g.iban??'')?['Dati per il regalo non validi']:[];
 const validDate=(value,withTime=false)=>{
  if(typeof value!=='string')return false;
  const match=(withTime?/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/:/^(\d{4})-(\d{2})-(\d{2})$/).exec(value);
@@ -243,6 +245,7 @@ export function validateConfig(doc) {
  try{new Intl.DateTimeFormat('it-IT',{timeZone:doc.couple?.timezone}).format()}catch{errors.push('Fuso orario non valido')}
  if(!Array.isArray(doc.sections)||new Set(doc.sections).size!==doc.sections.length||doc.sections.some(s=>!allowedSections.includes(s)))errors.push('Sezioni non valide');
  if(!Array.isArray(doc.schedule)||doc.schedule.length>20)errors.push('Programma non valido');
+ errors.push(...giftsErrors(doc.gifts));
  if(![doc.music?.src,doc.albumUrl,doc.venue?.mapsUrl,doc.branding?.logoUrl].every(x=>isSafeURL(x)))errors.push('URL esterno non valido');
  if(typeof doc.music?.volume!=='number'||doc.music.volume<0||doc.music.volume>1)errors.push('Volume fuori intervallo');
  if(!(Number.isFinite(doc.music?.startAtSeconds)&&doc.music.startAtSeconds>=0&&doc.music.startAtSeconds<=3600))errors.push('Inizio audio non valido');

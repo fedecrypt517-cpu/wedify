@@ -392,4 +392,9 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .scroll-hint span{display:block;margin-top:6px;font-size:16px;letter-spacing:0;animation:at-bob 1.8s ease-in-out infinite}.atelier .scroll-hint.gone{opacity:0;pointer-events:none}
 @keyframes at-bob{50%{transform:translateY(6px)}}
 .atelier .wedify-watermark{position:fixed;inset:0;z-index:290;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='170'><text x='120' y='90' text-anchor='middle' transform='rotate(-28 120 85)' font-family='Georgia,serif' font-size='22' letter-spacing='3' fill='%23a08560' fill-opacity='.3'>Wedify</text></svg>") repeat}
+/* Regalo: IBAN (04/12/2026) */
+.atelier .iban-card{margin-top:26px;width:min(100%,360px);padding:22px 20px;background:color-mix(in srgb,var(--paper) 80%,#fff);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);text-align:center}
+.atelier .iban-row{display:grid;gap:4px;margin-bottom:14px}.atelier .iban-row small{font:10px var(--sans);letter-spacing:.24em;text-transform:uppercase;opacity:.7}
+.atelier .iban-code{font:600 15px/1.5 var(--sans);letter-spacing:.06em;word-break:break-word}.atelier .iban-note{font-size:14px;margin:4px 0 0}
+.atelier .qr.demo{opacity:.55}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}
