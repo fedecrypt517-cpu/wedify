@@ -19,3 +19,26 @@ test('telefono: la X per chiudere il pannello destro resta visibile sopra le sch
  assert.match(css,/\.step-panel \.sheet-handle\{[^}]*z-index:(\d+)/);
  assert.ok(+css.match(/\.step-panel \.sheet-handle\{[^}]*z-index:(\d+)/)[1]>3,'sopra .panel-tabs (z 3)');
 });
+const app=read('app.js');
+test('telefono: il menu a striscia dell’editor scorre in orizzontale (04/12/2026)',()=>{
+ assert.match(css,/@media\(max-width:1000px\)\{\.editor-shell \.editor-rail\{overflow:auto hidden\}\}/);
+});
+test('il pannello destro si apre col tocco prolungato, non col tocco singolo',()=>{
+ assert.match(inv,/const post=\(k,patch=\{\},o=\{\}\)=>window\.parent\.postMessage\(\{type:'WEDIFY_TEXTBOX',key:k,patch,\.\.\.o\}/);
+ assert.match(inv,/select\(t,\{open:false\}\)/,'il tocco singolo seleziona senza aprire');
+ assert.match(inv,/post\(key,patch,drag\.touch\?\{open:!moved\}:\{\}\)/,'pressione prolungata senza spostamento apre il pannello');
+ assert.match(app,/applyTextBox\(e\.data\.key,e\.data\.patch,false,\{open:e\.data\.open,replace:e\.data\.replace\}\)/);
+ assert.match(app,/if\(key&&\(opts\.open\?\?true\)\)\{state\.sheetClosed=false/);
+});
+test('doppio tocco o doppio clic su un’immagine apre il menu per sostituirla',()=>{
+ assert.match(inv,/isDeco\(t\)[^;]*\{replace:true\}/);
+ const r=app.slice(app.indexOf('function openReplace('),app.indexOf('\n}',app.indexOf('function openReplace(')));
+ assert.ok(r.includes(".deco-replace"),'scorre al menu di sostituzione');
+ const be=app.slice(app.indexOf('function boxEditor('),app.indexOf('\n}',app.indexOf('function boxEditor(')));
+ for(const s of ['landTiles(doc)','venueTiles(doc)','floralTiles(doc)','class="deco-replace"'])assert.ok(be.includes(s),s);
+ for(const s of ["realTile('design.art.landscape'","realTile('design.art.venueArt'","realTile('design.art.florals'"])assert.ok(app.includes(s),s);
+ assert.match(app,/data-deco-replace="\$\{p\}"/,'griglia di sostituzione per i decori aggiunti');
+ assert.match(app,/data-upload="photo-replace"/,'una foto si sostituisce caricandone un’altra');
+ assert.match(app,/target==='photo-replace'/);
+ assert.match(app,/button\[data-deco-replace\]/);
+});

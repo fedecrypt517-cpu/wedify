@@ -691,3 +691,5 @@ body.studio-mode{background:#f7eee4}
 .editor-bar:has(.pb-switch[open]){z-index:20}
 .step-panel .sheet-handle{z-index:5}
 @media(max-width:1000px){.step-panel .panel-tabs{padding-right:52px}}
+@media(max-width:1000px){.editor-shell .editor-rail{overflow:auto hidden}}
+.deco-replace{scroll-margin-top:64px}

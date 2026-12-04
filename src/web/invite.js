@@ -100,14 +100,14 @@ function editTextBoxes(root){
  // Col dito (telefono, tablet) i comandi si allontanano dalla casella: le maniglie hanno un'area da toccare più ampia.
  const coarse=matchMedia('(pointer:coarse)').matches;
  const el=()=>key&&root.querySelector(`[data-tb="${key}"]`);
- const post=(k,patch={})=>window.parent.postMessage({type:'WEDIFY_TEXTBOX',key:k,patch},location.origin);
+ const post=(k,patch={},o={})=>window.parent.postMessage({type:'WEDIFY_TEXTBOX',key:k,patch,...o},location.origin);
  const place=()=>{const t=el();root.querySelectorAll('.tb-selected').forEach(x=>x!==t&&x.classList.remove('tb-selected'));if(!t){knob.hidden=true;trash.hidden=true;handles.forEach(d=>d.hidden=true);return}t.classList.add('tb-selected');const r=t.getBoundingClientRect();knob.hidden=false;knob.style.left=r.left+r.width/2+'px';knob.style.top=Math.max(14,r.top-(coarse?40:22))+'px';trash.hidden=trashKey!==key;trash.style.left=Math.max(22,Math.min(document.documentElement.clientWidth-22,coarse?r.left+r.width/2+52:r.right+6))+'px';trash.style.top=Math.max(22,coarse?r.top-40:r.top-6)+'px';
   const cx=v=>Math.min(document.documentElement.clientWidth-7,Math.max(7,v)),X={w:cx(r.left-4),e:cx(r.right+4)},Y={n:r.top-4,s:r.bottom+4};for(const d of handles){const p=d.dataset.h,hz=p.replace(/[ns]/,''),vt=p.replace(/[we]/,'');d.hidden=false;d.style.left=(hz?X[hz]:r.left+r.width/2)+'px';d.style.top=(vt?Y[vt]:r.top+r.height/2)+'px'}};
  // La pagina dell'invito è ingrandita (zoom): le misure di layout vanno portate in pixel dello schermo come i movimenti del dito.
  const zoomOf=t=>parseFloat(getComputedStyle(t.closest('main')||t).zoom)||1;
  const width=t=>{const s=t.closest('section')||root,cs=getComputedStyle(s);return (s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))*zoomOf(t)||1};
  const r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
- const HOLD_MS=450;let hold=null,lastDown={k:null,t:0};
+ const HOLD_MS=450;let hold=null,lastDown={k:null,t:0},lastTap={k:null,t:0};
  const arm=(t,e)=>{t.classList.add('tb-armed');if(isDeco(t))trashKey=key;place();const b=doc?.design?.textBoxes?.[key]||{};drag={mode:'move',t,x:e.clientX,y:e.clientY,dx:b.dx||0,dy:b.dy||0,w:width(t),patch:{}};try{t.setPointerCapture(e.pointerId)}catch{}};
  root.addEventListener('pointerdown',e=>{
   const t=e.target.closest('[data-tb]');
@@ -115,15 +115,18 @@ function editTextBoxes(root){
   e.preventDefault();
   // Col dito la pressione può essere l'inizio di uno scorrimento: si seleziona al rilascio se il dito non si è mosso (tocco)
   // o dopo la pressione prolungata, che avvia anche lo spostamento. Così scorrere l'invito non apre il pannello.
-  if(e.pointerType!=='mouse'){clearTimeout(hold?.id);const p={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};hold={t,x:p.clientX,y:p.clientY,id:setTimeout(()=>{hold=null;select(t);arm(t,p);navigator.vibrate?.(15)},HOLD_MS)};return}
+  if(e.pointerType!=='mouse'){clearTimeout(hold?.id);const p={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};hold={t,x:p.clientX,y:p.clientY,id:setTimeout(()=>{hold=null;select(t,{open:false});arm(t,p);drag.touch=true;navigator.vibrate?.(15)},HOLD_MS)};return}
   select(t);
-  // Un clic seleziona soltanto; lo spostamento parte con doppio clic.
-  // PointerEvent.detail vale sempre 0: il doppio clic si riconosce da due pressioni sullo stesso testo entro 400 ms.
+  // Un clic seleziona e apre il pannello. Un testo si sposta con doppio clic; un'immagine si trascina subito e col doppio clic si sostituisce.
+  // PointerEvent.detail vale sempre 0: il doppio clic si riconosce da due pressioni sulla stessa casella entro 400 ms.
   const dbl=lastDown.k===key&&e.timeStamp-lastDown.t<400;lastDown={k:key,t:e.timeStamp};
-  if(dbl)return arm(t,e);
+  if(dbl&&isDeco(t))return post(key,{},{replace:true});
+  if(dbl||isDeco(t))return arm(t,e);
  });
- const select=t=>{if(t.dataset.tb!==trashKey)trashKey=null;const was=key;key=t.dataset.tb;place();if(key!==was)post(key)};
- root.addEventListener('pointerup',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<=8){clearTimeout(hold.id);const t=hold.t;hold=null;select(t)}});
+ const select=(t,o)=>{if(t.dataset.tb!==trashKey)trashKey=null;const was=key;key=t.dataset.tb;place();if(key!==was)post(key,{},o)};
+ // Tocco: seleziona senza aprire il pannello (si apre con la pressione prolungata); doppio tocco su un'immagine: menu per sostituirla.
+ root.addEventListener('pointerup',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<=8){clearTimeout(hold.id);const t=hold.t;hold=null;select(t,{open:false});
+  const two=lastTap.k===key&&e.timeStamp-lastTap.t<400;lastTap={k:key,t:e.timeStamp};if(two&&isDeco(t)){lastTap={k:null,t:0};post(key,{},{replace:true})}}});
  root.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8){clearTimeout(hold.id);hold=null}});
  root.addEventListener('pointercancel',()=>{clearTimeout(hold?.id);hold=null;end()});
  root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tb]'))e.preventDefault()});
@@ -147,7 +150,7 @@ function editTextBoxes(root){
   else if(drag.mode==='width'){patch.w=r1(clamp((drag.ow+drag.side*(e.clientX-drag.x))/drag.w*100,10,150));const dw=patch.w*drag.w/100-drag.ow;patch.dx=r1(clamp(drag.dx+drag.side*dw/2/drag.w*100,-100,100));t.style.width=patch.w+'cqw';t.style.marginInline=`calc(50% - ${patch.w/2}cqw)`;t.style.maxWidth='none';t.style.setProperty('--dx',patch.dx)}
   else{let a=Math.round(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90);if(a>180)a-=360;patch.rot=a;t.style.rotate=a+'deg'}
   place()};
- const end=()=>{clearTimeout(hold?.id);hold=null;if(!drag)return;const {patch,t}=drag;t.classList.remove('tb-armed');drag=null;delete patch.moved;post(key,patch)};
+ const end=()=>{clearTimeout(hold?.id);hold=null;if(!drag)return;const {patch,t}=drag,moved=!!patch.moved;t.classList.remove('tb-armed');delete patch.moved;post(key,patch,drag.touch?{open:!moved}:{});drag=null};
  document.addEventListener('mouseout',e=>{if(!e.relatedTarget)end()});
  for(const x of [root,knob,...handles]){x.addEventListener('pointermove',move);x.addEventListener('pointerup',end)}
  // Parte dell'invito che si sta guardando (la più visibile): lo studio ci aggiunge i decori nuovi.

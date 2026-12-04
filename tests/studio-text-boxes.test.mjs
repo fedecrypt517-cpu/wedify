@@ -18,7 +18,7 @@ test('lo studio unisce la modifica alla casella con annulla disponibile',()=>{
  assert.match(f,/state\.selectedBox=key/);
  assert.match(f,/state\.undo\.push\(structuredClone\(state\.current\.document\)\)/);
  assert.match(f,/textBoxes\[key\]=\{\.\.\.d\.textBoxes\?\.\[key\],\.\.\.patch\}/);
- assert.match(app,/e\.data\?\.type==='WEDIFY_TEXTBOX'[^\n]*applyTextBox\(e\.data\.key,e\.data\.patch\)/);
+ assert.match(app,/e\.data\?\.type==='WEDIFY_TEXTBOX'[^\n]*applyTextBox\(e\.data\.key,e\.data\.patch,false,/);
 });
 
 test('il pannello mostra la casella selezionata con carattere, dimensione, colore, rotazione e ripristino singolo',()=>{

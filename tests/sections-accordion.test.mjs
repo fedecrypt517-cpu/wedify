@@ -28,7 +28,7 @@ test('Programma: 4 tappe di default, compatte, apribili una per una, con il loro
 
 test('un tocco su un testo dell’anteprima apre subito il suo editor nel pannello',()=>{
  const inv=readFileSync(new URL('../src/web/invite.js',import.meta.url),'utf8');
- assert.match(inv,/const was=key;key=t\.dataset\.tb;place\(\);if\(key!==was\)post\(key\)/);
+ assert.match(inv,/const was=key;key=t\.dataset\.tb;place\(\);if\(key!==was\)post\(key,\{\},o\)/);
 });
 
 test('nelle Sezioni il testo toccato si evidenzia nella sua scheda e si modifica nella scheda Proprietà',()=>{

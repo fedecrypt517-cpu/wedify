@@ -21,7 +21,7 @@ test('solo busta, colore della busta, ceralacca e testi dell\'intro riportano al
 });
 
 test('dal pannello solo i testi dell\'intro chiudono la busta; quelli della prima pagina no', ()=>{
- assert.match(app,/function applyTextBox\(key,patch,panel=false\)/);
+ assert.match(app,/function applyTextBox\(key,patch,panel=false,opts=\{\}\)/);
  assert.match(app,/if\(panel&&\/\^intro-\/\.test\(key\)\)state\.previewFocus='closed'/);
  assert.match(app,/applyTextBox\(k,\{\[el\.dataset\.tbStep\]:stepBox\(b,el\.dataset\.tbStep,Number\(el\.dataset\.delta\)\)\},true\)/);
 });
