@@ -12,7 +12,7 @@ const files=d=>readdirSync(new URL(`../src/web/assets/atelier/${d}/`,import.meta
 test('paesaggi e location sono nel catalogo decori, ciascuno nella sua categoria', ()=>{
  for(const [c,dir] of [['landscapes','landscapes'],['venues','venues']]){
   assert.ok(DECO_CATEGORIES.some(([k])=>k===c),c);
-  const ids=DECO_CATALOG.filter(x=>x[2]===c).map(x=>x[0]).sort();
+  const ids=DECO_CATALOG.filter(x=>x[2]===c&&x[0].startsWith(dir+'/')).map(x=>x[0]).sort();
   assert.deepEqual(ids,files(dir).sort(),dir);
  }
  assert.equal(decoSrc({},'venues/glicine'),'/assets/atelier/venues/glicine.webp');

@@ -111,8 +111,8 @@ function sectionBody(name,doc,ctx,a,o){
  case 'hero':{
   const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
   return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
-   ${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>${X('hero-kicker','Insieme alle loro famiglie')}</div>`}
-   <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">&amp;</span><span class="split">${split(couple.two)}</span></h1>
+   ${doc.design?.layout?.eclipse?`<div class="eclipse" aria-hidden="true">${['sky:cielo','sun:sole','moon:luna'].map(x=>{const [c,f]=x.split(':');return `<img class="${c}" src="/assets/atelier/ezio/${f}.webp" alt="">`}).join('')}</div>`:''}${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>${X('hero-kicker','Insieme alle loro famiglie')}</div>`}
+   <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">${doc.design?.layout?.amp==='e'?'e':'&amp;'}</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${X('hero-lead',`${h(couple.intro)}`)}</p><div class="date"${T('hero-date')}>${X('hero-date',`${h(formatWeddingDate(couple))}`)}</div><div class="place"${T('hero-place')}>${X('hero-place',`${h(venue.name)}`)}</div></div>${o.hero==='bottom'?vista:''}<div class="scroll-hint"${T('hero-scroll')}>${X('hero-scroll','Scorri')}<span aria-hidden="true">↓</span></div></section>`;}
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk"${W('countdown-art')}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
