@@ -79,7 +79,9 @@ const textOf=(doc,k,def)=>{const t=doc.design?.textBoxes?.[k]?.text;return typeo
 // IBAN: formato e cifra di controllo (mod 97); un IBAN sbagliato non viene mostrato agli invitati.
 const ibanOk=s=>/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)&&[...s.slice(4)+s.slice(0,4)].reduce((r,c)=>(r*(c>='A'?100:10)+parseInt(c,36))%97,0)===1;
 function section(name,doc,ctx,a,o){
- const html=sectionBody(name,doc,ctx,a,o),D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece,c.src));
+ // Altezza scelta per la sezione (frazione dello schermo intero): meno carta vuota, il resto sale.
+ const sh=doc.design?.layout?.heights?.[name];let html=sectionBody(name,doc,ctx,a,o);if(typeof sh==='number'&&html)html=html.replace(`data-section="${name}"`,`data-section="${name}" style="--sh:${sh}"`);
+ const D=doc.design||{},extra=(D.customTexts||[]).filter(c=>c.section===name),decos=(D.decorations||[]).filter(c=>c.section===name&&decoSrc(a,c.piece,c.src));
  if(!(extra.length||decos.length)||!html)return html;
  const i=html.lastIndexOf('</section>');
  return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
