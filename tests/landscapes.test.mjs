@@ -34,3 +34,15 @@ test('lo stile artistico si sceglie per lo stesso paesaggio', ()=>{
  assert.match(app,/data-choose="design\.art\.landscapeLook"/);
  assert.match(app,/atelierAssets\(\{\.\.\.doc\.design,art:\{\.\.\.doc\.design\.art,landscape:l\.id\}\}\)\.vista/);
 });
+test('l’immagine del conto alla rovescia si sostituisce da sola (04/12/2026)',()=>{
+ const d=withLand('tuscany');
+ assert.equal(atelierAssets({...d.design,art:{...d.design.art,duskArt:'lake'}}).dusk,'/assets/atelier/'+atelierAssets(d.design).theme+'/dusk-lake.webp');
+ assert.equal(atelierAssets({...d.design,art:{...d.design.art,duskArt:'faraglioni'}}).dusk,'/assets/atelier/landscapes/faraglioni.webp');
+ assert.equal(atelierAssets({...d.design,art:{...d.design.art,duskArt:'sposi-anelli'}}).dusk,'/assets/atelier/venues/sposi-anelli.webp');
+ assert.equal(atelierAssets({...d.design,art:{...d.design.art,duskArt:'../x'}}).dusk,atelierAssets(d.design).dusk,'valori estranei ignorati');
+ const ok={...d,design:{...d.design,art:{...d.design.art,duskArt:'faraglioni'}}};assert.deepEqual(validateConfig(ok).errors||validateConfig(ok),validateConfig(d).errors||validateConfig(d));
+ const bad={...d,design:{...d.design,art:{...d.design.art,duskArt:'../x'}}};assert.notDeepEqual(validateConfig(bad),validateConfig(d));
+ const app=read('app.js');
+ assert.match(app,/realTile\('design\.art\.duskArt'/);
+ assert.match(app,/k==='countdown-art'\?stdSwap\([^)]*duskTiles\(doc\)/);
+});

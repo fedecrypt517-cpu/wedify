@@ -22,6 +22,8 @@ const FALLING=['petals','leaves',...Object.keys(FALL),'none'];
 // Cartella con nastro: la parte chiusa occupa il 60,3% della foto aperta (misure prese sulle due foto).
 const RF={aspect:'2760/2399',tx:28.78,s:1.45,leftW:18.6,frontL:18.6,frontW:41.7,bowX:30.2,bowY:49,cardL:22.4,cardT:18,cardW:34};
 
+// Immagine del conto alla rovescia scelta a parte (doppio tocco nell'editor); senza scelta segue il paesaggio.
+const dusk=(k,b,t)=>PANO.includes(k)?`${b}/${SCENES.includes(k)?'venues':'landscapes'}/${k}.webp`:LANDS.includes(k)?`${t}/dusk-${k}.webp`:null;
 /** Percorsi degli asset per le scelte di design (con fallback sicuri: niente valori arbitrari negli URL). */
 export function atelierAssets(d={}){
  const th=pick(d.theme,THEMES,THEMES[0]),pano=pick(d.art?.landscape,PANO,null),l=pano?(pano.startsWith('lago')?'lake':'tuscany'):pick(d.art?.landscape,LANDS,LANDS[0]),f=Object.hasOwn(SETS,d.art?.florals)?d.art.florals:'lemons',S=SETS[f],E=d.effects||{};
@@ -31,7 +33,7 @@ export function atelierAssets(d={}){
  const fallSet=k=>FALL[k]?FALL[k].map(pc):own||FALL[S.fall==='petals'||!S.fall?'green':S.fall].map(pc);
  return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',tinted:['kraft','blush','navy'].includes(paperId),oneTone:d.art?.paperTone==='single',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
   paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
-  pano:!!pano,vista:pano?`${b}/${SCENES.includes(pano)?'venues':'landscapes'}/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
+  pano:!!pano,vista:pano?`${b}/${SCENES.includes(pano)?'venues':'landscapes'}/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:dusk(d.art?.duskArt,b,t)??`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
   sprig:S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav]),
   traveler:trav==='none'?null:trav==='set'?(S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav])):pc(TRAV[trav]),
