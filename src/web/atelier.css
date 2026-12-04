@@ -397,14 +397,15 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .iban-row{display:grid;gap:4px;margin-bottom:14px}.atelier .iban-row small{font:10px var(--sans);letter-spacing:.24em;text-transform:uppercase;opacity:.7}
 .atelier .iban-code{font:600 15px/1.5 var(--sans);letter-spacing:.06em;word-break:break-word}.atelier .iban-note{font-size:14px;margin:4px 0 0}
 .atelier .qr.demo{opacity:.55}
-/* Apertura: eclissi (04/12/2026). Sole e luna si avvicinano quando la busta si apre (.hero.in), non con lo scorrimento. */
-.atelier .eclipse{position:relative;width:min(74%,290px);aspect-ratio:1;margin:-30px auto 4px}
+/* Apertura: eclissi (04/12/2026). Cielo azzurro a tutta larghezza; quando la busta si apre (.hero.in, non con lo scorrimento)
+   sole e luna si incontrano al centro e il cielo passa al viola. */
+.atelier .eclipse{position:relative;align-self:stretch;height:250px;margin:-83.88px -34.4px 0;overflow:hidden}
 .atelier .eclipse img{position:absolute;display:block}
-.atelier .eclipse .sky{inset:0;width:100%}
-.atelier .eclipse .sun{width:46%;left:27%;top:27%;transform:translate(-62%,34%);opacity:.4;transition:transform 4.2s cubic-bezier(.35,.1,.2,1) .5s,opacity 1.6s ease .5s}
-.atelier .eclipse .moon{width:24.2%;left:37.9%;top:37.9%;transform:translate(190%,-150%);opacity:0;filter:drop-shadow(0 0 3px #fff3d6) drop-shadow(0 0 10px #ffd890);transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .7s,opacity 2s ease .7s}
-.atelier .eclipse::after{content:"";position:absolute;inset:37.9%;border-radius:50%;box-shadow:0 0 22px 8px #fff4dc,0 0 60px 18px #ffcf8a99;opacity:0;transition:opacity 1.4s ease 5s}
+.atelier .eclipse :is(.sky,.sky2){inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.atelier .eclipse .sky2{opacity:0;transition:opacity 2.8s ease 3s}
+.atelier .eclipse .sun{width:150px;left:calc(50% - 75px);top:calc(50% - 75px);transform:translateX(-112px);transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .6s}
+.atelier .eclipse .moon{width:97px;left:calc(50% - 48.5px);top:calc(50% - 48.5px);transform:translateX(128px);opacity:.9;filter:drop-shadow(0 0 6px #fff4dc);transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .6s,opacity 4s ease .6s}
 .atelier .hero.in .eclipse .sun,.atelier .hero.in .eclipse .moon{transform:none;opacity:1}
-.atelier .hero.in .eclipse::after{opacity:1}
-@media(prefers-reduced-motion:reduce){.atelier .eclipse *,.atelier .eclipse::after{transition:none}}
+.atelier .hero.in .eclipse .sky2{opacity:1}
+@media(prefers-reduced-motion:reduce){.atelier .eclipse *{transition:none}}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}
