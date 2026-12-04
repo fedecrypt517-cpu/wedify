@@ -58,6 +58,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  const shield=shieldKey?createShield(shieldKey,{secure:!demo}):null,hidden=req=>!!shield&&!shield.fromSite(req),pageCookie=()=>shield?{'set-cookie':shield.cookie()}:{},veilPage=shield?t=>t.replace('<html lang="it">','<html lang="it" data-veil>'):null;
  const limit=rateLimit||createLimiter();   // condiviso tra istanze se il provider lo fornisce (Supabase)
  // Behind a trusted proxy (Vercel) the socket address is the proxy: use the first forwarded address.
+ // Grafiche: tetto in memoria per istanza (nessuna attesa sul DB); ferma i download ripetuti, non una singola copia completa (449 file).
+ const assetLimit=createLimiter();
  const clientIp=req=>(trustProxy&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket?.remoteAddress||'unknown';
  const authRoutes=createAuthRoutes({authProvider,limit,clientIp,actor});
  // Private operations run with the caller identity so a database store can enforce row-level security.
@@ -305,6 +307,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return serveFile(res,join(mediaDir,filename),'private, max-age=300');
    }
    if(method==='GET'&&pathname.startsWith('/api/'))return send(res,404,{error:'API sconosciuta'});
+   if(method==='GET'&&u.pathname.startsWith('/v/')&&!assetLimit('v:'+clientIp(req),1500,600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
    if(method==='GET'&&hidden(req)&&(pathname.startsWith('/assets/')&&!pathname.startsWith('/assets/music/')||/^\/[a-z0-9-]+\.(?:js|css)$/.test(pathname)))return send(res,404,{error:'Risorsa non trovata'});
    if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    if(method==='GET'&&pathname==='/favicon.svg')return serveFile(res,join(webDir,'favicon.svg'),'public, max-age=3600');
