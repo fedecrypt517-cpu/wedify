@@ -399,13 +399,14 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .qr.demo{opacity:.55}
 /* Apertura: eclissi (04/12/2026). Cielo azzurro a tutta larghezza; quando la busta si apre (.hero.in, non con lo scorrimento)
    sole e luna si incontrano al centro e il cielo passa al viola. */
-.atelier .eclipse{position:relative;align-self:stretch;height:250px;margin:-83.88px -34.4px 0;overflow:hidden}
+.atelier .eclipse{position:relative;align-self:stretch;height:250px;margin:-83.88px -34.4px 0}
 .atelier .eclipse img{position:absolute;display:block}
-.atelier .eclipse :is(.sky,.sky2){inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.atelier .eclipse :is(.sky,.sky2){inset:0 0 -60px;width:100%;height:calc(100% + 60px);object-fit:cover;object-position:50% 0;opacity:.88;-webkit-mask-image:linear-gradient(#000 35%,transparent 98%);mask-image:linear-gradient(#000 35%,transparent 98%)}
+.atelier .eclipse .orbit{position:absolute;inset:0;z-index:1}
 .atelier .eclipse .sky2{opacity:0;transition:opacity 2.8s ease 3s}
-.atelier .eclipse .sun{width:150px;left:calc(50% - 75px);top:calc(50% - 75px);transform:translateX(-112px);transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .6s}
-.atelier .eclipse .moon{width:97px;left:calc(50% - 48.5px);top:calc(50% - 48.5px);transform:translateX(128px);opacity:.9;filter:drop-shadow(0 0 6px #fff4dc);transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .6s,opacity 4s ease .6s}
+.atelier .eclipse .sun{width:calc(150px*var(--fs,1));left:calc(50% - 75px*var(--fs,1));top:calc(50% - 75px*var(--fs,1));transform:translateX(calc(-112px*var(--fs,1)));transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .6s}
+.atelier .eclipse .moon{width:calc(97px*var(--fs,1));left:calc(50% - 48.5px*var(--fs,1));top:calc(50% - 48.5px*var(--fs,1));transform:translateX(calc(128px*var(--fs,1)));filter:drop-shadow(0 0 6px #fff4dc);transition:transform 4.6s cubic-bezier(.35,.1,.2,1) .6s,opacity 4s ease .6s}
 .atelier .hero.in .eclipse .sun,.atelier .hero.in .eclipse .moon{transform:none;opacity:1}
-.atelier .hero.in .eclipse .sky2{opacity:1}
+.atelier .hero.in .eclipse .sky2{opacity:.88}
 @media(prefers-reduced-motion:reduce){.atelier .eclipse *{transition:none}}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

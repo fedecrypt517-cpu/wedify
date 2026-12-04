@@ -23,7 +23,7 @@ print(len(bands), 'divisori')
 def crop(n, cx, cy, half, size, name):
     p = Image.open(src + n + '.webp').convert('RGBA').crop((cx - half, cy - half, cx + half, cy + half))
     p.resize((size, size), Image.LANCZOS).save(out + name + '.webp', quality=90)
-crop('20', 614, 633, int(370 * 1.55), 480, 'sole')
-crop('21', 616, 630, 422, 300, 'luna')
+crop('20', 614, 633, int(370 * 1.55), 480, 'sole-alone')
+crop('21', 616, 630, 422, 300, 'luna-piena')
 for n, name in (('22', 'cielo-giorno'), ('23', 'cielo-eclissi')):
     p = Image.open(src + n + '.webp').convert('RGBA'); p.thumbnail((1200, 1200), Image.LANCZOS); p.save(out + name + '.webp', quality=86)
