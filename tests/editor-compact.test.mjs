@@ -39,3 +39,9 @@ test('decoro del menu sinistro intero, in primo piano con profondità e sotto le
  assert.match(css,/\.link-shell \.editor-rail\{top:var\(--topbar-h\);height:calc\(100vh - var\(--topbar-h\)\)\}/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.rail-flor::before\{transition:none\}\}/);
 });
+test('editor: decoro del mockup (rose e nastro) in fondo al menu, coda del nastro dietro l’anteprima (04/12/2026)',()=>{
+ assert.match(css,/\.editor-shell \.editor-rail\{max-height:none\}\n\.rail-flor\.flor-editor\{flex:0 1 161px;min-height:0;margin:auto -10px 0;filter:none;perspective:none\}/,'sotto le voci, mai sopra');
+ assert.match(css,/\.rail-flor\.flor-editor::before\{inset:0;background:url\(\/assets\/atelier\/editor\/rail\.webp\) right bottom\/contain no-repeat;transform:none\}/,'con poco spazio si rimpicciolisce, non si taglia');
+ assert.match(css,/#app \.editor-body:not\(\.link-body\)>\.editor-rail\{border-right:0;background:linear-gradient\(#eadcc8,#eadcc8\) right\/1px 100% no-repeat,#faf2e8\}/,'la linea del menu è sfondo: in basso la coprono fiori e nastro');
+ assert.match(css,/@media\(min-width:1001px\) and \(min-height:880px\)\{\.rail-flor\.flor-editor::before\{background-size:216px auto\}\.editor-shell \.studio-preview-stage:not\(:fullscreen\)\{background:url\(\/assets\/atelier\/editor\/tail\.webp\) left bottom\/224px auto no-repeat,radial-gradient\(/,'primo strato dello sfondo dell’anteprima: passa dietro il telefono');
+});

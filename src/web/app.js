@@ -487,7 +487,7 @@ function editorRail(doc,onLink=false){
  const item=id=>{const on=!onLink&&id===step;return `<button data-step="${id}" class="rail-item${on?' active':''}" aria-current="${on?'step':'false'}">${ico(id)}<span>${h(T[id])}</span></button>`};
  const sec=s=>{const on=!onLink&&step==='sections'&&(state.viewSection||'hero')===s;return `<button data-goto-sec="${s}" class="rail-item${on?' active':''}" aria-current="${on?'step':'false'}">${ico(s)}<span>${sectionLabel(s)}</span></button>`};
  const link=`<button data-guests-project="${state.current.id}"${onLink?' class="rail-item active" aria-current="page"':' class="rail-item"'}>${ico('link')}<span>Link</span></button>`;
- return EDITOR_GROUPS.map(([g,ids])=>`<div class="rail-group"><div class="rail-label">${g}</div>${ids==='sections'?secs.map(sec).join(''):ids.map(id=>id==='link'?link:item(id)).join('')}</div>`).join('')+'<div class="rail-flor" aria-hidden="true"></div>';
+ return EDITOR_GROUPS.map(([g,ids])=>`<div class="rail-group"><div class="rail-label">${g}</div>${ids==='sections'?secs.map(sec).join(''):ids.map(id=>id==='link'?link:item(id)).join('')}</div>`).join('')+'<div class="rail-flor flor-editor" aria-hidden="true"></div>';
 }
 // Barra del progetto: miniatura vera, nomi (la matita apre i dati), stato del salvataggio e azioni.
 function projectBar(doc){const p=state.current,list=state.guest?[]:state.projects,name=`${h(doc.couple.one)} &amp; ${h(doc.couple.two)}`;

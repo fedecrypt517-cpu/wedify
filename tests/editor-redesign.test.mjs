@@ -12,7 +12,7 @@ test('menu sinistro a gruppi: Progetto, Invito (una voce per sezione), Personali
  const rail=fn('editorRail');
  assert.match(rail,/data-goto-sec="\$\{s\}"/);
  assert.match(rail,/data-guests-project/);
- assert.match(rail,/class="rail-flor"/);
+ assert.match(rail,/class="rail-flor flor-editor"/);
 });
 test('le impostazioni RSVP stanno nella sezione RSVP dell\'invito', ()=>{
  assert.match(app,/const SEC_FORM=\{schedule:'schedule',photoAlbum:'album',gifts:'gifts',rsvp:'rsvp'\}/);

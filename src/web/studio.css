@@ -693,3 +693,11 @@ body.studio-mode{background:#f7eee4}
 @media(max-width:1000px){.step-panel .panel-tabs{padding-right:52px}}
 @media(max-width:1000px){.editor-shell .editor-rail{overflow:auto hidden}}
 .deco-replace{scroll-margin-top:64px}
+/* Editor: rose e nastro del mockup (04/12/2026). I fiori stanno sotto le voci del menu; la coda del nastro è sfondo dell'area anteprima, quindi passa dietro il telefono. */
+.editor-shell .editor-rail{max-height:none}
+.rail-flor.flor-editor{flex:0 1 161px;min-height:0;margin:auto -10px 0;filter:none;perspective:none}
+.rail-flor.flor-editor::before{inset:0;background:url(/assets/atelier/editor/rail.webp) right bottom/contain no-repeat;transform:none}
+.editor-rail:hover .rail-flor.flor-editor::before{transform:none}
+@media(min-width:1001px){#app .editor-body:not(.link-body)>.editor-rail{border-right:0;background:linear-gradient(#eadcc8,#eadcc8) right/1px 100% no-repeat,#faf2e8}}
+/* Coda del nastro solo se i fiori hanno tutto lo spazio (a grandezza reale): mai un nastro senza mazzo. */
+@media(min-width:1001px) and (min-height:880px){.rail-flor.flor-editor::before{background-size:216px auto}.editor-shell .studio-preview-stage:not(:fullscreen){background:url(/assets/atelier/editor/tail.webp) left bottom/224px auto no-repeat,radial-gradient(ellipse 70% 100% at 50% 20%,#fdf8ec 0,#e9decf 67%,#d6c5ae 120%)}}
