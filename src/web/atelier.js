@@ -447,7 +447,10 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   if(act==='open')open(false);if(act==='untie')untie();if(act==='skip')open(true);if(act==='music')music.toggle();
   if(act==='copy-iban')navigator.clipboard?.writeText(btn.dataset.iban).then(()=>{btn.textContent='IBAN copiato ✓'},()=>{});
   if(act==='rsvp-open'){btn.animate([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.3,0,.2,1)'});navigator.vibrate?.(12);
-   const wrap=$('#rsvp-form');wrap.hidden=false;btn.setAttribute('aria-expanded','true');wrap.classList.add('show');$('.rsvp .tap').hidden=true;timers.push(setTimeout(()=>wrap.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),450))}};
+   // I decori stanno a una percentuale dell'altezza della sezione, che il modulo allunga (e il contenuto centrato sale):
+   // si fissano in pixel e seguono lo spostamento del sigillo, così restano dove l'utente li ha messi rispetto al resto.
+   const decos=[...root.querySelectorAll('.rsvp .deco-free')].map(d=>[d,d.offsetTop]),seal0=btn.offsetTop;
+   const wrap=$('#rsvp-form');wrap.hidden=false;{const dy=btn.offsetTop-seal0;decos.forEach(([d,t])=>d.style.top=t+dy+'px')}btn.setAttribute('aria-expanded','true');wrap.classList.add('show');$('.rsvp .tap').hidden=true;timers.push(setTimeout(()=>wrap.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),450))}};
  root.addEventListener('click',onClick);
  const unRsvp=bindRsvp(root,{preview,slug,guestToken,maxGuests,onDone:()=>{const m=$('.rsvp-seal .mono');if(m)m.textContent='✓'}});
  if(keepOpen||sec){opening=true;reveal(restoreY)}

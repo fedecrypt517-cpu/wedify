@@ -42,3 +42,8 @@ test('doppio tocco o doppio clic su un’immagine apre il menu per sostituirla',
  assert.match(app,/target==='photo-replace'/);
  assert.match(app,/button\[data-deco-replace\]/);
 });
+test('RSVP: aprendo il modulo i decori della sezione restano dove sono (04/12/2026)',()=>{
+ const at=read('atelier.js'),h=at.slice(at.indexOf("if(act==='rsvp-open')"),at.indexOf("wrap.classList.add('show')"));
+ assert.ok(h.includes("const decos=[...root.querySelectorAll('.rsvp .deco-free')].map(d=>[d,d.offsetTop]),seal0=btn.offsetTop;"),'posizioni lette prima che la sezione si allunghi');
+ assert.ok(h.includes("wrap.hidden=false;{const dy=btn.offsetTop-seal0;decos.forEach(([d,t])=>d.style.top=t+dy+'px')}"),'i decori seguono il sigillo');
+});
