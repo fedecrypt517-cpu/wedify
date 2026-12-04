@@ -86,7 +86,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier main{width:430px;margin:0 auto}.atelier main{isolation:isolate}
 .atelier:has(main:not([hidden])){background:var(--outer)}
 @keyframes at-in{from{opacity:0}}
-.atelier section{position:relative;background:var(--a-paper) 0 0/384px,var(--paper);min-height:calc(932px*var(--sh,1));padding:111.84px 38.7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-x:clip}
+.atelier section{position:relative;background:var(--a-paper) 0 0/384px,var(--paper);min-height:calc(932px*max(var(--sh,1),1));padding:111.84px 38.7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-x:clip}
 .atelier .k{--fs0:11px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 .atelier h1,.atelier h2{font-family:var(--serif);font-weight:400;margin:0}
 .atelier h1{font-family:var(--script);color:var(--ink2);--fs0:clamp(58px,73.1px,104px);font-size:clamp(58px,73.1px,104px);line-height:1.02;margin:27.96px 0 18.64px}
@@ -409,6 +409,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .hero.in .eclipse .sun,.atelier .hero.in .eclipse .moon{transform:none;opacity:1}
 .atelier .hero.in .eclipse .sky2{opacity:.88}
 @media(prefers-reduced-motion:reduce){.atelier .eclipse *{transition:none}}
-/* Altezza per sezione (04/12/2026): con meno altezza si riducono anche i margini sopra e sotto. */
-.atelier main section:not(.hero)[style*="--sh"]{padding-block:calc(111.84px*min(var(--sh),1))}
+/* Altezza per sezione (04/12/2026): sotto il 100% si taglia la carta in fondo (la sezione dopo sale e la copre),
+   così testi e decori restano fermi; sopra il 100% la sezione si allunga. */
+.atelier main section[style*="--sh"]{margin-bottom:calc(932px*(min(var(--sh),1) - 1))}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}
