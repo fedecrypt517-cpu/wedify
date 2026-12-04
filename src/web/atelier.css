@@ -412,4 +412,6 @@ html:has(.atelier){scroll-behavior:auto}
 /* Altezza per sezione (04/12/2026): sotto il 100% si taglia la carta in fondo (la sezione dopo sale e la copre),
    così testi e decori restano fermi; sopra il 100% la sezione si allunga. */
 .atelier main section[style*="--sh"]{margin-bottom:calc(932px*(min(var(--sh),1) - 1))}
+/* Sfumatura scelta per il singolo decoro o immagine (04/12/2026), ovunque sia posizionato. */
+.atelier [data-tb][style*="--fade"] img{-webkit-mask:var(--fade) center/100% 100% no-repeat;mask:var(--fade) center/100% 100% no-repeat}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

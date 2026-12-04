@@ -31,6 +31,9 @@ export const STD_DECOS=[['hero-vista','Apertura · paesaggio'],['hero-eclipse','
 export const DECO_LOOKS={romantic:'saturate(.86) contrast(.9) brightness(1.06)',fineart:'saturate(1.08) contrast(1.07)',emboss:'url(#look-emboss)',etching:'url(#look-etching)',
  editorial:'saturate(.38) contrast(1.08) brightness(1.04)',boho:'sepia(.28) saturate(1.12) hue-rotate(-8deg) contrast(.97)'};
 export const LOOK_LABELS={'':'Originale',romantic:'Acquerello romantico',fineart:'Acquerello botanico fine-art',emboss:'Rilievo a secco',etching:'Incisione / line art',editorial:'Editoriale minimal',boho:'Boho mediterraneo'};
+// Sfumature ad acquerello per qualsiasi decoro o immagine (04/12/2026): maschere già usate da paesaggi e location, o sfumature morbide.
+const FADES={oval:'var(--a-m-tall)',wide:'var(--a-m-wide)',vista:'var(--a-m-vista)',soft:'radial-gradient(closest-side,#000 55%,transparent)',bottom:'linear-gradient(#000 55%,transparent)'};
+export const FADE_LABELS={'':'Nessuna',oval:'Ovale ad acquerello',wide:'Panoramica ad acquerello',vista:'Paesaggio ad acquerello',soft:'Bordi morbidi',bottom:'Sfuma in basso'};
 // Stili di prima (troppo finti, 29/11): i documenti salvati restano validi e usano lo stile nuovo più vicino.
 const LOOK_ALIAS={pastel:'romantic',sepia:'boho',pencil:'etching',gold:'fineart',theme:'romantic'};
 /** Stile valido (nuovo) per un valore salvato, '' se assente o sconosciuto. */
@@ -65,6 +68,7 @@ export function boxStyle(b){
  // Livello: primo piano sopra decori e immagini, secondo piano sotto i testi (per modificare ciò che sta sotto un decoro grande).
  if(b.layer==='front')out.push('z-index:20');else if(b.layer==='back')out.push('z-index:2');
  if(lookOf(b.look))out.push(`--look:${DECO_LOOKS[lookOf(b.look)]}`);
+ if(Object.hasOwn(FADES,b.fade??''))out.push(`--fade:${FADES[b.fade]}`);
  if(b.hidden===true)out.push('display:none');
  return out.join(';');
 }
@@ -77,7 +81,7 @@ export function textBoxErrors(boxes){
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'||f==='underline'?typeof v==='boolean':f==='align'?ALIGNS.includes(v):f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'||f==='underline'?typeof v==='boolean':f==='align'?ALIGNS.includes(v):f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='fade'?v===''||Object.hasOwn(FADES,v):f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
    if(!ok)return ['Caselle di testo non valide'];
   }
  }
