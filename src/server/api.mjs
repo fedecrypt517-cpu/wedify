@@ -108,7 +108,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   if(!['/','/home','/robots.txt'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
   if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
   const editorPreview=pathname==='/preview';
-  // La cartina Google dell'invito Atelier (caricata solo al tocco dell'invitato) è ammessa solo sulle pagine invito.
+  // La cartina Google dell'invito Atelier (caricata all'apertura della sezione Mappa) è ammessa solo sulle pagine invito.
   const invitePage=editorPreview||/^\/i\/[^/]+$/.test(pathname);
   res.setHeader('x-frame-options',editorPreview?'SAMEORIGIN':'DENY');
   // Grafiche, musiche e codice non si incorporano da altri siti; la pagina non chiede camera, microfono o posizione.
