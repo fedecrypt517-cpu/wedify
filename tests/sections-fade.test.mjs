@@ -28,3 +28,8 @@ test('sfumatura ad acquerello su ogni decoro o immagine, ovunque sia (04/12/2026
  assert.match(css,/\.atelier \[data-tb\]\[style\*="--fade"\] img\{-webkit-mask:var\(--fade\) center\/100% 100% no-repeat;mask:var\(--fade\) center\/100% 100% no-repeat\}/);
  assert.match(app,/<div class="pp-h">Sfumatura<\/div><div class="envc-row">\$\{Object\.entries\(FADE_LABELS\)\.map\(\(\[v,l\]\)=>`<button data-choose="design\.textBoxes\.\$\{k\}\.fade"/,'scelta nel pannello di ogni decoro e immagine');
 });
+test('anteprima live: aggiungendo o spostando una sezione si apre lì (04/12/2026)',()=>{
+ const line=n=>app.slice(app.indexOf(`function ${n}(`),app.indexOf('\n',app.indexOf(`function ${n}(`)));
+ assert.match(line('changeActiveSection'),/if\(enabled\)state\.previewFocus=name;markModified\(\);editorPage\(\);/);
+ assert.match(line('reorderSection'),/state\.previewFocus=name;markModified\(\);editorPage\(\)/);
+});
