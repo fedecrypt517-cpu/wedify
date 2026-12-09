@@ -467,4 +467,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .collage-ph:nth-child(3){left:18%;bottom:0;transform:rotate(-1deg)}
 .atelier .deco-img.shape-oval img{-webkit-mask:radial-gradient(ellipse at center,#000 55%,transparent 71%);mask:radial-gradient(ellipse at center,#000 55%,transparent 71%)}
 .atelier .deco-img.shape-fade img{-webkit-mask:radial-gradient(ellipse at center,#000 35%,transparent 72%);mask:radial-gradient(ellipse at center,#000 35%,transparent 72%)}
+/* bordi sfumati: resta rettangolare, il distacco con la carta si fonde (foto, paesaggi, location) */
+.atelier .wc.shape-soft,.atelier .deco-img.shape-soft img{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+.atelier .wc.shape-soft{mix-blend-mode:normal}
+.atelier .wc.shape-soft::after{display:none}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

@@ -278,7 +278,7 @@ const decoOf=(doc,id)=>(doc.design.decorations||[]).find(c=>c.id===id);
 const isImageBox=(doc,k)=>ART_KEYS.includes(k)||/^(landscapes|venues)\/|^photo$/.test(decoOf(doc,k)?.piece||'');
 const contextOf=(doc,k)=>!k?null:isImageBox(doc,k)?'image':decoOf(doc,k)||isStdDeco(k)?'deco':'text';
 const SETTINGS_OF={text:'style',image:'sections',deco:'sections',opening:'envelope',section:'sections'};
-const SHAPE_OPTS=[['none','Nessuna'],['oval','Ovale'],['fade','Sfumata'],['polaroid','Polaroid'],['collage','Collage']];
+const SHAPE_OPTS=[['none','Nessuna'],['oval','Ovale'],['fade','Sfumata'],['soft','Bordi sfumati'],['polaroid','Polaroid'],['collage','Collage']];
 const ALL_PIECES=[...DECO_CATALOG,...DECO_PIECES,...EXTRA_PIECES];
 const decoLabel=c=>`Decoro · ${ALL_PIECES.find(([k])=>k===c.piece)?.[1]||''}${c.mirror?' (speculare)':''} · ${CUSTOM_SECTIONS.find(([s])=>s===c.section)?.[1]||''}`;
 // Decori aggiunti: ogni pezzo del set scelto, normale o speculare, in una parte dell'invito; poi si sposta nell'anteprima come i testi.

@@ -76,7 +76,7 @@ export function boxStyle(b){
 export const tbAttr=(key,b)=>{const s=boxStyle(b);return ` data-tb="${key}"${s?` style="${s}"`:''}`};
 
 // Forma di una singola immagine (scelta cliccandola nello studio).
-export const SHAPES=['none','oval','fade','polaroid','collage'];
+export const SHAPES=['none','oval','fade','polaroid','collage','soft'];
 export function textBoxErrors(boxes){
  if(boxes===undefined)return [];
  if(!boxes||typeof boxes!=='object'||Array.isArray(boxes))return ['Caselle di testo non valide'];
