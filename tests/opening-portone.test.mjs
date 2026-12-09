@@ -21,6 +21,14 @@ test('Portone: due ante non specchiate dai file del portone, retro proprio (09/1
  assert.equal(OPTION_LABELS.envelope.portone,'Portone del castello');
  assert.match(atelierThumb(d.design),/openings\/portone\/closed-v1\.webp/);
 });
+test('Portone: dietro le ante il giardino, nessun biglietto di carta; si attraversa il varco (richiesta utente 09/12/2026)',()=>{
+ const d=makeInvitation('castello-lago'),gate=html=>html.slice(html.indexOf('<div class="gate'),html.indexOf('<div class="sheen">'));
+ assert.doesNotMatch(gate(renderAtelier(d,{})),/class="card"/);
+ assert.match(gate(renderAtelier(makeInvitation('velluto-notte'),{})),/class="card"/,'la busta a due ante tiene il biglietto');
+ const js=readFileSync(new URL('../src/web/atelier.js',import.meta.url),'utf8');
+ assert.match(js,/if\(!card\)return walkIn\(\);/);
+ assert.match(js,/async function walkIn\(\)\{[\s\S]{0,400}?\.gate'\)\.animate\([\s\S]{0,200}?scale\(1\.9\)/);
+});
 test('Gate di sempre invariato: ante specchiate e file envelopes/gate-*',()=>{
  const d=makeInvitation('velluto-notte');const html=renderAtelier(d,{});
  assert.match(html,/<div class="gate">/);assert.doesNotMatch(html,/openings\//);

@@ -166,7 +166,7 @@ const DARK_INK={paper:'#1f2b38',ink:'#efe7d6',accent:'#c9a96a',accentSoft:'#e8d3
 /** Scena della busta chiusa: classica a punta, due ante a schermo intero, quadrata con patta, cartella con nastro. */
 function stageScene(a,mono,seal,tinted=false){
  const e=a.env;
- if(a.doors)return `<div class="gate${a.doors.mirror?'':' split'}"><img class="inner" src="${a.doors.inner}" alt=""><div class="inner-light"></div><img class="card" src="${a.card}" alt="">
+ if(a.doors)return `<div class="gate${a.doors.mirror?'':' split'}"><img class="inner" src="${a.doors.inner}" alt=""><div class="inner-light"></div>${a.doors.mirror?`<img class="card" src="${a.card}" alt="">`:''}
   ${['l','r'].map(x=>`<div class="panel ${x}"><div class="face front"><img src="${a.doors.closed}" alt=""><div class="shade"></div></div><div class="face back"></div></div>`).join('')}<div class="sheen"></div>${seal}</div>`;
  if(a.envelope==='square')return `<div class="sq"><img class="sq-back" src="${e.sqBack}" alt=""><img class="card" src="${a.card}" alt=""><img class="sq-pocket" src="${e.sqPocket}" alt="">
   <div class="sq-flap"><img class="out" src="${e.sqFlapOut}" alt=""><img class="in" src="${e.sqFlapIn}" alt=""></div>${seal}</div>`;
@@ -343,6 +343,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    $('.gate .inner-light').animate([{opacity:0},{opacity:1,offset:.5},{opacity:.35}],{duration:2600,fill:'forwards'});
    $('.gate').animate([{transform:'scale(1)'},{transform:'scale(.92)'}],{duration:2400,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
    sw($('.panel.l'),-1);await sw($('.panel.r'),1).finished;if(dead)return;
+   if(!card)return walkIn();
    await card.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-52%) scale(1.06)'}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
   }else if(env==='square'){ // la patta si solleva, il biglietto sale dalla tasca
    const f=$('.sq-flap'),fa=f.animate([{transform:'rotateX(0)'},{transform:'rotateX(186deg)',offset:.78},{transform:'rotateX(177deg)',offset:.9},{transform:'rotateX(180deg)'}],{duration:1900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
@@ -359,6 +360,13 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   await flyCard();
  }
 
+ // portone a tema: niente biglietto, si attraversa il varco verso la scena e si entra nell'invito
+ async function walkIn(){
+  $('.leak').animate([{opacity:0},{opacity:.75,offset:.45},{opacity:0}],{duration:1800,easing:'ease-in-out',fill:'forwards'});
+  stage.animate([{opacity:1},{opacity:0}],{duration:900,delay:700,fill:'forwards'});
+  await $('.gate').animate([{transform:'scale(.92)'},{transform:'scale(1.9)'}],{duration:1600,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'}).finished;
+  if(dead)return;reveal();
+ }
  // il biglietto vola verso lo schermo e diventa la prima pagina
  async function flyCard(){
   await wait(200);if(dead)return;
