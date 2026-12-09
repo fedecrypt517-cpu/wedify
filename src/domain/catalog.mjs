@@ -93,7 +93,7 @@ export const ATELIER = {
   layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
   falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','stars','ocean','none'],
   toggles:['traveler','grain','torn','paintReveal'],
-  envelopes:['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
+  envelopes:['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean'],
   papers:['theme','plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia','ocean'],
   travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','lucciola','gelsomino','none'],
   amount:['light','normal','rich']
