@@ -251,7 +251,7 @@ html:has(.atelier){scroll-behavior:auto}
 
 /* ===== Lotto 2: buste a due ante, quadrata, cartella con nastro; carte, decori, mappa a finestra ===== */
 .atelier .intro,.atelier .hint{z-index:7}
-.atelier .env-gate .intro,.atelier.env-gate .intro,.atelier.env-portone .intro{text-shadow:0 1px 8px #fff}
+.atelier .env-gate .intro,.atelier.env-gate .intro,.atelier.env-portone .intro,.atelier.env-persiane .intro{text-shadow:0 1px 8px #fff}
 /* due ante a schermo intero */
 .atelier .gate{position:absolute;inset:0;perspective:1500px}
 .atelier .gate .inner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -344,6 +344,12 @@ html:has(.atelier){scroll-behavior:auto}
  .atelier.journey main section:not(.hero)::before{height:min(62%,560px);background:color-mix(in srgb,var(--paper) 60%,transparent)}
  .atelier.journey main section.night:not(.hero)::before{background:rgba(24,20,48,.5)}
 }
+/* Bordo del set (Océan: schiuma d'onda) al posto della carta strappata, a cavallo tra una sezione e l'altra */
+.atelier.has-edge .sheet i{-webkit-mask:none;mask:none}
+.atelier.has-edge .sheet{filter:none}
+/* due strati di schiuma a velocità diverse con lo scorrimento, bordi sfumati nella carta, risacca lenta */
+.atelier.has-edge main section:not(.hero)::after{content:"";position:absolute;left:0;right:0;top:-46px;height:140px;z-index:3;pointer-events:none;background:var(--a-edge) calc(var(--sy,0)*.35px) 70%/auto 62% repeat-x,var(--a-edge) calc(var(--sy,0)*-.2px + 240px) 35%/auto 48% repeat-x;opacity:.92;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 40%,transparent 92%);mask-image:linear-gradient(transparent,#000 22%,#000 40%,transparent 92%);animation:at-surf 7s ease-in-out infinite alternate}
+@keyframes at-surf{from{transform:translateY(-3px) scaleY(.96)}to{transform:translateY(4px) scaleY(1.04)}}
 /* prima pagina = scena oltre il portone (stessa inquadratura di fine apertura), testi sopra un velo chiaro */
 .atelier .hero.has-scene{min-height:max(var(--col-vh,932px),932px);background:none}
 .atelier .hero .scene{position:absolute;inset:0;overflow:hidden;z-index:0;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}

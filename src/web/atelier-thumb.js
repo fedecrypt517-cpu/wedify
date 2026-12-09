@@ -16,6 +16,7 @@ export function atelierThumb(design={},{label=''}={}){
   square:`<div class="at-env at-square">${img('at-back',e.sqBack)}${later('at-open-card',a.card)}${img('at-pocket',e.sqPocket)}${img('at-flap',e.sqFlapOut)}${later('at-open-flap',e.sqFlapIn)}</div>`,
   gate:doors,
   portone:doors,
+  persiane:doors,
   folder:`<div class="at-env at-folder">${img('at-folder-img','/assets/atelier/envelopes/folder-closed.webp')}</div>`
  }[a.envelope]||`<div class="at-env at-classic at-wide-${a.envelope}">${img('at-body',a.body)}${tint?img('at-body at-decor',a.bodyDecor):''}${later('at-open-card',a.card)}${img('at-flap',a.flapOut)}${tint?img('at-flap at-decor',a.flapDecor):''}${later('at-open-flap',a.flapIn)}${img('at-seal',a.seal)}</div>`;
  // buste orizzontali: il sigillo è già dentro la busta, sulla punta

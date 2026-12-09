@@ -122,7 +122,7 @@ body.studio-mode #app{min-height:100vh}
 .at-thumb .at-env img{display:block;width:100%}
 .at-thumb .at-classic{aspect-ratio:560/797}.at-thumb .at-classic img,.at-thumb .at-square img{position:absolute;left:0;top:0}
 .at-thumb .at-square{aspect-ratio:1}
-.at-thumb:is(.env-gate,.env-portone) .at-env{inset:0;left:0;top:0;width:100%;height:100%;transform:none}.at-thumb .at-gate-img{height:100%;object-fit:cover}
+.at-thumb:is(.env-gate,.env-portone,.env-persiane) .at-env{inset:0;left:0;top:0;width:100%;height:100%;transform:none}.at-thumb .at-gate-img{height:100%;object-fit:cover}
 .at-thumb.env-folder .at-env{width:62%}
 .at-thumb .at-seal{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(-1px 3px 3px rgba(40,10,10,.35))}
 .at-thumb.env-classic .at-seal{top:58%}.at-thumb.env-square .at-seal{top:55%}
@@ -719,10 +719,10 @@ body.studio-mode{background:#f7eee4}
 .at-thumb .at-open-card{left:6%;width:88%}.at-thumb [class*="at-wide-"] .at-open-card{left:24%;width:52%}
 .at-thumb .at-door{position:absolute;inset:0;transition:transform 1.2s cubic-bezier(.65,0,.35,1) .2s}
 .at-thumb .at-door.l{clip-path:inset(0 50% 0 0);transform-origin:0 50%}.at-thumb .at-door.r{clip-path:inset(0 0 0 50%);transform-origin:100% 50%}
-.at-thumb.env-gate .at-env,.at-thumb.env-portone .at-env{perspective:700px}
+.at-thumb.env-gate .at-env,.at-thumb.env-portone .at-env,.at-thumb.env-persiane .at-env{perspective:700px}
 .at-thumb.at-play .at-door.l{transform:rotateY(100deg)}
 .at-thumb.at-play .at-door.r{transform:rotateY(-100deg)}
-.at-thumb.at-play:is(.env-gate,.env-portone) .at-env{transform:none}
+.at-thumb.at-play:is(.env-gate,.env-portone,.env-persiane) .at-env{transform:none}
 .at-thumb .at-play-btn{display:none;position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;place-items:center;border-radius:50%;background:rgba(255,252,246,.9);color:#2b2420;font-size:12px;box-shadow:0 2px 8px rgba(40,25,15,.25)}
 @media (hover:none){.at-thumb .at-play-btn{display:grid}}
 @media (prefers-reduced-motion:reduce){.at-thumb *{transition:none!important}}

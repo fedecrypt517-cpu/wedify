@@ -50,5 +50,5 @@ test('ATELIER espone le liste chiuse usate da editor e runtime', () => {
   assert.deepEqual(ATELIER.layout.hero, ['bottom', 'top', 'none']);
   assert.deepEqual(ATELIER.layout.countdown, ['above', 'below', 'none']);
   assert.deepEqual(ATELIER.layout.location, ['oval', 'wide', 'none']);
-  assert.deepEqual(ATELIER.falling, ['petals', 'leaves', 'gold', 'green', 'peony', 'edelweiss', 'pearls', 'salvia', 'stars', 'none']);
+  assert.deepEqual(ATELIER.falling, ['petals', 'leaves', 'gold', 'green', 'peony', 'edelweiss', 'pearls', 'salvia', 'stars', 'ocean', 'none']);
 });

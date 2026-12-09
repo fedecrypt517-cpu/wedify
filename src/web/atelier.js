@@ -8,16 +8,16 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
-const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele','castello-padiglione'],SCENES=['arco-drappi','sposi-anelli','sposi-candele'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba','castello-lago','castello-notte',...SCENES];
-const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],DOORS=['gate','portone'],ENVELOPES=['classic',...DOORS,'square','folder',...WIDE_ENV],PAPERS=['plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'];
+const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele','castello-padiglione','villa-mare','sposi-riva'],SCENES=['arco-drappi','sposi-anelli','sposi-candele','sposi-riva'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba','castello-lago','castello-notte','costa-giorno','costa-notte',...SCENES];
+const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],DOORS=['gate','portone','persiane'],ENVELOPES=['classic',...DOORS,'square','folder',...WIDE_ENV],PAPERS=['plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia','ocean'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
 const SETS={lemons:{legacy:1},hydrangea:{legacy:1},roses:{wc:1,fall:'petals',trav:'rosebud'},tulips:{wc:1,fall:'petals',trav:'jasmine'},sunflowers:{wc:1,fall:'green',trav:'leaf'},
  peony:{border:1,fall:'peony',trav:'peonybud'},edelweiss:{fall:'edelweiss',trav:'edelweiss'},artdeco:{border:1,fall:'gold',trav:'goldleaf'},
- pearls:{border:1,div:1,fall:'pearls',trav:'pearlflower'},salvia:{border:1,div:1,fall:'salvia',trav:'salviarose'},goldleaf:{border:1,fall:'gold',trav:'goldleaf'},fiaba:{border:1,div:1,fall:'stars',trav:'lucciola'},grass:{border:1,div:1,fall:'green',trav:'leaf'},baroque:{fall:'gold',trav:'ginkgo'}};
-const TRAV={salviarose:'salvia-2',rosebud:'peony-7',peonybud:'peony-5',rose:'peony-2',wildrose:'peony-3',edelweiss:'edelweiss-2',pearlflower:'pearls-4',goldleaf:'goldleaf-2',ginkgo:'pearls-3',jasmine:'sp4',leaf:'sp5',lucciola:'lucciola'};
+ pearls:{border:1,div:1,fall:'pearls',trav:'pearlflower'},salvia:{border:1,div:1,fall:'salvia',trav:'salviarose'},goldleaf:{border:1,fall:'gold',trav:'goldleaf'},fiaba:{border:1,div:1,fall:'stars',trav:'lucciola'},grass:{border:1,div:1,fall:'green',trav:'leaf'},ocean:{border:1,div:1,edge:'foam',fall:'ocean',trav:'gelsomino'},baroque:{fall:'gold',trav:'ginkgo'}};
+const TRAV={salviarose:'salvia-2',rosebud:'peony-7',peonybud:'peony-5',rose:'peony-2',wildrose:'peony-3',edelweiss:'edelweiss-2',pearlflower:'pearls-4',goldleaf:'goldleaf-2',ginkgo:'pearls-3',jasmine:'sp4',leaf:'sp5',lucciola:'lucciola',gelsomino:'ocean-0'};
 const G=(n,k)=>Array.from({length:k},(_,i)=>`${n}-${i}`);
-const FALL={green:['sp3','sp5','peony-4','peony-6'],gold:G('goldleaf',6),peony:['peony-0','peony-1','peony-2','peony-3','peony-5','peony-7'],edelweiss:G('edelweiss',6),pearls:['pearls-2','pearls-3','pearls-4'],salvia:['salvia-0','salvia-1','salvia-4','salvia-5','salvia-0'],stars:G('stars',4)};
+const FALL={green:['sp3','sp5','peony-4','peony-6'],gold:G('goldleaf',6),peony:['peony-0','peony-1','peony-2','peony-3','peony-5','peony-7'],edelweiss:G('edelweiss',6),pearls:['pearls-2','pearls-3','pearls-4'],salvia:['salvia-0','salvia-1','salvia-4','salvia-5','salvia-0'],stars:G('stars',4),ocean:G('ocean',4)};
 const FALLING=['petals','leaves',...Object.keys(FALL),'none'];
 // Cartella con nastro: la parte chiusa occupa il 60,3% della foto aperta (misure prese sulle due foto).
 const RF={aspect:'2760/2399',tx:28.78,s:1.45,leftW:18.6,frontL:18.6,frontW:41.7,bowX:30.2,bowY:49,cardL:22.4,cardT:18,cardW:34};
@@ -36,7 +36,7 @@ export function atelierAssets(d={}){
   // Aperture a due ante: busta «gate» (anta destra = sinistra specchiata) e aperture a tema con metà vere.
   doors:(env=>env==='gate'?{closed:ev('gate-closed'),inner:ev('gate-inner'),back:ev('gate-liner'),mirror:true}:DOORS.includes(env)?{...Object.fromEntries(['closed','inner','back'].map(k=>[k,`${b}/openings/${env}/${k}-v1.webp`])),mirror:false}:null)(pick(d.art?.envelope,ENVELOPES,'classic')),
   pano:!!pano,vista:pano?`${b}/${SCENES.includes(pano)?'venues':'landscapes'}/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:dusk(d.art?.duskArt,b,t)??`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
-  cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
+  cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,edge:S.edge?`${b}/edges/${S.edge}.webp`:null,
   sprig:S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav]),
   traveler:trav==='none'?null:trav==='set'?(S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav])):pc(TRAV[trav]),
   leaves:fallSet(fall==='leaves'||fall==='petals'?null:fall),
@@ -215,14 +215,14 @@ export function renderAtelier(doc,ctx={}){
  const jr=d.layout?.journey==='castello'?'castello':null;   // un unico dipinto dietro tutto l'invito
  const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
   ...(sky?sky.map((c,i)=>[`--sky${i}`,c]):[]),...appear(d.effects).vars,['--outer',safeCssColor(d.layout?.outer,'#ffffff')],['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
-  ...Object.entries({paper:a.paper,liner:a.doors?.back||a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
+  ...Object.entries({paper:a.paper,liner:a.doors?.back||a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot,...(a.edge&&{edge:a.edge})}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
  const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
  // Decori in "Tono del tema": filtro definito solo se serve.
  // Foto della location caricata dagli sposi: resa come un acquerello stampato sulla carta (bordi mossi, colori lavati).
  const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
  // Filtri SVG solo se un decoro o il paesaggio usa rilievo a secco o incisione.
  const themeLook=[d.art?.landscapeLook,...Object.values(d.textBoxes||{}).map(b=>b?.look)].map(lookOf).some(k=>k==='emboss'||k==='etching')?LOOK_SVG:'';
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.oneTone?' one-tone':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}${sky?' sky-daynight':''}${jr?' journey':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.oneTone?' one-tone':''}${a.edge?' has-edge':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}${sky?' sky-daynight':''}${jr?' journey':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>${X('intro-title','Un invito speciale per te')}<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
@@ -433,6 +433,8 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   if(store){store.setItem('wedify-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('wedify-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
+  // Bordo di schiuma: scorre con la pagina; col movimento ridotto resta fermo.
+  if(root.classList.contains('has-edge')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const surf=()=>root.style.setProperty('--sy',Math.round(scrollY));surf();addEventListener('scroll',surf,{passive:true});cleanups.push(()=>removeEventListener('scroll',surf))}
   const jy=$('.journey');if(jy){jy.hidden=false;moveJourney();addEventListener('scroll',moveJourney,{passive:true});addEventListener('resize',moveJourney);cleanups.push(()=>{removeEventListener('scroll',moveJourney);removeEventListener('resize',moveJourney)})}
   startScroll();if(!reduce)startFall();
   updateClock();clock=setInterval(updateClock,1000);

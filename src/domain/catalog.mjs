@@ -50,7 +50,7 @@ export const CATALOG = {
   waxes: entries([
     ['burgundy','Borgogna'],['champagne','Champagne'],['pearl','Perla'],['rose','Rosa antico'],
     ['sage','Salvia','premium'],['terracotta','Terracotta'],['ink','Inchiostro','premium'],['gold','Oro satinato','premium'],
-    ['silver','Argento','premium'],['copper','Rame','premium'],['ivory','Avorio'],['black','Nero lacca','luxury']]),
+    ['silver','Argento','premium'],['copper','Rame','premium'],['ivory','Avorio'],['black','Nero lacca','luxury'],['ocean','Blu oceano','premium']]),
   stamps: entries([
     ['initials','Iniziali'],['laurel','Alloro'],['rose','Rosa','premium'],['olive','Ulivo'],['sun','Sole','premium'],
     ['crest','Stemma','luxury'],['heart','Cuore'],['botanical','Botanico','premium'],['star','Stella','premium'],['custom','Monogramma couture','luxury']]),
@@ -77,11 +77,11 @@ export const CATALOG = {
     ['avorio-bordeaux','Avorio e bordeaux','essential',{palette:{paper:'#f3ece0',ink:'#3a2c26',accent:'#b08d57',accentSoft:'#6e2b30',background:'#ede3d4'},wax:'burgundy',landscape:'tuscany',florals:'lemons'}],
     ['bianco-salvia','Bianco e salvia','essential',{palette:{paper:'#fafaf7',ink:'#2f3a33',accent:'#7d8c6e',accentSoft:'#4e6150',background:'#eef2ea'},wax:'sage',landscape:'lake',florals:'hydrangea'}]]),
   // Illustrazioni della location (tavoli allestiti, assets/atelier/venues); 'villa' = quella dello stile. Una foto caricata ha la precedenza.
-  venueArts: entries([['villa','Villa dello stile'],['salvia-sala','Sala con tavoli salvia'],['salvia-piscina','Villa con piscina tra le palme'],['salvia-panorama','Tenuta con piscina e luci'],['imperiale-rose','Tavolo imperiale con rose'],['rotondo-ortensie','Tavolo rotondo con ortensie'],['lago-candele','Sul lago a lume di candela'],['classico-oro','Salone classico in oro'],['glicine','Sotto il glicine'],['boho-pampas','Boho con pampas'],['provenzale-lavanda','Provenzale con lavanda'],['inverno-velluto','Inverno in velluto'],['luci-uliveto','Luci tra gli ulivi'],['ortensie-azzurre','Ortensie azzurre e lanterne'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele'],['castello-padiglione','Padiglione sul lago']]),
+  venueArts: entries([['villa','Villa dello stile'],['salvia-sala','Sala con tavoli salvia'],['salvia-piscina','Villa con piscina tra le palme'],['salvia-panorama','Tenuta con piscina e luci'],['imperiale-rose','Tavolo imperiale con rose'],['rotondo-ortensie','Tavolo rotondo con ortensie'],['lago-candele','Sul lago a lume di candela'],['classico-oro','Salone classico in oro'],['glicine','Sotto il glicine'],['boho-pampas','Boho con pampas'],['provenzale-lavanda','Provenzale con lavanda'],['inverno-velluto','Inverno in velluto'],['luci-uliveto','Luci tra gli ulivi'],['ortensie-azzurre','Ortensie azzurre e lanterne'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele'],['castello-padiglione','Padiglione sul lago'],['villa-mare','Villa sul mare con tavolata'],['sposi-riva','Sposi sulla riva al tramonto']]),
   // Paesaggi: i primi due dipendono dallo stile; gli altri sono panoramici su bianco, uguali con ogni stile (assets/atelier/landscapes).
-  landscapes: entries([['tuscany','Colline toscane'],['lake','Lago e montagne'],['castello-lago','Castello sul lago'],['castello-notte','Castello al chiaro di luna'],['villa-salvia','Villa tra gli ulivi'],['piscina-salvia','Villa con piscina'],['villa-giardino','Villa con giardino'],['borgo-mare','Borgo sul mare'],['faraglioni','Faraglioni e limoni'],['tramonto-costiera','Tramonto sulla costiera'],['lago-borgo','Borgo sul lago'],['lago-alba','Isola sul lago all’alba'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele']]),
+  landscapes: entries([['tuscany','Colline toscane'],['lake','Lago e montagne'],['castello-lago','Castello sul lago'],['castello-notte','Castello al chiaro di luna'],['costa-giorno','Costa mediterranea'],['costa-notte','Costa al chiaro di luna'],['sposi-riva','Sposi sulla riva al tramonto'],['villa-salvia','Villa tra gli ulivi'],['piscina-salvia','Villa con piscina'],['villa-giardino','Villa con giardino'],['borgo-mare','Borgo sul mare'],['faraglioni','Faraglioni e limoni'],['tramonto-costiera','Tramonto sulla costiera'],['lago-borgo','Borgo sul lago'],['lago-alba','Isola sul lago all’alba'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele']]),
   florals: entries([['lemons','Limoni e zagara'],['hydrangea','Ortensie e salice'],['roses','Rose ad acquerello'],['tulips','Tulipani'],['sunflowers','Girasoli'],
-    ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco'],['salvia','Salvia e oro','premium'],['fiaba','Fiaba','premium']])
+    ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco'],['salvia','Salvia e oro','premium'],['fiaba','Fiaba','premium'],['ocean','Oceano','premium']])
 };
 // Liste chiuse per posizioni ed effetti del motore Atelier (validate qui, usate da editor e runtime).
 import {OPTION_TIERS} from '../web/atelier-tiers.js';
@@ -91,11 +91,11 @@ export const ATELIER = {
   tiers:OPTION_TIERS,
   engines:['atelier','classic'],
   layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
-  falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','stars','none'],
+  falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','stars','ocean','none'],
   toggles:['traveler','grain','torn','paintReveal'],
-  envelopes:['classic','gate','portone','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
-  papers:['theme','plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'],
-  travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','lucciola','none'],
+  envelopes:['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
+  papers:['theme','plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia','ocean'],
+  travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','lucciola','gelsomino','none'],
   amount:['light','normal','rich']
 };
 export function atelierDefaults(themeId){
@@ -141,7 +141,10 @@ export const TEMPLATES = [
    [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})]),
   // Template a tema (spec 2026-12-09-nuovi-stili-aperture): apertura a portone, cielo dal giorno alla notte.
   tpl('castello-lago','Il Castello sul Lago','Fiabe e stagioni','premium','Portone tra glicine e rose, castello sul lago, dal giorno al chiaro di luna',['#ffffff','#3a3150','#c9a96a','#7d6aa6','#efe6f0'],'avorio-bordeaux','gold','portone','plain','fiaba','castello-lago','stars','lucciola',null,
-   {journey:'castello'})
+   {journey:'castello'}),
+  // Universi tematici (spec 2026-12-09-universi-tematici): Océan, persiane sul mare e bordo di schiuma tra le sezioni.
+  tpl('ocean','Océan','Universi tematici','premium','Persiane bianche sul mare, conchiglie, ulivo e gelsomino, dal tramonto al chiaro di luna',['#f4f7f8','#1f3340','#5e8fa8','#2c5a78','#e6eef1'],'avorio-bordeaux','ocean','persiane','ocean','ocean','costa-giorno','ocean','gelsomino',
+   [dc('extra/conchiglia','countdown',{dx:34,dy:-46,scale:.42}),dc('landscapes/costa-giorno','photoAlbum',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('landscapes/costa-notte','rsvp',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('extra/fedi-conchiglia','thankYou',{dx:0,dy:-30,scale:.7})])
 ];
 // Template con le buste nuove e i decori già composti: per primi nelle collezioni; Rosa Avorio è il Bestseller.
 export const FEATURED=new Set(['salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
@@ -149,6 +152,7 @@ for(const t of TEMPLATES){if(FEATURED.has(t.id))t.featured=true;if(t.id==='rosa-
 // Salvia e Oro: illustrazione della location coordinata.
 TEMPLATES.find(t=>t.id==='salvia-oro').atelier.art.venueArt='salvia-sala';
 Object.assign(TEMPLATES.find(t=>t.id==='castello-lago').atelier.art,{venueArt:'castello-padiglione',duskArt:'castello-notte'});
+Object.assign(TEMPLATES.find(t=>t.id==='ocean').atelier.art,{venueArt:'villa-mare',duskArt:'sposi-riva',paperTone:'single'});
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
 export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
  'noir-velvet':'velluto-notte','heritage-italiano':'barocco-pergamena','lago-sereno':'ortensie-lago','alpine-promise':'stella-alpina','pure-gold':'perle-oro'};

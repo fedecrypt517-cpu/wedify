@@ -28,5 +28,5 @@ test('i nuovi template usano i decori extra già posizionati e restano validi e 
 });
 
 test('i vecchi template restano senza decori aggiunti',()=>{
- for(const t of TEMPLATES.filter(t=>!WIDE.includes(t.atelier.art.envelope)))assert.equal(makeInvitation(t.id).design.decorations,undefined,t.id);
+ for(const t of TEMPLATES.filter(t=>!WIDE.includes(t.atelier.art.envelope)&&t.collection!=='Universi tematici'))assert.equal(makeInvitation(t.id).design.decorations,undefined,t.id);
 });

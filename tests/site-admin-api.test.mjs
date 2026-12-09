@@ -134,7 +134,7 @@ test('Supabase giù: il catalogo usa i default senza memorizzarli, le API admin 
  const server=await createServer({demo:true,root:process.cwd(),storeFactory:async()=>flaky});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  try{
-  const c1=await (await fetch(base+'/api/catalog')).json();assert.equal(c1.templates.length,20);
+  const c1=await (await fetch(base+'/api/catalog')).json();assert.equal(c1.templates.length,21);
   assert.equal((await fetch(base+'/api/admin/site',{headers:{'x-demo-actor':'studio-demo'}})).status,503);
   fail=false;
   const c2=await (await fetch(base+'/api/catalog')).json();
