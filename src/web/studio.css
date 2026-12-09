@@ -312,6 +312,8 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .tool-menu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px;background:#fbf9f5;border:1px solid #e6dfd3;border-radius:12px;box-shadow:0 12px 28px #3c372824;z-index:7}
 .tool-menu button{width:40px;height:34px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:#3d3d35;cursor:pointer}.tool-menu button.active,.tool-menu button:hover{background:#e7e8d9}
 .tool-menu-list{flex-direction:column;min-width:190px}.tool-menu-list button{width:auto;display:flex;justify-content:flex-start;gap:10px;padding:0 10px;font:14.5px var(--font-sans)}.tool-menu-list .ic{width:18px;height:18px}
+.tool-menu-wide{flex-direction:column;width:min(420px,92vw);max-height:min(70vh,560px);overflow:auto;padding:12px}.tool-menu-wide>button{width:auto;display:flex;gap:10px;padding:0 10px;font:14.5px var(--font-sans)}
+.editor-toolbar [data-opening-menu],.editor-toolbar [data-section-menu]{width:auto;padding:0 10px;font:13.5px var(--font-sans);white-space:nowrap}
 .editor-shell .studio-preview-stage{padding:84px 30px 40px;overflow:hidden auto}
 .editor-shell .studio-preview-stage[data-device='desktop'] .studio-live-phone{border:3px solid #383f31;border-radius:18px;box-shadow:0 10px 30px #322d231f;width:min(100%,960px)}
 .studio-preview-stage:fullscreen{background:#ebe6dc;padding:2vh 2vw;display:grid;place-items:center}.studio-preview-stage:fullscreen .studio-live-phone{height:94vh;width:auto}
