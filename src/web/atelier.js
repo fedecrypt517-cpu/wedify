@@ -213,7 +213,7 @@ export function renderAtelier(doc,ctx={}){
     <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`,!!tint)}
   <div class="hint">${a.envelope==='folder'?'Tocca il fiocco':'Tocca il sigillo'}</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
  <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
- ${doc.branding?.watermark?'<div class="wedify-watermark" aria-hidden="true"></div>':''}${jr?`<div class="journey" aria-hidden="true" hidden><img class="bg" src="/assets/atelier/journeys/${jr}.webp" alt=""><div class="fg" style="background-image:url(/assets/atelier/journeys/${jr}-fiori.webp)"></div></div>`:''}<main hidden>${nightTail((doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).filter(Boolean),sky||jr).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
+ ${doc.branding?.watermark?'<div class="wedify-watermark" aria-hidden="true"></div>':''}${jr?`<div class="journey" aria-hidden="true" hidden><img class="bg" src="/assets/atelier/journeys/${jr}.webp" alt=""></div>`:''}<main hidden>${nightTail((doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).filter(Boolean),sky||jr).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
  <button class="music" type="button" data-action="music" hidden aria-label="Attiva o disattiva musica">♫ <span>Musica</span></button>
  <div class="audio-warning" hidden role="status">La musica non è partita automaticamente <button type="button" data-action="music">Attiva musica</button></div>
  </div>`;
@@ -370,11 +370,10 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   // la scena resta: sotto c'è la stessa immagine nella prima pagina, si dissolve solo il palco
   stage.hidden=false;stage.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'}).finished.then(()=>{stage.hidden=true});
  }
- // Il dipinto avanza in proporzione allo scorrimento (dal pomeriggio alla notte); i fiori in primo piano più veloci del testo.
+ // Il dipinto avanza in proporzione allo scorrimento (dal pomeriggio alla notte).
  function moveJourney(){
-  const bg=$('.journey .bg'),fg=$('.journey .fg'),max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+  const bg=$('.journey .bg'),max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
   bg.style.transform=`translateY(${-p*Math.max(0,bg.offsetHeight-innerHeight)}px)`;
-  fg.style.backgroundPositionY=`${-scrollY*1.25}px`;
  }
  // il biglietto vola verso lo schermo e diventa la prima pagina
  async function flyCard(){

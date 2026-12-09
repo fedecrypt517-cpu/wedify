@@ -12,8 +12,9 @@ test('Viaggio: un unico dipinto dietro tutto l’invito, niente foglio di carta 
  const j=html.indexOf('<div class="journey" aria-hidden="true" hidden>');
  assert.ok(j>0&&j<html.indexOf('<main'),'il dipinto sta fuori dalla colonna che scorre');
  assert.match(html,/<img class="bg" src="\/assets\/atelier\/journeys\/castello\.webp" alt="">/);
- assert.match(html,/<div class="fg" style="background-image:url\(\/assets\/atelier\/journeys\/castello-fiori\.webp\)"><\/div>/);
- for(const f of ['castello','castello-fiori'])assert.ok(existsSync(new URL(`../src/web/assets/atelier/journeys/${f}.webp`,import.meta.url)),f);
+ assert.doesNotMatch(html,/class="fg"|castello-fiori/,'niente tralcio sopra il dipinto (richiesta utente 09/12/2026)');
+ assert.match(css,/\.atelier\.journey main :is\(\.corner,\.vborder,\.divider,\.traveler\)\{display:none\}/,'il dipinto basta: niente decori sopra');
+ for(const f of ['castello'])assert.ok(existsSync(new URL(`../src/web/assets/atelier/journeys/${f}.webp`,import.meta.url)),f);
  const secs=[...html.matchAll(/<section class="([^"]+)"/g)].map(m=>/\bnight\b/.test(m[1]));
  assert.deepEqual(secs.slice(-2),[true,true],'di notte il testo è chiaro');assert.ok(!secs.slice(0,-2).some(Boolean));
  assert.match(css,/\.atelier \.journey\{position:fixed;/);
@@ -22,9 +23,7 @@ test('Viaggio: un unico dipinto dietro tutto l’invito, niente foglio di carta 
  assert.match(css,/\.atelier\.journey \.night\{--ink:#efe7d6;--ink2:#e8d3a6;color:var\(--ink\)\}/);
  assert.match(css,/\.atelier\.journey :is\(\.wc\.dusk,\.wc\.loc-art\)\{display:none\}/,'il dipinto ha già castello e padiglione; le foto degli sposi restano');
  assert.match(css,/\.atelier\.journey \.mapwin\{background:rgba\(255,255,255,\.35\);/,'mappa in cornice di vetro, non su carta');
- assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{\.atelier \.journey \.fg\{display:none\}\}/);
  assert.match(js,/function moveJourney\(\)\{[\s\S]{0,400}?scrollY\/max[\s\S]{0,300}?offsetHeight-innerHeight/,'il dipinto avanza in proporzione allo scorrimento');
- assert.match(js,/backgroundPositionY=`\$\{-scrollY\*1\.25\}px`/,'i fiori in primo piano scorrono più veloci del testo');
 });
 test('Viaggio: valori sconosciuti rifiutati, gli altri template invariati',()=>{
  const d=makeInvitation('rosa-avorio');assert.doesNotMatch(renderAtelier(d,{}),/class="journey"|\bjourney\b[^"]*"/);

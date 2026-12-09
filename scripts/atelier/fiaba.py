@@ -70,4 +70,3 @@ for t in tiles[1:]:
     seam = strip[-O:] * (1 - w) + t[:O] * w
     strip = np.concatenate([strip[:-O], seam, t[O:]])
 save(fit(Image.fromarray(strip.round().astype(np.uint8)), w=900), 'journeys/castello.webp', 78)
-save(fit(Image.fromarray(cut_white(np.asarray(src('primo-piano')))[0], 'RGBA'), w=900), 'journeys/castello-fiori.webp', 82)
