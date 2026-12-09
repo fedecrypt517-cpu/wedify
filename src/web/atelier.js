@@ -34,7 +34,7 @@ export function atelierAssets(d={}){
  return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',tinted:['kraft','blush','navy'].includes(paperId),oneTone:d.art?.paperTone==='single',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
   paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
   // Aperture a due ante: busta «gate» (anta destra = sinistra specchiata) e aperture a tema con metà vere.
-  doors:(env=>env==='gate'?{closed:ev('gate-closed'),inner:ev('gate-inner'),back:ev('gate-liner'),mirror:true}:DOORS.includes(env)?{...Object.fromEntries(['closed','inner','back'].map(k=>[k,`${b}/openings/${env}/${k}.webp`])),mirror:false}:null)(pick(d.art?.envelope,ENVELOPES,'classic')),
+  doors:(env=>env==='gate'?{closed:ev('gate-closed'),inner:ev('gate-inner'),back:ev('gate-liner'),mirror:true}:DOORS.includes(env)?{...Object.fromEntries(['closed','inner','back'].map(k=>[k,`${b}/openings/${env}/${k}-v1.webp`])),mirror:false}:null)(pick(d.art?.envelope,ENVELOPES,'classic')),
   pano:!!pano,vista:pano?`${b}/${SCENES.includes(pano)?'venues':'landscapes'}/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:dusk(d.art?.duskArt,b,t)??`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
   sprig:S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav]),
@@ -441,7 +441,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   $$(`${APPEAR}, .step, .divider, .wc:not(.vista), .mapwin`).forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
   const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
   if(tl?.querySelector('.tl-svg')){layoutPath(tl);document.fonts?.ready.then(()=>!dead&&layoutPath(tl));const ro=new ResizeObserver(()=>{if(tl.clientWidth!==tl._w)layoutPath(tl)});ro.observe(tl);cleanups.push(()=>ro.disconnect())}
-  if(reduce){$(`main section, ${APPEAR}, .step, .divider, .wc, .mapwin`).forEach(el=>el.classList.add('in'));if(tl?._path)tl._path.lit.style.strokeDashoffset=0;return}
+  if(reduce){$$(`main section, ${APPEAR}, .step, .divider, .wc, .mapwin`).forEach(el=>el.classList.add('in'));if(tl?._path)tl._path.lit.style.strokeDashoffset=0;return}
   raf(()=>{const vh=innerHeight;
    if(tl){const r=tl.getBoundingClientRect(),target=Math.min(1,Math.max(0,(vh*.62-r.top)/r.height));tCur+=(target-tCur)*.08;const vel=tCur-tPrev;tPrev=tCur;const y=tCur*(r.height-40);
     const rot=`rotate(${-14+tCur*40+Math.max(-25,Math.min(25,vel*900))}deg) scale(${.85+Math.sin(tCur*Math.PI)*.2})`,P=tl._path;

@@ -16,7 +16,7 @@ test('Cielo: gradiente su tutto l’invito, ultime due sezioni con inchiostro ch
  assert.ok(secs.slice(0,-2).every(m=>!/\bnight\b/.test(m[1])));
  assert.match(css,/\.atelier\.sky-daynight main\{[^}]*background-image:linear-gradient\(var\(--sky0\),var\(--sky1\),var\(--sky2\),var\(--sky3\),var\(--sky4\)\)/);
  assert.match(css,/\.atelier\.sky-daynight section\{background:none\}/,'le sezioni lasciano vedere il cielo');
- assert.match(css,/\.atelier \.night\{[^}]*--ink:#efe7d6/);
+ assert.match(css,/\.atelier \.night:not\(:has\(>\.sheet\)\)\{--ink:#efe7d6;--ink2:#e8d3a6;color:var\(--ink\)\}/,'testo chiaro sul blu, ma non sul foglio di carta (RSVP)');
 });
 test('Cielo: valori non validi rifiutati, assenti = nessun cielo',()=>{
  const d=makeInvitation('amalfi-botanico');const plain=renderAtelier(d,{});

@@ -251,7 +251,7 @@ html:has(.atelier){scroll-behavior:auto}
 
 /* ===== Lotto 2: buste a due ante, quadrata, cartella con nastro; carte, decori, mappa a finestra ===== */
 .atelier .intro,.atelier .hint{z-index:7}
-.atelier .env-gate .intro,.atelier.env-gate .intro{text-shadow:0 1px 8px #fff}
+.atelier .env-gate .intro,.atelier.env-gate .intro,.atelier.env-portone .intro{text-shadow:0 1px 8px #fff}
 /* due ante a schermo intero */
 .atelier .gate{position:absolute;inset:0;perspective:1500px}
 .atelier .gate .inner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -328,7 +328,8 @@ html:has(.atelier){scroll-behavior:auto}
 /* cielo dal giorno alla notte: un solo gradiente sotto tutte le sezioni, fuso con la carta */
 .atelier.sky-daynight main{background-image:linear-gradient(var(--sky0),var(--sky1),var(--sky2),var(--sky3),var(--sky4)),var(--a-paper);background-size:100% 100%,384px;background-blend-mode:multiply}
 .atelier.sky-daynight section{background:none}
-.atelier .night{--ink:#efe7d6;--ink2:#e8d3a6}
+/* sul blu (non sul foglio dell RSVP): color ridichiarato, altrimenti eredita il valore già calcolato in cima */
+.atelier .night:not(:has(>.sheet)){--ink:#efe7d6;--ink2:#e8d3a6;color:var(--ink)}
 .atelier [data-tb]{translate:calc(var(--dx,0)*1cqw) calc(var(--dy,0)*1cqw)}
 .atelier [data-tb][style*="color"] *{color:inherit}
 /* Solo nell'anteprima dello studio */

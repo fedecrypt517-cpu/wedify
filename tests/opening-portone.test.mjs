@@ -10,16 +10,16 @@ const css=readFileSync(new URL('../src/web/atelier.css',import.meta.url),'utf8')
 test('Portone: due ante non specchiate dai file del portone, retro proprio (09/12/2026)',()=>{
  const d=makeInvitation('amalfi-botanico');d.design.art.envelope='portone';
  assert.ok(validateConfig(d).valid);
- assert.deepEqual(atelierAssets(d.design).doors,{closed:'/assets/atelier/openings/portone/closed.webp',inner:'/assets/atelier/openings/portone/inner.webp',back:'/assets/atelier/openings/portone/back.webp',mirror:false});
+ assert.deepEqual(atelierAssets(d.design).doors,{closed:'/assets/atelier/openings/portone/closed-v1.webp',inner:'/assets/atelier/openings/portone/inner-v1.webp',back:'/assets/atelier/openings/portone/back-v1.webp',mirror:false});
  const html=renderAtelier(d,{});
  assert.match(html,/<div class="gate split">/);
- assert.match(html,/<img class="inner" src="\/assets\/atelier\/openings\/portone\/inner\.webp"/);
- assert.equal((html.match(/openings\/portone\/closed\.webp/g)||[]).length,2,'stessa foto, metà diverse');
- assert.match(html,/--a-liner:url\(\/assets\/atelier\/openings\/portone\/back\.webp\)/,'retro delle ante proprio');
+ assert.match(html,/<img class="inner" src="\/assets\/atelier\/openings\/portone\/inner-v1\.webp"/);
+ assert.equal((html.match(/openings\/portone\/closed-v1\.webp/g)||[]).length,2,'stessa foto, metà diverse');
+ assert.match(html,/--a-liner:url\(\/assets\/atelier\/openings\/portone\/back-v1\.webp\)/,'retro delle ante proprio');
  assert.match(css,/\.atelier \.gate\.split \.panel\.r \.face>img\{right:0;transform:none\}/,'anta destra non specchiata');
  assert.equal(requiredTier(d.design).tier,'premium');
  assert.equal(OPTION_LABELS.envelope.portone,'Portone del castello');
- assert.match(atelierThumb(d.design),/openings\/portone\/closed\.webp/);
+ assert.match(atelierThumb(d.design),/openings\/portone\/closed-v1\.webp/);
 });
 test('Gate di sempre invariato: ante specchiate e file envelopes/gate-*',()=>{
  const d=makeInvitation('velluto-notte');const html=renderAtelier(d,{});
