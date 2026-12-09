@@ -872,3 +872,12 @@ const lpZoom=()=>document.documentElement.style.setProperty('--lp-zoom',document
 document.addEventListener('click',e=>{if(e.target.closest('.guest-nav a'))document.body.classList.remove('menu-open')});
 // Tendine della barra principale: si chiudono scegliendo una voce o toccando fuori.
 document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.nav-drop[open],.avatar-menu[open],.pb-switch[open]'))if(!d.contains(e.target)||e.target.closest('.drop-menu button'))d.removeAttribute('open')});
+// Anteprima animata delle miniature: i livelli dell'apertura si scaricano al primo passaggio, poi la busta si apre.
+const playThumb=t=>{t.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});requestAnimationFrame(()=>t.classList.add('at-play'))};
+const thumbOf=el=>el?.closest?.('.at-thumb')||el?.querySelector?.('.at-thumb');
+document.addEventListener('pointerover',e=>{const t=e.pointerType==='mouse'&&e.target.closest?.('.at-thumb');if(t&&!t.classList.contains('at-play'))playThumb(t)});
+document.addEventListener('pointerout',e=>{const t=e.target.closest?.('.at-thumb');if(t&&!t.contains(e.relatedTarget))t.classList.remove('at-play')});
+document.addEventListener('focusin',e=>{const t=thumbOf(e.target);if(t)playThumb(t)});
+document.addEventListener('focusout',e=>thumbOf(e.target)?.classList.remove('at-play'));
+// ▶ sui telefoni: anima e basta, senza scegliere il template che contiene la miniatura.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-thumb-play]');if(!b)return;e.preventDefault();e.stopPropagation();const t=b.closest('.at-thumb');playThumb(t);setTimeout(()=>t.classList.remove('at-play'),2600)},true);

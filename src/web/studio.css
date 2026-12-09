@@ -703,3 +703,27 @@ body.studio-mode{background:#f7eee4}
 @media(min-width:1001px){#app .editor-body:not(.link-body)>.editor-rail{border-right:0;background:linear-gradient(#eadcc8,#eadcc8) right/1px 100% no-repeat,#faf2e8}}
 /* Coda del nastro solo se i fiori hanno tutto lo spazio (a grandezza reale): mai un nastro senza mazzo. */
 @media(min-width:1001px) and (min-height:880px){.rail-flor.flor-editor::before{background-size:216px auto}.editor-shell .studio-preview-stage:not(:fullscreen){background:url(/assets/atelier/editor/tail.webp) left bottom/224px auto no-repeat,radial-gradient(ellipse 70% 100% at 50% 20%,#fdf8ec 0,#e9decf 67%,#d6c5ae 120%)}}
+/* anteprima animata delle miniature: transizioni (con movimento ridotto si vede subito lo stato aperto) */
+.at-thumb [class*="at-open-"]{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.at-thumb .at-env{transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.at-thumb .at-flap,.at-thumb .at-open-flap{transform-origin:50% 0;transition:transform .45s ease-in .35s}
+.at-thumb .at-open-flap{transform:scaleY(0);transition-delay:.8s;transition-timing-function:ease-out;z-index:3}
+.at-thumb .at-open-card{transition:transform .9s cubic-bezier(.16,1,.3,1) 1.1s}
+.at-thumb .at-seal{transition:opacity .35s,transform .35s}
+.at-thumb.at-play .at-env{transform:translate(-50%,-38%) scale(.78)}
+.at-thumb.at-play .at-flap{transform:scaleY(0)}
+.at-thumb.at-play .at-open-flap{transform:scaleY(-1)}
+.at-thumb.at-play .at-open-card{transform:translateY(-42%)}
+.at-thumb.at-play .at-seal{opacity:0;transform:translate(-50%,-20%) rotate(12deg)}
+.at-thumb .at-open-inner{inset:0;height:100%;object-fit:cover}
+.at-thumb .at-door.l{position:relative}
+.at-thumb .at-open-card{left:6%;width:88%}.at-thumb [class*="at-wide-"] .at-open-card{left:24%;width:52%}
+.at-thumb .at-door{position:absolute;inset:0;transition:transform 1.2s cubic-bezier(.65,0,.35,1) .2s}
+.at-thumb .at-door.l{clip-path:inset(0 50% 0 0);transform-origin:0 50%}.at-thumb .at-door.r{clip-path:inset(0 0 0 50%);transform-origin:100% 50%}
+.at-thumb.env-gate .at-env,.at-thumb.env-portone .at-env{perspective:700px}
+.at-thumb.at-play .at-door.l{transform:rotateY(100deg)}
+.at-thumb.at-play .at-door.r{transform:rotateY(-100deg)}
+.at-thumb.at-play.env-gate .at-env,.at-thumb.at-play.env-portone .at-env{transform:none}
+.at-thumb .at-play-btn{display:none;position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;place-items:center;border-radius:50%;background:rgba(255,252,246,.9);color:#2b2420;font-size:12px;box-shadow:0 2px 8px rgba(40,25,15,.25)}
+@media (hover:none){.at-thumb .at-play-btn{display:grid}}
+@media (prefers-reduced-motion:reduce){.at-thumb *{transition:none!important}}
