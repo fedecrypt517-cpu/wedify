@@ -9,7 +9,7 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
 const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele','castello-padiglione'],SCENES=['arco-drappi','sposi-anelli','sposi-candele'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba','castello-lago','castello-notte',...SCENES];
-const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],DOORS=['gate','portone'],ENVELOPES=['classic',...DOORS,'square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'];
+const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],DOORS=['gate','portone'],ENVELOPES=['classic',...DOORS,'square','folder',...WIDE_ENV],PAPERS=['plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
 const SETS={lemons:{legacy:1},hydrangea:{legacy:1},roses:{wc:1,fall:'petals',trav:'rosebud'},tulips:{wc:1,fall:'petals',trav:'jasmine'},sunflowers:{wc:1,fall:'green',trav:'leaf'},
@@ -117,8 +117,9 @@ function sectionBody(name,doc,ctx,a,o){
  const W=k=>{const b=doc.design?.textBoxes?.[k],s=[boxStyle(b),lookOf(b?.look)?'':o.lookCss].filter(Boolean).join(';');return `${s?` style="${s}"`:''} data-tb="${k}"`};
  switch(name){
  case 'hero':{
-  const vista=o.hero==='none'?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
-  return `<section class="hero" data-section="hero">${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
+  const scene=a.doors&&!a.doors.mirror;   // aperture a tema: la prima pagina è la scena oltre il portone
+  const vista=o.hero==='none'||scene?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
+  return `<section class="hero${scene?' has-scene':''}" data-section="hero">${scene?`<div class="scene" aria-hidden="true"><img src="${a.doors.inner}" alt=""></div>`:''}${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
    ${doc.design?.layout?.eclipse?`<div class="eclipse" aria-hidden="true">${[['sky','cielo-giorno'],['sky2','cielo-eclissi']].map(([c,f])=>`<img class="${c}" src="/assets/atelier/ezio/${f}.webp" alt="">`).join('')}<div class="orbit"${W('hero-eclipse')}><img class="sun" src="/assets/atelier/ezio/sole-alone.webp" alt=""><img class="moon" src="/assets/atelier/ezio/luna-piena.webp" alt=""></div></div>`:''}${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>${X('hero-kicker','Insieme alle loro famiglie')}</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">${doc.design?.layout?.amp==='e'?'e':'&amp;'}</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${X('hero-lead',`${h(couple.intro)}`)}</p><div class="date"${T('hero-date')}>${X('hero-date',`${h(formatWeddingDate(couple))}`)}</div><div class="place"${T('hero-place')}>${X('hero-place',`${h(venue.name)}`)}</div></div>${o.hero==='bottom'?vista:''}<div class="scroll-hint"${T('hero-scroll')}>${X('hero-scroll','Scorri')}<span aria-hidden="true">↓</span></div></section>`;}
@@ -363,9 +364,10 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  // portone a tema: niente biglietto, si attraversa il varco verso la scena e si entra nell'invito
  async function walkIn(){
   $('.leak').animate([{opacity:0},{opacity:.75,offset:.45},{opacity:0}],{duration:1800,easing:'ease-in-out',fill:'forwards'});
-  stage.animate([{opacity:1},{opacity:0}],{duration:900,delay:700,fill:'forwards'});
-  await $('.gate').animate([{transform:'scale(.92)'},{transform:'scale(1.9)'}],{duration:1600,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'}).finished;
+  await $('.gate').animate([{transform:'scale(.92)'},{transform:'scale(1.6)'}],{duration:1600,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'}).finished;
   if(dead)return;reveal();
+  // la scena resta: sotto c'è la stessa immagine nella prima pagina, si dissolve solo il palco
+  stage.hidden=false;stage.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'}).finished.then(()=>{stage.hidden=true});
  }
  // il biglietto vola verso lo schermo e diventa la prima pagina
  async function flyCard(){
@@ -395,7 +397,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
  const ribbonCv=$('.ribbon'),ribbon=ribbonCv?createRibbon(ribbonCv):null;
  // Una parola dei nomi più larga della riga (carattere largo, maiuscolo, ingrandito) si rimpicciolisce fino a starci (zoom: riduce anche la spaziatura).
  const fitNames=()=>{for(const w of $$('h1 .w')){w.style.zoom='';const sec=w.closest('section'),cs=sec&&getComputedStyle(sec),a=sec?sec.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight):0,x=w.scrollWidth;if(a&&x>a)w.style.zoom=(a/x*.97).toFixed(3)}};
- const fitColumn=()=>{main.style.zoom=columnZoom(root.clientWidth)};fitColumn();addEventListener('resize',fitColumn);cleanups.push(()=>removeEventListener('resize',fitColumn));
+ const fitColumn=()=>{main.style.zoom=columnZoom(root.clientWidth);main.style.setProperty('--col-vh',`${innerHeight/main.style.zoom}px`)};fitColumn();addEventListener('resize',fitColumn);cleanups.push(()=>removeEventListener('resize',fitColumn));
  fitNames();addEventListener('resize',fitNames);document.fonts?.addEventListener('loadingdone',fitNames);cleanups.push(()=>{removeEventListener('resize',fitNames);document.fonts?.removeEventListener('loadingdone',fitNames)});
  if(ribbon){requestAnimationFrame(()=>ribbon.redraw());const rs=()=>ribbon.redraw();addEventListener('resize',rs);cleanups.push(()=>removeEventListener('resize',rs))}
 

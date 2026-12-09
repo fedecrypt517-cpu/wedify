@@ -4,13 +4,13 @@ const RANK={essential:0,premium:1,luxury:2};
 const T=(ess,pre,lux)=>Object.fromEntries([...ess.map(x=>[x,'essential']),...pre.map(x=>[x,'premium']),...lux.map(x=>[x,'luxury'])]);
 export const OPTION_TIERS={
  envelope:T(['classic','square'],['folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','portone'],['gate']),
- paper:T(['theme','ivory','white-cotton','linen','kraft'],['handmade','cream-fiber','blush','pearl','parchment','lace','salvia'],['navy','stars-embossed']),
+ paper:T(['theme','plain','ivory','white-cotton','linen','kraft'],['handmade','cream-fiber','blush','pearl','parchment','lace','salvia'],['navy','stars-embossed']),
  florals:T(['lemons','hydrangea','roses','tulips','sunflowers'],['peony','edelweiss','pearls','goldleaf','grass','baroque','salvia','fiaba'],['artdeco'])
 };
 export const TIER_LABEL={essential:'Essential',premium:'Premium',luxury:'Lusso'};
 export const OPTION_LABELS={
  envelope:{classic:'Busta classica',square:'Busta quadrata',folder:'Cartella con nastro',gate:'Busta a due ante',portone:'Portone del castello',floral:'Busta con fiori dorati',embossed:'Busta in rilievo','gold-rose':'Busta oro con rosa','gold-blossom':'Busta oro con fiori di melo','gold-wisteria':'Busta oro con glicine','emb-rose':'Busta in rilievo con rosa','emb-lily':'Busta in rilievo con giglio','emb-blossom':'Busta in rilievo con fiori',salvia:'Busta salvia e oro'},
- paper:{theme:'Carta dello stile',ivory:'Carta avorio cotone','white-cotton':'Carta bianco cotone',linen:'Carta lino',kraft:'Carta kraft',handmade:'Carta a mano','cream-fiber':'Carta crema fibrosa',
+ paper:{theme:'Carta dello stile',plain:'Carta bianca liscia',ivory:'Carta avorio cotone','white-cotton':'Carta bianco cotone',linen:'Carta lino',kraft:'Carta kraft',handmade:'Carta a mano','cream-fiber':'Carta crema fibrosa',
   blush:'Carta cipria',pearl:'Carta perlata',parchment:'Carta pergamena',lace:'Carta pizzo',navy:'Carta blu notte','stars-embossed':'Carta stelle in rilievo',salvia:'Carta salvia fatta a mano'},
  florals:{lemons:'Limoni',hydrangea:'Ortensie',roses:'Rose',tulips:'Tulipani',sunflowers:'Girasoli',peony:'Peonie',edelweiss:'Stella alpina',pearls:'Perle e oro',
   goldleaf:"Foglie d'oro",grass:'Spighe',baroque:'Barocco',artdeco:'Art déco oro',salvia:'Salvia e oro',fiaba:'Fiaba'}

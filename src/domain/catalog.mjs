@@ -94,7 +94,7 @@ export const ATELIER = {
   falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','stars','none'],
   toggles:['traveler','grain','torn','paintReveal'],
   envelopes:['classic','gate','portone','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
-  papers:['theme','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'],
+  papers:['theme','plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'],
   travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','lucciola','none'],
   amount:['light','normal','rich']
 };
@@ -140,8 +140,8 @@ export const TEMPLATES = [
   tpl('fiori-rilievo','Fiori in Rilievo','Rilievo','premium','Fiori di carta in rilievo, perle e ghirlanda d\'avorio',['#f8f4ee','#38352f','#ad9a74','#77735f','#efebe3'],'bianco-salvia','ivory','emb-blossom','handmade','pearls','lake','pearls','pearlflower',
    [dc('xWreath','countdown',{dx:0,dy:5,scale:1.9}),dc('xRingsRibbon','thankYou',{dx:0,dy:-16,scale:.9})]),
   // Template a tema (spec 2026-12-09-nuovi-stili-aperture): apertura a portone, cielo dal giorno alla notte.
-  tpl('castello-lago','Il Castello sul Lago','Fiabe e stagioni','premium','Portone tra glicine e rose, castello sul lago, dal giorno al chiaro di luna',['#f7f2ec','#3a3150','#c9a96a','#7d6aa6','#efe6f0'],'avorio-bordeaux','gold','portone','pearl','fiaba','castello-lago','stars','lucciola',null,
-   {sky:'daynight',skyStops:['#f7f2ec','#f3dcc8','#d9b1aa','#9d8cc0','#3f4677']})
+  tpl('castello-lago','Il Castello sul Lago','Fiabe e stagioni','premium','Portone tra glicine e rose, castello sul lago, dal giorno al chiaro di luna',['#ffffff','#3a3150','#c9a96a','#7d6aa6','#efe6f0'],'avorio-bordeaux','gold','portone','plain','fiaba','castello-lago','stars','lucciola',null,
+   {sky:'daynight',skyStops:['#ffffff','#f3dcc8','#d9b1aa','#9d8cc0','#3f4677']})
 ];
 // Template con le buste nuove e i decori già composti: per primi nelle collezioni; Rosa Avorio è il Bestseller.
 export const FEATURED=new Set(['salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);

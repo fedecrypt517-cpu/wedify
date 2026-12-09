@@ -27,7 +27,7 @@ test('Portone: dietro le ante il giardino, nessun biglietto di carta; si attrave
  assert.match(gate(renderAtelier(makeInvitation('velluto-notte'),{})),/class="card"/,'la busta a due ante tiene il biglietto');
  const js=readFileSync(new URL('../src/web/atelier.js',import.meta.url),'utf8');
  assert.match(js,/if\(!card\)return walkIn\(\);/);
- assert.match(js,/async function walkIn\(\)\{[\s\S]{0,400}?\.gate'\)\.animate\([\s\S]{0,200}?scale\(1\.9\)/);
+ assert.match(js,/async function walkIn\(\)\{[\s\S]{0,400}?\.gate'\)\.animate\([\s\S]{0,200}?scale\(1\.6\)/);
 });
 test('Gate di sempre invariato: ante specchiate e file envelopes/gate-*',()=>{
  const d=makeInvitation('velluto-notte');const html=renderAtelier(d,{});
