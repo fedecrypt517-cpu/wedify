@@ -11,7 +11,7 @@ const MEDIA='I template possono usare solo decori ed elementi del catalogo, non 
 
 test('default senza database = catalogo attuale', ()=>{
  const c=effectiveCatalog({});
- assert.equal(c.templates.length,19);
+ assert.equal(c.templates.length,20);
  assert.deepEqual(c.templates.filter(t=>t.bestseller).map(t=>t.id),['rosa-avorio']);
  assert.equal(c.homeVideo,'rosa-avorio');
  assert.deepEqual(c.templates.filter(t=>t.featured).map(t=>t.id).sort(),[...FEATURED].sort());
@@ -29,7 +29,7 @@ test('ordine: elencati prima, mancanti in coda in ordine di codice, sconosciuti 
  const c=effectiveCatalog({settings:{order:['salvia-oro','xxx','rosa-avorio']}});
  assert.deepEqual(c.templates.slice(0,2).map(t=>t.id),['salvia-oro','rosa-avorio']);
  assert.ok(!c.all.some(t=>t.id==='xxx'));
- assert.equal(c.templates.length,19);
+ assert.equal(c.templates.length,20);
  const rest=c.templates.slice(2).map(t=>t.id),code=TEMPLATES.map(t=>t.id).filter(i=>!['salvia-oro','rosa-avorio'].includes(i));
  assert.deepEqual(rest,code);
 });
@@ -39,7 +39,7 @@ test('versione modificata sostituisce il codice', ()=>{
  const t=effectiveCatalog({rows:[r]}).all.find(x=>x.id==='rosa-avorio');
  assert.equal(t.origin,'code');assert.equal(t.modified,true);assert.equal(t.name,'Rosa Nuova');
  assert.deepEqual(t.design,r.document.design);
- assert.equal(effectiveCatalog({rows:[r]}).all.length,19);
+ assert.equal(effectiveCatalog({rows:[r]}).all.length,20);
 });
 
 test('template nuovo dal database', ()=>{

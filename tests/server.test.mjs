@@ -8,7 +8,7 @@ test('HTTP smoke: catalog, demo editor, public invitation, and server-side publi
  const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd()});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  try {
- const catalog=await fetch(base+'/api/catalog'); assert.equal(catalog.status,200); assert.equal((await catalog.json()).templates.length,19);
+ const catalog=await fetch(base+'/api/catalog'); assert.equal(catalog.status,200); assert.equal((await catalog.json()).templates.length,20);
  const list=await fetch(base+'/api/projects',{headers:{'x-demo-actor':'couple-demo'}});assert.equal(list.status,200);
  const created=await fetch(base+'/api/projects',{method:'POST',headers:{'content-type':'application/json','x-demo-actor':'couple-demo'},body:JSON.stringify({templateId:'amalfi-botanico'})});assert.equal(created.status,201);
  const project=await created.json();const invite=await fetch(base+'/i/'+project.slug); assert.equal(invite.status,404);

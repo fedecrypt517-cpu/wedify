@@ -10,6 +10,7 @@ Lo studio mostra solo ciò che esiste davvero nell'invito: niente scelte senza e
 
 - Invito web via link; NON esportazione video obbligatoria.
 - Tocco sul sigillo => rottura, luce, apertura della busta ed **unica musica** in loop per tutto l'invito. Inizialmente silenzioso.
+- Template a tema (decisione del 09/12/2026, spec `docs/superpowers/specs/2026-12-09-nuovi-stili-aperture-design.md`): l'apertura può essere a tema invece della busta (portone, tenda, polaroid…), animata a strati nel browser (niente video). Il gesto resta un tocco; dove c'è, il sigillo si spezza come nella busta. I template esistenti restano con busta e sigillo.
 - Scroll: invito, countdown, location e immagini, mappa, timeline, QR/album Google, RSVP con sigillo, ringraziamenti.
 - Editor parametrico per sposi E professionisti; piani premium ampliano le opzioni ma non precludono l'editing.
 - Privati: pagamento per matrimonio, con durata inclusa e proroghe acquistabili. Professionisti: abbonamento mensile/annuale.
@@ -17,7 +18,7 @@ Lo studio mostra solo ciò che esiste davvero nell'invito: niente scelte senza e
 - Link condivisi manualmente: **niente invii automatici WhatsApp o email**.
 - RSVP sia link generale sia link personali, anche contemporanei.
 - Motore visivo ibrido con materiali realistici, profondità e performance mobile.
-- I 18 template sono preset del motore Atelier (`TEMPLATES` in `src/domain/catalog.mjs`); gli 8 con buste orizzontali portano decori extra già posizionati (come decori aggiunti, quindi spostabili ed eliminabili); gli id vecchi restano come alias. Versioni pubblicate immutabili: il renderer vecchio resta solo per loro.
+- I 20 template sono preset del motore Atelier (`TEMPLATES` in `src/domain/catalog.mjs`); gli 8 con buste orizzontali portano decori extra già posizionati (come decori aggiunti, quindi spostabili ed eliminabili); gli id vecchi restano come alias. Versioni pubblicate immutabili: il renderer vecchio resta solo per loro.
 
 ## Prima di lavorare
 
