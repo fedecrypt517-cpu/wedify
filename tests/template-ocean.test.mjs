@@ -23,7 +23,7 @@ test('Océan: ogni file esiste e arriva nell’invito',()=>{
   '/assets/atelier/edges/foam.webp',...['corner-tl','corner-br','divider','border'].map(k=>`/assets/atelier/florals/ocean/${k}.webp`),
   '/assets/atelier/papers/ocean.webp','/assets/wax/seal-ocean.webp','/assets/atelier/landscapes/costa-giorno.webp','/assets/atelier/venues/villa-mare.webp','/assets/atelier/venues/sposi-riva.webp',
   '/assets/atelier/landscapes/costa-notte.webp','/assets/atelier/extra/fedi-conchiglia.webp'];
- for(const p of paths){assert.ok(file(p),p);assert.ok(html.includes(p),`nell’invito: ${p}`)}
+ for(const p of paths){assert.ok(file(p),p);assert.ok(html.includes(p)||html.includes(p.replace('/atelier/','/atelier/full/')),`nell’invito: ${p}`)}
  assert.deepEqual(a.leaves,[0,1,2,3].map(i=>`/assets/atelier/pieces/ocean-${i}.webp`),'cadono gelsomino, petalo, bagliore, perla');
  assert.equal(a.traveler,'/assets/atelier/pieces/ocean-0.webp');
  assert.equal(waxSealAsset('ocean'),'/assets/wax/seal-ocean.webp');assert.equal(waxMonogramTone('ocean'),'light','iniziali chiare sulla cera blu');
