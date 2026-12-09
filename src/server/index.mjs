@@ -11,7 +11,7 @@ if(demo&&!['127.0.0.1','::1','localhost'].includes(host)){
  throw new Error('DEMO MODE deve restare su localhost (127.0.0.1 o ::1): autenticazione reale non attiva.');
 }
 const providers=await loadProviders({demo});
-const server=await createServer({dataPath:resolve(process.env.DATA_PATH||'data/local-dev.json'),root:process.cwd(),demo,appOrigin:demo?null:process.env.APP_ORIGIN,trustProxy:process.env.TRUST_PROXY==='true',...providers});
+const server=await createServer({dataPath:resolve(process.env.DATA_PATH||'data/local-dev.json'),root:process.cwd(),demo,drafts:true,appOrigin:demo?null:process.env.APP_ORIGIN,trustProxy:process.env.TRUST_PROXY==='true',...providers});
 server.listen(port,host,()=>{
  console.log(`Wedify Studio ${demo?'DEMO locale':'runtime'}: http://${host}:${port}`);
  if(demo)console.log('DEMO MODE: utenti di prova e acquisti simulati. NON ESPORRE PUBBLICAMENTE.');

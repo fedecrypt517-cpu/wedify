@@ -7,7 +7,7 @@ import {createStore} from './store.mjs';
 import {createAuthRoutes,createLimiter,clearCookies,readCookie} from './auth-routes.mjs';
 import {createShield} from './shield.mjs';
 import {unveilPath,veilPath} from '../web/veil.js';
-import {CATALOG,TEMPLATES,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
+import {CATALOG,TEMPLATES,DRAFTS,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
 import {emptyOrganizer} from '../web/organizer-calc.js';
@@ -44,7 +44,7 @@ function detectMedia(buf,kind){
 }
 const FONT_HINTS=['cormorant','cormorant-italic','inter'].map(f=>['font',`/assets/${f}.woff2`,' type="font/woff2" crossorigin']);
 const HOME_HINTS=[['image','/assets/home-photo.webp',' fetchpriority="high"'],...['home-olive-a','home-olive-b','home-olive-c','wedify-mark'].map(f=>['image',`/assets/${f}.webp`,''])];
-export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null}={}){
+export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null,drafts=false}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
  // Local media folder only when files are stored on disk (demo); serverless filesystems are read-only.
@@ -68,7 +68,8 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  let siteCache=null,siteAt=0;
  // Se il database non risponde (siteData() === null): il sito usa i valori di codice senza memorizzarli, l'area admin risponde 503.
  const siteData=async(fresh=false)=>{if(fresh||!siteCache||Date.now()-siteAt>30000){const d=store.siteData?await store.siteData():{rows:[],settings:{}};if(!d){if(fresh)throw invalid('Dati del sito non disponibili in questo momento, riprova tra poco',503);return {rows:[],settings:{}}}siteCache=d;siteAt=Date.now()}return siteCache};
- const startDoc=async id=>templateDocument(id,await siteData())??(templateById(id)?makeInvitation(id):null);
+ const draftOff=id=>!drafts&&DRAFTS.has(id),code=TEMPLATES.filter(t=>!draftOff(t.id)),pub=d=>({...d,code,rows:(d?.rows||[]).filter(r=>!draftOff(r.id))});
+ const startDoc=async id=>draftOff(id)?null:templateDocument(id,await siteData())??(templateById(id)?makeInvitation(id):null);
  const COLLECTIONS=[...new Set(TEMPLATES.map(t=>t.collection))];
  async function requireAdmin(req){const a=await actor(req);if(!(await S(a).isAdmin?.(a.id)))throw invalid('Riservato agli amministratori',403);return a}
  const slugify=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'template';
@@ -143,7 +144,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&pathname==='/api/status')return send(res,200,{demo,auth:!!authProvider,payments:!!paymentProvider,storage:!!storageProvider,customDomain:!!domainProvider,version:'0.1.0',warning:demo?'Ambiente dimostrativo, non esporre su Internet senza autenticazione.':'Servizi esterni da configurare'});
    // Solo le musiche restano un catalogo pubblico: il resto risponde alle sole pagine del sito.
    if(method==='GET'&&hidden(req)&&(['/api/catalog','/api/demo-document'].includes(pathname)||pathname.startsWith('/api/public/')))return send(res,404,{error:'API sconosciuta'});
-   if(method==='GET'&&pathname==='/api/catalog'){const c=effectiveCatalog(await siteData());return send(res,200,{catalog:CATALOG,templates:c.templates,homeVideo:c.homeVideo})}
+   if(method==='GET'&&pathname==='/api/catalog'){const c=effectiveCatalog(pub(await siteData()));return send(res,200,{catalog:CATALOG,templates:c.templates,homeVideo:c.homeVideo})}
    // Demo senza account: l'invito di partenza nasce dal template, nessuna scrittura sul server.
    if(method==='GET'&&pathname==='/api/demo-document'){if(u.searchParams.get('start')==='zero')return send(res,200,{document:blankInvitation()});const doc=await startDoc(u.searchParams.get('template')||'limoni-toscana')??makeInvitation(DEFAULT_SETTINGS.homeVideo);return send(res,200,{document:doc})}   // template eliminato o sconosciuto: quello di default
    if(method==='GET'&&pathname==='/api/me'){const a=await actor(req);return send(res,200,{id:a.id,entitlement:await S(a).entitlement(a.id),stats:await S(a).stats(a.id),isAdmin:!!(await S(a).isAdmin?.(a.id))});}
@@ -203,9 +204,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,{ok:true,message:'Conferma registrata',...(editKey?{editKey}:{})});
    }
    // Area amministratore: ogni rotta verifica sul server che l'account sia admin.
-   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(d);return send(res,200,{templates:c.all,settings:d.settings,homeVideo:c.homeVideo})}
+   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(pub(d));return send(res,200,{templates:c.all,settings:d.settings,homeVideo:c.homeVideo})}
    if(pathname==='/api/admin/settings'&&method==='PUT'){
-    const a=await requireAdmin(req),b=await jsonBody(req),d=await siteData(true),ids=effectiveCatalog(d).all.map(t=>t.id);
+    const a=await requireAdmin(req),b=await jsonBody(req),d=await siteData(true),ids=effectiveCatalog(pub(d)).all.map(t=>t.id);
     const patch=Object.fromEntries(['bestseller','homeVideo','hidden','featured','order'].filter(k=>k in b).map(k=>[k,b[k]]));
     const errors=validateSiteSettings(patch,{ids,hidden:d.settings.hidden||[]});if(errors.length)throw invalid(errors.join('; '));
     await S(a).saveSiteSettings(patch,a.id);siteCache=null;return send(res,200,{settings:(await siteData(true)).settings});

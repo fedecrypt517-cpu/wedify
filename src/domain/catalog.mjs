@@ -147,6 +147,8 @@ export const TEMPLATES = [
    [dc('extra/conchiglia','countdown',{dx:34,dy:-46,scale:.42}),dc('landscapes/costa-giorno','photoAlbum',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('landscapes/costa-notte','rsvp',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('extra/fedi-conchiglia','thankYou',{dx:0,dy:-30,scale:.7})])
 ];
 // Template con le buste nuove e i decori già composti: per primi nelle collezioni; Rosa Avorio è il Bestseller.
+// Bozze: visibili solo in progettazione (locale e anteprime Vercel); per pubblicarne una toglierla da qui.
+export const DRAFTS=new Set(['castello-lago','ocean']);
 export const FEATURED=new Set(['salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
 for(const t of TEMPLATES){if(FEATURED.has(t.id))t.featured=true;if(t.id==='rosa-avorio')t.bestseller=true}
 // Salvia e Oro: illustrazione della location coordinata.

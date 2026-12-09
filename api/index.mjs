@@ -11,7 +11,7 @@ async function init(){
  const providers=await loadProviders({demo:false});
  // Chiave dello scudo uguale su ogni istanza: derivata da un segreto già presente, mai inviata al browser.
  const secret=process.env.SHIELD_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY,shieldKey=secret?createHmac('sha256',secret).update('wedify-shield-v1').digest():null;
- const server=await createServer({root,demo:false,appOrigin:process.env.APP_ORIGIN,trustProxy:true,shieldKey,...providers});
+ const server=await createServer({root,demo:false,appOrigin:process.env.APP_ORIGIN,trustProxy:true,shieldKey,drafts:process.env.VERCEL_ENV==='preview',...providers});
  return server.listeners('request')[0];
 }
 export default async function handler(req,res){
