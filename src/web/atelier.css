@@ -265,6 +265,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .panel .back{transform:rotateY(180deg);background:var(--a-liner) center/cover;box-shadow:inset 0 0 0 9px #F2EADB}
 .atelier .panel .shade{position:absolute;inset:0;pointer-events:none;opacity:0}
 .atelier .panel.l .shade{background:linear-gradient(90deg,transparent,rgba(40,25,15,.45))}.atelier .panel.r .shade{background:linear-gradient(270deg,transparent,rgba(40,25,15,.45))}
+.atelier .gate.split .panel.r .face>img{right:0;transform:none} /* aperture a tema: metà destra vera, non specchiata */
 .atelier .gate .seal{left:50%;top:50%;width:min(36vw,20svh,180px);z-index:8}
 .atelier .gate .sheen{position:absolute;inset:0;z-index:4;pointer-events:none}
 /* busta quadrata con patta */

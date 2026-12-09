@@ -11,7 +11,8 @@ export function atelierThumb(design={},{label=''}={}){
  const env={
   classic:`<div class="at-env at-classic">${img('at-body',a.body)}${img('at-flap',a.flapOut)}</div>`,
   square:`<div class="at-env at-square">${img('at-back',e.sqBack)}${img('at-pocket',e.sqPocket)}${img('at-flap',e.sqFlapOut)}</div>`,
-  gate:`<div class="at-env at-gate">${img('at-gate-img',e.gateClosed)}</div>`,
+  gate:`<div class="at-env at-gate">${img('at-gate-img',a.doors?.closed)}</div>`,
+  portone:`<div class="at-env at-gate">${img('at-gate-img',a.doors?.closed)}</div>`,
   folder:`<div class="at-env at-folder">${img('at-folder-img','/assets/atelier/envelopes/folder-closed.webp')}</div>`
  }[a.envelope]||`<div class="at-env at-classic at-wide-${a.envelope}">${img('at-body',a.body)}${tint?img('at-body at-decor',a.bodyDecor):''}${img('at-flap',a.flapOut)}${tint?img('at-flap at-decor',a.flapDecor):''}${img('at-seal',a.seal)}</div>`;
  // buste orizzontali: il sigillo è già dentro la busta, sulla punta

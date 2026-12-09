@@ -91,7 +91,7 @@ export const ATELIER = {
   layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
   falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','none'],
   toggles:['traveler','grain','torn','paintReveal'],
-  envelopes:['classic','gate','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
+  envelopes:['classic','gate','portone','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
   papers:['theme','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'],
   travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','none'],
   amount:['light','normal','rich']

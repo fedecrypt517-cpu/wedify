@@ -9,7 +9,7 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
 const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele'],SCENES=['arco-drappi','sposi-anelli','sposi-candele'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba',...SCENES];
-const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],ENVELOPES=['classic','gate','square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'];
+const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],DOORS=['gate','portone'],ENVELOPES=['classic',...DOORS,'square','folder',...WIDE_ENV],PAPERS=['ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
 const SETS={lemons:{legacy:1},hydrangea:{legacy:1},roses:{wc:1,fall:'petals',trav:'rosebud'},tulips:{wc:1,fall:'petals',trav:'jasmine'},sunflowers:{wc:1,fall:'green',trav:'leaf'},
@@ -33,6 +33,8 @@ export function atelierAssets(d={}){
  const fallSet=k=>FALL[k]?FALL[k].map(pc):own||FALL[S.fall==='petals'||!S.fall?'green':S.fall].map(pc);
  return{theme:th,set:f,wc:!!S.wc,dark:paperId==='navy',tinted:['kraft','blush','navy'].includes(paperId),oneTone:d.art?.paperTone==='single',envelope:pick(d.art?.envelope,ENVELOPES,'classic'),
   paper:paperId?`${b}/papers/${paperId}.webp`:`${t}/paper.webp`,...(WIDE_ENV.includes(d.art?.envelope)?{body:ev(`${d.art.envelope}-body`),flapOut:ev(`${d.art.envelope}-flap-out`),bodyDecor:ev(`${d.art.envelope}-body-decor`),flapDecor:ev(`${d.art.envelope}-flap-out-decor`),flapIn:ev(`${d.art.envelope}-flap-in`)}:{body:`${t}/env-body.webp`,flapOut:`${t}/flap-out.webp`,flapIn:`${t}/flap-in.webp`}),card:`${t}/card.webp`,
+  // Aperture a due ante: busta «gate» (anta destra = sinistra specchiata) e aperture a tema con metà vere.
+  doors:(env=>env==='gate'?{closed:ev('gate-closed'),inner:ev('gate-inner'),back:ev('gate-liner'),mirror:true}:DOORS.includes(env)?{...Object.fromEntries(['closed','inner','back'].map(k=>[k,`${b}/openings/${env}/${k}.webp`])),mirror:false}:null)(pick(d.art?.envelope,ENVELOPES,'classic')),
   pano:!!pano,vista:pano?`${b}/${SCENES.includes(pano)?'venues':'landscapes'}/${pano}.webp`:`${t}/vista-${l}.webp`,dusk:dusk(d.art?.duskArt,b,t)??`${t}/dusk-${l}.webp`,villa:`${t}/villa.webp`,
   cornerTl:`${fl}/corner-tl.webp`,cornerBr:`${fl}/corner-br.webp`,divider:S.legacy||S.div?`${fl}/divider.webp`:null,border:S.border?`${fl}/border.webp`:null,
   sprig:S.legacy?`${fl}/traveler.webp`:pc(TRAV[S.trav]),
@@ -160,8 +162,8 @@ const DARK_INK={paper:'#1f2b38',ink:'#efe7d6',accent:'#c9a96a',accentSoft:'#e8d3
 /** Scena della busta chiusa: classica a punta, due ante a schermo intero, quadrata con patta, cartella con nastro. */
 function stageScene(a,mono,seal,tinted=false){
  const e=a.env;
- if(a.envelope==='gate')return `<div class="gate"><img class="inner" src="${e.gateInner}" alt=""><div class="inner-light"></div><img class="card" src="${a.card}" alt="">
-  ${['l','r'].map(x=>`<div class="panel ${x}"><div class="face front"><img src="${e.gateClosed}" alt=""><div class="shade"></div></div><div class="face back"></div></div>`).join('')}<div class="sheen"></div>${seal}</div>`;
+ if(a.doors)return `<div class="gate${a.doors.mirror?'':' split'}"><img class="inner" src="${a.doors.inner}" alt=""><div class="inner-light"></div><img class="card" src="${a.card}" alt="">
+  ${['l','r'].map(x=>`<div class="panel ${x}"><div class="face front"><img src="${a.doors.closed}" alt=""><div class="shade"></div></div><div class="face back"></div></div>`).join('')}<div class="sheen"></div>${seal}</div>`;
  if(a.envelope==='square')return `<div class="sq"><img class="sq-back" src="${e.sqBack}" alt=""><img class="card" src="${a.card}" alt=""><img class="sq-pocket" src="${e.sqPocket}" alt="">
   <div class="sq-flap"><img class="out" src="${e.sqFlapOut}" alt=""><img class="in" src="${e.sqFlapIn}" alt=""></div>${seal}</div>`;
  if(a.envelope==='folder')return `<div class="rf" style="--rfa:${RF.aspect};--rftx:${RF.tx}%;--rfs:${RF.s}"><div class="cam2">
@@ -188,7 +190,7 @@ export function renderAtelier(doc,ctx={}){
  const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{}),X=(k,def)=>textOf(doc,k,def);
  const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
   ...appear(d.effects).vars,['--outer',safeCssColor(d.layout?.outer,'#ffffff')],['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
-  ...Object.entries({paper:a.paper,liner:a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
+  ...Object.entries({paper:a.paper,liner:a.doors?.back||a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
  const mono=monoHtml(d.monogram),tint=envTint(d.art?.envelopeColor);
  // Decori in "Tono del tema": filtro definito solo se serve.
  // Foto della location caricata dagli sposi: resa come un acquerello stampato sulla carta (bordi mossi, colori lavati).
@@ -330,7 +332,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    {transform:`translate(${dx}%,175%) rotate(${rot}deg) rotateY(${ry}deg)`,opacity:1,offset:.82},{transform:`translate(${dx*1.04}%,168%) rotate(${rot*1.04}deg) rotateY(${ry}deg)`,opacity:0}],{duration:1500,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
   fall($('.half.l'),-30,-34,-38);fall($('.half.r'),26,28,42);
   await wait(320);if(dead)return;
-  if(env==='gate'){ // le due ante si aprono verso l'esterno, luce dall'interno
+  if($('.gate')){ // le due ante si aprono verso l'esterno, luce dall'interno
    const E='cubic-bezier(.55,0,.25,1)',sw=(el,d)=>el.animate([{transform:'rotateY(0)'},{transform:`rotateY(${8*d}deg)`,offset:.12},{transform:`rotateY(${118*d}deg)`,offset:.85},{transform:`rotateY(${112*d}deg)`}],{duration:2100,easing:E,fill:'forwards'});
    $$('.panel .shade').forEach(x=>x.animate([{opacity:0},{opacity:1,offset:.5},{opacity:.6}],{duration:2100,fill:'forwards'}));
    $('.gate .inner-light').animate([{opacity:0},{opacity:1,offset:.5},{opacity:.35}],{duration:2600,fill:'forwards'});
