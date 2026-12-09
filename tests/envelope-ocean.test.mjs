@@ -22,4 +22,5 @@ test('busta oceano: nel catalogo, Premium, si apre con la patta come le altre or
 });
 test('decori oceano nella libreria: ghirlanda, coralli, angolo',()=>{
  for(const p of ['ocean-ghirlanda','ocean-coralli','ocean-angolo']){assert.ok(DECO_CATALOG.some(x=>x[0]===`extra/${p}`),p);assert.ok(existsSync(new URL(`../src/web/assets/atelier/extra/${p}.webp`,import.meta.url)),p)}
+ for(const p of ['ocean-div-capasanta','ocean-div-stella','ocean-div-linea','ocean-div-coralli','ocean-div-ramo','ocean-angolo-perle','ocean-fedi','ocean-medaglione']){assert.ok(DECO_CATALOG.some(x=>x[0]===`extra/${p}`),p);assert.ok(existsSync(new URL(`../src/web/assets/atelier/extra/${p}.webp`,import.meta.url)),p)}
 });
