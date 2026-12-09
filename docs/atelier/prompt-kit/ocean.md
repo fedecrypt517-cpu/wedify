@@ -1,6 +1,6 @@
 # Kit di prompt ChatGPT — «Océan» (universo 1, prima ondata)
 
-Servono **15 immagini**. Generale **tutte nella stessa chat**, in ordine, così lo stile resta coerente.
+Servono **18 immagini**. Generale **tutte nella stessa chat**, in ordine, così lo stile resta coerente.
 Salva i file con i nomi indicati in `velora/assets-sorgente/ocean/`, una cartella esclusa da git e dal deploy. Mandameli tutti insieme quando hai finito.
 
 Come leggere i prompt:
@@ -12,7 +12,7 @@ Come leggere i prompt:
 ## 1. Tavola di stile (incolla per prima, da sola)
 
 ```
-Stai per creare una serie di 15 immagini per un invito di matrimonio digitale di lusso, universo «Océan»: la costa mediterranea, elegante e luminosa. Le immagini verranno montate insieme in un'unica pagina: devono sembrare dello stesso artista.
+Stai per creare una serie di 18 immagini per un invito di matrimonio digitale di lusso, universo «Océan»: la costa mediterranea, elegante e luminosa. Le immagini verranno montate insieme in un'unica pagina: devono sembrare dello stesso artista.
 
 REGOLE OBBLIGATORIE PER TUTTA LA SERIE
 1. Stile: pittura digitale realistica, morbida e luminosa, da rivista di viaggi di lusso. Materiali credibili (pietra calcarea, intonaco bianco, legno dipinto, lino, acqua vera). NON acquerello, NON cartoon, NON anime, NON 3D lucido o plastico, NON fotografia stock con persone in posa.
@@ -74,10 +74,11 @@ LIBERO: forma della costa, nuvole leggere, vele bianche piccolissime e lontane a
 ```
 
 **5 · `costa-notte.png` — orizzontale 1536×1024**
+Da fare **modificando l'immagine 4**, non generandola da zero: clicca sull'immagine 4 per aprirla in modifica (oppure ricaricala come allegato), poi incolla:
 ```
-La STESSA identica scena dell'immagine 4, stessa inquadratura, ma al chiaro di luna: cielo blu profondo, luna piena bassa, finestre del borgo accese di luce calda, scia argentata della luna sul mare.
-OBBLIGATORIO: stessa composizione dell'immagine 4, centro arioso.
-LIBERO: stelle leggere, lanterne lontane.
+Modifica QUESTA immagine: non ridisegnarla. Mantieni identici inquadratura, costa, scogliere, borgo, ulivi, orizzonte e proporzioni. Cambia SOLO la luce: notte al chiaro di luna.
+OBBLIGATORIO: cielo blu profondo #1F3340, luna piena bassa sopra l'orizzonte, scia argentata sul mare, finestre del borgo accese di luce calda; il centro resta arioso, senza nuovi oggetti.
+LIBERO: poche stelle leggere, qualche lanterna lontana.
 ```
 
 **6 · `villa-mare.png` — quadrato 1024×1024**
@@ -153,16 +154,39 @@ OBBLIGATORIO: volti NON visibili (di spalle); figure piccole (alte meno di un te
 LIBERO: posa, abiti, impronte sulla sabbia, onde.
 ```
 
+### Decori di scena (fondo trasparente, come per le immagini 7–12)
+**16 · `calici-limoni.png` — quadrato 1024×1024** (sezione RSVP)
+```
+Due calici di cristallo con vino bianco frizzante, vicini come in un brindisi, appoggiati su un piccolo vassoio di lino avorio, con un rametto di limone con due limoni e foglie accanto. Vista frontale leggermente dall'alto.
+OBBLIGATORIO: un'unica composizione compatta al centro, intera, non tagliata; ombra morbida solo sotto il vassoio; fondo trasparente. Nessun'altra stoviglia, nessun testo sui bicchieri.
+LIBERO: forma dei calici, riflessi, posizione del limone.
+```
+
+**17 · `fedi-conchiglia.png` — quadrato 1024×1024** (sezione Grazie)
+```
+Due fedi nuziali d'oro champagne appoggiate dentro una grande conchiglia di capasanta aperta color avorio-sabbia, con qualche granello di sabbia e un piccolo fiore di gelsomino. Vista dall'alto, leggermente inclinata.
+OBBLIGATORIO: un'unica composizione al centro, intera; le due fedi ben visibili e distinte; ombra morbida solo sotto la conchiglia; fondo trasparente. Nessuna incisione o scritta sulle fedi.
+LIBERO: posizione delle fedi, dettagli della conchiglia.
+```
+
+**18 · `bordo-schiuma.png` — orizzontale 1536×1024** (passaggio tra una sezione e l'altra)
+```
+Il bordo di un'onda che si stende sulla sabbia, visto esattamente dall'alto: una fascia di schiuma bianca morbida e trasparente, con il velo d'acqua acquamarina chiaro sotto, che attraversa tutta l'immagine da sinistra a destra.
+OBBLIGATORIO: la schiuma sta nella METÀ INFERIORE dell'immagine; la metà superiore è completamente trasparente (vuota). La fascia è ripetibile in orizzontale: il bordo sinistro e quello destro combaciano. Niente sabbia asciutta, impronte, conchiglie o oggetti. Fondo trasparente.
+LIBERO: ondulazione del bordo della schiuma, bollicine, trasparenze.
+```
+
 ---
 
 ## 3. Controllo prima di consegnare
 - **1 persiane chiuse:** la fessura è proprio a metà e le ante sono uguali? Se no: «sposta la fessura esattamente al centro, ante della stessa larghezza».
 - **2 e 4–5:** la zona vuota per il testo (terzo alto nella 2, centro nelle 4–5) è davvero calma?
 - **5:** è la stessa scena della 4? Se no: «rifalla identica alla 4, cambia solo la luce in notte».
-- **7–12 e 14:** il fondo è trasparente oppure bianco puro, senza ombre e senza grigi?
+- **7–12, 14 e 16–18:** il fondo è trasparente oppure bianco puro, senza ombre e senza grigi?
+- **18 schiuma:** la metà superiore è davvero vuota? Il bordo sinistro e quello destro si somigliano abbastanza da potersi ripetere?
 - **14 sigillo:** il centro è liscio e senza lettere?
 - **In tutte:** nessun testo, firma, ancora, gabbiano o cuore nascosto; nessun soggetto tagliato ai bordi (tranne le scene piene 2, 4, 5, 15).
 - Verifica nei termini del tuo piano ChatGPT che l'uso commerciale delle immagini sia consentito.
 
 ## 4. Cosa faccio io quando arrivano
-Controllo, ritaglio e scontorno; converto in webp leggero; collego al motore: apertura `persiane`, set di decori `ocean`, particelle, carta, sigillo, scene. Per ognuno aggiungo i test e ti mando il prima e dopo su telefono e computer.
+Controllo, ritaglio e scontorno; converto in webp leggero; collego al motore: apertura `persiane`, set di decori `ocean`, decori di scena (calici sull'RSVP, fedi sui Grazie), bordo di schiuma tra le sezioni al posto della carta strappata (piccola modifica al motore), particelle, carta, sigillo, scene. Per ognuno aggiungo i test e ti mando il prima e dopo su telefono e computer.
