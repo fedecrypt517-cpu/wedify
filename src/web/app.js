@@ -232,12 +232,13 @@ async function adminPage(){
   <div class="admin-list" id="admin-template">${site.templates.map((t,i,l)=>adminCard(t,i,l.length)).join('')}</div>`,'admin'));
 }
 function adminCard(t,i,n){const origin=t.origin==='db'?'Creato da te':t.modified?'Modificato':'Originale';
- return `<article class="admin-card${t.hidden?' is-hidden':''}"><div class="admin-thumb">${atelierThumb(templatePreview(t),{label:t.name})}</div><div class="admin-info"><strong>${h(t.name)}</strong><small>${h(t.collection)} · ${h(TIER_LABEL[t.tier]||'')} · ${origin}${t.bestseller?' · Bestseller':''}</small>
+ return `<article class="admin-card${t.hidden?' is-hidden':''}${t.draft?' is-draft':''}"><div class="admin-thumb">${atelierThumb(templatePreview(t),{label:t.name})}</div><div class="admin-info"><strong>${h(t.name)}</strong><small>${h(t.collection)} · ${h(TIER_LABEL[t.tier]||'')} · ${origin}${t.bestseller?' · Bestseller':''}${t.draft?' · <b class="admin-draft">Bozza: non visibile sul sito</b>':''}</small>
   <div class="admin-actions">
    <button type="button" class="admin-btn${t.hidden?'':' on'}" data-admin-toggle="hidden" data-id="${escapeAttr(t.id)}" aria-pressed="${!t.hidden}">${t.hidden?'Nascosto':'Pubblico'}</button>
    <button type="button" class="admin-btn${t.featured?' on':''}" data-admin-toggle="featured" data-id="${escapeAttr(t.id)}" aria-pressed="${t.featured}">In evidenza</button>
    <button type="button" class="admin-btn" data-admin-move="up" data-id="${escapeAttr(t.id)}" aria-label="Sposta ${escapeAttr(t.name)} più su"${i===0?' disabled':''}>↑</button>
    <button type="button" class="admin-btn" data-admin-move="down" data-id="${escapeAttr(t.id)}" aria-label="Sposta ${escapeAttr(t.name)} più giù"${i===n-1?' disabled':''}>↓</button>
+   ${t.draft?`<button type="button" class="admin-btn on" data-admin-approve="${escapeAttr(t.id)}">Approva e pubblica</button>`:`<button type="button" class="admin-btn" data-admin-redraft="${escapeAttr(t.id)}">Rimetti in bozza</button>`}
    <button type="button" class="admin-btn" data-admin-edit="${escapeAttr(t.id)}">Modifica</button>
    <button type="button" class="admin-btn" data-admin-duplicate="${escapeAttr(t.id)}">Duplica</button>
    ${t.origin==='db'?`<button type="button" class="admin-btn danger" data-admin-delete="${escapeAttr(t.id)}">Elimina</button>`:t.modified?`<button type="button" class="admin-btn" data-admin-restore="${escapeAttr(t.id)}">Ripristina originale</button>`:''}
@@ -247,6 +248,9 @@ async function adminAction(b){
  const site=state.adminSite,id=b.dataset.id;
  if(b.dataset.adminToggle){const k=b.dataset.adminToggle,list=new Set(site.templates.filter(t=>t[k]).map(t=>t.id));list.has(id)?list.delete(id):list.add(id);return adminSettings({[k]:[...list]},k==='hidden'?(list.has(id)?'Template nascosto':'Template pubblico'):'In evidenza aggiornato')}
  if(b.dataset.adminMove){const ids=site.templates.map(t=>t.id),i=ids.indexOf(id),j=i+(b.dataset.adminMove==='up'?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];return adminSettings({order:ids},'Ordine aggiornato')}
+ if(b.dataset.adminApprove||b.dataset.adminRedraft){const tid=b.dataset.adminApprove||b.dataset.adminRedraft;
+  if(b.dataset.adminApprove&&!confirm('Pubblicare questo template? Sarà subito visibile a tutti sul sito.'))return;
+  await api(`/api/admin/templates/${encodeURIComponent(tid)}/${b.dataset.adminApprove?'approve':'draft'}`,{method:'POST',body:{}});toast(b.dataset.adminApprove?'Template pubblicato':'Template rimesso in bozza');return adminPage()}
  if(b.dataset.adminEdit||b.dataset.adminDuplicate){const tid=b.dataset.adminEdit||b.dataset.adminDuplicate,r=await api(`/api/admin/templates/${encodeURIComponent(tid)}/edit`,{method:'POST',body:{duplicate:!!b.dataset.adminDuplicate}});
   toast(b.dataset.adminDuplicate?'Copia aperta: salvala con «Salva come template nuovo» nel pannello Pubblica':'Modificalo e poi tocca «Aggiorna template» nel pannello Pubblica');state.step='publish';return navigate(`/editor?id=${r.projectId}`)}
  if(b.dataset.adminDelete||b.dataset.adminRestore){const tid=b.dataset.adminDelete||b.dataset.adminRestore;
@@ -257,13 +261,14 @@ async function adminAction(b){
  if(save||b.dataset.adminUpdate){
   const cur=(state.adminSite?.templates||state.templates).find(t=>t.id===b.dataset.adminUpdate),box=b.closest('.admin-save'),name=box.querySelector('[data-admin-name]').value.trim(),description=box.querySelector('[data-admin-desc]').value.trim(),collection=box.querySelector('[data-admin-col]').value;
   if(save&&!name)return toast('Scrivi un nome per il template','error');
+  if(!save&&cur&&!cur.draft&&!confirm('Questo template è già pubblico: la modifica sarà subito visibile sul sito. Per lavorarci senza toccare il sito usa «Salva come template nuovo» (nasce in bozza). Continuare?'))return;
   await flushSave();
-  if(save){const r=await api('/api/admin/templates',{method:'POST',body:{name,description,collection,projectId:state.current.id}});toast(`Template creato (${r.id}): lo trovi in Gestione sito`)}
+  if(save){const r=await api('/api/admin/templates',{method:'POST',body:{name,description,collection,projectId:state.current.id}});toast(`Template creato in bozza (${r.id}): approvalo da Gestione sito per pubblicarlo`)}
   else{await api(`/api/admin/templates/${encodeURIComponent(b.dataset.adminUpdate)}`,{method:'PUT',body:{projectId:state.current.id,...(name&&name!==cur?.name&&{name}),...(description!==(cur?.description||'')&&{description}),...(collection!==cur?.collection&&{collection})}});toast('Template aggiornato: è già visibile sul sito')}
   const catalog=await api('/api/catalog');state.templates=catalog.templates;state.homeVideo=catalog.homeVideo;
  }
 }
-app.addEventListener('click',async e=>{const b=e.target.closest('[data-admin-toggle],[data-admin-move],[data-admin-edit],[data-admin-duplicate],[data-admin-delete],[data-admin-restore],[data-admin-save],[data-admin-update]');if(!b||b.disabled)return;e.preventDefault();b.disabled=true;try{await adminAction(b)}catch(x){toast(x.message,'error')}finally{b.disabled=false}});
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-admin-toggle],[data-admin-move],[data-admin-edit],[data-admin-duplicate],[data-admin-delete],[data-admin-restore],[data-admin-save],[data-admin-update],[data-admin-approve],[data-admin-redraft]');if(!b||b.disabled)return;e.preventDefault();b.disabled=true;try{await adminAction(b)}catch(x){toast(x.message,'error')}finally{b.disabled=false}});
 app.addEventListener('change',async e=>{const s=e.target.closest?.('[data-admin-setting]');if(!s)return;try{await adminSettings({[s.dataset.adminSetting]:s.value},s.dataset.adminSetting==='bestseller'?'Bestseller aggiornato':'Video della home aggiornato')}catch(x){toast(x.message,'error');adminPage()}});
 // Casella di testo selezionata nell'anteprima: carattere, dimensione, rotazione, colore e ripristino della sola casella.
 const stepper=(label,f,v,min,max,unit)=>`<div class="prop-field"><span>${label}</span><div class="tb-stepper"><button type="button" class="icon-button" data-tb-step="${f}" data-delta="5" aria-label="${label}: più">+</button><input type="number" min="${min}" max="${max}" step="5" value="${v}" data-tb-num="${f}" aria-label="${label} in ${unit==='%'?'percentuale':'gradi'}"><span class="tb-unit">${unit}</span><button type="button" class="icon-button" data-tb-step="${f}" data-delta="-5" aria-label="${label}: meno">−</button></div></div>`;

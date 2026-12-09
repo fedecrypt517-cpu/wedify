@@ -47,6 +47,7 @@ test('salva come template, usato dagli sposi, progetti esistenti invariati dopo 
   const src=await project('studio-demo','salvia-oro');
   const created=await call('studio-demo','POST','/api/admin/templates',{...META,projectId:src.id});
   assert.equal(created.status,201);const id=created.body.id;assert.match(id,/^mio-tema/);
+  assert.equal((await call('studio-demo','POST',`/api/admin/templates/${id}/approve`,{})).status,200,'nasce bozza: va approvato');
   const c=(await call('couple-demo','GET','/api/catalog')).body.templates.find(t=>t.id===id);
   assert.equal(c.origin,'db');assert.ok(c.design);
   const p=await project('couple-demo',id);

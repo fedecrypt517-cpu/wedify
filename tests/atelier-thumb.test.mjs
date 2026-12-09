@@ -32,7 +32,13 @@ test('anteprima animata: livelli dell’apertura caricati solo al passaggio (09/
  const css=readFileSync(new URL('../src/web/studio.css',import.meta.url),'utf8'),app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
  const c=t('classic');
  assert.match(c,/<img class="at-open-flap" data-src="\/assets\/atelier\/avorio-bordeaux\/flap-in\.webp" alt="">/);
- assert.match(c,/<img class="at-open-card" data-src="\/assets\/atelier\/avorio-bordeaux\/card\.webp" alt="">/);
+ // aperta la busta compare l'invito (paesaggio e monogramma), non un cartoncino bianco già visibile da chiusa (09/12/2026)
+ assert.doesNotMatch(c,/at-open-card/);
+ assert.match(c,/<div class="at-reveal"><img data-src="\/assets\/atelier\/avorio-bordeaux\/vista-tuscany\.webp" alt=""><b>S · L<\/b><small>Save the date<\/small><\/div>/);
+ assert.match(atelierThumb({monogram:'<A & B>',art:{envelope:'classic'}}),/<b>&lt;A &amp; B&gt;<\/b>/);
+ assert.match(t('gate'),/at-reveal/);assert.match(t('gold-rose'),/at-reveal/);
+ assert.doesNotMatch(atelierThumb({art:{envelope:'portone'}}),/at-reveal/,'i portoni mostrano già la scena');
+ assert.match(css,/\.at-thumb\.at-play \.at-reveal\{opacity:1;transform:none\}/);
  assert.doesNotMatch(c,/class="at-open-[a-z]+" src=/,'niente download prima del passaggio');
  assert.match(t('gold-rose'),/at-open-flap" data-src="\/assets\/atelier\/envelopes\/gold-rose-flap-in\.webp"/);
  const p=atelierThumb({art:{envelope:'portone'}});

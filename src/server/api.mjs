@@ -68,8 +68,10 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  let siteCache=null,siteAt=0;
  // Se il database non risponde (siteData() === null): il sito usa i valori di codice senza memorizzarli, l'area admin risponde 503.
  const siteData=async(fresh=false)=>{if(fresh||!siteCache||Date.now()-siteAt>30000){const d=store.siteData?await store.siteData():{rows:[],settings:{}};if(!d){if(fresh)throw invalid('Dati del sito non disponibili in questo momento, riprova tra poco',503);return {rows:[],settings:{}}}siteCache=d;siteAt=Date.now()}return siteCache};
- const draftOff=id=>!drafts&&DRAFTS.has(id),code=TEMPLATES.filter(t=>!draftOff(t.id)),pub=d=>({...d,code,rows:(d?.rows||[]).filter(r=>!draftOff(r.id))});
- const startDoc=async id=>draftOff(id)?null:templateDocument(id,await siteData())??(templateById(id)?makeInvitation(id):null);
+ // Bozze: quelle di codice (DRAFTS) finché l'admin non le approva, più i template creati dall'admin e non ancora approvati.
+ const draftIds=d=>{const st=d?.settings||{},ok=new Set(st.approved||[]);return new Set([...[...DRAFTS].filter(id=>!ok.has(id)),...(st.drafts||[])])};
+ const pub=d=>{if(drafts)return d;const x=draftIds(d);return {...d,code:TEMPLATES.filter(t=>!x.has(t.id)),rows:(d?.rows||[]).filter(r=>!x.has(r.id))}};
+ const startDoc=async(id,admin=false)=>{const d=await siteData();if(!drafts&&!admin&&draftIds(d).has(id))return null;return templateDocument(id,d)??(templateById(id)?makeInvitation(id):null)};
  const COLLECTIONS=[...new Set(TEMPLATES.map(t=>t.collection))];
  async function requireAdmin(req){const a=await actor(req);if(!(await S(a).isAdmin?.(a.id)))throw invalid('Riservato agli amministratori',403);return a}
  const slugify=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'template';
@@ -204,14 +206,14 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,{ok:true,message:'Conferma registrata',...(editKey?{editKey}:{})});
    }
    // Area amministratore: ogni rotta verifica sul server che l'account sia admin.
-   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(pub(d));return send(res,200,{templates:c.all,settings:d.settings,homeVideo:c.homeVideo})}
+   if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(pub(d)),x=draftIds(d);return send(res,200,{templates:effectiveCatalog(d).all.map(t=>({...t,draft:x.has(t.id)})),settings:d.settings,homeVideo:c.homeVideo})}
    if(pathname==='/api/admin/settings'&&method==='PUT'){
     const a=await requireAdmin(req),b=await jsonBody(req),d=await siteData(true),ids=effectiveCatalog(pub(d)).all.map(t=>t.id);
     const patch=Object.fromEntries(['bestseller','homeVideo','hidden','featured','order'].filter(k=>k in b).map(k=>[k,b[k]]));
     const errors=validateSiteSettings(patch,{ids,hidden:d.settings.hidden||[]});if(errors.length)throw invalid(errors.join('; '));
     await S(a).saveSiteSettings(patch,a.id);siteCache=null;return send(res,200,{settings:(await siteData(true)).settings});
    }
-   const adminTpl=/^\/api\/admin\/templates(?:\/([a-z0-9-]{1,60})(\/edit)?)?$/.exec(pathname);
+   const adminTpl=/^\/api\/admin\/templates(?:\/([a-z0-9-]{1,60})(?:\/(edit|approve|draft))?)?$/.exec(pathname);
    if(adminTpl){
     const a=await requireAdmin(req),[,id,edit]=adminTpl,d=await siteData(true),row=id&&d.rows.find(r=>r.id===id),code=id&&TEMPLATES.find(t=>t.id===id);
     const save=async r=>{const errors=validateAdminTemplate(r,{collections:COLLECTIONS});if(errors.length)throw invalid(errors.join('; '));await S(a).saveSiteTemplate(r,a.id);siteCache=null};
@@ -219,13 +221,21 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
      const b=await jsonBody(req),taken=new Set(effectiveCatalog(d).all.map(t=>t.id));let tid=b.id?String(b.id):slugify(b.name);
      if(b.id&&taken.has(tid))throw invalid('Esiste già un template con questo codice',409);
      for(let n=2,base=tid;taken.has(tid);n++)tid=`${base}-${n}`;
-     await save({id:tid,name:b.name,description:b.description||'',collection:b.collection,document:await projectDoc(a,b.projectId)});return send(res,201,{id:tid});
+     const r={id:tid,name:b.name,description:b.description||'',collection:b.collection,document:await projectDoc(a,b.projectId)},errors=validateAdminTemplate(r,{collections:COLLECTIONS});if(errors.length)throw invalid(errors.join('; '));
+     // nasce bozza: prima si segna in bozza, poi si salva, così un errore non lascia mai un template nuovo già pubblico
+     await S(a).saveSiteSettings({drafts:[...new Set([...(d.settings.drafts||[]),tid])]},a.id);await save(r);return send(res,201,{id:tid});
     }
-    if(id&&edit&&method==='POST'){const b=await jsonBody(req),doc=await startDoc(id);if(!doc)throw invalid('Template inesistente',404);if(!b.duplicate)doc.adminTemplateId=id;   // Duplica: progetto libero, si salva come template nuovo
+    if(id&&(edit==='approve'||edit==='draft')&&method==='POST'){
+     if(!row&&!code)throw invalid('Template inesistente',404);
+     const st=d.settings,on=edit==='draft',dr=new Set(st.drafts||[]),ok=new Set(st.approved||[]);
+     if(DRAFTS.has(id))on?ok.delete(id):ok.add(id);else on?dr.add(id):dr.delete(id);
+     await S(a).saveSiteSettings({drafts:[...dr],approved:[...ok]},a.id);siteCache=null;return send(res,200,{id,draft:on});
+    }
+    if(id&&edit==='edit'&&method==='POST'){const b=await jsonBody(req),doc=await startDoc(id,true);if(!doc)throw invalid('Template inesistente',404);if(!b.duplicate)doc.adminTemplateId=id;   // Duplica: progetto libero, si salva come template nuovo
     const p=await S(a).createProject(a.id,doc);return send(res,201,{projectId:p.id})}
     if(id&&!edit&&method==='PUT'){
      if(!row&&!code)throw invalid('Template inesistente',404);
-     const b=await jsonBody(req),cur=row||{id,name:code.name,description:code.description||'',collection:code.collection,document:await startDoc(id)};
+     const b=await jsonBody(req),cur=row||{id,name:code.name,description:code.description||'',collection:code.collection,document:await startDoc(id,true)};
      await save({id,name:b.name??cur.name,description:b.description??cur.description,collection:b.collection??cur.collection,document:b.projectId?await projectDoc(a,b.projectId):cur.document});return send(res,200,{id});
     }
     // Template nuovo: eliminato. Template di codice modificato: torna all'originale.
