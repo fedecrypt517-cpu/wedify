@@ -80,3 +80,13 @@ test('Gestione sito: bozza segnalata, pulsanti Approva e Rimetti in bozza',()=>{
  assert.ok(app.includes("?'approve':'draft'}"));
  assert.match(app,/confirm\('Questo template è già pubblico/,'aggiornare un template pubblico chiede conferma');
 });
+
+test('progettazione riconoscibile a colpo d’occhio: contrassegno sulle pagine dello studio, mai sul pubblico né dentro l’invito',async()=>{
+ await run({drafts:true},async base=>{
+  assert.match(await (await fetch(base+'/')).text(),/<html lang="it"[^>]* data-env="progettazione"/);
+  assert.doesNotMatch(await (await fetch(base+'/preview?demo=1')).text(),/data-env=/,'l’invito nell’anteprima resta pulito');
+ });
+ await run({},async base=>assert.doesNotMatch(await (await fetch(base+'/')).text(),/data-env=/));
+ const css=readFileSync('src/web/studio.css','utf8');
+ assert.match(css,/html\[data-env=progettazione\] body::after\{[^}]*content:"PROGETTAZIONE[^}]*pointer-events:none/);
+});

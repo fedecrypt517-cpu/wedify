@@ -876,12 +876,27 @@ const lpZoom=()=>document.documentElement.style.setProperty('--lp-zoom',document
 document.addEventListener('click',e=>{if(e.target.closest('.guest-nav a'))document.body.classList.remove('menu-open')});
 // Tendine della barra principale: si chiudono scegliendo una voce o toccando fuori.
 document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.nav-drop[open],.avatar-menu[open],.pb-switch[open]'))if(!d.contains(e.target)||e.target.closest('.drop-menu button'))d.removeAttribute('open')});
-// Anteprima animata delle miniature: i livelli dell'apertura si scaricano al primo passaggio, poi la busta si apre.
-const playThumb=t=>{t.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});requestAnimationFrame(()=>t.classList.add('at-play'))};
+// Anteprima delle miniature: sopra la copertina si apre l'invito vero (stesso motore dell'editor), muto, che si apre e scorre da solo.
+// Un solo iframe alla volta, creato al passaggio e tolto all'uscita: la galleria resta leggera.
+let thumbBase=null,liveThumb=null,thumbTimer=0;
+const stopThumb=()=>{clearTimeout(thumbTimer);liveThumb?.querySelector('.at-live')?.remove();liveThumb=null};
+const playThumb=t=>{
+ if(liveThumb===t)return;stopThumb();liveThumb=t;
+ let design;try{design=JSON.parse(t.dataset.design||'{}')}catch{return}
+ const W=t.clientWidth,H=t.clientHeight;if(!W||!H)return;
+ let vh=640,vw=Math.round(vh*W/H);if(vw<360){vw=360;vh=Math.round(vw*H/W)}
+ t.insertAdjacentHTML('beforeend',`<iframe class="at-live" src="/preview?demo=1&tour=1" tabindex="-1" aria-hidden="true" title="" style="width:${vw}px;height:${vh}px;transform:scale(${W/vw})"></iframe>`);
+ const f=t.querySelector('.at-live');
+ thumbBase??=api('/api/demo-document').then(r=>r.document).catch(()=>{thumbBase=null;return null});
+ const onReady=async e=>{if(e.source!==f.contentWindow||e.data?.type!=='WEDIFY_PREVIEW_READY')return;removeEventListener('message',onReady);
+  const base=await thumbBase;if(!base||!f.isConnected)return;
+  f.contentWindow.postMessage({type:'WEDIFY_PREVIEW',document:{...base,design}},location.origin);setTimeout(()=>f.classList.add('on'),250)};
+ addEventListener('message',onReady);
+};
 const thumbOf=el=>el?.closest?.('.at-thumb')||el?.querySelector?.('.at-thumb');
-document.addEventListener('pointerover',e=>{const t=e.pointerType==='mouse'&&e.target.closest?.('.at-thumb');if(t&&!t.classList.contains('at-play'))playThumb(t)});
-document.addEventListener('pointerout',e=>{const t=e.target.closest?.('.at-thumb');if(t&&!t.contains(e.relatedTarget))t.classList.remove('at-play')});
+document.addEventListener('pointerover',e=>{const t=e.pointerType==='mouse'&&e.target.closest?.('.at-thumb');if(t)playThumb(t)});
+document.addEventListener('pointerout',e=>{const t=e.target.closest?.('.at-thumb');if(t&&t===liveThumb&&!t.contains(e.relatedTarget))stopThumb()});
 document.addEventListener('focusin',e=>{const t=thumbOf(e.target);if(t)playThumb(t)});
-document.addEventListener('focusout',e=>thumbOf(e.target)?.classList.remove('at-play'));
-// ▶ sui telefoni: anima e basta, senza scegliere il template che contiene la miniatura.
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-thumb-play]');if(!b)return;e.preventDefault();e.stopPropagation();const t=b.closest('.at-thumb');playThumb(t);setTimeout(()=>t.classList.remove('at-play'),2600)},true);
+document.addEventListener('focusout',e=>{if(thumbOf(e.target)===liveThumb)stopThumb()});
+// ▶ sui telefoni: parte l'anteprima, senza scegliere il template che contiene la miniatura; si chiude da sola.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-thumb-play]');if(!b)return;e.preventDefault();e.stopPropagation();playThumb(b.closest('.at-thumb'));clearTimeout(thumbTimer);thumbTimer=setTimeout(stopThumb,20000)},true);

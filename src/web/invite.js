@@ -177,7 +177,15 @@ async function boot(){
   const demo=new URLSearchParams(location.search).has('demo');const boxes=demo?null:editTextBoxes(root);
   // Studio su PC: scorrendo le schede delle sezioni, l'anteprima va alla sezione corrispondente.
   window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_SCROLL_TO')return;const s=root.querySelector(`[data-section="${CSS.escape(String(e.data.section))}"]`),m=root.querySelector('main');if(s&&m&&!m.hidden)scrollTo({top:s.getBoundingClientRect().top+scrollY-12,behavior:'smooth'})});
-  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2,focus:e.data.focus});boxes?.update(e.data.document,e.data.selected);
+  // Miniature (?tour=1): invito muto che si apre col gesto vero e poi scorre da solo fino in fondo.
+  const tour=new URLSearchParams(location.search).has('tour');
+  if(tour)window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_PREVIEW'||!e.data.document)return;
+   mountInvitation(root,{...e.data.document,music:{...e.data.document.music,src:''}},{maxGuests:2});
+   setTimeout(()=>root.querySelector('[data-action=open],[data-action=untie]')?.click(),500);
+   // appena compare l'invito: un attimo sulla prima pagina, poi giù a velocità di lettura
+   let from=0,last=0;const roll=now=>{const m=root.querySelector('main');if(m&&!m.hidden){from||=now+900;if(now>from){if(last)scrollBy(0,(now-last)*.2);last=now;if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)return}}requestAnimationFrame(roll)};
+   requestAnimationFrame(roll)});
+  else window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2,focus:e.data.focus});boxes?.update(e.data.document,e.data.selected);
    // Prova senza account: filigrana sopra l'invito, fuori dal contenuto che mountInvitation ridisegna.
    let wm=document.querySelector('.preview-watermark');if(e.data.watermark&&!wm){wm=document.createElement('div');wm.className='preview-watermark';wm.setAttribute('aria-hidden','true');document.body.append(wm)}else if(!e.data.watermark)wm?.remove()});
   window.parent.postMessage({type:'WEDIFY_PREVIEW_READY'},location.origin);

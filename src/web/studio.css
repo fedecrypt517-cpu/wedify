@@ -122,7 +122,7 @@ body.studio-mode #app{min-height:100vh}
 .at-thumb .at-env img{display:block;width:100%}
 .at-thumb .at-classic{aspect-ratio:560/797}.at-thumb .at-classic img,.at-thumb .at-square img{position:absolute;left:0;top:0}
 .at-thumb .at-square{aspect-ratio:1}
-.at-thumb:is(.env-gate,.env-portone,.env-persiane) .at-env{inset:0;left:0;top:0;width:100%;height:100%;transform:none}.at-thumb .at-gate-img{height:100%;object-fit:cover}
+.at-thumb:is(.env-gate,.env-portone,.env-persiane) .at-env{inset:0;left:0;top:0;width:100%;height:100%;transform:none}.at-thumb .at-gate-img{display:block;width:100%;height:100%;object-fit:cover}
 .at-thumb.env-folder .at-env{width:62%}
 .at-thumb .at-seal{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(-1px 3px 3px rgba(40,10,10,.35))}
 .at-thumb.env-classic .at-seal{top:58%}.at-thumb.env-square .at-seal{top:55%}
@@ -702,31 +702,13 @@ body.studio-mode{background:#f7eee4}
 @media(min-width:1001px){#app .editor-body:not(.link-body)>.editor-rail{border-right:0;background:linear-gradient(#eadcc8,#eadcc8) right/1px 100% no-repeat,#faf2e8}}
 /* Coda del nastro solo se i fiori hanno tutto lo spazio (a grandezza reale): mai un nastro senza mazzo. */
 @media(min-width:1001px) and (min-height:880px){.rail-flor.flor-editor::before{background-size:216px auto}.editor-shell .studio-preview-stage:not(:fullscreen){background:url(/assets/atelier/editor/tail.webp) left bottom/224px auto no-repeat,radial-gradient(ellipse 70% 100% at 50% 20%,#fdf8ec 0,#e9decf 67%,#d6c5ae 120%)}}
-/* anteprima animata delle miniature: transizioni (con movimento ridotto si vede subito lo stato aperto) */
-.at-thumb [class*="at-open-"]{position:absolute;left:0;top:0;width:100%;pointer-events:none}
-.at-thumb .at-env{transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .5s ease 1.1s}
-.at-thumb .at-reveal{position:absolute;left:20%;right:20%;top:9%;bottom:9%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4%;padding-bottom:6%;background:var(--t-paper) center/cover;box-shadow:0 8px 22px rgba(40,25,15,.28);opacity:0;transform:translateY(45%) scale(.6);transition:opacity .45s ease 1.05s,transform .9s cubic-bezier(.16,1,.3,1) 1.05s;pointer-events:none;overflow:hidden;container-type:inline-size}
-.at-thumb .at-reveal img{width:100%;height:58%;object-fit:cover;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
-.at-thumb .at-reveal b{font:italic 400 15cqi/1 var(--font-serif);color:#3a2c26;white-space:nowrap}
-.at-thumb .at-reveal small{font:500 5.4cqi/1 var(--font-sans);letter-spacing:.24em;text-transform:uppercase;color:#7a6650}
-.at-thumb.dark .at-reveal :is(b,small){color:#f3ead8}
-.at-thumb.at-play .at-reveal{opacity:1;transform:none}
-.at-thumb.at-play:not(:is(.env-portone,.env-persiane)) .at-env{opacity:.55}
-.at-thumb .at-flap,.at-thumb .at-open-flap{transform-origin:50% 0;transition:transform .45s ease-in .35s}
-.at-thumb .at-open-flap{transform:scaleY(0);transition-delay:.8s;transition-timing-function:ease-out;z-index:3}
-.at-thumb .at-seal{transition:opacity .35s,transform .35s}
-.at-thumb.at-play .at-env{transform:translate(-50%,-38%) scale(.78)}
-.at-thumb.at-play .at-flap{transform:scaleY(0)}
-.at-thumb.at-play .at-open-flap{transform:scaleY(-1)}
-.at-thumb.at-play .at-seal{opacity:0;transform:translate(-50%,-20%) rotate(12deg)}
-.at-thumb .at-open-inner{inset:0;height:100%;object-fit:cover}
-.at-thumb .at-door.l{position:relative}
-.at-thumb .at-door{position:absolute;inset:0;transition:transform 1.2s cubic-bezier(.65,0,.35,1) .2s}
-.at-thumb .at-door.l{clip-path:inset(0 50% 0 0);transform-origin:0 50%}.at-thumb .at-door.r{clip-path:inset(0 0 0 50%);transform-origin:100% 50%}
-.at-thumb.env-gate .at-env,.at-thumb.env-portone .at-env,.at-thumb.env-persiane .at-env{perspective:700px}
-.at-thumb.at-play .at-door.l{transform:rotateY(100deg)}
-.at-thumb.at-play .at-door.r{transform:rotateY(-100deg)}
-.at-thumb.at-play:is(.env-gate,.env-portone,.env-persiane) .at-env{transform:none}
+/* anteprima delle miniature: al passaggio sopra la copertina si apre l'invito vero, in un iframe senza clic (app.js) */
+.at-thumb .at-live{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s ease;background:var(--t-paper) center/cover}
+.at-thumb .at-live.on{opacity:1}
 .at-thumb .at-play-btn{display:none;position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;place-items:center;border-radius:50%;background:rgba(255,252,246,.9);color:#2b2420;font-size:12px;box-shadow:0 2px 8px rgba(40,25,15,.25)}
 @media (hover:none){.at-thumb .at-play-btn{display:grid}}
 @media (prefers-reduced-motion:reduce){.at-thumb *{transition:none!important}}
+
+/* Ambiente di progettazione (bozze): cornice e etichetta fisse, sopra tutto ma senza intercettare i clic */
+html[data-env=progettazione] body::before{content:"";position:fixed;inset:0;z-index:2147483646;border:4px solid #c2552b;pointer-events:none}
+html[data-env=progettazione] body::after{content:"PROGETTAZIONE · bozze visibili solo a te";position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:2147483647;padding:5px 16px 6px;border-radius:10px 10px 0 0;background:#c2552b;color:#fff;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;pointer-events:none}

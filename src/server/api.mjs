@@ -339,7 +339,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     // Font e (solo per la home dei visitatori) immagini della parte alta partono con l'HTML, non dopo il codice che disegna la pagina.
     const home=pathname==='/home'||pathname==='/'&&!readCookie(req,'wedify_at')&&!readCookie(req,'wedify_rt');
     const v=shield?veilPath:x=>x,hints=[...FONT_HINTS,...(home?HOME_HINTS:[])].map(([as,path,extra])=>`<link rel="preload" as="${as}" href="${v(path)}"${extra}/>`).join('');
-    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>(veilPage?veilPage(t):t).replace('</head>',hints+'</head>'));
+    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>{t=(veilPage?veilPage(t):t).replace('</head>',hints+'</head>');return drafts?t.replace('<html lang="it"','<html lang="it" data-env="progettazione"'):t});   // ambiente bozze riconoscibile
    }
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
