@@ -60,3 +60,14 @@ for i, (x, y) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
     p = white_cut(st.crop((x * W // 2, y * H // 2, (x + 1) * W // 2, (y + 1) * H // 2)))
     p.thumbnail((160, 160), Image.LANCZOS); save(p, f'pieces/stars-{i}.webp', 90)
 l = white_cut(src('lucciola')); l.thumbnail((300, 300), Image.LANCZOS); save(l, 'pieces/lucciola.webp', 88)
+
+# Il viaggio: 5 tavole una sotto l'altra, giunture fuse su una fascia comune (bordi calmi per costruzione).
+O = 260  # righe di sovrapposizione tra due tavole (su 1536)
+tiles = [np.asarray(src(f'viaggio-{i}')).astype(np.float32) for i in range(1, 6)]
+strip = tiles[0]
+for t in tiles[1:]:
+    w = np.linspace(0, 1, O)[:, None, None]; w = w * w * (3 - 2 * w)  # smoothstep
+    seam = strip[-O:] * (1 - w) + t[:O] * w
+    strip = np.concatenate([strip[:-O], seam, t[O:]])
+save(fit(Image.fromarray(strip.round().astype(np.uint8)), w=900), 'journeys/castello.webp', 78)
+save(fit(Image.fromarray(cut_white(np.asarray(src('primo-piano')))[0], 'RGBA'), w=900), 'journeys/castello-fiori.webp', 82)

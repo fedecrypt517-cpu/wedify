@@ -194,6 +194,7 @@ export function monoHtml(m){
 export function renderAtelier(doc,ctx={}){
  const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{}),X=(k,def)=>textOf(doc,k,def);
  const sky=d.layout?.sky==='daynight'&&skyStopsOk(d.layout.skyStops)?d.layout.skyStops:null;
+ const jr=d.layout?.journey==='castello'?'castello':null;   // un unico dipinto dietro tutto l'invito
  const vars=[['--paper',safeCssColor(p.paper,'#f3ece0')],['--ink',safeCssColor(p.ink,'#3a2c26')],['--gold',safeCssColor(p.accent,'#b08d57')],['--ink2',safeCssColor(p.accentSoft,'#6e2b30')],['--sheet',safeCssColor(p.background,'#ede3d4')],
   ...(sky?sky.map((c,i)=>[`--sky${i}`,c]):[]),...appear(d.effects).vars,['--outer',safeCssColor(d.layout?.outer,'#ffffff')],['--mono',waxMonogramTone(d.wax)==='light'?'#efd8ba':'#4a3a2a'],
   ...Object.entries({paper:a.paper,liner:a.doors?.back||a.env.gateLiner,dust:a.fx.dust,'m-vista':a.mVista,'m-wide':a.mWide,'m-tall':a.mTall,'tear-top':a.tearTop,'tear-bot':a.tearBot}).map(([k,v])=>[`--a-${k}`,`url(${v})`])].map(([k,v])=>`${k}:${v}`).join(';');
@@ -203,7 +204,7 @@ export function renderAtelier(doc,ctx={}){
  const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
  // Filtri SVG solo se un decoro o il paesaggio usa rilievo a secco o incisione.
  const themeLook=[d.art?.landscapeLook,...Object.values(d.textBoxes||{}).map(b=>b?.look)].map(lookOf).some(k=>k==='emboss'||k==='etching')?LOOK_SVG:'';
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.oneTone?' one-tone':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}${sky?' sky-daynight':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.oneTone?' one-tone':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}${sky?' sky-daynight':''}${jr?' journey':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>${X('intro-title','Un invito speciale per te')}<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
@@ -212,7 +213,7 @@ export function renderAtelier(doc,ctx={}){
     <div class="mono">${mono}</div><svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 2 L47 17 L54 34 L46 51 L53 69 L47 85 L51 99"/><path d="M54 34 L66 30 L74 22"/><path d="M46 51 L33 56 L24 54"/><path d="M53 69 L64 76 L70 86"/><path d="M47 17 L38 12"/></svg></button>`,!!tint)}
   <div class="hint">${a.envelope==='folder'?'Tocca il fiocco':'Tocca il sigillo'}</div><button class="skip" type="button" data-action="skip">Salta animazione</button></div>
  <canvas class="sparks"></canvas><canvas class="fall"></canvas><img class="fxi flare" src="${a.fx.flare}" alt=""><img class="fxi burst" src="${a.fx.burst}" alt="">
- ${doc.branding?.watermark?'<div class="wedify-watermark" aria-hidden="true"></div>':''}<main hidden>${nightTail((doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).filter(Boolean),sky).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
+ ${doc.branding?.watermark?'<div class="wedify-watermark" aria-hidden="true"></div>':''}${jr?`<div class="journey" aria-hidden="true" hidden><img class="bg" src="/assets/atelier/journeys/${jr}.webp" alt=""><div class="fg" style="background-image:url(/assets/atelier/journeys/${jr}-fiori.webp)"></div></div>`:''}<main hidden>${nightTail((doc.sections||[]).map(s=>section(s,doc,ctx,a,o)).filter(Boolean),sky||jr).join('')}${doc.branding?.whiteLabel?'':'<footer class="foot">REALIZZATO CON WEDIFY</footer>'}</main>
  <button class="music" type="button" data-action="music" hidden aria-label="Attiva o disattiva musica">♫ <span>Musica</span></button>
  <div class="audio-warning" hidden role="status">La musica non è partita automaticamente <button type="button" data-action="music">Attiva musica</button></div>
  </div>`;
@@ -369,6 +370,12 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   // la scena resta: sotto c'è la stessa immagine nella prima pagina, si dissolve solo il palco
   stage.hidden=false;stage.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'}).finished.then(()=>{stage.hidden=true});
  }
+ // Il dipinto avanza in proporzione allo scorrimento (dal pomeriggio alla notte); i fiori in primo piano più veloci del testo.
+ function moveJourney(){
+  const bg=$('.journey .bg'),fg=$('.journey .fg'),max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+  bg.style.transform=`translateY(${-p*Math.max(0,bg.offsetHeight-innerHeight)}px)`;
+  fg.style.backgroundPositionY=`${-scrollY*1.25}px`;
+ }
  // il biglietto vola verso lo schermo e diventa la prima pagina
  async function flyCard(){
   await wait(200);if(dead)return;
@@ -408,6 +415,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   if(store){store.setItem('wedify-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('wedify-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
+  const jy=$('.journey');if(jy){jy.hidden=false;moveJourney();addEventListener('scroll',moveJourney,{passive:true});addEventListener('resize',moveJourney);cleanups.push(()=>{removeEventListener('scroll',moveJourney);removeEventListener('resize',moveJourney)})}
   startScroll();if(!reduce)startFall();
   updateClock();clock=setInterval(updateClock,1000);
  }

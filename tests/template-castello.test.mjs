@@ -7,8 +7,8 @@ const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
 
 test('Il Castello sul Lago: preset completo e valido (09/12/2026)',()=>{
  const d=makeInvitation('castello-lago');assert.ok(validateConfig(d).valid,JSON.stringify(validateConfig(d).errors));
- assert.equal(d.design.art.envelope,'portone');assert.equal(d.design.layout.sky,'daynight');
- assert.deepEqual(d.design.layout.skyStops,['#ffffff','#f3dcc8','#d9b1aa','#9d8cc0','#3f4677']);
+ assert.equal(d.design.art.envelope,'portone');assert.equal(d.design.layout.journey,'castello');assert.equal(d.design.layout.sky,undefined,'il dipinto sostituisce il cielo a gradiente');
+ 
  assert.equal(d.design.art.florals,'fiaba');assert.equal(d.design.effects.falling,'stars');assert.equal(d.design.effects.travelerArt,'lucciola');
  assert.equal(d.design.art.paper,'plain');assert.equal(d.design.wax,'gold');
  const html=renderAtelier(d,{});
