@@ -10,13 +10,12 @@ test('barra contestuale: contesto dell’elemento cliccato (09/12/2026)',()=>{
  for(const st of ['style','sections','envelope'])assert.ok(app.includes("['"+st+"',"),'step esistente '+st);
 });
 test('senza selezione: Apertura e Sezione corrente nella barra',()=>{
- assert.match(app,/data-opening-menu/);assert.match(app,/data-section-menu/);
- assert.match(app,/state\.toolMenu==='opening'\?`<div class="tool-menu tool-menu-wide"[^`]*\$\{studioStylePane\(doc,\['envelope','seal'\]\)\}/,'Apertura riusa i controlli della scheda Busta e sigillo');
+ assert.ok(app.includes('<button class="tool-label" data-open-settings="${SETTINGS_OF.opening}"'),'Busta e sigillo apre la sua scheda con un clic');assert.match(app,/data-section-menu/);
  assert.match(app,/data-section-move="\$\{sec\}:up"/);assert.match(app,/data-section-hide="\$\{sec\}"/);
  assert.match(app,/if\(el\.dataset\.sectionHide\)\{changeActiveSection\(el\.dataset\.sectionHide,false\)/);
 });
 test('Tutte le impostazioni porta alla scheda e al gruppo giusti',()=>{
  assert.match(app,/data-open-settings="/);
  assert.match(app,/if\(el\.dataset\.openSettings\)\{const \[st,g\]=el\.dataset\.openSettings\.split\(':'\);state\.step=st;if\(g\)state\.openGroups\[g\]=true;/);
- for(const a of ['data-opening-menu','data-section-menu','data-open-settings','data-section-hide'])assert.ok(app.includes(`button[${a}]`),'clic gestito: '+a);
+ for(const a of ['data-section-menu','data-open-settings','data-section-hide'])assert.ok(app.includes(`button[${a}]`),'clic gestito: '+a);
 });
