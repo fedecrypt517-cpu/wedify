@@ -194,6 +194,16 @@ function stageScene(a,mono,seal,tinted=false){
 }
 
 /** Monogramma del sigillo: due iniziali in obliquo (prima in alto a sinistra, & al centro, seconda in basso a destra). */
+// Viaggio: per ogni sezione, l'altezza (0–1) della sua scena nel dipinto. Castello: pergola, castello, gazebo, lago, tramonto, riflessi, lanterne, luna, notte.
+export const JOURNEY_STOPS={castello:{hero:.05,countdown:.14,location:.29,map:.38,schedule:.46,photoAlbum:.55,gifts:.69,rsvp:.8,thankYou:.92}};
+// Altezza del dipinto da mettere al centro dello schermo: interpola tra le scene delle sezioni vicine al centro.
+export function journeyY(stops,secs,center,H){
+ const pts=secs.filter(s=>stops[s.name]!=null).map(s=>[s.center,stops[s.name]*H]);
+ if(!pts.length)return 0;
+ if(center<=pts[0][0])return pts[0][1];
+ for(let i=1;i<pts.length;i++)if(center<=pts[i][0]){const [a,ya]=pts[i-1],[b,yb]=pts[i];return b===a?yb:ya+(yb-ya)*(center-a)/(b-a)}
+ return pts[pts.length-1][1];
+}
 export function monoHtml(m){
  const p=String(m||'').split(/\s*(?:&|·|\+|\s)\s*/).filter(Boolean);
  return p.length===2&&p.every(x=>[...x].length<=2)?`<span class="mono-diag"><b class="m1">${h(p[0])}</b><i>&amp;</i><b class="m2">${h(p[1])}</b></span>`:h(m||'');
@@ -378,10 +388,11 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   // la scena resta: sotto c'è la stessa immagine nella prima pagina, si dissolve solo il palco
   stage.hidden=false;stage.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'}).finished.then(()=>{stage.hidden=true});
  }
- // Il dipinto avanza in proporzione allo scorrimento (dal pomeriggio alla notte).
+ // Il dipinto segue le sezioni: quando una sezione è al centro dello schermo, al centro c'è la sua scena.
  function moveJourney(){
-  const bg=$('.journey .bg'),max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
-  bg.style.transform=`translateY(${-p*Math.max(0,bg.offsetHeight-innerHeight)}px)`;
+  const bg=$('.journey .bg'),H=bg.offsetHeight,vh=innerHeight,stops=JOURNEY_STOPS[doc.design?.layout?.journey]||{};
+  const secs=$$('main [data-section]').map(s=>{const r=s.getBoundingClientRect();return{name:s.dataset.section,center:r.top+r.height/2}});
+  bg.style.transform=`translateY(${-Math.min(Math.max(0,H-vh),Math.max(0,journeyY(stops,secs,vh/2,H)-vh/2))}px)`;
  }
  // il biglietto vola verso lo schermo e diventa la prima pagina
  async function flyCard(){
