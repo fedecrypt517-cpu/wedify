@@ -18,7 +18,7 @@ test('nuovi paesaggi panoramici nel catalogo, uguali con ogni stile, con file pr
   assert.equal(validateConfig(withLand(id)).valid,true,id);
  }
  assert.equal(atelierAssets({art:{landscape:'lago-borgo'}}).dusk.endsWith('dusk-lake.webp'),true);
- assert.match(renderAtelier(withLand('borgo-mare')),/<div class="wc vista [a-z]+ pano"/);
+ assert.match(renderAtelier(withLand('borgo-mare')),/<div class="wc vista [a-z]+ pano shape-[a-z]+"/);
  assert.doesNotMatch(renderAtelier(withLand('tuscany')),/ pano"/,'i paesaggi di prima restano come sono');
 });
 
@@ -26,8 +26,8 @@ test('lo stile artistico si sceglie per lo stesso paesaggio', ()=>{
  assert.equal(validateConfig(withLand('faraglioni','sepia')).valid,true);
  assert.equal(validateConfig(withLand('faraglioni','blur(4px)')).valid,false);
  const html=renderAtelier(withLand('faraglioni','editorial'));
- assert.match(html,/<div class="wc vista [a-z]+ pano" style="--look:saturate/);
- assert.match(html,/<div class="wc dusk" style="--look:saturate/);
+ assert.match(html,/<div class="wc vista [a-z]+ pano shape-[a-z]+" style="--look:saturate/);
+ assert.match(html,/<div class="wc dusk shape-[a-z]+" style="--look:saturate/);
  assert.match(renderAtelier(withLand('lago-alba','etching')),/<filter id="look-etching"/);
  assert.match(read('atelier.css'),/\.atelier \.wc\[style\*="--look"\] img\{filter:var\(--look\)\}/);
  const app=read('app.js');

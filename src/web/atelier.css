@@ -440,4 +440,18 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier main section[style*="--sh"]{margin-bottom:calc(932px*(min(var(--sh),1) - 1))}
 /* Sfumatura scelta per il singolo decoro o immagine (04/12/2026), ovunque sia posizionato. */
 .atelier [data-tb][style*="--fade"] img{-webkit-mask:var(--fade) center/100% 100% no-repeat;mask:var(--fade) center/100% 100% no-repeat}
+/* forma per singola immagine (design.textBoxes[k].shape); senza scelta ogni immagine resta com'era */
+.atelier .wc.shape-oval{--m:var(--a-m-tall)}
+.atelier .wc.villa.shape-fade{--m:var(--a-m-wide)}
+.atelier .wc:is(.shape-none,.shape-polaroid,.shape-collage){-webkit-mask:none;mask:none;mix-blend-mode:normal}
+.atelier .wc:is(.shape-none,.shape-polaroid,.shape-collage)::after{display:none}
+.atelier .wc.shape-none img{transform:none}
+.atelier :is(.wc.shape-polaroid img,.deco-img.shape-polaroid img,.collage-ph){box-sizing:border-box;background:#fff;padding:10px 10px 34px;box-shadow:0 14px 28px -12px rgba(40,30,20,.45);transform:rotate(-2deg)}
+.atelier .wc.shape-collage{aspect-ratio:1/1}
+.atelier .wc.shape-collage .collage-ph{position:absolute;width:64%;height:auto;aspect-ratio:4/5;object-fit:cover;padding:8px 8px 26px}
+.atelier .collage-ph:nth-child(1){left:2%;top:6%;transform:rotate(-6deg)}
+.atelier .collage-ph:nth-child(2){right:2%;top:0;transform:rotate(3deg)}
+.atelier .collage-ph:nth-child(3){left:18%;bottom:0;transform:rotate(-1deg)}
+.atelier .deco-img.shape-oval img{-webkit-mask:radial-gradient(ellipse at center,#000 55%,transparent 71%);mask:radial-gradient(ellipse at center,#000 55%,transparent 71%)}
+.atelier .deco-img.shape-fade img{-webkit-mask:radial-gradient(ellipse at center,#000 35%,transparent 72%);mask:radial-gradient(ellipse at center,#000 35%,transparent 72%)}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

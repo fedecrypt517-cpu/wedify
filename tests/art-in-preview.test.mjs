@@ -14,9 +14,9 @@ test('paesaggio, tramonto e illustrazione della location si spostano, ridimensio
  d.design.textBoxes={...d.design.textBoxes,'hero-vista':{dx:5,scale:1.2},'location-art':{look:'emboss'}};
  assert.equal(validateConfig(d).valid,true);
  const html=renderAtelier(d);
- assert.match(html,/<div class="wc vista [a-z]+ pano" style="--dx:5;--fs:1\.2;--look:sepia[^"]*" data-tb="hero-vista">/,'stile del paesaggio dentro lo stesso attributo');
- assert.match(html,/<div class="wc villa [a-z]+" style="--look:url\(#look-emboss\)" data-tb="location-art">/,'lo stile della singola immagine vince su quello generale');
- assert.match(html,/<div class="wc dusk" style="--look:sepia[^"]*" data-tb="countdown-art">/);
+ assert.match(html,/<div class="wc vista [a-z]+ pano shape-[a-z]+" style="--dx:5;--fs:1\.2;--look:sepia[^"]*" data-tb="hero-vista">/,'stile del paesaggio dentro lo stesso attributo');
+ assert.match(html,/<div class="wc villa [a-z]+ shape-[a-z]+" style="--look:url\(#look-emboss\)" data-tb="location-art">/,'lo stile della singola immagine vince su quello generale');
+ assert.match(html,/<div class="wc dusk shape-[a-z]+" style="--look:sepia[^"]*" data-tb="countdown-art">/);
  assert.match(css,/\.atelier \.wc\[data-tb\]\{scale:var\(--fs,1\)\}/);
  assert.match(inv,/const isDeco=t=>t\.matches\('\.corner,\.vborder,\.divider,\.deco-free,\.wc'\)/);
  assert.deepEqual(textBoxErrors({'countdown-art':{hidden:true}}),[]);

@@ -75,13 +75,15 @@ export function boxStyle(b){
 /** Attributi HTML della casella `key` (data-tb sempre, style solo se modificata). */
 export const tbAttr=(key,b)=>{const s=boxStyle(b);return ` data-tb="${key}"${s?` style="${s}"`:''}`};
 
+// Forma di una singola immagine (scelta cliccandola nello studio).
+export const SHAPES=['none','oval','fade','polaroid','collage'];
 export function textBoxErrors(boxes){
  if(boxes===undefined)return [];
  if(!boxes||typeof boxes!=='object'||Array.isArray(boxes))return ['Caselle di testo non valide'];
  for(const [k,b] of Object.entries(boxes)){
   if(!(KEYS.has(k)||CUSTOM_ID.test(k))||!b||typeof b!=='object'||Array.isArray(b))return ['Caselle di testo non valide'];
   for(const [f,v] of Object.entries(b)){
-   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'||f==='underline'?typeof v==='boolean':f==='align'?ALIGNS.includes(v):f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='fade'?v===''||Object.hasOwn(FADES,v):f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
+   const ok=LIMITS[f]?num(v)&&v>=LIMITS[f][0]&&v<=LIMITS[f][1]:f==='color'?typeof v==='string'&&HEX.test(v):f==='font'?v===''||Object.hasOwn(TEXT_FONTS,v):f==='hidden'||f==='bold'||f==='italic'||f==='underline'?typeof v==='boolean':f==='align'?ALIGNS.includes(v):f==='style'?v===''||Object.hasOwn(TEXT_STYLES,v):f==='look'?v===''||lookOf(v)!=='':f==='shape'?SHAPES.includes(v):f==='fade'?v===''||Object.hasOwn(FADES,v):f==='layer'?['','front','back'].includes(v):f==='text'?typeof v==='string'&&v.length<=300:false;   // text: riscrive titoli e righe predefiniti
    if(!ok)return ['Caselle di testo non valide'];
   }
  }

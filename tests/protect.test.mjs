@@ -7,7 +7,7 @@ const exportsOf=code=>[...code.matchAll(/export\s*\{([^}]*)\}/g)].flatMap(m=>m[1
 test('motore offuscato online: stessi export, nomi interni e testi non più leggibili',async()=>{
  const src=await readFile('src/web/atelier.js'),out=(await protect('src/web/atelier.js',src)).toString();
  assert.ok(['invite-runtime','app','organizer','organizer-calc'].every(f=>ENGINE.test(`src/web/${f}.js`))&&!ENGINE.test('src/web/seal3d.js'));
- assert.deepEqual(exportsOf(out),['APPEAR_ORDERS','CLOCK_SEPS','DESIGN_W','atelierAssets','columnZoom','monoHtml','mountAtelier','renderAtelier']);
+ assert.deepEqual(exportsOf(out),['APPEAR_ORDERS','CLOCK_SEPS','DESIGN_W','atelierAssets','columnZoom','monoHtml','mountAtelier','renderAtelier','shapeOf']);
  assert.match(out,/parseInt\(/,'tabella dei testi ruotata');
  assert.ok(!/function\s+renderAtelier/.test(out),'nomi interni accorciati');
 });

@@ -16,7 +16,7 @@ test('le 3 scene di cerimonia sono anche tra le scelte di Paesaggio (in testa) e
   const d=makeInvitation('rosa-avorio');d.design.art={...d.design.art,landscape:id,venueArt:id};
   assert.equal(validateConfig(d).valid,true,id);
   const html=renderAtelier(d);
-  assert.match(html,new RegExp(`<div class="wc vista [a-z]+ pano"[^>]*><img src="/assets/atelier/venues/${id}\.webp"`));
-  assert.match(html,new RegExp(`loc-art"[^>]*><img src="/assets/atelier/venues/${id}\.webp"`));
+  assert.match(html,new RegExp(`<div class="wc vista [a-z]+ pano shape-[a-z]+"[^>]*><img src="/assets/atelier/venues/${id}\.webp"`));
+  assert.match(html,new RegExp(`loc-art shape-[a-z]+"[^>]*><img src="/assets/atelier/venues/${id}\.webp"`));
  }
 });

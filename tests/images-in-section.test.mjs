@@ -21,7 +21,7 @@ test('paesaggi e location sono nel catalogo decori, ciascuno nella sua categoria
 test('un\'immagine aggiunta sta nella sezione scelta, coi suoi colori e più grande di un decoro', ()=>{
  const d=makeInvitation('rosa-avorio');d.design.decorations=[{id:'custom-img1',piece:'landscapes/faraglioni',mirror:false,section:'countdown'}];
  assert.equal(validateConfig(d).valid,true);
- assert.match(renderAtelier(d),/<div class="deco-free deco-img rise"[^>]*data-tb="custom-img1"><div><div class="sway"><img src="\/assets\/atelier\/landscapes\/faraglioni\.webp"/);
+ assert.match(renderAtelier(d),/<div class="deco-free deco-img shape-[a-z]+ rise"[^>]*data-tb="custom-img1"><div><div class="sway"><img src="\/assets\/atelier\/landscapes\/faraglioni\.webp"/);
  assert.match(css,/\.atelier \.deco-free\.deco-img\{[^}]*width:calc\(260px\*var\(--fs,1\)\)/);
 });
 

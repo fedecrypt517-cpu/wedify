@@ -15,5 +15,5 @@ test('foto propria: solo media dell\'utente, al massimo 12', ()=>{
 test('foto propria disegnata nella sua sezione come immagine libera', ()=>{
  const d=makeInvitation('rosa-avorio');d.design.decorations=[ph('/media/0123456789abcdef0123456789abcdef0123.webp')];
  assert.equal(validateConfig(d).valid,true);
- assert.match(renderAtelier(d),/<div class="deco-free deco-img rise"[^>]*data-tb="custom-ph1x"><div><div class="sway"><img src="\/media\/0123456789abcdef0123456789abcdef0123\.webp"/);
+ assert.match(renderAtelier(d),/<div class="deco-free deco-img shape-[a-z]+ rise"[^>]*data-tb="custom-ph1x"><div><div class="sway"><img src="\/media\/0123456789abcdef0123456789abcdef0123\.webp"/);
 });

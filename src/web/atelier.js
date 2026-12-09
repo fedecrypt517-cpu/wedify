@@ -1,7 +1,7 @@
 // Motore invito "Atelier": busta fotorealistica a strati, illustrazioni ad acquerello fuse nella carta,
 // effetti legati allo scroll. Ogni scelta arriva da doc.design (stile, illustrazioni, posizioni, effetti).
 import {escapeHtml as h,safeLink,zonedTimestamp,formatDuration,renderQRCodeSvg,safeCssColor} from './shared.js';
-import {tbAttr,boxStyle,decoSrc,DECO_LOOKS,lookOf,LOOK_SVG} from './text-boxes.js';
+import {tbAttr,boxStyle,decoSrc,DECO_LOOKS,lookOf,LOOK_SVG,SHAPES} from './text-boxes.js';
 import {envTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
@@ -83,6 +83,12 @@ const ibanOk=s=>/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)&&[...s.slice(4)+s.slice
 // Stessa regola di skyStopsOk in catalog.mjs (il dominio non è servito al browser).
 const skyStopsOk=s=>Array.isArray(s)&&s.length===5&&s.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c));
 // Con il cielo dal giorno alla notte le ultime due sezioni sono sul blu: inchiostro chiaro.
+// Forma effettiva di un'immagine: quella scelta, altrimenti l'aspetto di prima (inviti già pubblicati identici).
+export function shapeOf(doc,key){
+ const s=doc.design?.textBoxes?.[key]?.shape,photos=(doc.venue?.images||[]).filter(x=>safeLink(x)).length;
+ if(SHAPES.includes(s))return s==='collage'&&(key!=='location-art'||photos<2)?'oval':s;
+ return key==='location-art'?(doc.design?.layout?.location==='wide'?'fade':'oval'):['hero-vista','countdown-art'].includes(key)?'fade':'none';
+}
 const nightTail=(list,sky)=>sky?list.map((x,i)=>i<list.length-2?x:x.replace('<section class="','<section class="night ')):list;
 function section(name,doc,ctx,a,o){
  // Altezza scelta per la sezione (frazione dello schermo intero): meno carta vuota, il resto sale.
@@ -91,7 +97,7 @@ function section(name,doc,ctx,a,o){
  if(!(extra.length||decos.length)||!html)return html;
  const i=html.lastIndexOf('</section>');
  return html.slice(0,i)+extra.map(c=>`<p class="custom-text"${tbAttr(c.id,D.textBoxes?.[c.id])}>${h(c.text)}</p>`).join('')
-  +decos.map(c=>`<div class="deco-free${/^(landscapes|venues)\/|^photo$/.test(c.piece)?' deco-img':''} rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece,c.src)}" alt=""></div></div></div>`).join('')+html.slice(i);
+  +decos.map(c=>`<div class="deco-free${/^(landscapes|venues)\/|^photo$/.test(c.piece)?` deco-img shape-${shapeOf(doc,c.id)}`:''} rise"${tbAttr(c.id,D.textBoxes?.[c.id])}><div><div class="sway"><img${c.mirror?' class="mirror"':''} src="${decoSrc(a,c.piece,c.src)}" alt=""></div></div></div>`).join('')+html.slice(i);
 }
 // Sentiero del programma: una sinusoide regolare attorno a un asse dritto (verticale, o di traverso per l'obliquo).
 // Tappe alte uguali, così il passo è costante; ogni tappa sta su una cresta, alternata a sinistra e a destra.
@@ -118,19 +124,21 @@ function sectionBody(name,doc,ctx,a,o){
  switch(name){
  case 'hero':{
   const scene=a.doors&&!a.doors.mirror;   // aperture a tema: la prima pagina è la scena oltre il portone
-  const vista=o.hero==='none'||scene?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
+  const vista=o.hero==='none'||scene?'':`<div class="wc vista ${o.hero}${a.pano?' pano':''} shape-${shapeOf(doc,'hero-vista')}"${W('hero-vista')}><img src="${a.vista}" alt="Paesaggio dipinto ad acquerello"></div>`;
   return `<section class="hero${scene?' has-scene':''}" data-section="hero">${scene?`<div class="scene" aria-hidden="true"><img src="${a.doors.inner}" alt=""></div>`:''}${a.dark?'<div class="dust"></div>':''}${doc.design?.layout?.frame==='none'?'':'<div class="frame"></div>'}${corner('tl',a.cornerTl,T('hero-ctl'))}${o.hero==='bottom'?'':corner('br',a.cornerBr,T('hero-cbr'))}
    ${doc.design?.layout?.eclipse?`<div class="eclipse" aria-hidden="true">${[['sky','cielo-giorno'],['sky2','cielo-eclissi']].map(([c,f])=>`<img class="${c}" src="/assets/atelier/ezio/${f}.webp" alt="">`).join('')}<div class="orbit"${W('hero-eclipse')}><img class="sun" src="/assets/atelier/ezio/sole-alone.webp" alt=""><img class="moon" src="/assets/atelier/ezio/luna-piena.webp" alt=""></div></div>`:''}${o.hero==='top'?vista:''}<div class="rise">${ctx.greeting?`<div class="k"${T('hero-kicker')}>Per ${h(ctx.greeting)}</div>`:`<div class="k"${T('hero-kicker')}>${X('hero-kicker','Insieme alle loro famiglie')}</div>`}
    <h1${T('hero-names')}><span class="split">${split(couple.one)}</span><span class="amp">${doc.design?.layout?.amp==='e'?'e':'&amp;'}</span><span class="split">${split(couple.two)}</span></h1>
    <p class="lead"${T('hero-lead')}>${X('hero-lead',`${h(couple.intro)}`)}</p><div class="date"${T('hero-date')}>${X('hero-date',`${h(formatWeddingDate(couple))}`)}</div><div class="place"${T('hero-place')}>${X('hero-place',`${h(venue.name)}`)}</div></div>${o.hero==='bottom'?vista:''}<div class="scroll-hint"${T('hero-scroll')}>${X('hero-scroll','Scorri')}<span aria-hidden="true">↓</span></div></section>`;}
  case 'countdown':{
-  const art=o.countdown==='none'?'':`<div class="wc dusk"${W('countdown-art')}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
+  const art=o.countdown==='none'?'':`<div class="wc dusk shape-${shapeOf(doc,'countdown-art')}"${W('countdown-art')}><img src="${a.dusk}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>${X('countdown-kicker','Mancano')}</div><h2${T('countdown-title')}>${X('countdown-title','Il nostro giorno')}</h2></div>${o.countdown==='above'?art:''}
    <div class="rise"><div class="count${doc.design?.layout?.clock==='tiles'?' tiles':''}" data-countdown${T('countdown-clock')}>${['giorni','ore','minuti','secondi'].map(u=>`<div><b>—</b><span>${u}</span></div>`).join(clockSep(doc.design?.layout?.clockSep,a))}</div></div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   // Illustrazione scelta > foto caricata > villa dello stile.
   const va=pick(doc.design?.art?.venueArt,VENUES,null),own=va?'':safeLink(venue.images?.[0]);
-  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${va?' loc-art':own?' own-photo':''}"${W('location-art')}><img src="${va?`/assets/atelier/venues/${va}.webp`:own?h(own):a.villa}" alt="${h(venue.name)}"></div>`;
+  const shp=shapeOf(doc,'location-art'),photos=(venue.images||[]).map(safeLink).filter(Boolean).slice(0,3);
+  const pic=shp==='collage'?photos.map(u=>`<img class="collage-ph" src="${h(u)}" alt="${h(venue.name)}">`).join(''):`<img src="${va?`/assets/atelier/venues/${va}.webp`:own?h(own):a.villa}" alt="${h(venue.name)}">`;
+  const art=o.location==='none'?'':`<div class="wc villa ${o.location}${shp==='collage'?' own-photo':va?' loc-art':own?' own-photo':''} shape-${shp}"${W('location-art')}>${pic}</div>`;
   return `<section class="loc" data-section="location">${sheet(o)}${vborder(a)}<div class="rise"><div class="k"${T('location-kicker')}>${X('location-kicker','Dove')}</div><h2${T('location-title')}>${X('location-title',`${h(venue.name)}`)}</h2><p class="lead"${T('location-lead')}>${X('location-lead',`${h(venue.description)}`)}</p></div>${art}<p class="address"${T('location-address')}>${X('location-address',`${h(venue.address)}`)}</p></section>`;}
  case 'map':
   return `<section class="map-s" data-section="map"><div class="rise"><div class="k"${T('map-kicker')}>${X('map-kicker','Come arrivare')}</div><h2${T('map-title')}>${X('map-title','La mappa')}</h2><p class="lead"${T('map-lead')}>${X('map-lead',`${h(venue.address)}`)}</p></div>${divider(a,T('map-div'))}
