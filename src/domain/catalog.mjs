@@ -81,7 +81,7 @@ export const CATALOG = {
   // Paesaggi: i primi due dipendono dallo stile; gli altri sono panoramici su bianco, uguali con ogni stile (assets/atelier/landscapes).
   landscapes: entries([['tuscany','Colline toscane'],['lake','Lago e montagne'],['villa-salvia','Villa tra gli ulivi'],['piscina-salvia','Villa con piscina'],['villa-giardino','Villa con giardino'],['borgo-mare','Borgo sul mare'],['faraglioni','Faraglioni e limoni'],['tramonto-costiera','Tramonto sulla costiera'],['lago-borgo','Borgo sul lago'],['lago-alba','Isola sul lago all’alba'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele']]),
   florals: entries([['lemons','Limoni e zagara'],['hydrangea','Ortensie e salice'],['roses','Rose ad acquerello'],['tulips','Tulipani'],['sunflowers','Girasoli'],
-    ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco'],['salvia','Salvia e oro','premium']])
+    ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco'],['salvia','Salvia e oro','premium'],['fiaba','Fiaba','premium']])
 };
 // Liste chiuse per posizioni ed effetti del motore Atelier (validate qui, usate da editor e runtime).
 import {OPTION_TIERS} from '../web/atelier-tiers.js';
@@ -91,11 +91,11 @@ export const ATELIER = {
   tiers:OPTION_TIERS,
   engines:['atelier','classic'],
   layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
-  falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','none'],
+  falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','stars','none'],
   toggles:['traveler','grain','torn','paintReveal'],
   envelopes:['classic','gate','portone','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia'],
   papers:['theme','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia'],
-  travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','none'],
+  travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','lucciola','none'],
   amount:['light','normal','rich']
 };
 export function atelierDefaults(themeId){
