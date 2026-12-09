@@ -44,4 +44,7 @@ test('Viaggio agganciato alle sezioni: ogni sezione arriva sulla sua scena (rich
  assert.match(css,/\.atelier\.journey main section:not\(\.hero\)::before\{[^}]*backdrop-filter:blur[^}]*mask:radial-gradient/,'velatura sfumata dietro il testo, non un riquadro');
  assert.match(css,/\.atelier\.journey main section\.night:not\(\.hero\)::before\{background:rgba\(/,'di notte la velatura è scura');
  assert.doesNotMatch(css,/\.atelier\.journey main section \.rise\{text-shadow:0 0 16px rgba\(255,255,255/,'niente alone bianco sul testo');
+ const mob=css.match(/@media \(max-aspect-ratio:3\/4\)\{\.atelier \.journey \.bg\{[^}]*\}[^@]*?\}\s*\}/)?.[0]||'';
+ assert.match(mob,/\.journey \.bg\{width:165%;margin-left:-32\.5%\}/,'sul telefono il dipinto è ingrandito, una scena per schermata');
+ assert.match(mob,/section:not\(\.hero\)::before\{[^}]*height:min\(62%,560px\)[^}]*color-mix\(in srgb,var\(--paper\) 60%/,'sul telefono velatura più piccola e leggera');
 });

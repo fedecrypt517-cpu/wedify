@@ -339,6 +339,11 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier.journey main section:not(.hero){isolation:isolate}
 .atelier.journey main section:not(.hero)::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(100%,640px);height:min(82%,700px);transform:translate(-50%,-50%);background:color-mix(in srgb,var(--paper) 74%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask:radial-gradient(closest-side,#000 58%,transparent);mask:radial-gradient(closest-side,#000 58%,transparent);pointer-events:none}
 .atelier.journey main section.night:not(.hero)::before{background:rgba(24,20,48,.58)}
+/* Telefono: dipinto ingrandito (una scena per schermata, lati tagliati) e velatura più leggera */
+@media (max-aspect-ratio:3/4){.atelier .journey .bg{width:165%;margin-left:-32.5%}
+ .atelier.journey main section:not(.hero)::before{height:min(62%,560px);background:color-mix(in srgb,var(--paper) 60%,transparent)}
+ .atelier.journey main section.night:not(.hero)::before{background:rgba(24,20,48,.5)}
+}
 /* prima pagina = scena oltre il portone (stessa inquadratura di fine apertura), testi sopra un velo chiaro */
 .atelier .hero.has-scene{min-height:max(var(--col-vh,932px),932px);background:none}
 .atelier .hero .scene{position:absolute;inset:0;overflow:hidden;z-index:0;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
