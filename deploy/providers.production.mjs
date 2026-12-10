@@ -5,7 +5,7 @@
 import {randomBytes,createHash} from 'node:crypto';
 import {supabaseClient} from './supabase.mjs';
 import {validateConfig} from '../src/domain/catalog.mjs';
-import {generateToken,tokenHash,expiryDate,planLimits} from '../src/domain/invitations.mjs';
+import {generateToken,tokenHash} from '../src/domain/invitations.mjs';
 import {verifyStripeSignature,handleEvent,createCheckout} from '../src/server/billing.mjs';
 import {priceCatalog} from '../config/plans.mjs';
 import {slugOf} from '../src/server/store.mjs';
@@ -19,9 +19,10 @@ const enc=encodeURIComponent;
 
 const toProject=r=>({id:r.id,slug:r.slug,owner:r.owner_id,orgId:r.org_id,status:r.status,revision:r.revision,document:r.document,
  published:r.published_versions?{document:r.published_versions.document,publishedAt:r.published_versions.published_at,revision:r.published_versions.revision}:null,
- createdAt:r.created_at,updatedAt:r.updated_at,expiresAt:r.expires_at,whiteLabelEvent:r.white_label_event,extraMonths:r.extra_months,privateLicense:r.private_license});
+ createdAt:r.created_at,updatedAt:r.updated_at,expiresAt:r.expires_at,whiteLabelEvent:r.white_label_event,extraMonths:r.extra_months,privateLicense:r.private_license,lockedCouple:r.locked_couple||null});
+const toAccess=r=>({email:r.email,code:r.code,kind:r.kind,plan:r.plan,status:r.status,userId:r.user_id,createdAt:r.created_at,activatedAt:r.activated_at});
 const toGuest=r=>({id:r.id,projectId:r.project_id,label:r.label,maxGuests:r.max_guests,tokenHash:r.token_hash,createdAt:r.created_at});
-const toRsvp=r=>({id:r.id,projectId:r.project_id,name:r.name,email:r.email,attending:r.attending,adults:r.adults,children:r.children,dietary:r.dietary,notes:r.notes,consent:r.consent,updatedAt:r.updated_at});
+const toRsvp=r=>({id:r.id,projectId:r.project_id,name:r.name,email:r.email,attending:r.attending,adults:r.adults,children:r.children,dietary:r.dietary,notes:r.notes,consent:r.consent,people:r.people||[],side:r.side||'',linkId:r.guest_link_id||null,updatedAt:r.updated_at});
 
 export async function makeProviders(env){
  // SUPABASE_SERVICE_ROLE_KEY is optional: without it publishing, signed media and payments answer 503.
@@ -38,6 +39,9 @@ export async function makeProviders(env){
   },
   signUp:({email,password,accountKind})=>db.auth('signup',{method:'POST',body:{email,password,data:{account_kind:accountKind==='pro'?'pro':'private'}},headers:{}}).then(()=>({ok:true})),
   signIn:({email,password})=>db.auth('token?grant_type=password',{method:'POST',body:{email,password}}),
+  // Codici di accesso: l'account nasce già confermato (nessuna email) e si sospende con il ban di Supabase Auth.
+  createUser:({email,password,accountKind})=>db.auth('admin/users',{method:'POST',service:true,body:{email,password,email_confirm:true,user_metadata:{account_kind:accountKind==='pro'?'pro':'private'}}}),
+  setBanned:(id,on)=>db.auth(`admin/users/${enc(id)}`,{method:'PUT',service:true,body:{ban_duration:on?'876000h':'none'}}),
   refresh:refreshToken=>db.auth('token?grant_type=refresh_token',{method:'POST',body:{refresh_token:refreshToken}}),
   signOut:token=>db.auth('logout',{method:'POST',token}).catch(()=>null),
   recover:email=>db.auth('recover',{method:'POST',body:{email},headers:{}}).catch(()=>null).then(()=>({ok:true})),
@@ -108,12 +112,24 @@ export async function makeProviders(env){
     const rows=await rest(`guest_links?id=eq.${enc(id)}&project_id=eq.${enc(projectId)}`,{method:'DELETE',headers:{prefer:'return=representation'}});
     if(!rows?.length)throw fail(404,'Link non trovato');
    },
+   // Wedding Organizer: riga unica per progetto (RLS: solo il proprietario), revisione controllata nel filtro.
+   async getOrganizer(id){await getProject(id);const r=await rest(`organizers?select=data,revision,updated_at&project_id=eq.${enc(id)}`);return r?.[0]?{data:r[0].data,revision:r[0].revision,updatedAt:r[0].updated_at}:null},
+   async saveOrganizer(id,owner,data,expectedRevision){
+    await getProject(id);const conflict=()=>fail(409,'L’organizer è stato modificato in un’altra sessione: ricarica prima di salvare');
+    const rows=expectedRevision===0
+     ?await rest('organizers',{method:'POST',body:{project_id:id,data,revision:1},headers:{prefer:'return=representation'}}).catch(e=>{throw e.status===409?conflict():e})
+     :await rest(`organizers?project_id=eq.${enc(id)}&revision=eq.${Number(expectedRevision)}`,{method:'PATCH',body:{data,revision:expectedRevision+1,updated_at:new Date().toISOString()},headers:{prefer:'return=representation'}});
+    if(!rows?.length)throw conflict();return {data:rows[0].data,revision:rows[0].revision,updatedAt:rows[0].updated_at};
+   },
    listGuestLinks:async id=>{await getProject(id);return (await rest(`guest_links?project_id=eq.${enc(id)}&order=created_at.asc`)).map(toGuest)},
    listRSVP:async id=>{await getProject(id);return (await rest(`rsvp_responses?project_id=eq.${enc(id)}&order=updated_at.desc`)).map(toRsvp)},
    async entitlement(){
     const rows=await rest(`entitlements?account_id=eq.${enc(uid)}`);const e=rows?.[0];
-    return e?{kind:e.kind,plan:e.plan,active:e.active,whiteLabel:e.white_label,currentPeriodEnd:e.current_period_end}:{kind:'private',plan:'none',active:false,whiteLabel:false};
+    return e?{kind:e.kind,plan:e.plan,active:e.active,whiteLabel:e.white_label,periodStart:e.period_start,currentPeriodEnd:e.current_period_end}:{kind:'private',plan:'none',active:false,whiteLabel:false};
    },
+   // Matrimoni dei professionisti: consumo atomico nel database (use_wedding), conteggio dalle righe dell'account.
+   async useWedding(owner,projectId){try{return await db.rpc('use_wedding',{p_account:uid,p_project:projectId},{service:true})===true}catch(e){if(/wedding_quota|plan_inactive|plan_expired/.test(e.message||''))throw fail(402,'Limite di matrimoni del piano raggiunto o piano non attivo');throw e}},
+   async weddingsUsed(owner,since){return (await rest(`wedding_credits?select=project_id&account_id=eq.${enc(uid)}&used_at=gte.${enc(since)}`)).length},
    async stats(){
     const [projects,rsvps]=await Promise.all([rest('projects?select=id,status'),rest('rsvp_responses?select=attending,adults,children')]);
     return {projects:projects.length,live:projects.filter(p=>p.status==='published').length,confirmed:rsvps.filter(r=>r.attending).reduce((s,r)=>s+r.adults+r.children,0),responses:rsvps.length};
@@ -142,6 +158,16 @@ export async function makeProviders(env){
     return {rows:rows||[],settings:Object.fromEntries((sets||[]).map(s=>[s.key,s.value]))}}
    catch{return null}   // il server distingue il guasto dai dati vuoti
   },
+  // Codici di accesso: tabella senza permessi per anon/authenticated, solo service role dopo il controllo admin del server.
+  accessList:async()=>(await svc('access_codes?select=*&order=created_at.desc')).map(toAccess),
+  accessGet:async email=>{const r=await svc(`access_codes?email=eq.${enc(email)}`);return r?.[0]?toAccess(r[0]):null},
+  accessCreate:async row=>toAccess((await svc('access_codes',{method:'POST',body:{email:row.email,code:row.code,kind:row.kind,plan:row.plan,status:row.status,created_by:row.createdBy},headers:{prefer:'return=representation'}}))[0]),
+  async accessUpdate(email,patch,from){
+   const body={...(patch.status?{status:patch.status}:{}),...(patch.userId?{user_id:patch.userId}:{}),...(patch.activatedAt?{activated_at:patch.activatedAt}:{})};
+   const r=await svc(`access_codes?email=eq.${enc(email)}&status=in.(${from.join(',')})`,{method:'PATCH',body,headers:{prefer:'return=representation'}});
+   return r?.[0]?toAccess(r[0]):null;
+  },
+  grantAccess:(id,{kind,plan,active,periodStart,currentPeriodEnd})=>svc(`entitlements?account_id=eq.${enc(id)}`,{method:'PATCH',body:{...(kind?{kind}:{}),...(plan?{plan}:{}),active,...(periodStart?{period_start:periodStart}:{}),...(currentPeriodEnd?{current_period_end:currentPeriodEnd}:{}),updated_at:new Date().toISOString()}}),
   // Usati da pagamenti/media: sempre lato server, dopo i controlli.
   service:db,
  };
@@ -172,20 +198,13 @@ export async function makeProviders(env){
   recordOrder:({accountId,projectId,product,providerRef,status})=>svc('orders?on_conflict=provider_ref',{method:'POST',body:{account_id:accountId,project_id:projectId,product,provider:'stripe',provider_ref:providerRef,status},headers:{prefer:'resolution=ignore-duplicates'}}),
   setPrivateLicense:(projectId,accountId,plan)=>patchOwned(projectId,accountId,{private_license:{plan,active:true,activatedAt:new Date().toISOString(),mode:'stripe'}}),
   setWhiteLabelEvent:(projectId,accountId)=>patchOwned(projectId,accountId,{white_label_event:true}),
-  async addExtension(projectId,accountId,months){
-   const r=await db.rpc('add_extra_months',{p_id:projectId,p_owner:accountId,p_months:months},{service:true});
-   if(!r.published?.couple)return;
-   const plan=r.kind==='pro'?r.plan:r.privateLicense?.plan;
-   const expires=expiryDate(r.published.couple.dateLocal,r.published.couple.timezone,planLimits(plan).durationMonths,r.extra);
-   // Conditional on extra_months: a concurrent later extension is never overwritten by an older expiry.
-   await svc(`projects?id=eq.${enc(projectId)}&extra_months=eq.${r.extra}`,{method:'PATCH',body:{expires_at:expires}});
-  },
   // White Label account and plan subscriptions are tracked separately (sub id + Stripe event time) so neither overwrites the other.
-  setEntitlement:(accountId,{plan,active,currentPeriodEnd,whiteLabel},{subscriptionId,eventAt,onlyCurrent})=>{
+  entitlement:async accountId=>{const e=(await svc(`entitlements?account_id=eq.${enc(accountId)}`))?.[0];return e?{kind:e.kind,plan:e.plan,active:e.active,periodStart:e.period_start,currentPeriodEnd:e.current_period_end}:null},
+  setEntitlement:(accountId,{plan,active,periodStart,currentPeriodEnd,whiteLabel},{subscriptionId,eventAt,onlyCurrent})=>{
    const [idCol,atCol]=whiteLabel!==undefined?['wl_subscription_id','wl_event_at']:['subscription_id','subscription_event_at'];
    const t=Number(eventAt)||0;
    const filter=`account_id=eq.${enc(accountId)}&or=(${atCol}.is.null,${atCol}.lte.${t})`+(onlyCurrent?`&${idCol}=eq.${enc(subscriptionId)}`:'');
-   return svc(`entitlements?${filter}`,{method:'PATCH',body:{...(plan!==undefined?{plan}:{}),...(active!==undefined?{active}:{}),...(currentPeriodEnd!==undefined?{current_period_end:currentPeriodEnd}:{}),...(whiteLabel!==undefined?{white_label:whiteLabel}:{}),[idCol]:subscriptionId,[atCol]:t,updated_at:new Date().toISOString()}});
+   return svc(`entitlements?${filter}`,{method:'PATCH',body:{...(plan!==undefined?{plan}:{}),...(active!==undefined?{active}:{}),...(periodStart!==undefined?{period_start:periodStart}:{}),...(currentPeriodEnd!==undefined?{current_period_end:currentPeriodEnd}:{}),...(whiteLabel!==undefined?{white_label:whiteLabel}:{}),[idCol]:subscriptionId,[atCol]:t,updated_at:new Date().toISOString()}});
   },
  };
  const catalog=priceCatalog(env);
