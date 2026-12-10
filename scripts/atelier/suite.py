@@ -38,7 +38,19 @@ def envelope():
     fo.crop((177, 144, 847, 144 + 345)).resize((W, FH), Image.LANCZOS).save(A / 'envelopes/suite-flap-out.webp', 'WEBP', quality=86, method=6)
     c = load('patta-interna'); a = cut_grey(c); img, al = crop(rgba(c, a), a, pad=0)
     # punta in su come nella foto: il motore la ribalta da solo quando la patta si apre (non capovolgere qui)
-    Image.fromarray(img).resize((W, FH), Image.LANCZOS).save(A / 'envelopes/suite-flap-in.webp', 'WEBP', quality=86, method=6)
+    # bordo della foto frastagliato: sagoma = patta esterna capovolta (bordi netti, combacia da chiusa) e fascia salvia uniforme
+    fi = np.asarray(Image.fromarray(img).convert('RGB').resize((W, FH), Image.LANCZOS)).astype(np.float32)
+    band = np.asarray(ImageOps.flip(m.crop((177, 144, 847, 144 + 345)).resize((W, FH), Image.LANCZOS))).astype(np.float32) / 255
+    src = nd.binary_fill_holes(nd.binary_opening(fi.mean(-1) > 185, iterations=2))
+    sage = np.median(fi[(band > .9) & ~nd.binary_dilation(src, iterations=4)], 0)
+    # fodera = sagoma rientrata di una fascia costante (distanza dal bordo, base esclusa), con la carta fiorita della foto adattata
+    dist = nd.distance_transform_edt(np.pad(band > .5, ((1, 0), (1, 1))))[1:, 1:-1]  # pad solo sopra e ai lati: la base resta aperta
+    liner = nd.gaussian_filter((dist > 16).astype(np.float32), 1.2)
+    ys, xs = np.nonzero(src); ly, lx = np.nonzero(liner > .5)
+    pat = np.asarray(Image.fromarray(fi[ys.min():ys.max() + 1, xs.min():xs.max() + 1].clip(0, 255).astype(np.uint8)).resize((lx.max() - lx.min() + 1, ly.max() - ly.min() + 1), Image.LANCZOS)).astype(np.float32)
+    full = np.tile(sage, (FH, W, 1)); full[ly.min():ly.max() + 1, lx.min():lx.max() + 1] = pat
+    out = full * liner[..., None] + sage * (1 - liner[..., None])
+    Image.fromarray(np.dstack([out, band * 255]).clip(0, 255).astype(np.uint8)).save(A / 'envelopes/suite-flap-in.webp', 'WEBP', quality=86, method=6)
     print('busta ok')
 
 def singles():

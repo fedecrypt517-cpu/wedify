@@ -511,7 +511,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .tl-illustrated .step::before,.atelier .tl-illustrated .step.lit::before{left:50%;top:50%;margin:-6.5px 0 0 -6.5px;width:13px;height:13px;border:0;background:var(--pearl);box-shadow:0 1px 3px rgba(40,40,60,.25)}
 .atelier .tl-illustrated .step.lit::before{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 15%,transparent),0 1px 3px rgba(40,40,60,.25)}
 /* Sezioni a cartoncini (Suite Salvia): ogni sezione è un biglietto avorio con cornice sottile, su lino salvia. */
-.atelier.cards main section{background:linear-gradient(color-mix(in srgb,var(--sheet) 84%,transparent),color-mix(in srgb,var(--sheet) 84%,transparent)),var(--a-paper) 0 0/384px,var(--sheet);isolation:isolate}
+.atelier.cards{--card-bg:color-mix(in srgb,var(--ink2) 22%,var(--sheet))}
+.atelier.cards main section{background:linear-gradient(color-mix(in srgb,var(--card-bg) 84%,transparent),color-mix(in srgb,var(--card-bg) 84%,transparent)),var(--a-paper) 0 0/384px,var(--card-bg);isolation:isolate}
 .atelier.cards main section::before{content:"";position:absolute;inset:16px 14px;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--paper) 90%,transparent),color-mix(in srgb,var(--paper) 90%,transparent)),var(--a-paper) 0 0/384px,var(--paper);border-radius:2px;box-shadow:inset 0 0 0 9px var(--paper),inset 0 0 0 10px color-mix(in srgb,var(--ink2) 55%,transparent),0 1px 2px rgba(40,50,35,.18),0 10px 24px rgba(40,50,35,.16)}
 .atelier.cards main .sheet{display:none}
 .atelier.cards main section .k{letter-spacing:.32em}

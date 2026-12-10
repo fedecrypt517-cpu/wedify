@@ -89,3 +89,10 @@ test('busta salvia con rose e oro: alternativa con i suoi livelli, sigillo nel m
  assert.match(studio,/at-wide-suite-rose/);
  assert.match(tiers,/'suite-rose':'Busta salvia con rose e oro'/);assert.match(tiers,/suite:'Busta salvia'/);
 });
+
+test('cartoncini per ogni template: fondo dai colori della tavolozza, opzione nello studio',()=>{
+ assert.match(css,/\.atelier\.cards\{--card-bg:color-mix\(in srgb,var\(--ink2\) \d+%,var\(--sheet\)\)\}/);
+ assert.match(css,/\.atelier\.cards main section\{background:[^}]*var\(--card-bg\)/);
+ assert.match(app,/checkbox\('Sezioni a cartoncini','design\.layout\.cards'/);
+ for(const id of ['limoni-toscana','velluto-notte','ocean']){const d=doc(id,x=>{x.design.layout.cards=true});assert.deepEqual(validateConfig(d).errors,[],id);assert.match(renderAtelier(d,{}),/class="atelier [^"]*\bcards\b/,id)}
+});
