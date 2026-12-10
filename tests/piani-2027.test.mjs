@@ -98,7 +98,7 @@ test('dopo il matrimonio: risposte chiuse dal giorno dopo, dati degli invitati c
 });
 
 test('pagina piani e pannello Gestione: prezzi del listino, niente scadenze né proroghe, data di cancellazione dei dati',()=>{
- const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../src/web/app.js',import.meta.url),'utf8')+readFileSync(new URL('../src/web/public-texts.js',import.meta.url),'utf8');
  assert.match(app,/const PRICES=\{event:89,pro10:199,pro20:299,pro50:499,upgradeFee:30\}/,'uguale a PRICE_LIST');
  assert.doesNotMatch(app,/data-manage-extend|Prezzo da definire|Durata inclusa|Estensioni:/);
  assert.match(app,/Dati degli invitati:/);

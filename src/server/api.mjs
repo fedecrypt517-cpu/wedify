@@ -11,6 +11,7 @@ import {CATALOG,TEMPLATES,DRAFTS,makeInvitation,blankInvitation,validateConfig,t
 import {canPublish,csv,guestView,normalizeRSVP,coupleChanged,rsvpOpen,weddingCreditProblem,PRO_PLANS} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
 import {emptyOrganizer} from '../web/organizer-calc.js';
+import {HERO,FAQ,pricesBody,termsBody,privacyBody} from '../web/public-texts.js';
 import {DEFAULT_SETTINGS,effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
 
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json','.woff2':'font/woff2'};
@@ -56,7 +57,13 @@ export const PAGE_META={'/':HOME_META,'/home':HOME_META,
 function pageMeta(pathname,origin){
  const m=PAGE_META[pathname];if(!m)return '';
  const url=origin+(pathname==='/home'?'/':pathname);
- return `<title>${m[0]}</title><meta name="description" content="${m[1]}"/><link rel="canonical" href="${url}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Wedify"/><meta property="og:locale" content="it_IT"/><meta property="og:url" content="${url}"/><meta property="og:title" content="${m[0]}"/><meta property="og:description" content="${m[1]}"/>`;
+ return `<title>${m[0]}</title><meta name="description" content="${m[1]}"/><link rel="canonical" href="${url}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Wedify"/><meta property="og:locale" content="it_IT"/><meta property="og:url" content="${url}"/><meta property="og:title" content="${m[0]}"/><meta property="og:description" content="${m[1]}"/><meta property="og:image" content="${origin}/og-wedify.jpg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/>`;
+}
+// Pagine pubbliche già scritte nell’HTML: le leggono motori di ricerca e chi non esegue JavaScript; l’app poi le ridisegna.
+const link=(href,label,cls)=>`<a class="${cls}" href="${href}">${label}</a>`;
+function publicBody(pathname,home){
+ const body=pathname=='/prezzi'?pricesBody(link):pathname==='/termini'?termsBody():pathname==='/privacy'?privacyBody():home?`<section class="page-head"><div><p class="kicker">INVITI DI MATRIMONIO DIGITALI</p><h1>${HERO.title}</h1><p class="lead">${HERO.lead}</p><p>${link('/crea','Create il vostro invito','primary-button')}</p></div></section><div class="white-card terms"><h2>Domande frequenti</h2>${FAQ.map(([q,a])=>`<h3>${q}</h3><p>${a}</p>`).join('')}</div>`:'';
+ return body&&`<main class="ssr-page"><nav class="ssr-nav"><a href="/">Wedify</a><a href="/prezzi">Prezzi</a><a href="/termini">Termini</a><a href="/privacy">Privacy</a></nav>${body}</main>`;
 }
 export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null,drafts=false}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
@@ -338,6 +345,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&u.pathname.startsWith('/v/')&&!assetLimit('v:'+clientIp(req),1500,600000))return send(res,429,{error:'Troppe richieste, riprova più tardi'});
    if(method==='GET'&&hidden(req)&&(pathname.startsWith('/assets/')&&!pathname.startsWith('/assets/music/')||/^\/[a-z0-9-]+\.(?:js|css)$/.test(pathname)))return send(res,404,{error:'Risorsa non trovata'});
    if(method==='GET'&&pathname==='/preview')return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
+   if(method==='GET'&&pathname==='/og-wedify.jpg')return serveFile(res,join(webDir,'og-wedify.jpg'),'public, max-age=86400');   // fuori da /assets/: i siti delle anteprime non hanno il cookie del sito
    if(method==='GET'&&pathname==='/favicon.svg')return serveFile(res,join(webDir,'favicon.svg'),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/mockup\/[a-z0-9-]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/atelier\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.(?:webp|png)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
@@ -348,7 +356,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&drafts&&['/handwriting-demo.js','/handwriting-demo.css'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'no-cache');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|woff2)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js','/veil.js','/handwriting.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&['/app.js','/public-texts.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js','/veil.js','/handwriting.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end(`User-agent: *\nDisallow: /api/\nSitemap: ${appOrigin||`http://${req.headers.host}`}/sitemap.xml\n`)}
    if(method==='GET'&&pathname==='/sitemap.xml'){const o=appOrigin||`http://${req.headers.host}`;res.writeHead(200,{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=86400'});return res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/prezzi','/termini','/privacy'].map(p=>`<url><loc>${o}${p}</loc></url>`).join('')}</urlset>`)}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
@@ -361,7 +369,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const home=pathname==='/home'||pathname==='/'&&!readCookie(req,'wedify_at')&&!readCookie(req,'wedify_rt');
     const v=shield?veilPath:x=>x,hints=[...FONT_HINTS,...(home?HOME_HINTS:[])].map(([as,path,extra])=>`<link rel="preload" as="${as}" href="${v(path)}"${extra}/>`).join('');
     const head=hints+pageMeta(pathname,appOrigin||`http://${req.headers.host}`);
-    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>{t=(veilPage?veilPage(t):t);if(PAGE_META[pathname])t=t.replace(/<title>[^<]*<\/title>/,'').replace(/<meta name="description"[^>]*>/,'');t=t.replace('</head>',head+'</head>');return drafts?t.replace('<html lang="it"','<html lang="it" data-env="progettazione"'):t});   // ambiente bozze riconoscibile
+    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>{t=(veilPage?veilPage(t):t);if(PAGE_META[pathname])t=t.replace(/<title>[^<]*<\/title>/,'').replace(/<meta name="description"[^>]*>/,'');t=t.replace('</head>',head+'</head>');const ssr=publicBody(pathname,home);if(ssr)t=t.replace(/<div class="app-loading">[^<]*<\/div>/,ssr);return drafts?t.replace('<html lang="it"','<html lang="it" data-env="progettazione"'):t});   // ambiente bozze riconoscibile
    }
    // Pagine inesistenti: una pagina vera (stato 404) per le persone, JSON solo per le API.
    if(method==='GET'&&!pathname.startsWith('/api/')){res.writeHead(404,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});return res.end('<!doctype html><html lang="it"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>Pagina non trovata · Wedify</title><link rel="stylesheet" href="/style.css"/></head><body><main class="nf-page"><p class="kicker">WEDIFY</p><h1>Questa pagina non esiste</h1><p>L’indirizzo potrebbe essere sbagliato o l’invito è stato eliminato.</p><p><a href="/">Torna alla home</a> · <a href="/home#collezioni">Le collezioni</a></p></main></body></html>')}

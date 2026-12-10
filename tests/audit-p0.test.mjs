@@ -6,7 +6,7 @@ import {createServer} from '../src/server/api.mjs';
 import {renderAtelier} from '../src/web/atelier.js';
 import {blankInvitation} from '../src/domain/catalog.mjs';
 const read=f=>readFileSync(new URL('../src/web/'+f,import.meta.url),'utf8');
-const app=read('app.js'),inv=read('invite.js');
+const app=read('app.js')+read('public-texts.js'),inv=read('invite.js');
 const fn=name=>{const i=app.indexOf(name);assert.ok(i>=0,name);const e=app.slice(i).search(/\r?\n\}\r?\n/);return app.slice(i,i+e)};
 
 test('demo della home: niente istruzioni dell\'editor per il visitatore (audit 3.1)',()=>{
