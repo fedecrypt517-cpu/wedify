@@ -454,6 +454,8 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier main section[style*="--sh"]{margin-bottom:calc(932px*(min(var(--sh),1) - 1))}
 /* Sfumatura scelta per il singolo decoro o immagine (04/12/2026), ovunque sia posizionato. */
 .atelier [data-tb][style*="--fade"] img{-webkit-mask:var(--fade) center/100% 100% no-repeat;mask:var(--fade) center/100% 100% no-repeat}
+/* bordi sfumati per lato (0% = netto), combinati con la sfumatura a preset se c'è */
+.atelier [data-tb][style*="--edge-"] img{--eg:linear-gradient(90deg,transparent,#000 var(--edge-l,0%),#000 calc(100% - var(--edge-r,0%)),transparent),linear-gradient(transparent,#000 var(--edge-t,0%),#000 calc(100% - var(--edge-b,0%)),transparent);-webkit-mask:var(--eg),var(--fade,linear-gradient(#000,#000)) center/100% 100% no-repeat;-webkit-mask-composite:source-in,source-in;mask:var(--eg),var(--fade,linear-gradient(#000,#000)) center/100% 100% no-repeat;mask-composite:intersect}
 /* forma per singola immagine (design.textBoxes[k].shape); senza scelta ogni immagine resta com'era */
 .atelier .wc.shape-oval{--m:var(--a-m-tall)}
 .atelier .wc.villa.shape-fade{--m:var(--a-m-wide)}
@@ -472,4 +474,33 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .wc.shape-soft,.atelier .deco-img.shape-soft img{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
 .atelier .wc.shape-soft{mix-blend-mode:normal}
 .atelier .wc.shape-soft::after{display:none}
+/* countdown: perle, cornice con decoro, cartellini appesi (richiesta 10/12/2026); colori dal tema */
+.atelier{--pearl:radial-gradient(circle at 36% 30%,#fff 0 12%,#f1ede9 38%,#d9d3d6 66%,#bdb8c0 100%)}
+.atelier .count:is(.pearls,.frame,.tags) .sep{display:none}
+.atelier .count.pearls{gap:5px;align-items:center}
+.atelier .count.pearls>div{position:relative;width:76px;height:76px;min-width:0;max-width:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 26%,#fff 0 10%,rgba(255,255,255,0) 34%),radial-gradient(circle at 70% 78%,rgba(214,226,240,.7),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 50%,#fbfaf8 40%,#ebe7e6 72%,#d8d5dc);border:2px solid color-mix(in srgb,var(--gold) 45%,#fff);box-shadow:inset 0 -7px 12px rgba(110,120,140,.18),inset 0 5px 9px #fff,0 5px 12px rgba(40,50,70,.16)}
+.atelier .count.pearls>div+div::before{content:"";position:absolute;left:-10px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--pearl);box-shadow:0 1px 3px rgba(40,40,60,.25);z-index:1}
+.atelier .count.pearls b{font-size:32px}.atelier .count.pearls span{font-size:8px;letter-spacing:.14em}
+.atelier .count.frame{gap:0;max-width:340px;margin-inline:auto;padding:18px 6px 16px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);outline:1px solid color-mix(in srgb,var(--gold) 30%,transparent);outline-offset:-6px;border-radius:3px;box-shadow:0 8px 20px -8px rgba(40,50,70,.25);background:radial-gradient(circle,#fff 0 20%,#e6e1df 55%,#bfb9bf 75%,transparent 80%) 3px 3px/11px 11px no-repeat,radial-gradient(circle,#fff 0 20%,#e6e1df 55%,#bfb9bf 75%,transparent 80%) calc(100% - 3px) 3px/11px 11px no-repeat,radial-gradient(circle,#fff 0 20%,#e6e1df 55%,#bfb9bf 75%,transparent 80%) 3px calc(100% - 3px)/11px 11px no-repeat,radial-gradient(circle,#fff 0 20%,#e6e1df 55%,#bfb9bf 75%,transparent 80%) calc(100% - 3px) calc(100% - 3px)/11px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--paper) 55%,#fff),color-mix(in srgb,var(--paper) 85%,#fff))}
+.atelier .count.frame>div{flex:1;min-width:0;max-width:none;padding:0 4px}
+.atelier .count.frame>div+div{border-left:1px dashed color-mix(in srgb,var(--gold) 45%,transparent)}
+.atelier .count.frame b{font-size:38px}.atelier .count.frame span{font-size:8.5px;letter-spacing:.16em}
+.atelier .count.tags{gap:9px}
+.atelier .count.tags>div{position:relative;width:70px;min-width:0;max-width:none;padding:24px 3px 13px;border-radius:8px;border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);background:linear-gradient(#fffdf9,color-mix(in srgb,var(--paper) 75%,#fff));box-shadow:0 10px 16px -8px rgba(40,50,70,.3),0 1px 0 #fff inset}
+.atelier .count.tags>div::before{content:"";position:absolute;top:7px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--pearl);box-shadow:0 1px 2px rgba(40,40,60,.3)}
+.atelier .count.tags b{font-size:36px}.atelier .count.tags span{font-size:8px;letter-spacing:.14em}
+.atelier .count-orn{display:block;width:min(260px,72%);margin:-12px auto 0;position:relative;z-index:1;pointer-events:none}
+.atelier .count.tags+.count-orn{margin-top:-16px}
+/* programma illustrato: filo di perle al centro, figure alternate ai lati (richiesta 10/12/2026) */
+.atelier .tl-illustrated .rail{left:50%;width:0;background:none;border-left:3px dotted color-mix(in srgb,var(--gold) 40%,transparent);margin-left:-1.5px}
+.atelier .tl-illustrated .rail i{inset:0 auto 0 -2px;width:1px}
+.atelier .tl-illustrated .traveler{left:50%}
+.atelier .tl-illustrated .step{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;align-items:center;padding:0 0 30px;text-align:right}
+.atelier .tl-illustrated .step>:is(b,strong,span){grid-column:1}
+.atelier .tl-illustrated .step .step-art{grid-column:2;grid-row:1/span 3;width:100%;max-width:170px;justify-self:start}
+.atelier .tl-illustrated .step.alt{text-align:left}
+.atelier .tl-illustrated .step.alt>:is(b,strong,span){grid-column:2}
+.atelier .tl-illustrated .step.alt .step-art{grid-column:1;justify-self:end}
+.atelier .tl-illustrated .step::before,.atelier .tl-illustrated .step.lit::before{left:50%;top:50%;margin:-6.5px 0 0 -6.5px;width:13px;height:13px;border:0;background:var(--pearl);box-shadow:0 1px 3px rgba(40,40,60,.25)}
+.atelier .tl-illustrated .step.lit::before{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 15%,transparent),0 1px 3px rgba(40,40,60,.25)}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

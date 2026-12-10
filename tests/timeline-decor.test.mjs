@@ -17,7 +17,7 @@ test('timeline: a sinistra (predefinita), a destra, sentiero verticale o obliquo
  for(const m of ['right','path','oblique']){d.design.layout.timeline=m;assert.deepEqual(validateConfig(d).errors,[],m);assert.match(renderAtelier(d,{}),new RegExp(`<div class="timeline tl-${m}">`))}
  d.design.layout.timeline='path';assert.match(renderAtelier(d,{}),/<svg class="tl-svg" aria-hidden="true"><path class="tl-base"\/><path class="tl-lit"\/><\/svg>/);
  d.design.layout.timeline='zigzag';assert.ok(validateConfig(d).errors.includes('Posizioni non valide'));
- assert.match(app,/design\.layout\.timeline',\[\['left','Linea a sinistra'\],\['right','Linea a destra'\],\['path','Sentiero curvo verticale'\],\['oblique','Sentiero curvo obliquo'\]\]/);
+ assert.match(app,/design\.layout\.timeline',\[\['left','Linea a sinistra'\],\['right','Linea a destra'\],\['path','Sentiero curvo verticale'\],\['oblique','Sentiero curvo obliquo'\],\['illustrated','Illustrato con figure'\]\]/);
  assert.match(js,/function layoutPath\(tl\)/);assert.match(js,/getPointAtLength\(/);
  assert.match(css,/\.atelier \.tl-right \.rail\{left:auto;right:18px\}/);
 });

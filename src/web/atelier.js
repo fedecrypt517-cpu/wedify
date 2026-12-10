@@ -8,7 +8,7 @@ import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runt
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
-const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele','castello-padiglione','villa-mare','sposi-riva'],SCENES=['arco-drappi','sposi-anelli','sposi-candele','sposi-riva'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba','castello-lago','castello-notte','costa-giorno','costa-notte',...SCENES];
+const THEMES=['avorio-bordeaux','bianco-salvia'],LANDS=['tuscany','lake'],VENUES=['salvia-panorama','salvia-piscina','salvia-sala','imperiale-rose','rotondo-ortensie','lago-candele','classico-oro','glicine','boho-pampas','provenzale-lavanda','inverno-velluto','luci-uliveto','ortensie-azzurre','arco-drappi','sposi-anelli','sposi-candele','castello-padiglione','villa-mare','sposi-riva'],SCENES=['arco-drappi','sposi-anelli','sposi-candele','sposi-riva'],PANO=['villa-salvia','piscina-salvia','villa-giardino','borgo-mare','faraglioni','tramonto-costiera','lago-borgo','lago-alba','castello-lago','castello-notte','costa-giorno','costa-notte','spiaggia',...SCENES];
 const WIDE_ENV=['floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean'],DOORS=['gate','portone','persiane'],ENVELOPES=['classic',...DOORS,'square','folder',...WIDE_ENV],PAPERS=['plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia','ocean'];
 // Set di decori: legacy = ha divisorio, elemento e foglie propri; wc = acquerello su fondo bianco (si fonde con multiply);
 // border/div = bordo verticale e divisorio; fall/trav = cosa cade e quale elemento scende lungo il programma, se non scelti.
@@ -74,7 +74,10 @@ const MAP_ART=`<svg class="mapart" viewBox="0 0 400 300" preserveAspectRatio="xM
 <div class="pin" aria-hidden="true"><svg viewBox="0 0 34 48"><path d="M17 47C17 47 2 28 2 17A15 15 0 0 1 32 17C32 28 17 47 17 47Z" fill="#C5403A" stroke="#8E2A25" stroke-width="1.2"/><circle cx="17" cy="17" r="6" fill="#7A211D"/></svg></div>
 <div class="zoom" aria-hidden="true"><span>+</span><span>−</span></div>`;
 
-const TL=['left','right','path','oblique'];
+// Programma illustrato: figura scelta dal titolo del momento, altrimenti a giro.
+const PROG_ART=[['arco',/cerimon|rito|chiesa|promess|sì|unione/i],['brindisi',/aperitiv|brindisi|cocktail|benvenut|drink/i],['cena',/cena|pranzo|banchett|ricevimento|buffet|tavol/i],['festa',/festa|party|ball|dj|music|torta|notte/i]];
+const progArt=(t,i)=>(PROG_ART.find(([,r])=>r.test(t||''))||PROG_ART[i%4])[0];
+const TL=['left','right','path','oblique','illustrated'],CLOCKS=['tiles','pearls','frame','tags'];
 // Testi e decori aggiunti dall'utente in fondo alla loro parte dell'invito.
 // Testo di una casella predefinita: quello riscritto nell'editor (solo testo, mai HTML) o quello del template.
 const textOf=(doc,k,def)=>{const t=doc.design?.textBoxes?.[k]?.text;return typeof t==='string'&&t.trim()?h(t):def};
@@ -86,7 +89,7 @@ const skyStopsOk=s=>Array.isArray(s)&&s.length===5&&s.every(c=>typeof c==='strin
 // Forma effettiva di un'immagine: quella scelta, altrimenti l'aspetto di prima (inviti già pubblicati identici).
 // Paesaggi e location hanno la sfumatura dentro il file: con una forma scelta si usa la versione rettangolare (full/),
 // così «Nessuna» è davvero un rettangolo e ovale/sfumata vengono dalla maschera. Senza scelta resta l'immagine di sempre.
-export const FULL_SCENES=new Set([...['borgo-mare','castello-lago','castello-notte','costa-giorno','costa-notte','faraglioni','lago-alba','lago-borgo','piscina-salvia','tramonto-costiera','villa-giardino','villa-salvia'].map(n=>'landscapes/'+n),...['boho-pampas','castello-padiglione','classico-oro','glicine','imperiale-rose','inverno-velluto','lago-candele','luci-uliveto','ortensie-azzurre','provenzale-lavanda','rotondo-ortensie','salvia-panorama','salvia-piscina','salvia-sala','sposi-riva','villa-mare'].map(n=>'venues/'+n)]);
+export const FULL_SCENES=new Set([...['borgo-mare','castello-lago','castello-notte','costa-giorno','costa-notte','faraglioni','lago-alba','spiaggia','lago-borgo','piscina-salvia','tramonto-costiera','villa-giardino','villa-salvia'].map(n=>'landscapes/'+n),...['boho-pampas','castello-padiglione','classico-oro','glicine','imperiale-rose','inverno-velluto','lago-candele','luci-uliveto','ortensie-azzurre','provenzale-lavanda','rotondo-ortensie','salvia-panorama','salvia-piscina','salvia-sala','sposi-riva','villa-mare'].map(n=>'venues/'+n)]);
 export function sceneSrc(doc,key,src){const m=/^\/assets\/atelier\/((?:landscapes|venues)\/[a-z0-9-]+)\.webp$/.exec(src||'');return m&&FULL_SCENES.has(m[1])&&SHAPES.includes(doc.design?.textBoxes?.[key]?.shape)?`/assets/atelier/full/${m[1]}.webp`:src}
 export function shapeOf(doc,key){
  const s=doc.design?.textBoxes?.[key]?.shape,photos=(doc.venue?.images||[]).filter(x=>safeLink(x)).length;
@@ -136,7 +139,7 @@ function sectionBody(name,doc,ctx,a,o){
  case 'countdown':{
   const art=o.countdown==='none'?'':`<div class="wc dusk shape-${shapeOf(doc,'countdown-art')}"${W('countdown-art')}><img src="${sceneSrc(doc,'countdown-art',a.dusk)}" alt="Paesaggio al tramonto dipinto ad acquerello"></div>`;
   return `<section class="count-s" data-section="countdown"><div class="rise"><div class="k"${T('countdown-kicker')}>${X('countdown-kicker','Mancano')}</div><h2${T('countdown-title')}>${X('countdown-title','Il nostro giorno')}</h2></div>${o.countdown==='above'?art:''}
-   <div class="rise"><div class="count${doc.design?.layout?.clock==='tiles'?' tiles':''}" data-countdown${T('countdown-clock')}>${['giorni','ore','minuti','secondi'].map(u=>`<div><b>—</b><span>${u}</span></div>`).join(clockSep(doc.design?.layout?.clockSep,a))}</div></div>${o.countdown==='below'?art:''}</section>`;}
+   <div class="rise">${(c=>`<div class="count${CLOCKS.includes(c)?' '+c:''}" data-countdown${T('countdown-clock')}>${['giorni','ore','minuti','secondi'].map(u=>`<div><b>—</b><span>${u}</span></div>`).join(clockSep(doc.design?.layout?.clockSep,a))}</div>${['frame','tags'].includes(c)&&a.divider?`<img class="count-orn" src="${a.divider}" alt="">`:''}`)(doc.design?.layout?.clock)}</div>${o.countdown==='below'?art:''}</section>`;}
  case 'location':{
   // Illustrazione scelta > foto caricata > villa dello stile.
   const va=pick(doc.design?.art?.venueArt,VENUES,null),own=va?'':safeLink(venue.images?.[0]);
@@ -151,9 +154,10 @@ function sectionBody(name,doc,ctx,a,o){
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
    <p class="mapnote"${T('map-note')}>${X('map-note','La mappa di Google si carica solo quando la tocchi')}</p></section>`;
  case 'schedule':
+  {const ill=doc.design?.layout?.timeline==='illustrated';
   return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>${X('schedule-kicker','Programma')}</div><h2${T('schedule-title')}>${X('schedule-title','La giornata')}</h2></div>${divider(a,T('schedule-div'))}
    <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
-   ${(doc.schedule||[]).map((s,i)=>`<div class="step rise"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span></div>`).join('')}</div></section>`;
+   ${(doc.schedule||[]).map((s,i)=>`<div class="step rise${ill&&i%2?' alt':''}"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span>${ill?`<img class="step-art" src="/assets/atelier/pieces/prog-${progArt(s.title,i)}.webp" alt="">`:''}</div>`).join('')}</div></section>`}
  case 'photoAlbum':
   return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>${X('album-kicker','I nostri ricordi')}</div><h2${T('album-title')}>${X('album-title','Condividi un momento')}</h2><p class="lead"${T('album-lead')}>${X('album-lead','Durante la giornata raccogliamo insieme fotografie e ricordi')}</p></div>
    ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:ctx.preview?`<div class="qr demo rise">${renderQRCodeSvg('https://photos.google.com/')}</div><p class="lead soft">QR di esempio: inserisci il link del tuo album in Dati del matrimonio.</p>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
