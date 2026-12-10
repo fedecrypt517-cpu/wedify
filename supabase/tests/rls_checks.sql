@@ -1,5 +1,5 @@
 -- Verifica ripetibile di RLS, quota e funzioni pubbliche. Esegue tutto in una
--- transazione e fa ROLLBACK: non lascia dati. Ogni riga deve avere ok = true.
+-- transazione e fa ROLLBACK: non lascia dati. Ogni riga deve avere ok = true (31/31 al 10/12/2026).
 -- Uso: incollare nell'SQL editor di Supabase o eseguire con execute_sql (MCP).
 begin;
 insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
@@ -88,5 +88,19 @@ do $$ declare r int; begin
   insert into results select 'cambiare il documento fa sempre avanzare la revisione', revision = r + 1, revision::text from public.projects where id='aaaaaaaa-0000-0000-0000-000000000001';
 end $$;
 reset role;
+-- Piani 2027: matrimoni dei professionisti contati alla prima pubblicazione, in modo atomico e solo dal server.
+set local role authenticated;
+do $$ begin perform public.use_wedding('22222222-2222-2222-2222-222222222222','aaaaaaaa-0000-0000-0000-000000000009');
+  insert into results values ('utente non consuma matrimoni da solo', false, 'eseguito');
+exception when others then insert into results values ('utente non consuma matrimoni da solo', true, sqlerrm); end $$;
+reset role;
+update public.entitlements set kind='pro', plan='pro10', active=true, period_start=now(), current_period_end=now()+interval '1 year' where account_id='22222222-2222-2222-2222-222222222222';
+insert into results select 'primo matrimonio contato', public.use_wedding('22222222-2222-2222-2222-222222222222','aaaaaaaa-0000-0000-0000-000000000009'), '';
+insert into results select 'ripubblicare non conta di nuovo', not public.use_wedding('22222222-2222-2222-2222-222222222222','aaaaaaaa-0000-0000-0000-000000000009'), '';
+insert into public.wedding_credits(account_id,project_id) select '22222222-2222-2222-2222-222222222222', gen_random_uuid() from generate_series(1,9);
+do $$ begin perform public.use_wedding('22222222-2222-2222-2222-222222222222', gen_random_uuid());
+  insert into results values ('undicesimo matrimonio rifiutato con pro10', false, 'contato');
+exception when others then insert into results values ('undicesimo matrimonio rifiutato con pro10', sqlerrm='wedding_quota', sqlerrm); end $$;
+insert into results select 'pubblicare fissa i nomi degli sposi', locked_couple is not null, coalesce(locked_couple::text,'') from public.projects where id='aaaaaaaa-0000-0000-0000-000000000001';
 select * from results;
 rollback;
