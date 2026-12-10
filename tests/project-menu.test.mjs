@@ -42,7 +42,7 @@ test('titolo e preferito sono validati e il preferito non arriva agli invitati',
 });
 
 test('accanto ad Apri editor non c\'è più l\'icona RSVP, e Invitati e RSVP non sta nel menu', ()=>{
- assert.match(dash,/class="outline-button">Apri editor<\/button>\$\{project\.status==='published'\?`<button data-open-link="\/i\/\$\{h\(project\.slug\)\}" class="icon-button" title="Apri invito">↗<\/button>`:''\}<details class="card-menu">/);
+ assert.match(dash,/class="outline-button">Apri editor<\/button><button data-view-project="\$\{project\.id\}" class="outline-button">Guarda invito<\/button>\$\{project\.status==='published'\?`<button data-open-link="\/i\/\$\{h\(project\.slug\)\}" class="icon-button" title="Apri invito">↗<\/button>`:''\}<details class="card-menu">/);
  assert.doesNotMatch(dash,/data-guests-project/);
 });
 
