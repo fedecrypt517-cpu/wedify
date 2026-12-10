@@ -3,9 +3,9 @@
 const RANK={essential:0,premium:1,luxury:2};
 const T=(ess,pre,lux)=>Object.fromEntries([...ess.map(x=>[x,'essential']),...pre.map(x=>[x,'premium']),...lux.map(x=>[x,'luxury'])]);
 export const OPTION_TIERS={
- envelope:T(['classic','square'],['folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean','portone','persiane'],['gate']),
+ envelope:T(['classic','square'],['folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean','suite','portone','persiane'],['gate']),
  paper:T(['theme','plain','ivory','white-cotton','linen','kraft'],['handmade','cream-fiber','blush','pearl','parchment','lace','salvia','ocean'],['navy','stars-embossed']),
- florals:T(['lemons','hydrangea','roses','tulips','sunflowers'],['peony','edelweiss','pearls','goldleaf','grass','baroque','salvia','fiaba','ocean'],['artdeco'])
+ florals:T(['lemons','hydrangea','roses','tulips','sunflowers'],['peony','edelweiss','pearls','goldleaf','grass','baroque','salvia','fiaba','ocean','suite'],['artdeco'])
 };
 export const TIER_LABEL={essential:'Essential',premium:'Premium',luxury:'Lusso'};
 export const OPTION_LABELS={

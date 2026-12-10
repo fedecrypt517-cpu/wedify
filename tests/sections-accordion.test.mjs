@@ -12,7 +12,7 @@ test('Sezioni dell’invito: tutte in elenco, aperta solo quella scelta',()=>{
 });
 
 test('niente doppioni: nomi e luogo restano in Dati del matrimonio, tappe solo quelle esistenti',()=>{
- assert.match(app,/const SEC_FORM=\{schedule:'schedule',photoAlbum:'album',gifts:'gifts',rsvp:'rsvp'\}/);
+ assert.match(app,/const SEC_FORM=\{schedule:'schedule',photoAlbum:'album',gifts:'gifts',dressCode:'dress',rsvp:'rsvp'\}/);
  assert.match(app,/data-step="details">Nomi, data e luogo si cambiano in Dati del matrimonio/);
  assert.match(app,/filter\(id=>!\/\^step-\/\.test\(id\)\|\|id===k\)/);
  assert.doesNotMatch(app,/replace\(\/\^\(Apertura\|Busta chiusa\|/,'«Busta chiusa · frase» non diventa un secondo «frase»');

@@ -388,6 +388,7 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier.env-embossed .env{aspect-ratio:1178/731;width:min(92vw,62svh,600px)}.atelier.env-embossed .flap{height:68.26%}.atelier.env-embossed .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.2%,50.0% 99.21%,0 4.2%)}.atelier.env-embossed .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.87%,50.0% 67.72%,0 2.87%,0 0,-200% 0)}.atelier.env-embossed .seal{left:50.0%;top:63.72%;width:21%}.atelier.env-embossed .card{left:24%;width:52%;top:6%}
 .atelier.env-salvia .env{aspect-ratio:900/540;width:min(92vw,62svh,600px)}.atelier.env-salvia .flap{height:77.04%}.atelier.env-salvia .flap .shade{clip-path:polygon(0 0,100% 0,100% 3.37%,49.67% 99.52%,0 3.37%)}.atelier.env-salvia .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.6%,49.67% 76.67%,0 2.6%,0 0,-200% 0)}.atelier.env-salvia .seal{left:49.67%;top:72.5%;width:21%}.atelier.env-salvia .card{left:24%;width:52%;top:6%}
 .atelier.env-ocean .env{aspect-ratio:900/559;width:min(92vw,62svh,600px)}.atelier.env-ocean .flap{height:65.65%}.atelier.env-ocean .flap .shade{clip-path:polygon(0 0,100% 0,100% 28%,50% 99.5%,0 28%)}.atelier.env-ocean .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 1%,64% 43%,37% 43%,0 1%,0 0,-200% 0)}.atelier.env-ocean .seal{left:50%;top:61%;width:21%}.atelier.env-ocean .card{left:24%;width:52%;top:6%}
+.atelier.env-suite .env{aspect-ratio:900/643;width:min(92vw,58svh,600px)}.atelier.env-suite .flap{height:72%}.atelier.env-suite .flap .shade{clip-path:polygon(0 0,100% 0,100% 1.3%,50% 99.5%,0 1.3%)}.atelier.env-suite .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 1%,52% 60%,48% 60%,0 1%,0 0,-200% 0)}.atelier.env-suite .seal{left:50%;top:67%;width:20%}.atelier.env-suite .card{left:22%;width:56%;top:6%}
 .atelier.env-gold-rose .env{aspect-ratio:701/440;width:min(92vw,62svh,600px)}.atelier.env-gold-rose .flap{height:68.41%}.atelier.env-gold-rose .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.31%,50.64% 98.67%,0 4.31%)}.atelier.env-gold-rose .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.95%,50.64% 67.5%,0 2.95%,0 0,-200% 0)}.atelier.env-gold-rose .seal{left:50.64%;top:63.5%;width:21%}.atelier.env-gold-rose .card{left:24%;width:52%;top:6%}
 .atelier.env-gold-blossom .env{aspect-ratio:710/449;width:min(92vw,62svh,600px)}.atelier.env-gold-blossom .flap{height:69.49%}.atelier.env-gold-blossom .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.17%,50.7% 98.72%,0 4.17%)}.atelier.env-gold-blossom .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.9%,50.7% 68.6%,0 2.9%,0 0,-200% 0)}.atelier.env-gold-blossom .seal{left:50.7%;top:64.6%;width:21%}.atelier.env-gold-blossom .card{left:24%;width:52%;top:6%}
 .atelier.env-gold-wisteria .env{aspect-ratio:710/450;width:min(92vw,62svh,600px)}.atelier.env-gold-wisteria .flap{height:68.67%}.atelier.env-gold-wisteria .flap .shade{clip-path:polygon(0 0,100% 0,100% 4.21%,50.0% 98.7%,0 4.21%)}.atelier.env-gold-wisteria .mouth{clip-path:polygon(-200% -500%,300% -500%,300% 0,100% 0,100% 2.89%,50.0% 67.78%,0 2.89%,0 0,-200% 0)}.atelier.env-gold-wisteria .seal{left:50.0%;top:63.78%;width:21%}.atelier.env-gold-wisteria .card{left:24%;width:52%;top:6%}
@@ -503,4 +504,22 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier .tl-illustrated .step.alt .step-art{grid-column:1;justify-self:end}
 .atelier .tl-illustrated .step::before,.atelier .tl-illustrated .step.lit::before{left:50%;top:50%;margin:-6.5px 0 0 -6.5px;width:13px;height:13px;border:0;background:var(--pearl);box-shadow:0 1px 3px rgba(40,40,60,.25)}
 .atelier .tl-illustrated .step.lit::before{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 15%,transparent),0 1px 3px rgba(40,40,60,.25)}
+/* Sezioni a cartoncini (Suite Salvia): ogni sezione è un biglietto avorio con cornice sottile, su lino salvia. */
+.atelier.cards main section{background:linear-gradient(color-mix(in srgb,var(--sheet) 84%,transparent),color-mix(in srgb,var(--sheet) 84%,transparent)),var(--a-paper) 0 0/384px,var(--sheet);isolation:isolate}
+.atelier.cards main section::before{content:"";position:absolute;inset:16px 14px;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--paper) 90%,transparent),color-mix(in srgb,var(--paper) 90%,transparent)),var(--a-paper) 0 0/384px,var(--paper);border-radius:2px;box-shadow:inset 0 0 0 9px var(--paper),inset 0 0 0 10px color-mix(in srgb,var(--ink2) 55%,transparent),0 1px 2px rgba(40,50,35,.18),0 10px 24px rgba(40,50,35,.16)}
+.atelier.cards main .sheet{display:none}
+.atelier.cards main section .k{letter-spacing:.32em}
+/* Dress code */
+.atelier .dress-art{width:62%;max-width:250px;margin:14px auto 6px}
+.atelier .dress-art img{width:100%;display:block}
+.atelier .dress-code{font-size:1.25em;letter-spacing:.28em;text-transform:uppercase;color:var(--ink2);margin:6px 0 4px}
+/* Programma con icone ad acquerello lungo la linea */
+.atelier .tl-icons .rail{left:40px}
+.atelier .tl-icons .step{padding:6px 0 44px 96px;min-height:86px}
+.atelier .tl-icons .step::before{display:none}
+.atelier .tl-icons .step-ico{position:absolute;left:4px;top:-4px;width:72px;height:72px;object-fit:contain;background:var(--paper);border-radius:50%;padding:6px;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}
+.atelier .tl-icons .traveler{display:none}
+.atelier .date .db{display:inline-grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:16px;font-family:var(--serif)}
+.atelier .date .db i{font-style:normal;font-size:.62em;letter-spacing:.3em;text-transform:uppercase;padding:6px 0;border-block:1px solid color-mix(in srgb,var(--ink2) 50%,transparent)}
+.atelier .date .db b{font-weight:400;font-size:2em;line-height:1}
 .atelier [data-tb]{font-size:calc(var(--fs0,1em)*var(--fs,1))}

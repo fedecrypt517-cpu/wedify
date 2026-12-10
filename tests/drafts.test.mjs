@@ -9,7 +9,7 @@ import {DRAFTS,TEMPLATES} from '../src/domain/catalog.mjs';
 const run=async(opts,fn)=>{const dir=await mkdtemp(join(tmpdir(),'wedify-drafts-'));const server=await createServer({dataPath:join(dir,'db.json'),demo:true,root:process.cwd(),...opts});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));try{await fn(`http://127.0.0.1:${server.address().port}`)}finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}};
 
-test('Fiaba e Océan sono bozze',()=>{assert.deepEqual([...DRAFTS].sort(),['castello-lago','ocean']);for(const id of DRAFTS)assert.ok(TEMPLATES.some(t=>t.id===id))});
+test('Fiaba e Océan sono bozze',()=>{assert.deepEqual([...DRAFTS].sort(),['castello-lago','ocean','suite-salvia']);for(const id of DRAFTS)assert.ok(TEMPLATES.some(t=>t.id===id))});
 
 test('pubblico (predefinito): bozze assenti dal catalogo e non apribili per indirizzo',()=>run({},async base=>{
  const ids=(await (await fetch(base+'/api/catalog')).json()).templates.map(t=>t.id);

@@ -15,7 +15,7 @@ test('menu sinistro a gruppi: Progetto, Invito (una voce per sezione), Personali
  assert.match(rail,/class="rail-flor flor-editor"/);
 });
 test('le impostazioni RSVP stanno nella sezione RSVP dell\'invito', ()=>{
- assert.match(app,/const SEC_FORM=\{schedule:'schedule',photoAlbum:'album',gifts:'gifts',rsvp:'rsvp'\}/);
+ assert.match(app,/const SEC_FORM=\{schedule:'schedule',photoAlbum:'album',gifts:'gifts',dressCode:'dress',rsvp:'rsvp'\}/);
  assert.match(app,/rsvp:'sections'/,'il vecchio passo guests porta alle sezioni');
 });
 test('barra del progetto: miniatura vera, nomi con matita, salvataggio, annulla/rifai, Anteprima, Condividi, Pubblica', ()=>{

@@ -19,7 +19,7 @@ test('larghezza della casella e testo nascosto',()=>{
 
 test('testi aggiunti: id, parte dell\'invito e lunghezza controllati',()=>{
  const id=newCustomId();assert.match(id,/^custom-[a-z0-9]{8}$/);
- assert.deepEqual(CUSTOM_SECTIONS.map(([s])=>s),['hero','countdown','location','map','schedule','photoAlbum','gifts','rsvp','thankYou']);
+ assert.deepEqual(CUSTOM_SECTIONS.map(([s])=>s),['hero','countdown','location','map','schedule','dressCode','photoAlbum','gifts','rsvp','thankYou']);
  assert.deepEqual(customTextErrors(undefined),[]);
  assert.deepEqual(customTextErrors([{id,section:'hero',text:'Ciao'}]),[]);
  for(const bad of [{},[{id:'x',section:'hero',text:''}],[{id,section:'evil',text:''}],[{id,section:'hero',text:'x'.repeat(301)}],[{id,section:'hero',text:'a'},{id,section:'hero',text:'b'}],Array.from({length:21},()=>({id:newCustomId(),section:'hero',text:''}))])

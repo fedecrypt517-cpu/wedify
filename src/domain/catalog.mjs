@@ -77,11 +77,11 @@ export const CATALOG = {
     ['avorio-bordeaux','Avorio e bordeaux','essential',{palette:{paper:'#f3ece0',ink:'#3a2c26',accent:'#b08d57',accentSoft:'#6e2b30',background:'#ede3d4'},wax:'burgundy',landscape:'tuscany',florals:'lemons'}],
     ['bianco-salvia','Bianco e salvia','essential',{palette:{paper:'#fafaf7',ink:'#2f3a33',accent:'#7d8c6e',accentSoft:'#4e6150',background:'#eef2ea'},wax:'sage',landscape:'lake',florals:'hydrangea'}]]),
   // Illustrazioni della location (tavoli allestiti, assets/atelier/venues); 'villa' = quella dello stile. Una foto caricata ha la precedenza.
-  venueArts: entries([['villa','Villa dello stile'],['salvia-sala','Sala con tavoli salvia'],['salvia-piscina','Villa con piscina tra le palme'],['salvia-panorama','Tenuta con piscina e luci'],['imperiale-rose','Tavolo imperiale con rose'],['rotondo-ortensie','Tavolo rotondo con ortensie'],['lago-candele','Sul lago a lume di candela'],['classico-oro','Salone classico in oro'],['glicine','Sotto il glicine'],['boho-pampas','Boho con pampas'],['provenzale-lavanda','Provenzale con lavanda'],['inverno-velluto','Inverno in velluto'],['luci-uliveto','Luci tra gli ulivi'],['ortensie-azzurre','Ortensie azzurre e lanterne'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele'],['castello-padiglione','Padiglione sul lago'],['villa-mare','Villa sul mare con tavolata'],['sposi-riva','Sposi sulla riva al tramonto']]),
+  venueArts: entries([['villa','Villa dello stile'],['salvia-sala','Sala con tavoli salvia'],['salvia-piscina','Villa con piscina tra le palme'],['salvia-panorama','Tenuta con piscina e luci'],['imperiale-rose','Tavolo imperiale con rose'],['rotondo-ortensie','Tavolo rotondo con ortensie'],['lago-candele','Sul lago a lume di candela'],['classico-oro','Salone classico in oro'],['glicine','Sotto il glicine'],['boho-pampas','Boho con pampas'],['provenzale-lavanda','Provenzale con lavanda'],['inverno-velluto','Inverno in velluto'],['luci-uliveto','Luci tra gli ulivi'],['ortensie-azzurre','Ortensie azzurre e lanterne'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele'],['castello-padiglione','Padiglione sul lago'],['villa-mare','Villa sul mare con tavolata'],['sposi-riva','Sposi sulla riva al tramonto'],['villa-toscana','Villa toscana tra i cipressi']]),
   // Paesaggi: i primi due dipendono dallo stile; gli altri sono panoramici su bianco, uguali con ogni stile (assets/atelier/landscapes).
   landscapes: entries([['tuscany','Colline toscane'],['lake','Lago e montagne'],['castello-lago','Castello sul lago'],['castello-notte','Castello al chiaro di luna'],['costa-giorno','Costa mediterranea'],['costa-notte','Costa al chiaro di luna'],['spiaggia','Spiaggia con onde e conchiglie'],['sposi-riva','Sposi sulla riva al tramonto'],['villa-salvia','Villa tra gli ulivi'],['piscina-salvia','Villa con piscina'],['villa-giardino','Villa con giardino'],['borgo-mare','Borgo sul mare'],['faraglioni','Faraglioni e limoni'],['tramonto-costiera','Tramonto sulla costiera'],['lago-borgo','Borgo sul lago'],['lago-alba','Isola sul lago all’alba'],['arco-drappi','Arco con drappi e sedie'],['sposi-anelli','Sposi allo scambio degli anelli'],['sposi-candele','Sposi sotto l’arco tra le candele']]),
   florals: entries([['lemons','Limoni e zagara'],['hydrangea','Ortensie e salice'],['roses','Rose ad acquerello'],['tulips','Tulipani'],['sunflowers','Girasoli'],
-    ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco'],['salvia','Salvia e oro','premium'],['fiaba','Fiaba','premium'],['ocean','Oceano','premium']])
+    ['peony','Peonie e rose'],['edelweiss','Stella alpina e pino'],['artdeco','Art déco oro'],['pearls','Perle e oro'],['goldleaf',"Foglie d'oro"],['grass','Spighe'],['baroque','Barocco'],['salvia','Salvia e oro','premium'],['fiaba','Fiaba','premium'],['ocean','Oceano','premium'],['suite','Rose bianche e salvia','premium']])
 };
 // Liste chiuse per posizioni ed effetti del motore Atelier (validate qui, usate da editor e runtime).
 import {OPTION_TIERS} from '../web/atelier-tiers.js';
@@ -93,7 +93,7 @@ export const ATELIER = {
   layout:{hero:['bottom','top','none'],countdown:['above','below','none'],location:['oval','wide','none']},
   falling:['petals','leaves','gold','green','peony','edelweiss','pearls','salvia','stars','ocean','none'],
   toggles:['traveler','grain','torn','paintReveal'],
-  envelopes:['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean'],
+  envelopes:['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean','suite'],
   papers:['theme','plain','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed','salvia','ocean'],
   travelerArt:['set','rosebud','peonybud','rose','wildrose','edelweiss','pearlflower','goldleaf','ginkgo','jasmine','leaf','salviarose','lucciola','gelsomino','none'],
   amount:['light','normal','rich']
@@ -144,21 +144,26 @@ export const TEMPLATES = [
    {journey:'castello'}),
   // Universi tematici (spec 2026-12-09-universi-tematici): Océan, persiane sul mare e bordo di schiuma tra le sezioni.
   tpl('ocean','Océan','Universi tematici','premium','Persiane bianche sul mare, conchiglie, ulivo e gelsomino, dal tramonto al chiaro di luna',['#f4f7f8','#1f3340','#5e8fa8','#2c5a78','#e6eef1'],'avorio-bordeaux','ocean','persiane','ocean','ocean','costa-giorno','ocean','gelsomino',
-   [dc('extra/conchiglia','countdown',{dx:34,dy:-46,scale:.42}),dc('landscapes/costa-giorno','photoAlbum',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('landscapes/costa-notte','rsvp',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('extra/fedi-conchiglia','thankYou',{dx:0,dy:-30,scale:.7})])
+   [dc('extra/conchiglia','countdown',{dx:34,dy:-46,scale:.42}),dc('landscapes/costa-giorno','photoAlbum',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('landscapes/costa-notte','rsvp',{dx:0,dy:-100,scale:2.6,layer:'back',shape:'fade'}),dc('extra/fedi-conchiglia','thankYou',{dx:0,dy:-30,scale:.7})]),
+  tpl('suite-salvia','Suite Salvia','Universi tematici','premium','Cartoncini su lino, rose bianche e salvia, programma a icone e dress code',['#fbf9f3','#3b4636','#a8894e','#7d8c6e','#dfe3d6'],'bianco-salvia','gold','suite','linen','suite','tuscany','salvia','salviarose',
+   [dc('pieces/ico-sigillo','thankYou',{dx:0,dy:-36,scale:.5})],{cards:true,timeline:'icons',clock:'frame'})
 ];
 // Template con le buste nuove e i decori già composti: per primi nelle collezioni; Rosa Avorio è il Bestseller.
 // Bozze: visibili solo in progettazione (locale e anteprime Vercel); per pubblicarne una toglierla da qui.
-export const DRAFTS=new Set(['castello-lago','ocean']);
+export const DRAFTS=new Set(['castello-lago','ocean','suite-salvia']);
 export const FEATURED=new Set(['salvia-oro','rosa-avorio','fiori-di-melo','glicine-oro','giardino-dorato','rilievo-avorio','rosa-rilievo','cigni-gigli','fiori-rilievo']);
 for(const t of TEMPLATES){if(FEATURED.has(t.id))t.featured=true;if(t.id==='rosa-avorio')t.bestseller=true}
 // Salvia e Oro: illustrazione della location coordinata.
 TEMPLATES.find(t=>t.id==='salvia-oro').atelier.art.venueArt='salvia-sala';
 Object.assign(TEMPLATES.find(t=>t.id==='castello-lago').atelier.art,{venueArt:'castello-padiglione',duskArt:'castello-notte'});
 Object.assign(TEMPLATES.find(t=>t.id==='ocean').atelier.art,{venueArt:'villa-mare',duskArt:'sposi-riva',paperTone:'single'});
+Object.assign(TEMPLATES.find(t=>t.id==='suite-salvia').atelier.art,{venueArt:'villa-toscana',paperTone:'single'});
 // Id dei template del vecchio catalogo: portano al template nuovo più vicino (bozze e dati esistenti restano validi).
 export const LEGACY_TEMPLATES={'amalfi-botanico':'limoni-toscana',mediterraneo:'limoni-toscana','editorial-film':'spighe-campo','modern-classic':'foglie-oro','romantic-garden':'giardino-peonie',
  'noir-velvet':'velluto-notte','heritage-italiano':'barocco-pergamena','lago-sereno':'ortensie-lago','alpine-promise':'stella-alpina','pure-gold':'perle-oro'};
-const allowedSections=['hero','countdown','location','map','schedule','photoAlbum','gifts','rsvp','thankYou'];
+const allowedSections=['hero','countdown','location','map','schedule','dressCode','photoAlbum','gifts','rsvp','thankYou'];
+// Dress code: facoltativo, mostrato nell'invito solo se c'è un testo.
+const dressErrors=g=>g===undefined?[]:!g||typeof g!=='object'||Array.isArray(g)||[['code',80],['note',300]].some(([k,n])=>g[k]!==undefined&&(typeof g[k]!=='string'||g[k].length>n))?['Dress code non valido']:[];
 // Regalo: IBAN facoltativo, mostrato nell'invito solo se supera il controllo (lato invito).
 const giftsErrors=g=>g===undefined?[]:!g||typeof g!=='object'||Array.isArray(g)||[['holder',80],['bank',80],['note',300],['iban',42]].some(([k,n])=>g[k]!==undefined&&(typeof g[k]!=='string'||g[k].length>n))||!/^[A-Za-z0-9 ]*$/.test(g.iban??'')?['Dati per il regalo non validi']:[];
 const validDate=(value,withTime=false)=>{
@@ -228,7 +233,7 @@ function atelierErrors(d){
  if(!findOption('themes',d.theme))e.push('Stile Atelier non valido');
  const opt=(v,l)=>v===undefined||inList(v,l);   // campi aggiunti dopo: i progetti salvati prima restano validi
  if(!d.art||!findOption('landscapes',d.art.landscape)||!findOption('florals',d.art.florals)||!opt(d.art.envelope,ATELIER.envelopes)||!opt(d.art.paper,ATELIER.papers)||(d.art.envelopeColor!==undefined&&!isEnvelopeColor(d.art.envelopeColor))||(d.art.landscapeLook!==undefined&&d.art.landscapeLook!==''&&!lookOf(d.art.landscapeLook))||(d.art.venueArt!==undefined&&!findOption('venueArts',d.art.venueArt))||(d.art.duskArt!==undefined&&!findOption('landscapes',d.art.duskArt))||(d.art.paperTone!==undefined&&!['double','single'].includes(d.art.paperTone)))e.push('Illustrazioni non valide');
- if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||(d.layout.eclipse!==undefined&&typeof d.layout.eclipse!=='boolean')||!opt(d.layout.amp,['&','e'])||(d.layout.heights!==undefined&&(!d.layout.heights||typeof d.layout.heights!=='object'||Array.isArray(d.layout.heights)||Object.entries(d.layout.heights).some(([k,v])=>!allowedSections.includes(k)||typeof v!=='number'||!(v>=.3&&v<=1.5))))||!opt(d.layout.clock,['classic','tiles','pearls','frame','tags'])||!opt(d.layout.clockSep,['none','template','line','diamond','colon','heart','dot'])||(d.layout.outer!==undefined&&!/^#[0-9a-f]{6}$/i.test(d.layout.outer))||!opt(d.layout.sky,['daynight'])||!opt(d.layout.journey,['castello'])||(d.layout.skyStops!==undefined&&(d.layout.sky===undefined||!skyStopsOk(d.layout.skyStops)))||(d.layout.timeline!==undefined&&!['left','right','path','oblique','illustrated'].includes(d.layout.timeline)))e.push('Posizioni non valide');
+ if(!d.layout||Object.entries(ATELIER.layout).some(([k,l])=>!inList(d.layout[k],l))||(d.layout.frame!==undefined&&!['gold','none'].includes(d.layout.frame))||(d.layout.eclipse!==undefined&&typeof d.layout.eclipse!=='boolean')||(d.layout.cards!==undefined&&typeof d.layout.cards!=='boolean')||!opt(d.layout.amp,['&','e'])||(d.layout.heights!==undefined&&(!d.layout.heights||typeof d.layout.heights!=='object'||Array.isArray(d.layout.heights)||Object.entries(d.layout.heights).some(([k,v])=>!allowedSections.includes(k)||typeof v!=='number'||!(v>=.3&&v<=1.5))))||!opt(d.layout.clock,['classic','tiles','pearls','frame','tags'])||!opt(d.layout.clockSep,['none','template','line','diamond','colon','heart','dot'])||(d.layout.outer!==undefined&&!/^#[0-9a-f]{6}$/i.test(d.layout.outer))||!opt(d.layout.sky,['daynight'])||!opt(d.layout.journey,['castello'])||(d.layout.skyStops!==undefined&&(d.layout.sky===undefined||!skyStopsOk(d.layout.skyStops)))||(d.layout.timeline!==undefined&&!['left','right','path','oblique','illustrated','icons'].includes(d.layout.timeline)))e.push('Posizioni non valide');
  if(!d.effects||!inList(d.effects.falling,ATELIER.falling)||ATELIER.toggles.some(k=>typeof d.effects[k]!=='boolean')||!opt(d.effects.travelerArt,ATELIER.travelerArt)||!opt(d.effects.amount,ATELIER.amount)||!opt(d.effects.order,['decor-text-image','decor-image-text','text-decor-image','text-image-decor','image-decor-text','image-text-decor','together'])||!opt(d.effects.anim,['rise','fade','zoom'])||!opt(d.effects.textAnim,['same','typewriter']))e.push('Effetti non validi');
  return e;
 }
@@ -257,7 +262,7 @@ export function validateConfig(doc) {
  try{new Intl.DateTimeFormat('it-IT',{timeZone:doc.couple?.timezone}).format()}catch{errors.push('Fuso orario non valido')}
  if(!Array.isArray(doc.sections)||new Set(doc.sections).size!==doc.sections.length||doc.sections.some(s=>!allowedSections.includes(s)))errors.push('Sezioni non valide');
  if(!Array.isArray(doc.schedule)||doc.schedule.length>20)errors.push('Programma non valido');
- errors.push(...giftsErrors(doc.gifts));
+ errors.push(...giftsErrors(doc.gifts),...dressErrors(doc.dressCode));
  if(![doc.music?.src,doc.albumUrl,doc.venue?.mapsUrl,doc.branding?.logoUrl].every(x=>isSafeURL(x)))errors.push('URL esterno non valido');
  if(typeof doc.music?.volume!=='number'||doc.music.volume<0||doc.music.volume>1)errors.push('Volume fuori intervallo');
  if(!(Number.isFinite(doc.music?.startAtSeconds)&&doc.music.startAtSeconds>=0&&doc.music.startAtSeconds<=3600))errors.push('Inizio audio non valido');

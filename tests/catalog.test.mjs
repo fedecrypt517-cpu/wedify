@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { CATALOG, TEMPLATES, validateConfig, makeInvitation } from '../src/domain/catalog.mjs';
 
 test('catalog ships 18 finished templates and complete parametric options', () => {
-  assert.equal(TEMPLATES.length, 21);
+  assert.equal(TEMPLATES.length, 22);
   for (const [key, total] of Object.entries({envelopes:8, papers:12, flaps:6, waxes:13, stamps:10, liners:20, embossings:20, openings:4, reveals:7})) assert.equal(CATALOG[key].length, total, key);
-  assert.equal(new Set(TEMPLATES.map(t=>t.id)).size, 21);
+  assert.equal(new Set(TEMPLATES.map(t=>t.id)).size, 22);
 });
 test('all template defaults are valid and editable without destroying content', () => {
   for (const t of TEMPLATES) {
     const doc = makeInvitation(t.id);
     assert.equal(validateConfig(doc).valid, true, t.id);
-    assert.equal(doc.sections.length, 9);
+    assert.equal(doc.sections.length, 10);
   }
 });
 test('validation rejects an incompatible envelope-flap combination', () => {
