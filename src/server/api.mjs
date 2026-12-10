@@ -47,6 +47,7 @@ const HOME_HINTS=[['image','/assets/home-photo.webp',' fetchpriority="high"'],..
 // Title e description per pagina, con canonical e Open Graph per le anteprime dei link (WhatsApp, Facebook).
 const HOME_META=['Inviti di matrimonio digitali con busta e ceralacca · Wedify','Inviti di matrimonio da aprire dal telefono: busta, sigillo in ceralacca e musica. Gli ospiti rispondono dall’invito e voi vedete chi viene.'];
 export const PAGE_META={'/':HOME_META,'/home':HOME_META,
+ '/prezzi':['Prezzi degli inviti di matrimonio digitali · Wedify','Un pagamento per matrimonio: 89 € con tutte le collezioni e l’invito online anche dopo le nozze. Pacchetti annuali per wedding planner da 10, 20 o 50 matrimoni.'],
  '/termini':['Termini d’uso · Wedify','Le regole per usare Wedify: licenza degli inviti, musica, dati degli invitati e legge applicabile.'],
  '/privacy':['Informativa privacy · Wedify','Quali dati tratta Wedify per gli account e per le risposte degli invitati, chi li vede e come chiederne la cancellazione.'],
  '/crea':['Create il vostro invito · Wedify','Partite da zero o da una delle collezioni Wedify: busta, carta, sigillo e decori restano modificabili.'],
@@ -126,7 +127,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   // La stessa risorsa risponde in modo diverso alla pagina e alla barra degli indirizzi: le cache non devono confonderle.
   if(shield)res.setHeader('vary','sec-fetch-site, sec-fetch-dest, cookie');
   // Solo la home pubblica va nei motori di ricerca: inviti, studio e API restano fuori dall'indice.
-  if(!['/','/home','/robots.txt','/termini','/privacy'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
+  if(!['/','/home','/robots.txt','/sitemap.xml','/prezzi','/termini','/privacy'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
   if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
   const editorPreview=pathname==='/preview';
   // La cartina Google dell'invito Atelier (caricata all'apertura della sezione Mappa) è ammessa solo sulle pagine invito.
@@ -348,19 +349,22 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|woff2)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js','/veil.js','/handwriting.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
-   if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
+   if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end(`User-agent: *\nDisallow: /api/\nSitemap: ${appOrigin||`http://${req.headers.host}`}/sitemap.xml\n`)}
+   if(method==='GET'&&pathname==='/sitemap.xml'){const o=appOrigin||`http://${req.headers.host}`;res.writeHead(200,{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=86400'});return res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/prezzi','/termini','/privacy'].map(p=>`<url><loc>${o}${p}</loc></url>`).join('')}</urlset>`)}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini','/privacy'].includes(pathname)){
+   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini','/privacy','/prezzi'].includes(pathname)){
     // Font e (solo per la home dei visitatori) immagini della parte alta partono con l'HTML, non dopo il codice che disegna la pagina.
     const home=pathname==='/home'||pathname==='/'&&!readCookie(req,'wedify_at')&&!readCookie(req,'wedify_rt');
     const v=shield?veilPath:x=>x,hints=[...FONT_HINTS,...(home?HOME_HINTS:[])].map(([as,path,extra])=>`<link rel="preload" as="${as}" href="${v(path)}"${extra}/>`).join('');
     const head=hints+pageMeta(pathname,appOrigin||`http://${req.headers.host}`);
     return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>{t=(veilPage?veilPage(t):t);if(PAGE_META[pathname])t=t.replace(/<title>[^<]*<\/title>/,'').replace(/<meta name="description"[^>]*>/,'');t=t.replace('</head>',head+'</head>');return drafts?t.replace('<html lang="it"','<html lang="it" data-env="progettazione"'):t});   // ambiente bozze riconoscibile
    }
+   // Pagine inesistenti: una pagina vera (stato 404) per le persone, JSON solo per le API.
+   if(method==='GET'&&!pathname.startsWith('/api/')){res.writeHead(404,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});return res.end('<!doctype html><html lang="it"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>Pagina non trovata · Wedify</title><link rel="stylesheet" href="/style.css"/></head><body><main class="nf-page"><p class="kicker">WEDIFY</p><h1>Questa pagina non esiste</h1><p>L’indirizzo potrebbe essere sbagliato o l’invito è stato eliminato.</p><p><a href="/">Torna alla home</a> · <a href="/home#collezioni">Le collezioni</a></p></main></body></html>')}
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});
   }catch(error){if(!error.status)console.error('Server error',error);if(!res.headersSent)err(res,error)}

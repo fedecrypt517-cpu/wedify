@@ -22,5 +22,5 @@ test('chi ha fatto l\'accesso torna alla home pubblica (/home) restando collegat
  // tasto Home: anche nella Panoramica, porta alla home pubblica
  assert.match(fn('function shell('),/p==='home'\|\|g&&p==='studio'\?'':homeBtn/);
  const {createServer}=await import('../src/server/api.mjs');assert.ok(createServer);
- assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\/admin','\/home'(,'\/termini')?(,'\/privacy')?\]\.includes\(pathname\)/);
+ assert.match(readFileSync(new URL('../src/server/api.mjs',import.meta.url),'utf8'),/'\/admin','\/home'(,'\/termini')?(,'\/privacy')?(,'\/prezzi')?\]\.includes\(pathname\)/);
 });
