@@ -239,6 +239,11 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .at-env.at-classic.at-wide-ocean{aspect-ratio:900/559;width:94%}.at-thumb .at-wide-ocean img.at-seal{left:50%;top:61%;width:21%}
 .at-env.at-classic.at-wide-suite{aspect-ratio:900/643;width:92%}.at-thumb .at-wide-suite img.at-seal{left:50%;top:67%;width:20%}
 .at-env.at-classic.at-wide-suite-rose{aspect-ratio:900/621;width:92%}.at-thumb .at-wide-suite-rose img.at-seal{left:50%;top:25.5%;width:19%}
+.at-env.at-classic.at-wide-bordeaux-rose{aspect-ratio:900/536;width:92%}.at-thumb .at-wide-bordeaux-rose img.at-seal{left:50%;top:43.6%;width:18%}
+.at-env.at-classic.at-wide-grigio-rosa{aspect-ratio:900/561;width:92%}.at-thumb .at-wide-grigio-rosa img.at-seal{left:50%;top:43.5%;width:18%}
+.at-env.at-classic.at-wide-azzurro-foglie{aspect-ratio:900/531;width:92%}.at-thumb .at-wide-azzurro-foglie img.at-seal{left:50%;top:48.2%;width:18%}
+.at-env.at-classic.at-wide-avorio-foglie{aspect-ratio:900/530;width:92%}.at-thumb .at-wide-avorio-foglie img.at-seal{left:50%;top:48.2%;width:18%}
+.at-env.at-classic.at-wide-blu-notte{aspect-ratio:900/526;width:92%}.at-thumb .at-wide-blu-notte img.at-seal{left:50%;top:48.7%;width:18%}
 .at-thumb[data-envc] .at-env img.at-seal{filter:drop-shadow(-1px 3px 3px rgba(40,10,10,.35))}
 /* Musica: scelta del momento di partenza, pulsanti che vanno a capo su telefono. */
 .music-pick input[type=range]{width:100%}.music-pick-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.music-pick-row .simple-button{min-height:44px}.music-pick-row [data-music-now]{font-variant-numeric:tabular-nums}

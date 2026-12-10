@@ -9,7 +9,7 @@ const base='src/web/assets/atelier';
 const doc=({art={},effects={},...rest}={})=>{const d=makeInvitation('amalfi-botanico');Object.assign(d.design,rest,{art:{...d.design.art,...art},effects:{...d.design.effects,...effects}});return d};
 
 test('buste, carte, decori, elemento del programma e quantità sono liste chiuse del catalogo',()=>{
- assert.deepEqual(ATELIER.envelopes,['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean','suite','suite-rose']);
+ assert.deepEqual(ATELIER.envelopes,['classic','gate','portone','persiane','square','folder','floral','embossed','gold-rose','gold-blossom','gold-wisteria','emb-rose','emb-lily','emb-blossom','salvia','ocean','suite','suite-rose','bordeaux-rose','grigio-rosa','azzurro-foglie','avorio-foglie','blu-notte']);
  for(const p of ['theme','ivory','handmade','cream-fiber','white-cotton','blush','pearl','parchment','linen','kraft','lace','navy','stars-embossed'])assert.ok(ATELIER.papers.includes(p),p);
  for(const f of ['lemons','hydrangea','roses','tulips','sunflowers','peony','edelweiss','artdeco','pearls','goldleaf','grass','baroque'])assert.ok(CATALOG.florals.some(x=>x.id===f),f);
  for(const k of ['petals','leaves','gold','green','peony','edelweiss','pearls','none'])assert.ok(ATELIER.falling.includes(k),k);
