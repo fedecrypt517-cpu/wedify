@@ -39,6 +39,8 @@ test('pagine pubbliche già scritte nell’HTML (senza JavaScript) e immagine di
   assert.match(await body('/privacy'),/<h2 id="cookie">Cookie<\/h2>/);
   const home=await body('/home');assert.match(home,/lettera vera/);assert.match(home,/Gli ospiti devono scaricare un’app\?/);assert.match(home,/href="\/prezzi"/);
   assert.doesNotMatch(await body('/crea'),/lettera vera/,'solo le pagine pubbliche');
+  // Al ricaricamento chi ha JavaScript non deve vedere per un istante questa versione semplice: sta solo in <noscript>, il caricamento resta.
+  for(const p of ['/','/home','/prezzi','/termini','/privacy']){const b=await body(p);assert.match(b,/^<div id="app"><div class="app-loading">[^<]*<\/div><noscript><style>\.app-loading\{display:none\}<\/style><main class="ssr-page">/,p);assert.match(b,/<\/main><\/noscript><\/div>/,p)}
   const page=await (await fetch(base+'/prezzi')).text();
   assert.match(page,/<meta property="og:image" content="http:\/\/127\.0\.0\.1:\d+\/og-wedify\.jpg"\/><meta property="og:image:width" content="1200"\/><meta property="og:image:height" content="630"\/>/);
   assert.match(page,/<meta name="twitter:card" content="summary_large_image"\/>/);
