@@ -50,3 +50,12 @@ test('anche i decori standard (angoli, divisori, bordi) si spostano, ridimension
  assert.match(css,/\.tb-editing \.atelier :is\(\.corner,\.vborder\)\{pointer-events:auto\}/);
  assert.match(app,/STD_DECOS/);
 });
+
+// 10/12/2026: i bordi verticali della location si selezionano, spostano ed eliminano come quelli dei ringraziamenti.
+test('bordi della location modificabili ed eliminabili',()=>{
+ for(const k of ['location-bdl','location-bdr'])assert.deepEqual(textBoxErrors({[k]:{dx:3,hidden:true}}),[],k);
+ const d=makeInvitation('ocean');d.design.textBoxes={...d.design.textBoxes,'location-bdl':{hidden:true}};
+ const html=renderAtelier(d,{});
+ assert.match(html,/class="vborder l" data-tb="location-bdl" style="display:none"/);
+ assert.match(html,/class="vborder r" data-tb="location-bdr"/);
+});
