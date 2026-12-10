@@ -386,7 +386,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini','/privacy','/prezzi'].includes(pathname)){
+   if(method==='GET'&&(['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini','/privacy','/prezzi'].includes(pathname)||(drafts||demo)&&pathname==='/anteprima-home')){
     // Font e (solo per la home dei visitatori) immagini della parte alta partono con l'HTML, non dopo il codice che disegna la pagina.
     const home=pathname==='/home'||pathname==='/'&&!readCookie(req,'wedify_at')&&!readCookie(req,'wedify_rt');
     const v=shield?veilPath:x=>x,hints=[...FONT_HINTS,...(home?HOME_HINTS:[])].map(([as,path,extra])=>`<link rel="preload" as="${as}" href="${v(path)}"${extra}/>`).join('');
