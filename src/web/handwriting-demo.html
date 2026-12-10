@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Wedify · Animazione scrittura (prototipo)</title>
+<link rel="stylesheet" href="/handwriting-demo.css"/>
+</head>
+<body>
+<header class="hd-head">
+ <p class="hd-eyebrow">Prototipo da approvare</p>
+ <h1>Animazione scrittura</h1>
+ <p class="hd-sub">Le quattro modalità a confronto sullo stesso testo. L’inchiostro segue i tratti reali delle lettere, nell’ordine della penna.</p>
+</header>
+<form class="hd-controls" id="controls" autocomplete="off">
+ <label class="hd-wide">Testo <small>(una riga per blocco: nomi, data, frase)</small><textarea name="text" rows="3">Ezio &amp; Simona
+02 Agosto 2026
+Insieme, verso il nostro per sempre.</textarea></label>
+ <label>Tema <small>(preset modificabile)</small><select name="theme"><option value="">Nessuno · carta avorio</option></select></label>
+ <label>Font<select name="font"></select></label>
+ <label>Velocità <output name="speedOut">1×</output><input type="range" name="speed" min="0.4" max="2.5" step="0.1" value="1"/></label>
+ <label>Durata per blocco <output name="durOut">automatica</output><input type="range" name="duration" min="0" max="12" step="0.5" value="0"/></label>
+ <label>Variazioni naturali <output name="varOut">50%</output><input type="range" name="variation" min="0" max="1" step="0.05" value="0.5"/></label>
+ <label>Pausa tra lettere <output name="lpOut">35 ms</output><input type="range" name="letterPause" min="0" max="300" step="10" value="35"/></label>
+ <label>Pausa tra parole <output name="wpOut">240 ms</output><input type="range" name="wordPause" min="0" max="900" step="20" value="240"/></label>
+ <label>Spessore tratto <small>(solo SVG Stroke)</small><output name="swOut">auto</output><input type="range" name="strokeWidth" min="0" max="5" step="0.25" value="0"/></label>
+ <label>Colore inchiostro<input type="color" name="color" value="#2e2a36"/></label>
+ <label>Opacità <output name="opOut">100%</output><input type="range" name="opacity" min="0.3" max="1" step="0.05" value="1"/></label>
+ <fieldset class="hd-toggles">
+  <label><input type="checkbox" name="ink" checked/> Inchiostro su carta</label>
+  <label><input type="checkbox" name="pen"/> Pennino visibile</label>
+  <label><input type="checkbox" name="loop"/> Ripetizione</label>
+ </fieldset>
+ <button type="button" class="hd-play" id="playAll">Riproduci tutte</button>
+ <p class="hd-warn" id="warn" hidden></p>
+</form>
+<main class="hd-grid" id="grid"></main>
+<footer class="hd-foot">Font: derivati da caratteri SIL Open Font License 1.1 (Google Fonts). Con «riduci movimento» attivo il testo appare già scritto.</footer>
+<script type="module" src="/handwriting-demo.js"></script>
+</body>
+</html>

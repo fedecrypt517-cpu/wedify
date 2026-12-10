@@ -326,9 +326,12 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
    if(method==='GET'&&/^\/assets\/atelier\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.(?:webp|png)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/music\/[a-z0-9-]+\.mp3$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=86400');
    if(method==='GET'&&/^\/assets\/fonts\/[a-z-]+\.woff2$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=31536000, immutable');
+   if(method==='GET'&&/^\/assets\/handwriting\/[a-z]+\.json$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=86400');
+   if(method==='GET'&&drafts&&pathname==='/scrittura')return serveFile(res,join(webDir,'handwriting-demo.html'),'no-cache');   // prototipo: solo dove si vedono le bozze
+   if(method==='GET'&&drafts&&['/handwriting-demo.js','/handwriting-demo.css'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'no-cache');
    if(method==='GET'&&/^\/assets\/wax\/seal-[a-z]+\.webp$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
    if(method==='GET'&&/^\/assets\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|woff2)$/.test(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=3600');
-   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js','/veil.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
+   if(method==='GET'&&['/app.js','/invite.js','/style.css','/studio.css','/invite.css','/shared.js','/seal3d.js','/wax-assets.js','/atelier.js','/atelier-tiers.js','/atelier-thumb.js','/text-boxes.js','/envelope-colors.js','/invite-runtime.js','/organizer.js','/organizer-calc.js','/atelier.css','/editor-tour.js','/veil.js','/handwriting.js'].includes(pathname))return serveFile(res,join(webDir,pathname.slice(1)),'public, max-age=60');
    if(method==='GET'&&pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=86400'});return res.end('User-agent: *\nDisallow: /api/\n')}
    if(method==='GET'&&/^\/i\/[^/]+$/.test(pathname)){
     const p=await store.getPublished(decodePathSegment(pathname.slice(3)));
