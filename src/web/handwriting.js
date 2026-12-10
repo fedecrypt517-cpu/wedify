@@ -242,7 +242,7 @@ export function hwPrepare(el){
  const has=textNodes(el).filter(t=>t.nodeValue.trim()).map(t=>t.parentElement);
  if(!has.length||!has.every(p=>FAMILY[famOf(getComputedStyle(p)).toLowerCase()]))return null;
  for(const p of new Set([el,...has]))if(getComputedStyle(p).fontStyle!=='normal')p.style.fontStyle='normal';
- const f=hwFontFor(el);if(f)el.classList.add('hw-hide');return f;
+ const f=hwFontFor(el);if(f){el.style.fontVariantLigatures='none';el.classList.add('hw-hide')}return f;
 }
 /** Scrive a mano il testo di el nella sua posizione: il testo vero resta nella pagina (nascosto mentre l'inchiostro
  *  lo traccia, poi riappare identico), quindi impaginazione, accessibilità e selezione non cambiano. */

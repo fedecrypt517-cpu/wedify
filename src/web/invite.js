@@ -125,7 +125,7 @@ function editTextBoxes(root){
  });
  const select=(t,o)=>{if(t.dataset.tb!==trashKey)trashKey=null;const was=key;key=t.dataset.tb;place();if(key!==was)post(key,{},o)};
  // Tocco: seleziona senza aprire il pannello (si apre con la pressione prolungata); doppio tocco su un'immagine: menu per sostituirla.
- root.addEventListener('pointerup',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<=8){clearTimeout(hold.id);const t=hold.t;hold=null;select(t,{open:false});
+ root.addEventListener('pointerup',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<=8){clearTimeout(hold.id);const t=hold.t;hold=null;select(t,{open:!isDeco(t)});
   const two=lastTap.k===key&&e.timeStamp-lastTap.t<400;lastTap={k:key,t:e.timeStamp};if(two&&isDeco(t)){lastTap={k:null,t:0};post(key,{},{replace:true})}}});
  root.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8){clearTimeout(hold.id);hold=null}});
  root.addEventListener('pointercancel',()=>{clearTimeout(hold?.id);hold=null;end()});

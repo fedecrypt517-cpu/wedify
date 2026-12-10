@@ -27,7 +27,7 @@ test('ordine, animazione e macchina da scrivere si cambiano e sono validati',()=
 test('CSS e runtime: ritardo per gruppo, tre animazioni, macchina da scrivere che rispetta riduci movimento',()=>{
  assert.match(css,/--st:var\(--st-decor\)/);assert.match(css,/--st:var\(--st-text\)/);assert.match(css,/--st:var\(--st-img\)/);
  assert.match(css,/\.atelier\.anim-fade/);assert.match(css,/\.atelier\.anim-zoom/);
- assert.match(at,/function typewrite\(/);assert.match(at,/typewriter[\s\S]{0,200}!reduce|!reduce[\s\S]{0,200}typewriter/);
+ assert.match(at,/function typewrite\(/);assert.match(at,/!reduce[\s\S]{0,120}typewrite\(/);
  assert.match(app,/'design\.effects\.order'/);assert.match(app,/'design\.effects\.anim'/);assert.match(app,/'design\.effects\.textAnim'/);
 });
 

@@ -455,7 +455,7 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   if(store){store.setItem('wedify-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('wedify-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
   // Testi scritti a mano: nascosti finché la penna non li traccia; quelli della copertina subito dopo l'apertura, in fila.
-  if(HW.includes(root.dataset.type)&&!reduce){$$('[data-tb]:not([data-countdown])').forEach(el=>{if(!el.closest('.deco-free'))hwPrepare(el)});
+  if(!reduce){$$('[data-tb]:not([data-countdown])').forEach(el=>{if(HW.includes(modeOf(el))&&!el.closest('.deco-free'))hwPrepare(el)});
    $$('.hero .hw-hide').forEach((el,i)=>hwQueue(el,i?0:700))}
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
   // Bordo di schiuma: scorre con la pagina; col movimento ridotto resta fermo.
@@ -490,13 +490,14 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
 
  // Macchina da scrivere: i testi dell'elemento compaiono una lettera dopo l'altra, dopo il suo ritardo di comparsa.
  function typewrite(el,delay){let n=0;
-  for(const t of [el,...el.querySelectorAll('[data-tb]')].filter(x=>x.matches('[data-tb]:not([data-countdown])'))){const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),parts=[];
+  for(const t of [el,...el.querySelectorAll('[data-tb]')].filter(x=>x.matches('[data-tb]:not([data-countdown])')&&modeOf(x)==='typewriter')){const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),parts=[];
    while(w.nextNode())if(w.currentNode.nodeValue.trim())parts.push([w.currentNode,w.currentNode.nodeValue]);if(!parts.length)continue;parts.forEach(([x])=>x.nodeValue='');
    let i=0,k=0;const tick=()=>{if(dead)return;const [x,full]=parts[i];x.nodeValue=full.slice(0,++k);if(k>=full.length){i++;k=0}if(i<parts.length)timers.push(setTimeout(tick,38))};timers.push(setTimeout(tick,delay+250*n++))}}
  // Scrittura a mano: un testo alla volta, ognuno non prima del suo ritardo di comparsa (busta → nomi → data → frase…).
  const HW=['handwriting','writeon','stroke','calligraphy'];let hwChain=Promise.resolve();
+ const modeOf=el=>el.dataset.anim||root.dataset.type||'same';   // la comparsa della casella vince su quella generale
  function hwQueue(el,delay){const at=performance.now()+delay;
-  hwChain=hwChain.then(()=>new Promise(r=>timers.push(setTimeout(r,Math.max(0,at-performance.now()))))).then(()=>dead?null:hwWriteText(el,{mode:root.dataset.type})).catch(()=>el.classList.remove('hw-hide'))}
+  hwChain=hwChain.then(()=>new Promise(r=>timers.push(setTimeout(r,Math.max(0,at-performance.now()))))).then(()=>dead?null:hwWriteText(el,{mode:modeOf(el)})).catch(()=>el.classList.remove('hw-hide'))}
  // Ogni elemento delle sezioni compare quando entra nello schermo: prima il gruppo scelto (--st), poi dall'alto in basso.
  const APPEAR='main section:not(.hero) :is(.rise>*,.divider,.wc,.corner,.vborder,.custom-text)';
  function startScroll(){
@@ -504,8 +505,8 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    const st=hit.map(e=>parseFloat(getComputedStyle(e.target).getPropertyValue('--st'))||0),stages=[...new Set(st)].sort((a,b)=>a-b),seen={};
    hit.forEach((e,i)=>{const el=e.target,k=stages.indexOf(st[i]),ad=Math.round((k*.7+(seen[k]=(seen[k]??-1)+1)*.15)*100)/100;
     el.style.setProperty('--ad',ad+'s');el.classList.add('in');io.unobserve(el);
-    if(root.dataset.type==='typewriter'&&!reduce&&el.matches('.rise>*,.custom-text')&&!el.closest('.deco-free'))typewrite(el,ad*1000);
-    else [el,...el.querySelectorAll('.hw-hide')].filter(x=>x.classList.contains('hw-hide')).forEach(x=>hwQueue(x,ad*1000))})},{rootMargin:'0px 0px -12% 0px'});
+    if(!reduce&&el.matches('.rise>*,.custom-text')&&!el.closest('.deco-free'))typewrite(el,ad*1000);
+    [el,...el.querySelectorAll('.hw-hide')].filter(x=>x.classList.contains('hw-hide')).forEach(x=>hwQueue(x,ad*1000))})},{rootMargin:'0px 0px -12% 0px'});
   $$(`${APPEAR}, .step, .divider, .wc:not(.vista), .mapwin`).forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
   const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
   if(tl?.querySelector('.tl-svg')){layoutPath(tl);document.fonts?.ready.then(()=>!dead&&layoutPath(tl));const ro=new ResizeObserver(()=>{if(tl.clientWidth!==tl._w)layoutPath(tl)});ro.observe(tl);cleanups.push(()=>ro.disconnect())}
