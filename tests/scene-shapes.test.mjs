@@ -24,3 +24,17 @@ test('location con illustrazione: «Nessuna» usa l’immagine rettangolare',()=
  const d=makeInvitation('rosa-avorio');d.design.art.venueArt='glicine';d.design.textBoxes={'location-art':{shape:'none'}};
  assert.match(renderAtelier(d,{}),/class="wc villa[^"]*shape-none"[^>]*><img src="\/assets\/atelier\/full\/venues\/glicine\.webp"/);
 });
+
+// 10/12/2026: regolare solo i bordi sfumati basta a liberare l'immagine dall'ovale (rettangolare + forma «Nessuna»).
+test('solo bordi sfumati, senza forma: immagine rettangolare e nessuna maschera ovale',()=>{
+ const d=makeInvitation('rosa-avorio');d.design.art.venueArt='glicine';d.design.textBoxes={'location-art':{edgeL:20}};
+ assert.match(renderAtelier(d,{}),/class="wc villa[^"]*shape-none"[^>]*><img src="\/assets\/atelier\/full\/venues\/glicine\.webp"/);
+ const e=makeInvitation('rosa-avorio');e.design.decorations=[{id:'x1',piece:'landscapes/borgo-mare',section:'countdown',mirror:false}];e.design.textBoxes={x1:{edgeB:10}};
+ assert.match(renderAtelier(e,{}),/src="\/assets\/atelier\/full\/landscapes\/borgo-mare\.webp"/);
+});
+
+test('Océan: angoli e bordo verticale nuovi (coralli, conchiglie e perle)',async()=>{
+ const {statSync}=await import('node:fs');
+ for(const f of ['corner-tl','corner-br','border'])assert.ok(existsSync(`src/web/assets/atelier/florals/ocean/${f}.webp`),f);
+ assert.ok(statSync('src/web/assets/atelier/florals/ocean/border.webp').size<30000,'bordo nuovo, sottile');
+});

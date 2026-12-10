@@ -90,9 +90,12 @@ const skyStopsOk=s=>Array.isArray(s)&&s.length===5&&s.every(c=>typeof c==='strin
 // Paesaggi e location hanno la sfumatura dentro il file: con una forma scelta si usa la versione rettangolare (full/),
 // così «Nessuna» è davvero un rettangolo e ovale/sfumata vengono dalla maschera. Senza scelta resta l'immagine di sempre.
 export const FULL_SCENES=new Set([...['borgo-mare','castello-lago','castello-notte','costa-giorno','costa-notte','faraglioni','lago-alba','spiaggia','lago-borgo','piscina-salvia','tramonto-costiera','villa-giardino','villa-salvia'].map(n=>'landscapes/'+n),...['boho-pampas','castello-padiglione','classico-oro','glicine','imperiale-rose','inverno-velluto','lago-candele','luci-uliveto','ortensie-azzurre','provenzale-lavanda','rotondo-ortensie','salvia-panorama','salvia-piscina','salvia-sala','sposi-riva','villa-mare'].map(n=>'venues/'+n)]);
-export function sceneSrc(doc,key,src){const m=/^\/assets\/atelier\/((?:landscapes|venues)\/[a-z0-9-]+)\.webp$/.exec(src||'');return m&&FULL_SCENES.has(m[1])&&SHAPES.includes(doc.design?.textBoxes?.[key]?.shape)?`/assets/atelier/full/${m[1]}.webp`:src}
+export function sceneSrc(doc,key,src){const m=/^\/assets\/atelier\/((?:landscapes|venues)\/[a-z0-9-]+)\.webp$/.exec(src||'');return m&&FULL_SCENES.has(m[1])&&(SHAPES.includes(doc.design?.textBoxes?.[key]?.shape)||hasEdges(doc,key))?`/assets/atelier/full/${m[1]}.webp`:src}
+// Bordi regolati a mano: l'immagine si libera dalla forma predefinita (ovale/sfumata), resta solo la sfumatura scelta.
+const hasEdges=(doc,key)=>['edgeT','edgeR','edgeB','edgeL'].some(e=>typeof doc.design?.textBoxes?.[key]?.[e]==='number');
 export function shapeOf(doc,key){
  const s=doc.design?.textBoxes?.[key]?.shape,photos=(doc.venue?.images||[]).filter(x=>safeLink(x)).length;
+ if(!SHAPES.includes(s)&&hasEdges(doc,key))return 'none';
  if(SHAPES.includes(s))return s==='collage'&&(key!=='location-art'||photos<2)?'oval':s;
  return key==='location-art'?(doc.design?.layout?.location==='wide'?'fade':'oval'):['hero-vista','countdown-art'].includes(key)?'fade':'none';
 }
