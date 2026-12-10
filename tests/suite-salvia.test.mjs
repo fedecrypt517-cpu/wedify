@@ -67,11 +67,25 @@ test('buste orizzontali: patta interna con la punta in su, patta esterna con la 
  const out=run('python',['-c',`
 from PIL import Image
 import numpy as np
-for n in ['ocean','suite']:
+for n in ['ocean','suite','suite-rose']:
   for k in ['flap-in','flap-out']:
     a=np.asarray(Image.open('src/web/assets/atelier/envelopes/%s-%s.webp'%(n,k)).convert('RGBA'))[...,3]
     print(n,k,int((a[2]>128).mean()*100),int((a[-3]>128).mean()*100))`],{encoding:'utf8'});
  for(const l of out.trim().split('\n')){const [n,k,top,bot]=l.trim().split(/\s+/);
   if(k==='flap-in')assert.ok(+bot>80&&+top<20,`${n} ${k}: punta in su attesa (${top}/${bot})`);
   else assert.ok(+top>80&&+bot<20,`${n} ${k}: punta in giù attesa (${top}/${bot})`)}
+});
+
+test('busta salvia con rose e oro: alternativa con i suoi livelli, sigillo nel medaglione',async()=>{
+ const tiers=readFileSync(new URL('../src/web/atelier-tiers.js',import.meta.url),'utf8'),studio=readFileSync(new URL('../src/web/studio.css',import.meta.url),'utf8');
+ const d=doc('suite-salvia',x=>{x.design.art.envelope='suite-rose'});
+ assert.deepEqual(validateConfig(d).errors,[]);
+ const a=atelierAssets(d.design);
+ for(const k of ['body','flapOut','flapIn'])assert.match(a[k],/envelopes\/suite-rose-/,k);
+ assert.equal(a.bodyDecor,undefined);
+ for(const f of ['body','flap-out','flap-in'])assert.ok(file(`envelopes/suite-rose-${f}.webp`),f);
+ assert.match(renderAtelier(d,{}),/env-suite-rose/);
+ assert.match(css,/\.atelier\.env-suite-rose \.seal\{left:50%;top:25/);
+ assert.match(studio,/at-wide-suite-rose/);
+ assert.match(tiers,/'suite-rose':'Busta salvia con rose e oro'/);assert.match(tiers,/suite:'Busta salvia'/);
 });

@@ -102,6 +102,55 @@ def sheets():
     print('divisori', len(bands))
     for k, (y0, y1) in enumerate(bands): piece(c[y0:y1], a[y0:y1], A / f'extra/suite-divisorio-{k}.webp', 900, 1.6)
 
+def envelope_rose():
+    """Busta salvia con rose e oro (busta-rose.png, solo chiusa): patta ritagliata sul contorno vero, medaglione senza iniziali
+    (ci va il sigillo con il monogramma della coppia), corpo aperto con fodera e patta interna dalla busta salvia aperta."""
+    im = np.asarray(Image.open(SRC / 'busta-rose.png').convert('RGB')).astype(np.float32)
+    X0, Y0, X1, Y1 = 103, 115, 1353, 978
+    L = [(106, 140), (125, 160), (668, 712), (692, 730), (710, 737)]
+    poly = [(X0, Y0), (X1, Y0), (X1, 128)] + [(1454 - x, y) for x, y in L] + [(727, 740)] + L[::-1] + [(X0, 128)]
+    # iniziali "O&E" del modello tolte: pixel dorati (rosso >= verde) nel medaglione -> carta salvia
+    tex = im[780:880, 560:900]
+    grain = tex - nd.gaussian_filter(tex, (5, 5, 0))  # solo la grana della carta, senza sfumature (niente bande)
+    tile = lambda h, w: np.tile(grain, (h // grain.shape[0] + 1, w // grain.shape[1] + 1, 1))[:h, :w]
+    def paper(img, hole, sigma):
+        """Carta salvia dove hole=1: colore sfumato dai pixel intorno + grana."""
+        wgt = (1 - hole)[..., None]
+        low = nd.gaussian_filter(img * wgt, (sigma, sigma, 0)) / np.maximum(nd.gaussian_filter(wgt, (sigma, sigma, 0)), 1e-3)
+        return low + tile(*img.shape[:2])
+    box = im[230:458, 625:830]
+    gold = nd.binary_dilation(box[..., 0] > box[..., 1] - 6, iterations=4).astype(np.float32)
+    soft = nd.gaussian_filter(gold, 1.5)[..., None]
+    im[230:458, 625:830] = box * (1 - soft) + paper(box, gold, 18) * soft
+    s = 900 / (X1 - X0); W2, H2, FH2 = 900, round((Y1 - Y0) * s), round((740 - Y0) * s)
+    base = Image.fromarray(im.clip(0, 255).astype(np.uint8)).crop((X0, Y0, X1, Y1)).resize((W2, H2), Image.LANCZOS)
+    m = Image.new('L', (X1 - X0, Y1 - Y0), 0); ImageDraw.Draw(m).polygon([(x - X0, y - Y0) for x, y in poly], fill=255)
+    m = m.resize((W2, H2), Image.LANCZOS).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(.7))  # include tutto il bordo rialzato della patta
+    flap = base.convert('RGBA'); flap.putalpha(m)
+    flap.crop((0, 0, W2, FH2)).save(A / 'envelopes/suite-rose-flap-out.webp', 'WEBP', quality=86, method=6)
+    # corpo: sotto la patta carta salvia con le pieghe che salgono dagli angoli, fodera in una tacca poco profonda
+    b = np.asarray(base).astype(np.float32).copy(); mm = np.asarray(m).astype(np.float32)[..., None] / 255
+    fill = paper(b, (mm[..., 0] > .02).astype(np.float32), 140)
+    yy, xx = np.mgrid[:H2, :W2]; cx = W2 / 2; apex = (250 - Y0) * s; notch = H2 * .14
+    liner_src = np.asarray(Image.open(SRC / 'aperta.jpg').convert('RGB').crop((262, 357, 764, 690)).resize((W2, H2), Image.LANCZOS)).astype(np.float32)
+    inside = yy < notch * (1 - np.abs(xx - cx) / cx)
+    body = np.where(inside[..., None], liner_src, fill)
+    seam = np.zeros((H2, W2), np.float32)
+    for sx in (0, W2):  # pieghe dagli angoli in basso fino al vertice, come quelle visibili sotto la patta
+        d = np.abs((apex - H2) * (xx - sx) - (cx - sx) * (yy - H2)) / np.hypot(apex - H2, cx - sx)
+        seam = np.maximum(seam, np.clip(1 - d / 1.2, 0, 1) * (yy > apex))
+    edge = np.abs(yy - notch * (1 - np.abs(xx - cx) / cx)) < 1.5
+    body = body * (1 - .18 * seam[..., None]) * np.where(edge[..., None], .8, 1)
+    b = b * (1 - mm) + body * mm
+    Image.fromarray(b.clip(0, 255).astype(np.uint8)).save(A / 'envelopes/suite-rose-body.webp', 'WEBP', quality=86, method=6)
+    # patta interna: fodera della busta salvia, sagoma della patta capovolta = punta in su (il motore la ribalta)
+    c = load('patta-interna'); a = cut_grey(c); img, al = crop(rgba(c, a), a, pad=0)
+    inner = Image.fromarray(img).convert('RGB').resize((W2, FH2), Image.LANCZOS).convert('RGBA')
+    inner.putalpha(ImageOps.flip(m.crop((0, 0, W2, FH2))))
+    inner.save(A / 'envelopes/suite-rose-flap-in.webp', 'WEBP', quality=86, method=6)
+    print('busta rose', W2, H2, FH2, round(FH2 / H2 * 100, 2))
+
+if 'rose' in sys.argv: envelope_rose(); sys.exit()
 if 'envelope' in sys.argv: envelope(); sys.exit()
 if 'sheets' not in sys.argv: envelope(); singles()
 sheets()
