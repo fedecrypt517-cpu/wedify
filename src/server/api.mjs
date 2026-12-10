@@ -10,6 +10,7 @@ import {unveilPath,veilPath} from '../web/veil.js';
 import {CATALOG,TEMPLATES,DRAFTS,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
 import {canPublish,csv,guestView,normalizeRSVP,coupleChanged,rsvpOpen,weddingCreditProblem,PRO_PLANS} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
+import {ACCESS_PLANS,ACCESS_ACTIONS,newAccessCode} from '../domain/access.mjs';
 import {emptyOrganizer} from '../web/organizer-calc.js';
 import {HERO,FAQ,pricesBody,termsBody,privacyBody} from '../web/public-texts.js';
 import {DEFAULT_SETTINGS,effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
@@ -84,7 +85,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  // Grafiche: tetto in memoria per istanza (nessuna attesa sul DB); ferma i download ripetuti, non una singola copia completa (449 file).
  const assetLimit=createLimiter();
  const clientIp=req=>(trustProxy&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket?.remoteAddress||'unknown';
- const authRoutes=createAuthRoutes({authProvider,limit,clientIp,actor});
+ const authRoutes=createAuthRoutes({authProvider,limit,clientIp,actor,store});
  // Private operations run with the caller identity so a database store can enforce row-level security.
  const S=a=>store.as?store.as(a):store;
  // Area admin: catalogo del sito in cache per 30 s (svuotata a ogni scrittura admin su questa istanza).
@@ -231,6 +232,26 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     return send(res,200,{ok:true,message:'Conferma registrata',...(editKey?{editKey}:{})});
    }
    // Area amministratore: ogni rotta verifica sul server che l'account sia admin.
+   if(pathname==='/api/admin/access'){
+    const a=await requireAdmin(req);
+    if(method==='GET')return send(res,200,{rows:await store.accessList()});
+    if(method==='POST'){
+     const b=await jsonBody(req),email=String(b.email??'').trim().toLowerCase(),plan=ACCESS_PLANS[b.plan];
+     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>160)throw invalid('Email non valida');if(!plan||!Object.hasOwn(ACCESS_PLANS,b.plan))throw invalid('Tipo di accesso non valido');
+     if(await store.accessGet(email))throw invalid('Questa email ha già un codice',409);
+     const row={email,code:newAccessCode(),kind:plan.kind,plan:plan.plan,status:'pending',userId:null,createdAt:new Date().toISOString(),activatedAt:null,createdBy:a.id};
+     return send(res,201,await store.accessCreate(row));
+    }
+   }
+   if(pathname==='/api/admin/access/action'&&method==='POST'){
+    await requireAdmin(req);const b=await jsonBody(req),rule=Object.hasOwn(ACCESS_ACTIONS,b.action)&&ACCESS_ACTIONS[b.action];if(!rule)throw invalid('Azione non valida');
+    const row=await store.accessGet(String(b.email??'').trim().toLowerCase());if(!row)throw invalid('Email non trovata',404);
+    if(!rule.from.includes(row.status))throw invalid(row.status==='revoked'?'Autorizzazione già revocata: non si può riattivare':'Azione non possibile in questo stato',409);
+    // Prima l'account su Auth (sospeso/riattivato), poi lo stato: se Auth non risponde la tabella non mente.
+    if(row.userId){await authProvider.setBanned(row.userId,b.action!=='unblock');if(b.action==='revoke')await store.grantAccess(row.userId,{active:false})}
+    const out=await store.accessUpdate(row.email,{status:rule.to||(row.userId?'active':'pending')},rule.from);if(!out)throw invalid('Stato cambiato nel frattempo: ricaricate',409);
+    return send(res,200,out);
+   }
    if(pathname==='/api/admin/site'&&method==='GET'){await requireAdmin(req);const d=await siteData(true),c=effectiveCatalog(pub(d)),x=draftIds(d);return send(res,200,{templates:effectiveCatalog(d).all.map(t=>({...t,draft:x.has(t.id)})),settings:d.settings,homeVideo:c.homeVideo})}
    if(pathname==='/api/admin/settings'&&method==='PUT'){
     const a=await requireAdmin(req),b=await jsonBody(req),d=await siteData(true),ids=effectiveCatalog(pub(d)).all.map(t=>t.id);
@@ -279,7 +300,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(method==='POST'&&sub==='publish'){
       const p=await S(a).getProject(id,a.id),license=await S(a).entitlement(a.id);
       // Amministratore: pubblica senza piano, con tutte le opzioni (Luxury, White Label) e la durata più lunga.
-      const entitlement=await S(a).isAdmin?.(a.id)?{kind:'pro',plan:'luxury',active:true,whiteLabel:true}:license.kind==='private'?{kind:'private',...(p.privateLicense||{plan:'none',active:false}),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
+      const entitlement=await S(a).isAdmin?.(a.id)?{kind:'pro',plan:'luxury',active:true,whiteLabel:true}:license.kind==='private'?{kind:'private',...(p.privateLicense||(license.active?{plan:license.plan,active:true}:{plan:'none',active:false})),whiteLabelEvent:p.whiteLabelEvent}:{...license,whiteLabelEvent:p.whiteLabelEvent};
       const check=validateConfig(p.document);if(!check.valid)throw invalid(check.errors.join('; '));
       if(p.document.branding?.watermark&&!(await S(a).isAdmin?.(a.id)))throw invalid('La filigrana Wedify è riservata agli amministratori',403);
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});

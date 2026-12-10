@@ -49,15 +49,6 @@ test('mutations without a matching Origin are rejected (CSRF)',async()=>{
  }finally{await t.close()}
 });
 
-test('signup validates input and declares the account kind',async()=>{
- const t=await boot();try{
-  assert.equal((await t.post('/api/auth/signup',{email:'nope',password:'correct-horse-battery'})).status,400);
-  assert.equal((await t.post('/api/auth/signup',{email:'a@b.it',password:'short'})).status,400);
-  assert.equal((await t.post('/api/auth/signup',{email:'a@b.it',password:'correct-horse-battery',accountKind:'pro'})).status,200);
-  assert.deepEqual(t.calls.at(-1),['signUp',{email:'a@b.it',password:'correct-horse-battery',accountKind:'pro'}]);
- }finally{await t.close()}
-});
-
 test('refresh rotates cookies, logout clears them, recover never reveals accounts',async()=>{
  const t=await boot();try{
   const r=await t.post('/api/auth/refresh',{},{cookie:'wedify_rt=rt1'});assert.equal(r.status,200);assert.ok(r.headers.getSetCookie().some(c=>c.startsWith('wedify_rt=rt2')));

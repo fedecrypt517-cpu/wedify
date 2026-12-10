@@ -13,7 +13,8 @@ Lo studio mostra solo ciò che esiste davvero nell'invito: niente scelte senza e
 - Template a tema (decisione del 09/12/2026, spec `docs/superpowers/specs/2026-12-09-nuovi-stili-aperture-design.md`): l'apertura può essere a tema invece della busta (portone, tenda, polaroid…), animata a strati nel browser (niente video). Il gesto resta un tocco; dove c'è, il sigillo si spezza come nella busta. I template esistenti restano con busta e sigillo.
 - Scroll: invito, countdown, location e immagini, mappa, timeline, QR/album Google, RSVP con sigillo, ringraziamenti.
 - Editor parametrico per sposi E professionisti; piani premium ampliano le opzioni ma non precludono l'editing.
-- Privati: pagamento per matrimonio, con durata inclusa e proroghe acquistabili. Professionisti: abbonamento mensile/annuale.
+- Prezzi (10/12/2026): sposi 89 € per matrimonio, senza scadenza; agenzie 199/299/499 € per 10/20/50 matrimoni in 12 mesi, upgrade = differenza + 30 €. Dati degli invitati cancellati 30 giorni dopo il matrimonio.
+- Pagamenti sospesi (10/12/2026): registrazione solo con codice di accesso di 6 caratteri generato dall'amministratore in Gestione sito › Accessi (blocca/sblocca/revoca).
 - White Label **optional**: per singolo matrimonio oppure abbonamento per account pro.
 - Link condivisi manualmente: **niente invii automatici WhatsApp o email**.
 - RSVP sia link generale sia link personali, anche contemporanei.

@@ -1,3 +1,5 @@
+import {timingSafeEqual} from 'node:crypto';
+import {ACCESS_PLANS} from '../domain/access.mjs';
 /** Sessione via cookie HttpOnly: i token Supabase non arrivano mai al JavaScript del browser. */
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const invalid=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -20,19 +22,33 @@ function checkPassword(password){
  if(typeof password!=='string'||password.length<10||password.length>72)throw invalid('La password deve avere tra 10 e 72 caratteri');
 }
 
-export function createAuthRoutes({authProvider,limit,clientIp,actor}){
- const AUTH_PATHS=new Set(['signup','login','logout','refresh','recover','session','password']);
+const sameCode=(a,b)=>a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+const addMonths=(d,n)=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString()};
+
+export function createAuthRoutes({authProvider,limit,clientIp,actor,store}){
+ const AUTH_PATHS=new Set(['code','signup','login','logout','refresh','recover','session','password']);
  return async function handle(req,res,{pathname,method,send,jsonBody}){
   const m=/^\/api\/auth\/([a-z]+)$/.exec(pathname);if(!m||!AUTH_PATHS.has(m[1]))return false;
   if(!authProvider?.signIn)return send(res,404,{error:'Non disponibile in questa modalità'}),true;
   if(method!=='POST')return send(res,405,{error:'Metodo non consentito'}),true;
   const op=m[1],b=await jsonBody(req),ip=clientIp(req);
   const email=String(b.email??'').trim().toLowerCase();
-  if(['signup','login','recover'].includes(op)&&(!await limit(`auth:${op}:${ip}`,30,15*60000)||!await limit(`auth:${op}:${ip}:${email}`,10,15*60000)))throw invalid('Troppi tentativi, riprova tra qualche minuto',429);
-  if(op==='signup'){
-   if(!EMAIL.test(email)||email.length>160)throw invalid('Email non valida');checkPassword(b.password);
-   await authProvider.signUp({email,password:b.password,accountKind:b.accountKind==='pro'?'pro':'private'});
-   return send(res,200,{ok:true,message:'Controlla la tua email per confermare l’account'}),true;
+  if(['code','signup','login','recover'].includes(op)&&(!await limit(`auth:${op}:${ip}`,30,15*60000)||!await limit(`auth:${op}:${ip}:${email}`,10,15*60000)))throw invalid('Troppi tentativi, riprova tra qualche minuto',429);
+  // Pagamenti sospesi: gli account nascono solo da un codice di accesso dato dall'amministratore.
+  if(op==='signup')throw invalid('La registrazione è su invito: inserite l’email e il codice di accesso ricevuto',403);
+  if(op==='code'){
+   // Stessa risposta per email sconosciuta, codice sbagliato o codice già usato/bloccato: non si scopre chi è registrato.
+   const code=String(b.code??'').trim().toUpperCase(),row=EMAIL.test(email)&&await store.accessGet?.(email);
+   if(!row||row.status!=='pending'||!sameCode(code,row.code))throw invalid('Email o codice di accesso non validi');
+   if(b.password===undefined)return send(res,200,{ok:true,needPassword:true}),true;
+   checkPassword(b.password);
+   const plan=Object.values(ACCESS_PLANS).find(p=>p.plan===row.plan)||ACCESS_PLANS.sposi;
+   const user=await authProvider.createUser({email,password:b.password,accountKind:plan.kind});
+   const now=new Date().toISOString();
+   if(!await store.accessUpdate(email,{status:'active',userId:user.id,activatedAt:now},['pending']))throw invalid('Codice già usato',409);
+   await store.grantAccess(user.id,{kind:plan.kind,plan:plan.plan,active:true,...(plan.kind==='pro'?{periodStart:now,currentPeriodEnd:addMonths(now,12)}:{})});
+   const s=await authProvider.signIn({email,password:b.password});
+   return send(res,200,{ok:true},{'set-cookie':sessionCookies(s)}),true;
   }
   if(op==='login'){
    if(!EMAIL.test(email)||typeof b.password!=='string')throw invalid('Email o password non corretti',401);

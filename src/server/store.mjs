@@ -14,6 +14,7 @@ export async function createStore(filePath,{seed=false}={}){
  let db;let fresh=false;
  try{db=JSON.parse(await readFile(filePath,'utf8'))}catch(err){if(err.code!=='ENOENT')throw err;db=initial();fresh=true}
  db.site??={templates:[],settings:{}};   // file salvati prima dell'area admin
+ db.access??=[];   // codici di accesso (file salvati prima dei codici)
  await mkdir(dirname(filePath),{recursive:true});
  let writing=Promise.resolve();
  async function persist(){const serialized=JSON.stringify(db,null,2);writing=writing.catch(()=>{}).then(async()=>{const path=`${filePath}.${randomUUID()}.tmp`;await writeFile(path,serialized,{mode:0o600});await rename(path,filePath)});return writing}
@@ -62,6 +63,11 @@ export async function createStore(filePath,{seed=false}={}){
   if(!hit.size)return 0;
   db.rsvps=db.rsvps.filter(x=>!hit.has(x.projectId));db.guestLinks=db.guestLinks.filter(x=>!hit.has(x.projectId));await persist();return hit.size;
  }
+ // Codici di accesso: righe per email; l'aggiornamento parte solo dagli stati indicati (niente doppio uso dello stesso codice).
+ const accessGet=async email=>clone(db.access.find(r=>r.email===email)||null);
+ async function accessCreate(row){if(db.access.some(r=>r.email===row.email))throw Object.assign(new Error('Elemento già esistente'),{status:409});db.access.push(clone(row));await persist();return clone(row)}
+ async function accessUpdate(email,patch,from){const r=db.access.find(x=>x.email===email&&from.includes(x.status));if(!r)return null;Object.assign(r,patch);await persist();return clone(r)}
+ async function grantAccess(owner,patch){db.entitlements[owner]={kind:'private',plan:'none',active:false,whiteLabel:false,...db.entitlements[owner],...patch};await persist()}
  // Area admin (demo): studio-demo è l'amministratore; template e impostazioni nello stesso file.
  const isAdmin=async owner=>owner==='studio-demo';
  async function saveSiteTemplate(row,by){const now=new Date().toISOString(),old=db.site.templates.find(t=>t.id===row.id),next={...clone(row),createdBy:old?.createdBy||by,createdAt:old?.createdAt||now,updatedBy:by,updatedAt:now};
@@ -79,6 +85,7 @@ export async function createStore(filePath,{seed=false}={}){
  }
  if(fresh)await persist();
  return {
+   accessList:async()=>clone([...db.access].sort((x,y)=>y.createdAt.localeCompare(x.createdAt))),accessGet,accessCreate,accessUpdate,grantAccess,
    isAdmin,saveSiteTemplate,deleteSiteTemplate,saveSiteSettings,siteData:async()=>clone({rows:db.site.templates.map(({id,name,description,collection,document})=>({id,name,description,collection,document})),settings:db.site.settings}),
    createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,getOrganizer,saveOrganizer,changeEntitlement,grantWhiteLabelEvent,useWedding,weddingsUsed,purgeGuestData,deleteProject,
    getProject:(id,owner)=>clone(access(id,owner)),

@@ -14,6 +14,8 @@ export function mapError(status,data){
  }
  if(code==='23505')return fail(409,'Elemento già esistente');
  if(code==='54000')return fail(429,'Limite di risposte raggiunto per questo invito');
+ if(data?.error_code==='user_banned'||/banned/i.test(msg))return fail(403,'Account sospeso: contattate Wedify');
+ if(data?.error_code==='email_exists'||/already (been )?registered/i.test(msg))return fail(409,'Esiste già un account con questa email');
  if(status===401||status===403)return fail(401,'Sessione non valida');
  if(status===400&&/invalid login|invalid_credentials/i.test(msg))return fail(401,'Email o password non corretti');
  if(status===422||status===400)return fail(400,msg&&msg.length<200?msg:'Richiesta non valida');
