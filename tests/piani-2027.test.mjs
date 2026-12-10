@@ -104,3 +104,14 @@ test('pagina piani e pannello Gestione: prezzi del listino, niente scadenze né 
  assert.match(app,/Dati degli invitati:/);
  for(const p of ["'pro10'","'pro20'","'pro50'"])assert.ok(app.includes(p),p);
 });
+
+test('agenzie: il credito si scala prima di pubblicare, così un rifiuto non lascia l’invito online',()=>{
+ const api=readFileSync('src/server/api.mjs','utf8'),publish=api.slice(api.indexOf("sub==='publish'"),api.indexOf("sub==='guest-links'"));
+ assert.ok(publish.indexOf('useWedding(')>0&&publish.indexOf('useWedding(')<publish.indexOf('publishProject('));
+});
+
+test('informativa: la durata dei cookie d’accesso è quella vera (1 ora e 30 giorni)',async()=>{
+ const {privacyBody}=await import('../src/web/public-texts.js'),auth=readFileSync('src/server/auth-routes.mjs','utf8');
+ assert.match(auth,/cookie\('wedify_rt',s\.refresh_token,2592000/);
+ assert.match(privacyBody(),/wedify_at dura un’ora, wedify_rt 30 giorni/);
+});

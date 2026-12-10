@@ -309,8 +309,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
       // shortcut: due prime pubblicazioni simultanee possono superare il limite di una; in produzione il controllo atomico è nel database.
       if(!admin&&license.kind==='pro'&&!p.published){const problem=weddingCreditProblem(license,await S(a).weddingsUsed(a.id,license.periodStart||'1970-01-01T00:00:00.000Z'));if(problem)throw invalid(problem,402)}
       // L'invito pubblicato non scade: restano online finché gli sposi non lo eliminano.
-      const published=await S(a).publishProject(id,a.id,{expiresAt:null,revision:p.revision});
+      // Prima il credito (atomico nel database, una volta sola per invito), poi la pubblicazione: un rifiuto non lascia l'invito online.
       if(license.kind==='pro'&&!admin)await S(a).useWedding(a.id,id);
+      const published=await S(a).publishProject(id,a.id,{expiresAt:null,revision:p.revision});
       return send(res,200,published);
     }
     if(method==='GET'&&sub==='guest-links')return send(res,200,{links:(await S(a).listGuestLinks(id,a.id)).map(({tokenHash,...rest})=>rest)});

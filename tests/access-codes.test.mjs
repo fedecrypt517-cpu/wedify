@@ -116,3 +116,8 @@ test('UI: activation with code then password, admin section with block and revok
  assert.match(app,/data-access-action="\$\{a\}"/);assert.match(app,/'block','Blocca'/);assert.match(app,/'unblock','Sblocca'/);assert.match(app,/'revoke','Revoca'/);
  assert.match(app,/Autenticata il/);
 });
+
+test('privacy: l’amministratore non legge progetti né versioni pubblicate degli altri (RLS)',()=>{
+ const sql=readFileSync('supabase/migrations/20261210000004_admin_senza_inviti.sql','utf8');
+ for(const p of ['projects_read','published_read']){const m=sql.match(new RegExp(`create policy ${p}[^;]*;`));assert.ok(m,p);assert.doesNotMatch(m[0],/is_admin/,p)}
+});
