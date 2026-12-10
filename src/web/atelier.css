@@ -252,6 +252,7 @@ html:has(.atelier){scroll-behavior:auto}
 /* ===== Lotto 2: buste a due ante, quadrata, cartella con nastro; carte, decori, mappa a finestra ===== */
 .atelier .intro,.atelier .hint{z-index:7}
 .atelier .env-gate .intro,.atelier.env-gate .intro,.atelier.env-portone .intro,.atelier.env-persiane .intro{text-shadow:0 1px 8px #fff}
+.atelier.dark:is(.env-gate,.env-portone,.env-persiane) :is(.intro,.hint){color:#1f2b38}
 /* due ante a schermo intero */
 .atelier .gate{position:absolute;inset:0;perspective:1500px}
 .atelier .gate .inner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

@@ -28,7 +28,7 @@ test('foto a destra con maschera curva e profilo oro, rami botanici ai margini',
 
 test('fascia vantaggi con tre icone lineari e sezione collezioni a carosello collegata ai template',()=>{
  assert.match(home,/<ul class="lp-benefits" id="servizi">(<li><svg[^]*?<\/svg><span>[^<]+<\/span><\/li>){3}<\/ul>/);
- for(const t of ['10 collezioni pronte','Anteprima dal vivo','Account solo per pubblicare'])assert.ok(home.includes(t),t);
+ for(const t of ['${state.templates.length} collezioni pronte','Anteprima dal vivo','Account solo per pubblicare'])assert.ok(home.includes(t),t);
  assert.match(home,/<section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI<\/p><h2><em>Scegli da dove partire<\/em><\/h2>/);
  assert.match(home,/data-carousel="-1"/);assert.match(home,/data-carousel="1"/);
  assert.match(home,/<button class="lp-card" data-nav="\/prova\?template=\$\{t\.id\}">[^`]*?\$\{atelierThumb\(templatePreview\(t\)\)\}<span class="lp-pill">\$\{h\(t\.name\)\}<\/span><\/button>/);
@@ -85,4 +85,8 @@ test('su computer lo sfondo è quello del riferimento (crema, luci, curva e foto
 test('su computer la pagina è il riferimento a 1536 px scalato in blocco, così testi e sfondo coincidono a ogni larghezza',()=>{
  assert.match(css,/@media\(min-width:1101px\)\{body\.landing \.layout\.guest\{width:1536px;zoom:var\(--lp-zoom,1\)\}/);
  assert.match(app,/setProperty\('--lp-zoom',document\.documentElement\.clientWidth\/1536\)/);
+});
+
+test('menu ☰ su telefono: le voci stanno sopra il velo scuro e si possono toccare (10/12/2026)',()=>{
+ assert.ok(css.includes('@media(max-width:690px){body.menu-open .sidebar{z-index:130}body.menu-open .menu-scrim{z-index:125}body.menu-open .layout.guest .topbar{z-index:126}}'));
 });

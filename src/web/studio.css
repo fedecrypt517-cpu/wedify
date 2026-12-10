@@ -316,7 +316,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .editor-toolbar>button,.editor-toolbar .tool-pop>button,.tool-file{width:54px;height:40px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#3d3d35;cursor:pointer}
 .editor-toolbar button:hover:not(:disabled),.tool-file:hover{background:#f1ede4}.editor-toolbar button:disabled{color:#bab8ae;cursor:default}
 .tool-sep{width:1px;height:26px;background:#ddd6ca;margin:0 6px}
-.tool-pop{position:relative}
+.tool-pop{position:relative;flex-shrink:0}
 .tool-menu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px;background:#fbf9f5;border:1px solid #e6dfd3;border-radius:12px;box-shadow:0 12px 28px #3c372824;z-index:7}
 .tool-menu button{width:40px;height:34px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:#3d3d35;cursor:pointer}.tool-menu button.active,.tool-menu button:hover{background:#e7e8d9}
 .tool-menu-list{flex-direction:column;min-width:190px}.tool-menu-list button{width:auto;display:flex;justify-content:flex-start;gap:10px;padding:0 10px;font:14.5px var(--font-sans)}.tool-menu-list .ic{width:18px;height:18px}
@@ -328,7 +328,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#45401a}
 .editor-shell .step-panel{background:#fbf8f3;border-left:1px solid #e6dfd3}
 @media(max-width:1199px){.editor-shell .editor-body,.editor-shell .editor-body:has(.studio-preview-stage:not([data-device='desktop'])){grid-template-columns:200px minmax(0,1fr) var(--panel-w,320px)}.editor-shell .studio-publish{margin-left:18px;padding:0 20px}.pb-pill span{display:none}.pb-pill{padding:0 10px;margin-right:8px}.editor-shell .pb-saved{margin-left:14px}}
 @media(max-width:1000px){.editor-shell .editor-bar{height:auto;min-height:64px;padding:8px 12px;flex-wrap:wrap;gap:8px;position:static}.pb-thumb,.pb-sep{display:none}.editor-shell .editor-project{margin-left:0}.editor-shell .editor-project strong{font-size:16px;max-width:170px}.editor-shell .studio-publish{height:42px;margin-left:4px}.editor-shell .editor-rail,.link-shell .editor-rail{top:var(--topbar-h);height:auto;max-height:none;padding:6px 8px;flex-direction:row}.rail-group{display:contents}.rail-label,.rail-flor{display:none}.editor-shell .rail-item{flex:none;gap:8px;height:40px;font-size:16px}.editor-shell .rail-item .ic{width:20px;height:20px}
- .editor-shell .studio-canvas{position:relative;top:0;height:auto}.editor-toolbar{position:relative;top:auto;left:auto;transform:none;margin:10px auto 0;width:max-content;max-width:calc(100% - 16px)}.editor-toolbar>button,.editor-toolbar .tool-pop>button,.tool-file{width:42px}.editor-shell .studio-preview-stage{padding:10px 8px 16px}}
+ .editor-shell .studio-canvas{position:relative;top:0;height:auto}.editor-toolbar{position:relative;top:auto;left:auto;transform:none;margin:10px auto 0;width:max-content;max-width:calc(100% - 16px)}.editor-toolbar>button,.editor-toolbar .tool-pop>button,.tool-file{width:42px}.editor-toolbar button.tool-label{width:auto}.editor-shell .studio-preview-stage{padding:10px 8px 16px}}
 @media(max-width:690px){.editor-shell .pb-saved{display:none}.editor-shell .studio-publish span{display:none}.editor-shell .studio-publish{width:42px;padding:0;justify-content:center}}
 /* Pannello destro: schede e proprietà come il mockup, senza card */
 .editor-shell .step-body{padding:0 20px 22px 22px}
