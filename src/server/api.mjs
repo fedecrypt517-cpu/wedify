@@ -44,6 +44,19 @@ function detectMedia(buf,kind){
 }
 const FONT_HINTS=['cormorant','cormorant-italic','inter'].map(f=>['font',`/assets/${f}.woff2`,' type="font/woff2" crossorigin']);
 const HOME_HINTS=[['image','/assets/home-photo.webp',' fetchpriority="high"'],...['home-olive-a','home-olive-b','home-olive-c','wedify-mark'].map(f=>['image',`/assets/${f}.webp`,''])];
+// Title e description per pagina, con canonical e Open Graph per le anteprime dei link (WhatsApp, Facebook).
+const HOME_META=['Inviti di matrimonio digitali con busta e ceralacca · Wedify','Inviti di matrimonio da aprire dal telefono: busta, sigillo in ceralacca e musica. Gli ospiti rispondono dall’invito e voi vedete chi viene.'];
+export const PAGE_META={'/':HOME_META,'/home':HOME_META,
+ '/termini':['Termini d’uso · Wedify','Le regole per usare Wedify: licenza degli inviti, musica, dati degli invitati e legge applicabile.'],
+ '/privacy':['Informativa privacy · Wedify','Quali dati tratta Wedify per gli account e per le risposte degli invitati, chi li vede e come chiederne la cancellazione.'],
+ '/crea':['Create il vostro invito · Wedify','Partite da zero o da una delle collezioni Wedify: busta, carta, sigillo e decori restano modificabili.'],
+ '/prova':['Editor dell’invito · Wedify','Provate l’editor di Wedify senza account: busta, carta, sigillo, testi e musica, con l’anteprima sul telefono.'],
+ '/accedi':['Accedi · Wedify','Accedete a Wedify per riprendere il vostro invito e vedere le risposte degli ospiti.']};
+function pageMeta(pathname,origin){
+ const m=PAGE_META[pathname];if(!m)return '';
+ const url=origin+(pathname==='/home'?'/':pathname);
+ return `<title>${m[0]}</title><meta name="description" content="${m[1]}"/><link rel="canonical" href="${url}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Wedify"/><meta property="og:locale" content="it_IT"/><meta property="og:url" content="${url}"/><meta property="og:title" content="${m[0]}"/><meta property="og:description" content="${m[1]}"/>`;
+}
 export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null,drafts=false}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
@@ -110,7 +123,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
   // La stessa risorsa risponde in modo diverso alla pagina e alla barra degli indirizzi: le cache non devono confonderle.
   if(shield)res.setHeader('vary','sec-fetch-site, sec-fetch-dest, cookie');
   // Solo la home pubblica va nei motori di ricerca: inviti, studio e API restano fuori dall'indice.
-  if(!['/','/home','/robots.txt'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
+  if(!['/','/home','/robots.txt','/termini','/privacy'].includes(pathname))res.setHeader('x-robots-tag','noindex, nofollow');
   if(!demo)res.setHeader('strict-transport-security','max-age=31536000; includeSubDomains');
   const editorPreview=pathname==='/preview';
   // La cartina Google dell'invito Atelier (caricata all'apertura della sezione Mappa) è ammessa solo sulle pagine invito.
@@ -338,11 +351,12 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     if(!p)return send(res,404,{error:'Invito non pubblicato o scaduto'});
     return serveFile(res,join(webDir,'invite.html'),'no-cache',pageCookie(),veilPage);
    }
-   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini'].includes(pathname)){
+   if(method==='GET'&&['/','/studio','/editor','/guests','/organizer','/plans','/settings','/templates','/prova','/accedi','/crea','/admin','/home','/termini','/privacy'].includes(pathname)){
     // Font e (solo per la home dei visitatori) immagini della parte alta partono con l'HTML, non dopo il codice che disegna la pagina.
     const home=pathname==='/home'||pathname==='/'&&!readCookie(req,'wedify_at')&&!readCookie(req,'wedify_rt');
     const v=shield?veilPath:x=>x,hints=[...FONT_HINTS,...(home?HOME_HINTS:[])].map(([as,path,extra])=>`<link rel="preload" as="${as}" href="${v(path)}"${extra}/>`).join('');
-    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>{t=(veilPage?veilPage(t):t).replace('</head>',hints+'</head>');return drafts?t.replace('<html lang="it"','<html lang="it" data-env="progettazione"'):t});   // ambiente bozze riconoscibile
+    const head=hints+pageMeta(pathname,appOrigin||`http://${req.headers.host}`);
+    return serveFile(res,join(webDir,'index.html'),'no-cache',pageCookie(),t=>{t=(veilPage?veilPage(t):t);if(PAGE_META[pathname])t=t.replace(/<title>[^<]*<\/title>/,'').replace(/<meta name="description"[^>]*>/,'');t=t.replace('</head>',head+'</head>');return drafts?t.replace('<html lang="it"','<html lang="it" data-env="progettazione"'):t});   // ambiente bozze riconoscibile
    }
    if(method==='GET')return send(res,404,{error:'Pagina non trovata'});
    return send(res,405,{error:'Metodo non consentito'});

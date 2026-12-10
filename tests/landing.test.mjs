@@ -11,9 +11,9 @@ test('hero: etichetta, titolo con "lettera vera" in corsivo oro, frase, CTA e de
  assert.match(home,/<section class="lp-hero">/);
  assert.match(home,/<p class="lp-eyebrow">INVITI DI MATRIMONIO DIGITALI<\/p>/);
  assert.match(home,/<h1>Il vostro invito,<br>aperto come una<br><em>lettera vera<\/em><\/h1>/);
- assert.match(home,/Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono, voi lo create in pochi minuti\./);
- assert.match(home,/<button class="lp-primary" data-nav="\/crea">Crea il tuo invito <span aria-hidden="true">→<\/span><\/button>/);
- assert.match(home,/<button class="lp-play" data-demo>[^]*?Guarda il video<\/button>/);
+ assert.match(home,/Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono e vi rispondono dall’invito\./);
+ assert.match(home,/<button class="lp-primary" data-nav="\/crea">Create il vostro invito <span aria-hidden="true">→<\/span><\/button>/);
+ assert.match(home,/<button class="lp-play" data-demo>[^]*?Aprite un invito di esempio<\/button>/);
  assert.match(css,/\.lp-hero h1 em\{[^}]*font-style:italic[^}]*color:var\(--lp-gold\)/);
 });
 
@@ -28,8 +28,8 @@ test('foto a destra con maschera curva e profilo oro, rami botanici ai margini',
 
 test('fascia vantaggi con tre icone lineari e sezione collezioni a carosello collegata ai template',()=>{
  assert.match(home,/<ul class="lp-benefits" id="servizi">(<li><svg[^]*?<\/svg><span>[^<]+<\/span><\/li>){3}<\/ul>/);
- for(const t of ['${state.templates.length} collezioni pronte','Anteprima dal vivo','Account solo per pubblicare'])assert.ok(home.includes(t),t);
- assert.match(home,/<section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI<\/p><h2><em>Scegli da dove partire<\/em><\/h2>/);
+ for(const t of ['${state.templates.length} collezioni, ognuna modificabile','Ogni modifica si vede subito sul telefono','Provate tutto senza registrarvi'])assert.ok(home.includes(t),t);
+ assert.match(home,/<section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI<\/p><h2><em>Scegliete la busta da cui partire<\/em><\/h2>/);
  assert.match(home,/data-carousel="-1"/);assert.match(home,/data-carousel="1"/);
  assert.match(home,/<button class="lp-card" data-nav="\/prova\?template=\$\{t\.id\}">[^`]*?\$\{atelierThumb\(templatePreview\(t\)\)\}<span class="lp-pill">\$\{h\(t\.name\)\}<\/span><\/button>/);
  assert.match(app,/button\[data-carousel\]/);assert.match(app,/button\[data-demo\]/);

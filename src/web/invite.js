@@ -25,10 +25,10 @@ function sectionContent(section,doc,ctx){
  default:return'';
  }
 }
-export function mountInvitation(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
+export function mountInvitation(target,doc,{preview=false,hints=preview,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  if(target._wedifyCleanup)target._wedifyCleanup();
  // Motore Atelier per i nuovi inviti; i documenti senza engine restano sul motore classico (versioni pubblicate immutabili).
- if(doc.design?.engine==='atelier')return mountAtelier(target,doc,{preview,slug,guestToken,greeting,maxGuests,focus});
+ if(doc.design?.engine==='atelier')return mountAtelier(target,doc,{preview,hints,slug,guestToken,greeting,maxGuests,focus});
  const d=doc.design,colors=d.palette||{},stageName=String(d.style||'botanical').replace(/[^a-z-]/g,'');
  const stageColors=Object.entries({'--iv-paper':colors.paper||'#f5efdf','--iv-ink':colors.ink||'#3e332a','--iv-accent':colors.accent||'#895b46','--iv-soft':colors.accentSoft||'#d8c1a7','--iv-bg':colors.background||'#ebe7df'}).map(([key,val])=>`${key}:${/^#[0-9a-fA-F]{6}$/.test(val)?val:'#eae4d8'}`).join(';');
  const monogram=h(d.monogram||'S · L');
@@ -185,7 +185,7 @@ async function boot(){
    // appena compare l'invito: un attimo sulla prima pagina, poi giù a velocità di lettura
    let from=0,last=0;const roll=now=>{const m=root.querySelector('main');if(m&&!m.hidden){from||=now+900;if(now>from){if(last)scrollBy(0,(now-last)*.2);last=now;if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)return}}requestAnimationFrame(roll)};
    requestAnimationFrame(roll)});
-  else window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2,focus:e.data.focus});boxes?.update(e.data.document,e.data.selected);
+  else window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='WEDIFY_PREVIEW'||!e.data.document)return;mountInvitation(root,e.data.document,{preview:true,hints:!demo,maxGuests:e.data.document.rsvp?.maxGeneralGuests||2,focus:e.data.focus});boxes?.update(e.data.document,e.data.selected);
    // Prova senza account: filigrana sopra l'invito, fuori dal contenuto che mountInvitation ridisegna.
    let wm=document.querySelector('.preview-watermark');if(e.data.watermark&&!wm){wm=document.createElement('div');wm.className='preview-watermark';wm.setAttribute('aria-hidden','true');document.body.append(wm)}else if(!e.data.watermark)wm?.remove()});
   window.parent.postMessage({type:'WEDIFY_PREVIEW_READY'},location.origin);

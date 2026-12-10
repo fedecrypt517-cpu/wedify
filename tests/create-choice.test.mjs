@@ -16,14 +16,14 @@ test('la base "da zero" è valida e sobria: niente paesaggi né effetti',()=>{
 });
 
 test('la home invita a creare l\'invito e /crea offre da zero o da template',()=>{
- assert.match(fn('async function homePage('),/data-nav="\/crea">Crea il tuo invito/);
+ assert.match(fn('async function homePage('),/data-nav="\/crea">Create il vostro invito/);
  assert.match(app,/create:'\/crea'/);
  assert.match(fn('async function route('),/currentPage\(\)==='create'\)return await createPage\(\)/);
  const c=fn('async function createPage(');
  assert.match(c,/data-nav="\/prova\?start=zero"/);
  assert.match(c,/data-nav="\/crea\?da=template"/);
  assert.match(c,/data-nav="\/prova\?template=\$\{t\.id\}"/);
- assert.match(api,/'\/prova','\/accedi','\/crea'(,'\/admin')?(,'\/home')?(,'\/termini')?\]\.includes\(pathname\)/);
+ assert.match(api,/'\/prova','\/accedi','\/crea'(,'\/admin')?(,'\/home')?(,'\/termini')?(,'\/privacy')?\]\.includes\(pathname\)/);
 });
 
 test('da zero l\'editor mostra i componenti senza il selettore dei template',()=>{

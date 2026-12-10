@@ -19,7 +19,7 @@ test('accesso a scheda doppia su foto sfumata (variante C): logo e vantaggi a si
 test('le funzioni restano tutte: prova, crea account, password dimenticata, torna all’accesso', ()=>{
  assert.match(fn,/data-auth-mode="recover">Password dimenticata\?<\/button>/);
  assert.match(fn,/class="outline-button full" data-nav="\/prova">Prova senza account/);
- assert.match(fn,/Non hai un account\? <button type="button" class="auth-link" data-auth-mode="signup">Crea un account/);
+ assert.match(fn,/Non avete ancora un account\? <button type="button" class="auth-link" data-auth-mode="signup">Createlo/);
  assert.match(fn,/Hai già un account\? <button type="button" class="auth-link" data-auth-mode="login">Accedi/);
  assert.match(fn,/data-nav="\/prova">Torna alla prova/);
  assert.match(fn,/data-auth-mode="login">Torna all’accesso/);

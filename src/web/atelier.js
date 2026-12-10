@@ -169,14 +169,14 @@ function sectionBody(name,doc,ctx,a,o){
    <div class="timeline tl-${TL.includes(doc.design?.layout?.timeline)?doc.design.layout.timeline:'left'}"><div class="rail"><i></i></div>${['path','oblique'].includes(doc.design?.layout?.timeline)?'<svg class="tl-svg" aria-hidden="true"><path class="tl-base"/><path class="tl-lit"/></svg>':''}${o.traveler&&a.traveler?`<div class="traveler"><img src="${a.traveler}" alt=""></div>`:''}
    ${(doc.schedule||[]).map((s,i)=>`<div class="step rise${ill&&i%2?' alt':''}"${i<12?T('step-'+'abcdefghijkl'[i]):''}><b>${h(s.time)}</b><strong>${h(s.title)}</strong><span>${h(s.detail||'')}</span>${ill?`<img class="step-art" src="/assets/atelier/pieces/prog-${progArt(s.title,i)}.webp" alt="">`:ico?`<img class="step-ico" src="/assets/atelier/pieces/ico-${icoArt(s.title,i)}.webp" alt="">`:''}</div>`).join('')}</div></section>`}
  case 'dressCode':{const g=doc.dressCode||{};
-  if(!g.code&&!g.note&&!ctx.preview)return '';
+  if(!g.code&&!g.note&&!ctx.hints)return '';
   return `<section class="dress" data-section="dressCode"><div class="rise"><div class="k"${T('dress-kicker')}>${X('dress-kicker','Dress code')}</div><h2${T('dress-title')}>${X('dress-title','Cosa indossare')}</h2></div>${divider(a,T('dress-div'))}
-   <div class="dress-art"${W('dress-art')}><img src="/assets/atelier/extra/suite-dresscode.webp" alt="Abiti suggeriti"></div><div class="rise">${g.code||!g.note?`<p class="dress-code">${h(g.code||'Elegante')}</p>`:''}${g.note?`<p class="lead">${h(g.note)}</p>`:ctx.preview&&!g.code?'<p class="lead soft">Esempio: scrivi il dress code in Dati del matrimonio.</p>':''}</div></section>`}
+   <div class="dress-art"${W('dress-art')}><img src="/assets/atelier/extra/suite-dresscode.webp" alt="Abiti suggeriti"></div><div class="rise">${g.code||!g.note?`<p class="dress-code">${h(g.code||'Elegante')}</p>`:''}${g.note?`<p class="lead">${h(g.note)}</p>`:ctx.hints&&!g.code?'<p class="lead soft">Esempio: scrivi il dress code in Dati del matrimonio.</p>':''}</div></section>`}
  case 'photoAlbum':
   return `<section class="album" data-section="photoAlbum"><div class="rise"><div class="k"${T('album-kicker')}>${X('album-kicker','I nostri ricordi')}</div><h2${T('album-title')}>${X('album-title','Condividi un momento')}</h2><p class="lead"${T('album-lead')}>${X('album-lead','Durante la giornata raccogliamo insieme fotografie e ricordi')}</p></div>
-   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:ctx.preview?`<div class="qr demo rise">${renderQRCodeSvg('https://photos.google.com/')}</div><p class="lead soft">QR di esempio: inserisci il link del tuo album in Dati del matrimonio.</p>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
+   ${safeLink(doc.albumUrl)?`<div class="qr rise">${renderQRCodeSvg(doc.albumUrl)}</div><a class="btn" href="${h(safeLink(doc.albumUrl))}" target="_blank" rel="noopener noreferrer">Apri l’album ↗</a>`:ctx.hints?`<div class="qr demo rise">${renderQRCodeSvg('https://photos.google.com/')}</div><p class="lead soft">QR di esempio: inserisci il link del tuo album in Dati del matrimonio.</p>`:`<p class="lead soft"${T('album-soon')}>${X('album-soon','Album fotografico disponibile prossimamente')}</p>`}</section>`;
  case 'gifts':{const g=doc.gifts||{},iban=String(g.iban||'').replace(/\s+/g,'').toUpperCase(),ok=ibanOk(iban);
-  if(!ok&&!ctx.preview)return '';
+  if(!ok&&!ctx.hints)return '';
   const row=(l,v)=>v?`<div class="iban-row"><small>${l}</small><b>${h(v)}</b></div>`:'';
   return `<section class="gifts" data-section="gifts"><div class="rise"><div class="k"${T('gifts-kicker')}>${X('gifts-kicker','Lista nozze')}</div><h2${T('gifts-title')}>${X('gifts-title','Un pensiero per noi')}</h2><p class="lead"${T('gifts-lead')}>${X('gifts-lead','La vostra presenza è il dono più bello. Per chi desidera farci un regalo, ecco i nostri riferimenti')}</p></div>
    <div class="iban-card rise">${ok?`${row('Intestatario',g.holder)}<div class="iban-row"><small>IBAN</small><b class="iban-code">${iban.replace(/(.{4})(?=.)/g,'$1 ')}</b></div>${row('Banca',g.bank)}${g.note?`<p class="iban-note">${h(g.note)}</p>`:''}<button class="btn" type="button" data-action="copy-iban" data-iban="${iban}">Copia IBAN</button>`
@@ -232,6 +232,8 @@ export function monoHtml(m){
 }
 /** HTML completo dell'invito Atelier (puro: usabile anche in Node per i test). */
 export function renderAtelier(doc,ctx={}){
+ // Gli aiuti per chi compone (esempi e «Dati del matrimonio») solo nell'editor, non nella demo per i visitatori.
+ ctx={...ctx,hints:ctx.hints??ctx.preview};
  const d=doc.design||{},a=atelierAssets(d),o=opts(d),p=a.dark?DARK_INK:(d.palette||{}),X=(k,def)=>textOf(doc,k,def);
  const sky=d.layout?.sky==='daynight'&&skyStopsOk(d.layout.skyStops)?d.layout.skyStops:null;
  const jr=d.layout?.journey==='castello'?'castello':null;   // un unico dipinto dietro tutto l'invito
@@ -328,14 +330,14 @@ export const CLOCK_SEPS=['none','template','line','diamond','colon','heart','dot
 // Separatore tra giorni, ore, minuti e secondi: «template» è il rametto del set di decori.
 const clockSep=(k,a)=>!CLOCK_SEPS.includes(k)||k==='none'?'':`<i class="sep sep-${k}" aria-hidden="true">${k==='template'?`<img src="${a.sprig}" alt="">`:{diamond:'◆',colon:':',heart:'♥'}[k]||''}</i>`;
 export const columnZoom=w=>(w<=820?w:640)/DESIGN_W;
-export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
+export function mountAtelier(target,doc,{preview=false,hints=preview,slug='',guestToken='',greeting='',maxGuests=2,focus=null}={}){
  // In anteprima editor l'invito resta aperto tra una modifica e l'altra (anche se l'iframe si ricarica); ?replay=1 riparte dalla busta.
  const store=preview?sessionStorage:null;if(store&&/[?&]replay=1/.test(location.search)&&!target._atelierReplayed){store.removeItem('wedify-atelier-open');target._atelierReplayed=true}
  // Studio: busta cambiata = di nuovo chiusa; decoro cambiato = apri alla sua sezione.
  if(preview&&focus==='closed'){store.removeItem('wedify-atelier-open');store.removeItem('wedify-atelier-y');target._atelierOpened=false;target._atelierScroll=0}
  const sec=preview&&/^[a-zA-Z]+$/.test(focus||'')&&focus!=='closed'?focus:null;
  const keepOpen=preview&&(target._atelierOpened||store?.getItem('wedify-atelier-open')==='1'),restoreY=target._atelierScroll||Number(store?.getItem('wedify-atelier-y'))||0;
- target.innerHTML=renderAtelier(doc,{greeting,maxGuests,preview});
+ target.innerHTML=renderAtelier(doc,{greeting,maxGuests,preview,hints});
  const root=target.firstElementChild,$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const stage=$('.stage'),seal=$('.seal'),flap=$('.flap'),card=$('.card'),main=$('main'),env=root.className.match(/env-(\w+)/)?.[1]||'classic';
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=Math.min(2,devicePixelRatio||1);

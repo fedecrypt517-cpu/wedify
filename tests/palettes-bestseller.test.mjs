@@ -26,7 +26,7 @@ test('i template con le buste nuove vengono per primi, uno solo è Bestseller', 
  assert.ok(feat.every(t=>t.decos?.length),'con i decori nuovi');
  assert.deepEqual(TEMPLATES.filter(t=>t.bestseller).map(t=>t.id),['rosa-avorio']);
  assert.match(app,/byBest\(state\.templates\)\.map/);
- assert.match(app,/class="lp-best">Bestseller</);
+ assert.match(app,/class="lp-best">Consigliato</);
 });
 
 test('il video della home mostra il Bestseller, con busta e decori nuovi', ()=>{

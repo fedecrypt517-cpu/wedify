@@ -28,6 +28,6 @@ test('la pagina /prova apre lo studio senza account',async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{
   const r=await fetch(`http://127.0.0.1:${server.address().port}/prova`);
-  assert.equal(r.status,200);assert.match(await r.text(),/<title>Wedify/);
+  assert.equal(r.status,200);assert.match(await r.text(),/<title>[^<]*Wedify/);
  }finally{server.close();await rm(dir,{recursive:true,force:true})}
 });
