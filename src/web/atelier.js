@@ -162,7 +162,7 @@ function sectionBody(name,doc,ctx,a,o){
    <div class="mapwin rise"><div class="mapbar"><i></i><b>${h(venue.name)}</b><small>Mappa</small></div>
     <div class="map-slot live">${MAP_ART}<iframe title="Mappa: ${h(venue.address||venue.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(venue.address||venue.name||'')}&amp;output=embed"></iframe></div></div>
    <a class="btn solid" href="${h(mapsLink(venue))}" target="_blank" rel="noopener noreferrer">Apri in Maps ↗</a>
-   <p class="mapnote"${T('map-note')}>${X('map-note','La mappa di Google si carica solo quando la tocchi')}</p></section>`;
+   <p class="mapnote"${T('map-note')}>${X('map-note','Mappa fornita da Google')}</p></section>`;
  case 'schedule':
   {const ill=doc.design?.layout?.timeline==='illustrated',ico=doc.design?.layout?.timeline==='icons';
   return `<section class="prog" data-section="schedule"><div class="rise"><div class="k"${T('schedule-kicker')}>${X('schedule-kicker','Programma')}</div><h2${T('schedule-title')}>${X('schedule-title','La giornata')}</h2></div>${divider(a,T('schedule-div'))}
