@@ -31,5 +31,5 @@ export function includedAlternatives(design,tier){
  return out;
 }
 /** Livello concesso da un piano (privato o professionista). */
-export const planTier=plan=>({premium:'premium',luxury:'luxury',studio:'premium',agency:'luxury'})[plan]||'essential';
+export const planTier=plan=>({premium:'premium',luxury:'luxury',studio:'premium',agency:'luxury',pro10:'luxury',pro20:'luxury',pro50:'luxury'})[plan]||'essential';
 export const tierRank=t=>RANK[t]??0;

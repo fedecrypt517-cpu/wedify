@@ -8,7 +8,7 @@ import {createAuthRoutes,createLimiter,clearCookies,readCookie} from './auth-rou
 import {createShield} from './shield.mjs';
 import {unveilPath,veilPath} from '../web/veil.js';
 import {CATALOG,TEMPLATES,DRAFTS,makeInvitation,blankInvitation,validateConfig,templateById,convertToAtelier} from '../domain/catalog.mjs';
-import {canPublish,csv,expiryDate,guestView,normalizeRSVP,planLimits} from '../domain/invitations.mjs';
+import {canPublish,csv,guestView,normalizeRSVP,coupleChanged,rsvpOpen,weddingCreditProblem,PRO_PLANS} from '../domain/invitations.mjs';
 import {validateOrganizer} from '../domain/organizer.mjs';
 import {emptyOrganizer} from '../web/organizer-calc.js';
 import {DEFAULT_SETTINGS,effectiveCatalog,validateSiteSettings,validateAdminTemplate,templateDocument} from '../domain/site-catalog.mjs';
@@ -59,6 +59,8 @@ function pageMeta(pathname,origin){
 }
 export async function createServer({dataPath=resolve('data/local-dev.json'),demo=false,root=process.cwd(),authProvider=null,paymentProvider=null,storageProvider=null,domainProvider=null,storeFactory=null,appOrigin=null,trustProxy=false,rateLimit=null,shieldKey=null,drafts=false}={}){
  const store=storeFactory?await storeFactory():await createStore(dataPath,{seed:demo});
+ // Archivio locale: cancellazione dei dati degli invitati 30 giorni dopo il matrimonio (su Supabase la fa pg_cron).
+ if(store.purgeGuestData){const run=()=>Promise.resolve(store.purgeGuestData()).catch(e=>console.error('Pulizia dati invitati',e));run();setInterval(run,6*3600000).unref()}
  const rootAbs=resolve(root),webDir=join(rootAbs,'src/web'),mediaDir=join(rootAbs,'public/media');
  // Local media folder only when files are stored on disk (demo); serverless filesystems are read-only.
  if(demo||!storageProvider)await mkdir(mediaDir,{recursive:true});
@@ -91,8 +93,9 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
  async function projectDoc(a,projectId){const d=structuredClone((await S(a).getProject(String(projectId||''),a.id)).document);delete d.adminTemplateId;return d}
  async function enforceProjectQuota(a){
   if(demo||await S(a).isAdmin?.(a.id))return;   // gli amministratori non hanno limite di progetti
+  // Sposi: un progetto per account (un acquisto per matrimonio). Professionisti: bozze libere, si contano i matrimoni pubblicati.
   const license=await S(a).entitlement(a.id);
-  const max=planLimits(license.plan).projects;
+  const max=license.kind==='pro'?200:1;
   if((await S(a).listProjects(a.id)).length>=max)throw invalid(`Limite di ${max} progetti raggiunto per questo piano`,402);
  }
 
@@ -209,6 +212,7 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
     const b=await jsonBody(req);if(b.website)return send(res,200,{ok:true});
     const guest=b.guestToken?await store.findGuest(p.id,b.guestToken):null;
     if(b.guestToken&&!guest)throw invalid('Link personale non valido',403);
+    if(!rsvpOpen(doc.couple?.dateLocal,doc.couple?.timezone))throw invalid('Le risposte sono chiuse: il matrimonio è già stato celebrato',410);
     if(!b.guestToken&&!doc.rsvp.general)throw invalid('Richiesto link personale',403);
     if(b.guestToken&&!doc.rsvp.personal)throw invalid('Link personale disattivato',403);
     // Link generale: la risposta è legata a una chiave casuale tenuta dal browser dell'invitato, non al nome (che altri potrebbero conoscere).
@@ -271,8 +275,14 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
       const check=validateConfig(p.document);if(!check.valid)throw invalid(check.errors.join('; '));
       if(p.document.branding?.watermark&&!(await S(a).isAdmin?.(a.id)))throw invalid('La filigrana Wedify è riservata agli amministratori',403);
       const outcome=canPublish(p.document,entitlement);if(!outcome.allowed)return send(res,402,{error:'Per pubblicare occorre aggiornare il piano',details:outcome.problems});
-      const months=planLimits(entitlement.plan).durationMonths,expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,months,p.extraMonths);
-      const published=await S(a).publishProject(id,a.id,{expiresAt,revision:p.revision});return send(res,200,published);
+      const admin=await S(a).isAdmin?.(a.id),locked=p.lockedCouple||p.published?.document?.couple;
+      if(!admin&&locked&&coupleChanged(locked,p.document.couple))throw invalid('I nomi degli sposi non si cambiano dopo la pubblicazione: per un altro matrimonio create un nuovo invito',409);
+      // shortcut: due prime pubblicazioni simultanee possono superare il limite di una; in produzione il controllo atomico è nel database.
+      if(!admin&&license.kind==='pro'&&!p.published){const problem=weddingCreditProblem(license,await S(a).weddingsUsed(a.id,license.periodStart||'1970-01-01T00:00:00.000Z'));if(problem)throw invalid(problem,402)}
+      // L'invito pubblicato non scade: restano online finché gli sposi non lo eliminano.
+      const published=await S(a).publishProject(id,a.id,{expiresAt:null,revision:p.revision});
+      if(license.kind==='pro'&&!admin)await S(a).useWedding(a.id,id);
+      return send(res,200,published);
     }
     if(method==='GET'&&sub==='guest-links')return send(res,200,{links:(await S(a).listGuestLinks(id,a.id)).map(({tokenHash,...rest})=>rest)});
     if(method==='POST'&&sub==='guest-links'){
@@ -292,19 +302,12 @@ export async function createServer({dataPath=resolve('data/local-dev.json'),demo
       if(!demo)throw invalid('Attivazione White Label: collegare un checkout verificato',503);
       const b=await jsonBody(req);return send(res,200,await S(a).grantWhiteLabelEvent(id,a.id,b.enabled));
     }
-    if(method==='POST'&&sub==='extend'){
-      if(!demo)throw invalid('Attivazione estensione: collegare un checkout verificato',503);
-      const b=await jsonBody(req);const updated=await S(a).extendProject(id,a.id,b.months);
-      const p=await S(a).getProject(id,a.id),e=await S(a).entitlement(a.id);
-      if(p.published){const expiresAt=expiryDate(p.document.couple.dateLocal,p.document.couple.timezone,planLimits(e.kind==='private'?p.privateLicense?.plan:e.plan).durationMonths,p.extraMonths);await S(a).updateExpiry(id,a.id,expiresAt);}
-      return send(res,200,await S(a).getProject(id,a.id));
-    }
     return send(res,404,{error:'Operazione progetto sconosciuta'});
    }
    if(method==='POST'&&pathname==='/api/demo/entitlement'){
     if(!demo)throw invalid('Questa operazione esiste solo nella demo',404);
     const a=await actor(req),b=await jsonBody(req),pro=a.id==='studio-demo';
-    const allowed=pro?['studio','agency']:['essential','premium','luxury'];
+    const allowed=pro?PRO_PLANS:['essential','premium','luxury'];
     if(!allowed.includes(b.plan))throw invalid('Piano non consentito');
     return send(res,200,await S(a).changeEntitlement(a.id,{plan:b.plan,whiteLabel:pro?!!b.whiteLabel:false}));
    }

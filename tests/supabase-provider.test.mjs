@@ -86,17 +86,13 @@ test('payments are off without Stripe keys; with keys, licenses are written with
  assert.equal(patch.apikey,'service-key');assert.match(patch.url,/owner_id=eq\.u1/);assert.equal(JSON.parse(patch.body).private_license.plan,'premium');
 });
 
-test('extensions increment atomically and use the published wedding date, never the editable draft',async()=>{
- const fetch=fakeFetch([
-  [u=>u.includes('/rpc/add_extra_months'),{body:{extra:6,published:{couple:{dateLocal:'2027-06-12T16:00',timezone:'Europe/Rome'}},privateLicense:{plan:'essential'},kind:'private',plan:'none'}}],
-  [u=>u.includes('/rest/v1/projects'),{body:[{id:row.id}]}]]);
- const {paymentProvider}=await makeProviders({...env,fetch,STRIPE_SECRET_KEY:'sk_test_x',STRIPE_WEBHOOK_SECRET:'whsec_x'});
- await paymentProvider.apply.addExtension(row.id,'u1',6);
- const rpc=fetch.calls.find(c=>c.url.includes('/rpc/add_extra_months'));assert.equal(rpc.apikey,'service-key');
- assert.deepEqual(JSON.parse(rpc.body),{p_id:row.id,p_owner:'u1',p_months:6});
- assert.ok(!fetch.calls.some(c=>c.method==='GET'&&c.url.includes('document')),'draft must not be read');
- const patch=fetch.calls.find(c=>c.method==='PATCH');assert.match(patch.url,/extra_months=eq\.6/);
- assert.match(JSON.parse(patch.body).expires_at,/^2028-06-12T23:59:59\+02:00$/);
+test('matrimoni dei professionisti: consumo atomico nel database, limite superato = 402',async()=>{
+ const fetch=fakeFetch([[u=>u.includes('/rpc/use_wedding'),{status:400,body:{message:'wedding_quota'}}]]);
+ const {storeFactory}=await makeProviders({...env,fetch});
+ const s=(await storeFactory()).as({id:'u1',token:'t'});
+ await assert.rejects(s.useWedding('u1',row.id),e=>e.status===402);
+ const rpc=fetch.calls.find(c=>c.url.includes('/rpc/use_wedding'));assert.equal(rpc.apikey,'service-key');
+ assert.deepEqual(JSON.parse(rpc.body),{p_account:'u1',p_project:row.id});
 });
 
 test('license writes that match no project fail loudly so the event is retried, not silently lost',async()=>{

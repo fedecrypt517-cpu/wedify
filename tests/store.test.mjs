@@ -27,14 +27,14 @@ test('guest RSVP stores only event-scoped response and deduplicates personalized
  }finally{await rm(dir,{recursive:true,force:true})}
 });
 
-test('an extension changes expiry only, never republishes an unpublished draft',async()=>{
+test('una bozza modificata non cambia l’invito pubblicato, che non scade; i nomi restano quelli della prima pubblicazione',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'wedify-ext-'));
  try{const s=await createStore(join(dir,'db.json'));const p=await s.createProject('couple-demo',makeInvitation());
-  await s.publishProject(p.id,'couple-demo',{expiresAt:'2028-01-01T23:59:59+01:00'});
+  await s.publishProject(p.id,'couple-demo',{expiresAt:null});
   const draft=structuredClone(p.document);draft.couple.one='Bozza';await s.updateProject(p.id,'couple-demo',draft);
-  await s.extendProject(p.id,'couple-demo',6);
-  await s.updateExpiry(p.id,'couple-demo','2028-07-01T23:59:59+02:00');
   assert.equal((await s.getPublished(p.slug)).document.couple.one,'Sofia');
-  assert.equal((await s.getPublished(p.slug)).expiresAt,'2028-07-01T23:59:59+02:00');
+  assert.equal((await s.getPublished(p.slug)).expiresAt,null);
+  await s.publishProject(p.id,'couple-demo',{expiresAt:null});
+  assert.equal((await s.getProject(p.id,'couple-demo')).lockedCouple.one,'Sofia');
  }finally{await rm(dir,{recursive:true,force:true})}
 });

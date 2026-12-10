@@ -19,7 +19,7 @@ test('l\'amministratore pubblica senza piano, con opzioni Luxury e White Label; 
   const db=JSON.parse(await readFile(path,'utf8'));db.entitlements['studio-demo']={kind:'private',plan:'none',active:false,whiteLabel:false};await writeFile(path,JSON.stringify(db));
   [s,base]=await start(path);
   const pub=await fetch(base+`/api/projects/${adminId}/publish`,{method:'POST',headers:H('studio-demo')});assert.equal(pub.status,200,await pub.clone().text());
-  const live=await pub.json();assert.equal(live.status,'published');assert.ok(live.expiresAt);
+  const live=await pub.json();assert.equal(live.status,'published');assert.equal(live.expiresAt,null);
   const page=await fetch(base+`/i/${live.slug}`);assert.equal(page.status,200);assert.doesNotMatch(await page.text(),/\bprova\b/i);
   const other=await fetch(base+`/api/projects/${userId}/publish`,{method:'POST',headers:H('couple-demo')});assert.equal(other.status,402);
  }finally{await stop(s);await rm(dir,{recursive:true,force:true})}

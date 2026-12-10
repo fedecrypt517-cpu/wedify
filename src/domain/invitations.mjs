@@ -2,8 +2,33 @@ import {createHash,randomBytes} from 'node:crypto';
 import {CATALOG,TIERS,findOption,templateById} from './catalog.mjs';
 import {requiredTier,planTier,OPTION_LABELS} from '../web/atelier-tiers.js';
 
-const plans={essential:{tier:'essential',durationMonths:6,projects:1},premium:{tier:'premium',durationMonths:12,projects:1},luxury:{tier:'luxury',durationMonths:24,projects:1},studio:{tier:'premium',durationMonths:12,projects:25},agency:{tier:'luxury',durationMonths:12,projects:150}};
+// Sposi: un acquisto per matrimonio (essential e premium restano solo per licenze già attive). Agenzie: pacchetti annuali.
+const plans={essential:{tier:'essential',weddings:1},premium:{tier:'premium',weddings:1},luxury:{tier:'luxury',weddings:1},pro10:{tier:'luxury',weddings:10},pro20:{tier:'luxury',weddings:20},pro50:{tier:'luxury',weddings:50}};
+export const PRO_PLANS=['pro10','pro20','pro50'];
 export function planLimits(plan){return plans[plan]||plans.essential}
+// Listino mostrato sul sito (euro, IVA inclusa); gli importi addebitati sono quelli dei prezzi Stripe con lo stesso nome.
+export const PRICE_LIST={event:89,pro10:199,pro20:299,pro50:499,upgradeFee:30};
+export function upgradePrice(from,to){const a=PRO_PLANS.indexOf(from),b=PRO_PLANS.indexOf(to);return a>=0&&b>a?PRICE_LIST[to]-PRICE_LIST[from]+PRICE_LIST.upgradeFee:null}
+// Un matrimonio si conta alla prima pubblicazione, dentro i 12 mesi del pacchetto.
+export function weddingCreditProblem(e,used,now=new Date()){
+ if(!e?.active||!PRO_PLANS.includes(e.plan))return 'Piano professionale non attivo';
+ if(e.currentPeriodEnd&&Date.parse(e.currentPeriodEnd)<=now.getTime())return 'Il piano professionale è scaduto: rinnovatelo per pubblicare nuovi matrimoni';
+ const max=planLimits(e.plan).weddings;
+ return used>=max?`Avete già pubblicato ${max} matrimoni con questo piano: passate al piano superiore per continuare`:null;
+}
+// Dopo il matrimonio: risposte chiuse dal giorno dopo, dati degli invitati cancellati dopo RETENTION_DAYS.
+export const RETENTION_DAYS=30;
+export function guestDataDeadline(dateLocal){const d=new Date(String(dateLocal).slice(0,10)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+RETENTION_DAYS);return d.toISOString().slice(0,10)}
+export function rsvpOpen(dateLocal,timeZone='Europe/Rome',now=new Date()){
+ let today;try{today=new Intl.DateTimeFormat('en-CA',{timeZone}).format(now)}catch{today=now.toISOString().slice(0,10)}
+ return today<=String(dateLocal).slice(0,10);
+}
+// Nomi bloccati dopo la prima pubblicazione: ammessi refusi (2 caratteri) e ordine invertito, non un'altra coppia.
+const norm=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z]/g,'');
+function distance(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return d[b.length]}
+const close=(a,b)=>distance(norm(a),norm(b))<=2;
+export function coupleChanged(before,after){return !((close(before.one,after.one)&&close(before.two,after.two))||(close(before.one,after.two)&&close(before.two,after.one)))}
+
 export function canPublish(doc,entitlement={kind:'private',plan:'essential'}){
  const problems=[];const limit=planLimits(entitlement.plan),tierRank=t=>TIERS.indexOf(t);
  if(doc.design?.engine==='atelier'){   // decide l'elemento più alto; template e campi del vecchio motore non contano
@@ -20,20 +45,6 @@ export function canPublish(doc,entitlement={kind:'private',plan:'essential'}){
  if(doc.branding?.whiteLabel&&!entitlement.whiteLabelEvent&&!entitlement.whiteLabel)problems.push('White Label Plus non attivo');
  if(!entitlement.active && entitlement.active!==undefined)problems.push('Licenza non attiva');
  return{allowed:problems.length===0,problems};
-}
-export function expiryDate(dateLocal,timeZone,baseMonths,extraMonths){
- const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(dateLocal);
- if(!m)throw new Error('Data non valida');
- const y=Number(m[1]),mon=Number(m[2]),day=Number(m[3]);
- const last=new Date(Date.UTC(y,mon-1+baseMonths+extraMonths+1,0)).getUTCDate();
- const end=new Date(Date.UTC(y,mon-1+baseMonths+extraMonths,Math.min(day,last),12));
- const ds=end.toISOString().slice(0,10);const [ey,em,ed]=ds.split('-').map(Number);
- const probe=new Date(Date.UTC(ey,em-1,ed,12));
- let tz;
- try{tz=new Intl.DateTimeFormat('en-US',{timeZone,timeZoneName:'shortOffset'}).formatToParts(probe).find(p=>p.type==='timeZoneName')?.value||'GMT'}catch{throw new Error('Fuso orario non valido')}
- const match=/GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(tz);
- const offset=match?`${match[1]}${match[2].padStart(2,'0')}:${(match[3]||'00').padStart(2,'0')}`:'+00:00';
- return `${ds}T23:59:59${offset}`;
 }
 export const generateToken=()=>randomBytes(24).toString('base64url');
 export const tokenHash=token=>createHash('sha256').update(token).digest('hex');

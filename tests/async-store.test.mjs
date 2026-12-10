@@ -42,7 +42,7 @@ test('publish passes the validated revision to the store',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'wedify-pubrev-'));
  const inner=await createStore(join(dir,'db.json'));let seen=null;
  const asyncify=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,async(...x)=>f(...x)]));
- const storeFactory=async()=>({...asyncify(inner),as(){return{...asyncify(inner),entitlement:async()=>({kind:'pro',plan:'agency',active:true,whiteLabel:true}),publishProject:async(id,o,opts)=>{seen=opts;return inner.publishProject(id,o,opts)}}}});
+ const storeFactory=async()=>({...asyncify(inner),as(){return{...asyncify(inner),entitlement:async()=>({kind:'pro',plan:'pro50',active:true,whiteLabel:true}),weddingsUsed:async()=>0,useWedding:async()=>true,publishProject:async(id,o,opts)=>{seen=opts;return inner.publishProject(id,o,opts)}}}});
  const server=await createServer({demo:false,root:process.cwd(),storeFactory,authProvider:{verifyRequest:async()=>({id:'user-a',token:'t'})},storageProvider:{upload:async()=>({url:'https://x/y'})}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  try{

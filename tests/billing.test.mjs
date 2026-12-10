@@ -6,15 +6,15 @@ import {priceCatalog} from '../config/plans.mjs';
 
 const SECRET='whsec_test';
 const sign=(raw,t=Math.floor(Date.now()/1000),secret=SECRET)=>`t=${t},v1=${createHmac('sha256',secret).update(`${t}.${raw}`).digest('hex')}`;
-const env={STRIPE_PRICE_PREMIUM:'price_prem',STRIPE_PRICE_STUDIO_MONTH:'price_studio_m',STRIPE_PRICE_EXTENSION_6:'price_ext6',STRIPE_PRICE_WHITE_LABEL_EVENT:'price_wle',STRIPE_PRICE_WHITE_LABEL_ACCOUNT_MONTH:'price_wla'};
+const env={STRIPE_PRICE_EVENT:'price_prem',STRIPE_PRICE_PRO_10:'price_pro10',STRIPE_PRICE_WHITE_LABEL_EVENT:'price_wle',STRIPE_PRICE_WHITE_LABEL_ACCOUNT_MONTH:'price_wla'};
 function fakeApply(){const seen=new Set(),log=[];return {log,
  recordEvent:async(id)=>{if(seen.has(id))return false;seen.add(id);return true},
  setPrivateLicense:async(...a)=>log.push(['license',...a]),setWhiteLabelEvent:async(...a)=>log.push(['wle',...a]),
- addExtension:async(...a)=>log.push(['ext',...a]),setEntitlement:async(...a)=>log.push(['ent',...a]),recordOrder:async(...a)=>log.push(['order',...a])}}
+ setEntitlement:async(...a)=>log.push(['ent',...a]),recordOrder:async(...a)=>log.push(['order',...a])}}
 const completed=(price,extra={})=>({id:'evt_1',type:'checkout.session.completed',data:{object:{id:'cs_1',payment_status:'paid',metadata:{account_id:'u1',project_id:'p1',price_id:price},...extra}}});
 
 test('prices come only from environment variables',()=>{
- const c=priceCatalog(env);assert.deepEqual(c.price_prem,{product:'private_event',plan:'premium'});
+ const c=priceCatalog(env);assert.deepEqual(c.price_prem,{product:'private_event',plan:'luxury'});
  assert.equal(Object.keys(priceCatalog({})).length,0);
 });
 
@@ -30,7 +30,7 @@ test('webhook signature: valid passes, tampered or stale is rejected',()=>{
 test('a paid private checkout activates that wedding only, once even if the event is repeated',async()=>{
  const apply=fakeApply(),catalog=priceCatalog(env);
  await handleEvent(completed('price_prem'),{catalog,apply});await handleEvent(completed('price_prem'),{catalog,apply});
- assert.deepEqual(apply.log.filter(x=>x[0]==='license'),[['license','p1','u1','premium']]);
+ assert.deepEqual(apply.log.filter(x=>x[0]==='license'),[['license','p1','u1','luxury']]);
 });
 
 test('unpaid sessions and unknown prices change nothing',async()=>{
@@ -40,17 +40,17 @@ test('unpaid sessions and unknown prices change nothing',async()=>{
  assert.equal(apply.log.filter(x=>x[0]!=='order').length,0);
 });
 
-test('extensions and white label per event apply to the project',async()=>{
+test('white label per event applies to the project',async()=>{
  const apply=fakeApply(),catalog=priceCatalog(env);
- await handleEvent({...completed('price_ext6'),id:'e3'},{catalog,apply});await handleEvent({...completed('price_wle'),id:'e4'},{catalog,apply});
- assert.deepEqual(apply.log.filter(x=>x[0]!=='order'),[['ext','p1','u1',6],['wle','p1','u1']]);
+ await handleEvent({...completed('price_wle'),id:'e4'},{catalog,apply});
+ assert.deepEqual(apply.log.filter(x=>x[0]!=='order'),[['wle','p1','u1']]);
 });
 
-test('subscriptions set the pro entitlement from Stripe status',async()=>{
+test('the White Label account subscription follows Stripe status',async()=>{
  const apply=fakeApply(),catalog=priceCatalog(env);
- const sub=(status,id,price='price_studio_m')=>({id,created:1800000000,type:'customer.subscription.updated',data:{object:{id:'sub_1',status,current_period_end:1900000000,metadata:{account_id:'u1'},items:{data:[{price:{id:price}}]}}}});
- await handleEvent(sub('active','e5'),{catalog,apply});await handleEvent(sub('past_due','e6'),{catalog,apply});await handleEvent(sub('active','e7','price_wla'),{catalog,apply});
- assert.deepEqual(apply.log,[['ent','u1',{plan:'studio',active:true,currentPeriodEnd:'2030-03-17T17:46:40.000Z'},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}],['ent','u1',{plan:'studio',active:false,currentPeriodEnd:'2030-03-17T17:46:40.000Z'},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}],['ent','u1',{whiteLabel:true},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}]]);
+ const sub=(status,id,price='price_wla')=>({id,created:1800000000,type:'customer.subscription.updated',data:{object:{id:'sub_1',status,current_period_end:1900000000,metadata:{account_id:'u1'},items:{data:[{price:{id:price}}]}}}});
+ await handleEvent(sub('active','e5'),{catalog,apply});await handleEvent(sub('past_due','e6'),{catalog,apply});
+ assert.deepEqual(apply.log,[['ent','u1',{whiteLabel:true},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}],['ent','u1',{whiteLabel:false},{subscriptionId:'sub_1',eventAt:1800000000,onlyCurrent:false}]]);
 });
 
 test('checkout is created server-side with metadata binding account, project and price',async()=>{
@@ -98,10 +98,10 @@ test('checkout refuses products that would have no effect for this account kind'
  const fetch=async()=>new Response(JSON.stringify({url:'https://checkout.stripe.com/c/x'}),{status:200});
  const base={secretKey:'k',catalog:priceCatalog(env),accountId:'u1',origin:'https://app.example',fetch};
  await assert.rejects(createCheckout({...base,accountKind:'pro',priceId:'price_prem',projectId:'p1'}),e=>e.status===400);
- await assert.rejects(createCheckout({...base,accountKind:'private',priceId:'price_studio_m'}),e=>e.status===400);
+ await assert.rejects(createCheckout({...base,accountKind:'private',priceId:'price_pro10'}),e=>e.status===400);
  await assert.rejects(createCheckout({...base,accountKind:'private',priceId:'price_wla'}),e=>e.status===400);
- assert.ok((await createCheckout({...base,accountKind:'pro',priceId:'price_studio_m'})).url);
- assert.ok((await createCheckout({...base,accountKind:'pro',priceId:'price_ext6',projectId:'p1'})).url);
+ assert.ok((await createCheckout({...base,accountKind:'pro',priceId:'price_pro10'})).url);
+ assert.ok((await createCheckout({...base,accountKind:'pro',priceId:'price_wle',projectId:'p1'})).url);
 });
 
 test('checkout route: only the project owner can pay for it and the account kind is passed on',async()=>{
@@ -126,6 +126,6 @@ test('checkout route: only the project owner can pay for it and the account kind
 
 test('a deleted subscription only switches off the subscription it refers to',async()=>{
  const apply=fakeApply(),catalog=priceCatalog(env);
- await handleEvent({id:'e10',created:1800000100,type:'customer.subscription.deleted',data:{object:{id:'sub_old',status:'canceled',metadata:{account_id:'u1'},items:{data:[{price:{id:'price_studio_m'}}]}}}},{catalog,apply});
- assert.deepEqual(apply.log.at(-1),['ent','u1',{plan:'studio',active:false,currentPeriodEnd:null},{subscriptionId:'sub_old',eventAt:1800000100,onlyCurrent:true}]);
+ await handleEvent({id:'e10',created:1800000100,type:'customer.subscription.deleted',data:{object:{id:'sub_old',status:'canceled',metadata:{account_id:'u1'},items:{data:[{price:{id:'price_wla'}}]}}}},{catalog,apply});
+ assert.deepEqual(apply.log.at(-1),['ent','u1',{whiteLabel:false},{subscriptionId:'sub_old',eventAt:1800000100,onlyCurrent:true}]);
 });

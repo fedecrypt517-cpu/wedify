@@ -2,14 +2,14 @@ import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {makeInvitation,validateConfig} from '../domain/catalog.mjs';
-import {generateToken,tokenHash} from '../domain/invitations.mjs';
+import {generateToken,tokenHash,guestDataDeadline} from '../domain/invitations.mjs';
 
 const clone=x=>structuredClone(x);
 export function slugOf(doc){
  const base=`${doc.couple.one}-${doc.couple.two}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'invito';
  return `${base}-${randomBytes(12).toString('hex')}`;
 }
-const initial=()=>({version:1,projects:[],guestLinks:[],rsvps:[],entitlements:{'couple-demo':{kind:'private',plan:'none',active:false,whiteLabel:false},'studio-demo':{kind:'pro',plan:'agency',active:true,whiteLabel:false}},extensions:[],activity:[],site:{templates:[],settings:{}}});
+const initial=()=>({version:1,projects:[],guestLinks:[],rsvps:[],entitlements:{'couple-demo':{kind:'private',plan:'none',active:false,whiteLabel:false},'studio-demo':{kind:'pro',plan:'pro50',active:true,whiteLabel:false,periodStart:'2026-01-01T00:00:00.000Z',currentPeriodEnd:'2099-01-01T00:00:00.000Z'}},credits:[],activity:[],site:{templates:[],settings:{}}});
 export async function createStore(filePath,{seed=false}={}){
  let db;let fresh=false;
  try{db=JSON.parse(await readFile(filePath,'utf8'))}catch(err){if(err.code!=='ENOENT')throw err;db=initial();fresh=true}
@@ -30,7 +30,7 @@ export async function createStore(filePath,{seed=false}={}){
   p.document=clone(doc);p.revision++;p.updatedAt=new Date().toISOString();await persist();return clone(p);
  }
  async function publishProject(id,owner,{publishedAt=new Date().toISOString(),expiresAt}){
-  const p=access(id,owner);p.published={document:clone(p.document),publishedAt,revision:p.revision};p.status='published';p.expiresAt=expiresAt;p.updatedAt=new Date().toISOString();await persist();return clone(p);
+  const p=access(id,owner);p.lockedCouple??={one:p.document.couple.one,two:p.document.couple.two};p.published={document:clone(p.document),publishedAt,revision:p.revision};p.status='published';p.expiresAt=expiresAt;p.updatedAt=new Date().toISOString();await persist();return clone(p);
  }
  async function createGuestLink(projectId,owner,{label,maxGuests=2}){
   access(projectId,owner);
@@ -52,8 +52,16 @@ export async function createStore(filePath,{seed=false}={}){
  async function changeEntitlement(owner,patch){const e=db.entitlements[owner];if(!e)throw Object.assign(new Error('Account assente'),{status:404});db.entitlements[owner]={...e,...patch};await persist();return clone(db.entitlements[owner]);}
  async function activatePrivatePlan(id,owner,plan){const p=access(id,owner);if(!['essential','premium','luxury'].includes(plan))throw Object.assign(new Error('Piano privato non valido'),{status:400});p.privateLicense={plan,active:true,activatedAt:new Date().toISOString(),mode:'demo'};await persist();return clone(p)}
  async function grantWhiteLabelEvent(id,owner,enabled=true){const p=access(id,owner);p.whiteLabelEvent=!!enabled;await persist();return clone(p)}
- async function updateExpiry(id,owner,expiresAt){const p=access(id,owner);p.expiresAt=expiresAt;await persist();return clone(p)}
- async function extendProject(id,owner,months){const p=access(id,owner);if(![6,12].includes(months))throw Object.assign(new Error('Estensione non valida'),{status:400});p.extraMonths+=months;await persist();return clone(p)}
+ // Matrimoni dei professionisti: una riga alla prima pubblicazione, che resta anche se il progetto viene eliminato.
+ async function useWedding(owner,projectId){db.credits??=[];if(db.credits.some(c=>c.owner===owner&&c.projectId===projectId))return false;db.credits.push({owner,projectId,usedAt:new Date().toISOString()});await persist();return true}
+ const weddingsUsed=async(owner,since)=>(db.credits||[]).filter(c=>c.owner===owner&&c.usedAt>=since).length;
+ // Dati degli invitati (risposte e link personali) cancellati RETENTION_DAYS dopo il matrimonio.
+ async function purgeGuestData(now=new Date()){
+  const today=now.toISOString().slice(0,10),gone=new Set(db.projects.filter(p=>today>guestDataDeadline((p.published?.document||p.document).couple.dateLocal)).map(p=>p.id));
+  const hit=new Set([...db.rsvps,...db.guestLinks].filter(x=>gone.has(x.projectId)).map(x=>x.projectId));
+  if(!hit.size)return 0;
+  db.rsvps=db.rsvps.filter(x=>!hit.has(x.projectId));db.guestLinks=db.guestLinks.filter(x=>!hit.has(x.projectId));await persist();return hit.size;
+ }
  // Area admin (demo): studio-demo è l'amministratore; template e impostazioni nello stesso file.
  const isAdmin=async owner=>owner==='studio-demo';
  async function saveSiteTemplate(row,by){const now=new Date().toISOString(),old=db.site.templates.find(t=>t.id===row.id),next={...clone(row),createdBy:old?.createdBy||by,createdAt:old?.createdAt||now,updatedBy:by,updatedAt:now};
@@ -72,7 +80,7 @@ export async function createStore(filePath,{seed=false}={}){
  if(fresh)await persist();
  return {
    isAdmin,saveSiteTemplate,deleteSiteTemplate,saveSiteSettings,siteData:async()=>clone({rows:db.site.templates.map(({id,name,description,collection,document})=>({id,name,description,collection,document})),settings:db.site.settings}),
-   createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,getOrganizer,saveOrganizer,changeEntitlement,grantWhiteLabelEvent,extendProject,updateExpiry,deleteProject,
+   createProject,updateProject,publishProject,activatePrivatePlan,createGuestLink,revokeGuestLink,addRSVP,getOrganizer,saveOrganizer,changeEntitlement,grantWhiteLabelEvent,useWedding,weddingsUsed,purgeGuestData,deleteProject,
    getProject:(id,owner)=>clone(access(id,owner)),
    listProjects:(owner)=>db.projects.filter(p=>p.owner===owner).map(clone),
    getPublished:(slug)=>{const p=db.projects.find(x=>x.slug===slug&&x.published);if(!p)return null;if(p.expiresAt&&Date.parse(p.expiresAt)<Date.now())return null;return clone({id:p.id,slug:p.slug,document:p.published.document,publishedAt:p.published.publishedAt,expiresAt:p.expiresAt,branding:p.published.document.branding})},

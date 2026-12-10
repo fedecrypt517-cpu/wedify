@@ -30,7 +30,14 @@ async function applyEvent(event,{catalog,apply}){
   await apply.recordOrder({accountId,projectId:projectId||null,product:item.product,providerRef:obj.id,status:'paid'});
   if(item.product==='private_event'&&projectId)await apply.setPrivateLicense(projectId,accountId,item.plan);
   else if(item.product==='white_label_event'&&projectId)await apply.setWhiteLabelEvent(projectId,accountId);
-  else if(item.product==='extension'&&projectId)await apply.addExtension(projectId,accountId,item.months);
+  else if(item.product==='pro_plan'){   // pacchetto annuale: 12 mesi dal pagamento
+   const start=new Date((Number(event.created)||Date.now()/1000)*1000),end=new Date(start);end.setUTCFullYear(end.getUTCFullYear()+1);
+   await apply.setEntitlement(accountId,{plan:item.plan,active:true,periodStart:start.toISOString(),currentPeriodEnd:end.toISOString()},{subscriptionId:obj.id,eventAt:event.created});
+  }else if(item.product==='pro_upgrade'){   // passaggio di piano: stessa scadenza, solo dal piano attivo indicato
+   const e=await apply.entitlement(accountId);
+   if(!e?.active||e.plan!==item.from)return {ignored:true};
+   await apply.setEntitlement(accountId,{plan:item.plan},{subscriptionId:obj.id,eventAt:event.created});
+  }
   else return {ignored:true};
   return {applied:item.product};
  }
@@ -50,12 +57,12 @@ async function applyEvent(event,{catalog,apply}){
 }
 
 // Products that actually change something for each account kind (pro publish uses entitlements, private uses the project license).
-const PRODUCTS_FOR={private:['private_event','white_label_event','extension'],pro:['organization_subscription','white_label_account','white_label_event','extension']};
+const PRODUCTS_FOR={private:['private_event','white_label_event'],pro:['pro_plan','pro_upgrade','white_label_account','white_label_event']};
 export async function createCheckout({secretKey,catalog,priceId,accountId,accountKind,projectId,origin,fetch=globalThis.fetch}){
  const item=catalog[priceId];if(!item)throw fail(400,'Prodotto non disponibile');
  if(!PRODUCTS_FOR[accountKind]?.includes(item.product))throw fail(400,'Prodotto non disponibile per questo tipo di account');
- const subscription=item.product==='organization_subscription'||item.product==='white_label_account';
- if(!subscription&&!projectId)throw fail(400,'Seleziona il matrimonio');
+ const subscription=item.product==='white_label_account',perAccount=subscription||item.product==='pro_plan'||item.product==='pro_upgrade';
+ if(!perAccount&&!projectId)throw fail(400,'Seleziona il matrimonio');
  const meta={account_id:accountId,price_id:priceId,...(projectId?{project_id:projectId}:{})};
  const form=new URLSearchParams({mode:subscription?'subscription':'payment','line_items[0][price]':priceId,'line_items[0][quantity]':'1',success_url:`${origin}/plans?checkout=ok`,cancel_url:`${origin}/plans?checkout=annullato`,client_reference_id:accountId});
  for(const [k,v] of Object.entries(meta)){form.set(`metadata[${k}]`,v);if(subscription)form.set(`subscription_data[metadata][${k}]`,v)}
