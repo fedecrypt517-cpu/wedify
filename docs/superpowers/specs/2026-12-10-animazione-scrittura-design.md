@@ -18,3 +18,13 @@ Stato: **prototipo da approvare** (`/scrittura`, visibile solo in locale e su pr
 - Crenatura sì, alternative contestuali (`calt`) no: in alcuni font le legature tra lettere sono quelle di base.
 - Copperplate e Spencerian sono le alternative libere più vicine, non riproduzioni fedeli.
 - L'ordine dei tratti è ricavato automaticamente: per qualche maiuscola complessa può differire da quello di un calligrafo.
+
+## Integrazione nell'editor (10/12/2026)
+
+Le quattro modalità sono nuove scelte di **Stile → Effetti → «Comparsa dei testi»** (`design.effects.textAnim`: `handwriting`, `writeon`, `stroke`, `calligraphy`, accanto a `same` e `typewriter`), quindi si salvano e si pubblicano come le altre impostazioni.
+
+- Valgono per i testi con un carattere calligrafico della tipografia dell'editor: Great Vibes, Pinyon Script (anche «Corsivo» del modello), Parisienne, Allura, Italianno, Alex Brush, Monsieur La Doulaise, Mrs Saint Delafield. Gli altri testi compaiono come gli altri elementi; l'editor lo dice sotto la scelta.
+- `hwWriteText` scrive sopra il testo vero, già impaginato dal browser: posizione di ogni carattere misurata con `Range`, linea di base con una sonda, stessa dimensione e colore. Il testo resta nella pagina (nascosto mentre l'inchiostro lo traccia, poi riappare sotto l'inchiostro): impaginazione, accessibilità e selezione non cambiano.
+- In queste comparse i testi calligrafici perdono il corsivo sintetico del modello e le legature (non coinciderebbero con i tracciati).
+- Sequenza: copertina dopo l'apertura della busta (nomi, poi gli altri testi), poi le sezioni allo scorrimento, un testo alla volta e ognuno non prima del suo ritardo di comparsa. Durata per testo al massimo 4,5 s.
+- Con «riduci movimento» i testi compaiono subito.

@@ -34,7 +34,7 @@ export const hwMissing=(font,text)=>[...new Set([...text].filter(c=>c!==' '&&c!=
 const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261);
-const light=c=>{const n=parseInt(String(c).slice(1,7),16);return isNaN(n)?0:((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+const light=c=>{const v=String(c).match(/\d+(\.\d+)?/g),n=parseInt(String(c).slice(1,7),16),[r,g,b]=String(c)[0]==='#'?[n>>16&255,n>>8&255,n&255]:(v||[]).map(Number);return isNaN(r)?0:(r*.299+g*.587+b*.114)/255};
 const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent?.appendChild(e);return e};
 
 /** Profilo di velocità lungo un tratto: più lento nelle curve, accelerazione e frenata agli estremi. */
@@ -64,8 +64,8 @@ export async function hwMount(host,options={}){
  const o={...HW_DEFAULTS,...options},m=MODE[o.mode]||MODE.handwriting,font=await loadHwFont(o.font,o.base);
  const upm=font.upm,k=o.size/upm,rand=rng(hash(o.text+o.font+o.mode)),id=`hw${++uid}`;
  host.querySelector(':scope>svg.hw')?.remove();
- const svg=el('svg',{class:'hw','aria-label':o.text.replace(/\n/g,' '),role:'img',overflow:'visible'});
- svg.style.cssText=`display:block;width:100%;height:auto;overflow:visible;${o.ink&&o.mode!=='none'&&light(o.color)<.55?'mix-blend-mode:multiply;':''}`;
+ const fixed=o.glyphs,svg=el('svg',fixed?{class:'hw','aria-hidden':'true',overflow:'visible'}:{class:'hw','aria-label':o.text.replace(/\n/g,' '),role:'img',overflow:'visible'});
+ svg.style.cssText=`${fixed?'position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none;':'display:block;width:100%;height:auto;'}overflow:visible;${o.ink&&o.mode!=='none'&&light(o.color)<.55?'mix-blend-mode:multiply;':''}`;
  const defs=el('defs',{},svg),root=el('g',{transform:`scale(${k})`},svg);
  if(o.ink){                                       // inchiostro su carta: bordi assorbiti e densità non uniforme
   const f=el('filter',{id:`${id}-ink`,x:'-4%',y:'-10%',width:'108%',height:'120%','color-interpolation-filters':'sRGB'},defs);
@@ -80,7 +80,21 @@ export async function hwMount(host,options={}){
  // Impaginazione: righe centrate, avanzamento e crenatura del font.
  const lines=String(o.text).split('\n'),lh=upm*o.lineHeight,segs=[],missing=hwMissing(font,o.text);
  let n=0,words=[];
- lines.forEach((line,li)=>{
+// Testo già impaginato dal browser: ogni carattere nella sua posizione (px, linea di base), parole separate dagli spazi.
+ if(fixed){let word=[];
+  for(const q of fixed){const g=glyphOf(font,q.c);if(q.c===' '||!g){if(word.length){words.push(word);word=[]}continue}
+   const gx=q.x/k,y=q.y/k,gg=el('g',{transform:`translate(${gx.toFixed(1)} ${y.toFixed(1)})`},ink),glyph={c:q.c,strokes:[]};
+   if(m.reveal){
+    const mask=el('mask',{id:`${id}-m${n}`,maskUnits:'userSpaceOnUse',x:-upm*2,y:-upm*3,width:upm*6,height:upm*6},defs);
+    const mg=el('g',{fill:'none',stroke:'#fff','stroke-linecap':'round','stroke-linejoin':'round'},mask);
+    glyph.ink=el('path',{d:g.o,mask:`url(#${id}-m${n})`},gg);if(o.mode==='writeon'&&o.ink)glyph.dry=(.84+.12*rand()).toFixed(2);
+    g.s.forEach(([sw,d,mark],si)=>glyph.strokes.push({p:el('path',{d,'stroke-width':sw},mg),mark,key:`${o.font}|${q.c}|${si}|${o.mode}`,gx,y,g:glyph}))}
+   else{const sg=el('g',{fill:'none',stroke:o.color,'stroke-width':(upm*.034).toFixed(1),'stroke-linecap':'round','stroke-linejoin':'round'},gg);
+    g.s.forEach(([,d,mark],si)=>glyph.strokes.push({p:el('path',{d},sg),mark,key:`${o.font}|${q.c}|${si}|${o.mode}`,gx,y}))}
+   word.push(glyph);n++}
+  if(word.length)words.push(word);
+ }
+ else lines.forEach((line,li)=>{
   const chars=[...line];let w=0;const xs=[];
   chars.forEach((c,i)=>{xs.push(w);const g=glyphOf(font,c);w+=(g?g.a:upm*.3)+(font.kern[c+(chars[i+1]||'')]||0)});
   const x0=o.align==='left'?0:o.align==='right'?-w:-w/2,y=li*lh;let word=[];
@@ -107,7 +121,7 @@ export async function hwMount(host,options={}){
   if(word.length)words.push(word);
  });
  // Svolazzo finale (calligrafia): curva piena che si assottiglia, rivelata come un tratto di penna.
- if(o.mode==='calligraphy'&&o.flourish&&words.length){
+ if(!fixed&&o.mode==='calligraphy'&&o.flourish&&words.length){
   const last=lines.length-1,lw=[...lines[last]].reduce((s,c)=>s+(glyphOf(font,c)?.a||upm*.3),0),x0=o.align==='left'?0:o.align==='right'?-lw:-lw/2;
   const y=last*lh+upm*.2,sx=x0+lw*.12,ex=x0+lw*1.02,W=upm*.05,C=[],L=[],R=[];
   const bz=(t,a,b,c,d)=>(1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d;
@@ -123,8 +137,8 @@ export async function hwMount(host,options={}){
  if(pen){el('path',{d:`M0 0L${upm*.05} ${-upm*.55}L${upm*.11} ${-upm*.6}L${upm*.06} ${-upm*.04}Z`,fill:'#3a3128',opacity:.82},pen);el('path',{d:`M${upm*.05} ${-upm*.55}L${upm*.08} ${-upm*.9}`,stroke:'#b8925a','stroke-width':upm*.035,'stroke-linecap':'round'},pen)}
  host.appendChild(svg);
  // Inquadratura: la forma reale delle lettere (svolazzi compresi), con un margine.
- const bb=root.getBBox(),pad=o.size*.18;
- svg.setAttribute('viewBox',`${(bb.x*k-pad).toFixed(1)} ${(bb.y*k-pad).toFixed(1)} ${(bb.width*k+2*pad).toFixed(1)} ${(bb.height*k+2*pad).toFixed(1)}`);
+ if(!fixed){const bb=root.getBBox(),pad=o.size*.18;
+ svg.setAttribute('viewBox',`${(bb.x*k-pad).toFixed(1)} ${(bb.y*k-pad).toFixed(1)} ${(bb.width*k+2*pad).toFixed(1)} ${(bb.height*k+2*pad).toFixed(1)}`)}
  // Calendario: tratti nell'ordine della penna; punti e accenti alla fine della parola, come si fa a mano.
  const sched=[];let t=0;const J=v=>1+(rand()*2-1)*o.variation*v;
  words.forEach((word,wi)=>{
@@ -142,7 +156,7 @@ export async function hwMount(host,options={}){
   s.p.style.strokeDasharray=`${w.L} ${w.L}`;s.p.style.strokeDashoffset=w.L;
   sched.push({s,w,t0:t,t1:t+dur,o:.9+.1*rand()});t+=dur;
  }
- const total=t||1,scale=o.duration>0?o.duration*1000/total:1;
+ const total=t||1,scale=o.duration>0?o.duration*1000/total:o.maxDuration>0?Math.min(1,o.maxDuration/total):1;
  sched.forEach(e=>{e.t0*=scale;e.t1*=scale});
  const end=total*scale;
  let raf=0,start=0,done=null,last=-1;
@@ -177,4 +191,84 @@ export async function hwMount(host,options={}){
  };
  reset();
  return ctl;
+}
+
+// ——— Testi già impaginati (invito ed editor) ———
+// Carattere dell'editor → tracciati ricavati dallo stesso font: la scrittura coincide con il testo finale.
+const FAMILY={'great vibes':'moderna','pinyon script':'classica','parisienne':'romantica','allura':'spencerian','italianno':'italiano',
+ 'alex brush':'pennello','monsieur la doulaise':'copperplate','mrs saint delafield':'firma','dancing script':'naturale','sacramento':'minimal'};
+const famOf=cs=>cs.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g,'');
+function textNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),out=[];while(w.nextNode())if(!w.currentNode.parentElement.closest('svg.hw'))out.push(w.currentNode);return out}
+/** Font di scrittura per un testo, o null se non può essere scritto a mano (carattere non calligrafico, grassetto,
+ *  corsivo sintetico, testo con sfumatura, caratteri senza tracciato): in quel caso compare come gli altri elementi. */
+export function hwFontFor(el){
+ let id=null;
+ for(const t of textNodes(el)){if(!t.nodeValue.trim())continue;
+  const cs=getComputedStyle(t.parentElement),f=FAMILY[famOf(cs).toLowerCase()];
+  if(!f||cs.fontStyle!=='normal'||+cs.fontWeight>=600||cs.backgroundClip==='text'||cs.webkitBackgroundClip==='text'||(id&&id!==f))return null;
+  id=f}
+ return id;
+}
+// Posizione di ogni carattere (px rispetto all'elemento, sulla linea di base), raggruppati per stile (dimensione, colore).
+function placeRuns(el){
+ const R=el.getBoundingClientRect(),s=R.width/(el.offsetWidth||R.width||1)||1,runs=[];
+ let cur=null;
+ for(const t of textNodes(el)){
+  const cs=getComputedStyle(t.parentElement),up=cs.textTransform==='uppercase';
+  let z=1;for(let a=t.parentElement;a&&a!==el;a=a.parentElement)z*=parseFloat(getComputedStyle(a).zoom)||1;   // es. nomi rimpiccioliti per stare nella riga
+  const key=`${cs.fontSize}|${cs.color}|${z}`;
+  if(!cur||cur.key!==key){
+   if(!t.nodeValue.trim())continue;
+   const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';
+   t.parentNode.insertBefore(probe,t);const base=probe.getBoundingClientRect().top;probe.remove();
+   cur={key,size:parseFloat(cs.fontSize)*z,color:cs.color,base,glyphs:[]};runs.push(cur);
+  }
+  const r=document.createRange(),txt=t.nodeValue;
+  for(let i=0;i<txt.length;i++){
+   const c=up?txt[i].toUpperCase():txt[i];
+   if(/\s/.test(c)){cur.glyphs.push({c:' '});continue}
+   r.setStart(t,i);r.setEnd(t,i+1);const q=r.getClientRects()[0];if(!q)continue;
+   cur.glyphs.push({c,x:(q.left-R.left)/s-el.clientLeft,top:q.top});
+  }
+ }
+ // linea di base: stessa distanza dalla cima del carattere misurata con la sonda (vale per tutte le righe dello stile)
+ for(const run of runs){const f=run.glyphs.find(g=>g.top!==undefined),off=f?run.base-f.top:0;
+  for(const g of run.glyphs)if(g.top!==undefined)g.y=(g.top+off-R.top)/s-el.clientTop}
+ return runs;
+}
+/** Prepara un testo dell'invito alla scrittura: se il carattere è calligrafico, toglie il corsivo sintetico che il modello
+ *  applica ai titoli (inclinerebbe lettere già inclinate e non coinciderebbe con i tracciati) e lo nasconde. */
+export function hwPrepare(el){
+ const has=textNodes(el).filter(t=>t.nodeValue.trim()).map(t=>t.parentElement);
+ if(!has.length||!has.every(p=>FAMILY[famOf(getComputedStyle(p)).toLowerCase()]))return null;
+ for(const p of new Set([el,...has]))if(getComputedStyle(p).fontStyle!=='normal')p.style.fontStyle='normal';
+ const f=hwFontFor(el);if(f)el.classList.add('hw-hide');return f;
+}
+/** Scrive a mano il testo di el nella sua posizione: il testo vero resta nella pagina (nascosto mentre l'inchiostro
+ *  lo traccia, poi riappare identico), quindi impaginazione, accessibilità e selezione non cambiano. */
+export async function hwWriteText(el,{mode='handwriting',font,maxDuration=0,base}={}){
+ font??=hwFontFor(el);if(!font){el.classList.remove('hw-hide');return}
+ const data=await loadHwFont(font,base);
+ if(textNodes(el).some(t=>hwMissing(data,t.nodeValue).length)){el.classList.remove('hw-hide');return}
+ el.classList.add('hw-hide');
+ // il carattere della pagina deve essere caricato, altrimenti le posizioni sarebbero quelle del carattere di riserva
+ const fam=famOf(getComputedStyle(textNodes(el).find(t=>t.nodeValue.trim()).parentElement));
+ await document.fonts?.load?.(`16px "${fam}"`).catch(()=>{});
+ if(document.fonts?.check&&!document.fonts.check(`16px "${fam}"`)){el.classList.remove('hw-hide');return}
+ const pos=getComputedStyle(el).position==='static';if(pos)el.style.position='relative';
+ const layer=document.createElement('span');layer.className='hw-layer';layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none';el.appendChild(layer);
+ el.classList.remove('hw-hide');const runs=placeRuns(el);el.classList.add('hw-hide');   // colore vero: misurato senza la trasparenza (nessun disegno nel frattempo)
+ const chars=runs.reduce((n,r)=>n+r.glyphs.length,0),cap=maxDuration||Math.min(4500,1200+45*chars);
+ for(const run of runs){
+  const box=document.createElement('span');box.style.cssText='position:absolute;left:0;top:0';layer.appendChild(box);
+  const c=await hwMount(box,{mode,font,base,glyphs:run.glyphs,text:run.glyphs.map(g=>g.c).join(''),size:run.size,color:run.color,
+   maxDuration:cap*run.glyphs.length/(chars||1),letterPause:mode==='calligraphy'?50:30,wordPause:200});
+  await c.play();
+ }
+ // il testo vero riprende il posto dell'inchiostro con una dissolvenza incrociata
+ // prima riappare il testo sotto l'inchiostro (stessa forma, stessa posizione), poi l'inchiostro si ritira: nessun attimo più chiaro
+ el.classList.replace('hw-hide','hw-fadein');await new Promise(r=>setTimeout(r,650));
+ layer.style.transition='opacity .45s ease';layer.style.opacity='0';await new Promise(r=>setTimeout(r,480));
+ layer.remove();el.classList.remove('hw-fadein');if(pos)el.style.position='';
 }

@@ -5,6 +5,7 @@ import {tbAttr,boxStyle,decoSrc,DECO_LOOKS,lookOf,LOOK_SVG,SHAPES} from './text-
 import {envTint} from './envelope-colors.js';
 import {waxSealAsset,waxMonogramTone} from './wax-assets.js';
 import {formatWeddingDate,rsvpFormHtml,bindRsvp,createMusic} from './invite-runtime.js';
+import {hwWriteText,hwPrepare} from './handwriting.js';
 
 const ID=/^[a-z0-9-]+$/;
 const pick=(v,list,def)=>list.includes(v)?v:def;
@@ -243,7 +244,7 @@ export function renderAtelier(doc,ctx={}){
  const photoPaint=safeLink(doc.venue?.images?.[0])?'<svg class="envc-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="photo-paint" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".6" result="b"/><feColorMatrix in="b" type="saturate" values=".72" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope=".8" intercept=".2"/><feFuncG type="linear" slope=".8" intercept=".2"/><feFuncB type="linear" slope=".8" intercept=".19"/></feComponentTransfer></filter></svg>':'';
  // Filtri SVG solo se un decoro o il paesaggio usa rilievo a secco o incisione.
  const themeLook=[d.art?.landscapeLook,...Object.values(d.textBoxes||{}).map(b=>b?.look)].map(lookOf).some(k=>k==='emboss'||k==='etching')?LOOK_SVG:'';
- return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.oneTone?' one-tone':''}${d.layout?.cards?' cards':''}${a.edge?' has-edge':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}${sky?' sky-daynight':''}${jr?' journey':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?' data-type="typewriter"':''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
+ return `<div class="atelier theme-${a.theme} env-${a.envelope}${o.paint?'':' no-paint'}${a.dark?' dark':''}${a.tinted?' tinted':''}${a.oneTone?' one-tone':''}${d.layout?.cards?' cards':''}${a.edge?' has-edge':''}${a.wc?' wc-decor':''}${ctx.preview?' in-studio':''}${sky?' sky-daynight':''}${jr?' journey':''} anim-${appear(d.effects).anim}"${appear(d.effects).type?` data-type="${appear(d.effects).type}"`:''} style="${vars}${tint?`;--envc:${tint.filter}`:''}"${tint?' data-envc':''} data-falling="${o.falling}" data-amount="${o.amount}">${tint?tint.svg:''}${themeLook}${photoPaint}
  ${o.grain?'<div class="grain"></div>':''}<div class="vignette"></div><div class="leak"></div>
  <div class="stage" aria-label="Busta chiusa. Tocca il sigillo per aprire"><div class="backdrop"></div><div class="godray"></div>
   <div class="intro"${tbAttr('intro-title',d.textBoxes?.['intro-title'])}>${X('intro-title','Un invito speciale per te')}<small>${h(doc.couple.one)} &amp; ${h(doc.couple.two)}</small></div>
@@ -322,7 +323,7 @@ export const DESIGN_W=430;
 // Telefono e tablet a tutta larghezza; sul PC una colonna di 640 px (fuori, il colore scelto).
 export const APPEAR_ORDERS=['decor-text-image','decor-image-text','text-decor-image','text-image-decor','image-decor-text','image-text-decor','together'];
 const appear=E=>{const o=APPEAR_ORDERS.includes(E?.order)?E.order:'decor-text-image',st=g=>o==='together'?0:o.split('-').indexOf(g)*.7;
- return{vars:[['--st-decor',`${st('decor')}s`],['--st-text',`${st('text')}s`],['--st-img',`${st('image')}s`]],anim:['fade','zoom'].includes(E?.anim)?E.anim:'rise',type:E?.textAnim==='typewriter'}};
+ return{vars:[['--st-decor',`${st('decor')}s`],['--st-text',`${st('text')}s`],['--st-img',`${st('image')}s`]],anim:['fade','zoom'].includes(E?.anim)?E.anim:'rise',type:E?.textAnim&&E.textAnim!=='same'&&['typewriter','handwriting','writeon','stroke','calligraphy'].includes(E.textAnim)?E.textAnim:''}};
 export const CLOCK_SEPS=['none','template','line','diamond','colon','heart','dot'];
 // Separatore tra giorni, ore, minuti e secondi: «template» è il rametto del set di decori.
 const clockSep=(k,a)=>!CLOCK_SEPS.includes(k)||k==='none'?'':`<i class="sep sep-${k}" aria-hidden="true">${k==='template'?`<img src="${a.sprig}" alt="">`:{diamond:'◆',colon:':',heart:'♥'}[k]||''}</i>`;
@@ -453,6 +454,9 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   if(sec){const s=$(`[data-section="${sec}"]`);if(s)scrollY=Math.max(0,Math.round(s.getBoundingClientRect().top+pageYOffset-12))}
   if(store){store.setItem('wedify-atelier-open','1');const keep=()=>{if(!dead&&innerHeight>100&&!document.hidden)store.setItem('wedify-atelier-y',String(Math.round(window.scrollY)))};addEventListener('scroll',keep,{passive:true});cleanups.push(()=>removeEventListener('scroll',keep))}
   $('.music').hidden=!music.has;const go=()=>scrollTo({top:scrollY,behavior:'instant'});go();if(scrollY)[150,600].forEach(ms=>timers.push(setTimeout(go,ms)));
+  // Testi scritti a mano: nascosti finché la penna non li traccia; quelli della copertina subito dopo l'apertura, in fila.
+  if(HW.includes(root.dataset.type)&&!reduce){$$('[data-tb]:not([data-countdown])').forEach(el=>{if(!el.closest('.deco-free'))hwPrepare(el)});
+   $$('.hero .hw-hide').forEach((el,i)=>hwQueue(el,i?0:700))}
   requestAnimationFrame(()=>{$('.hero')?.classList.add('in');$('.vista')?.classList.add('in')});
   // Bordo di schiuma: scorre con la pagina; col movimento ridotto resta fermo.
   if(root.classList.contains('has-edge')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const surf=()=>root.style.setProperty('--sy',Math.round(scrollY));surf();addEventListener('scroll',surf,{passive:true});cleanups.push(()=>removeEventListener('scroll',surf))}
@@ -489,6 +493,10 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
   for(const t of [el,...el.querySelectorAll('[data-tb]')].filter(x=>x.matches('[data-tb]:not([data-countdown])'))){const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),parts=[];
    while(w.nextNode())if(w.currentNode.nodeValue.trim())parts.push([w.currentNode,w.currentNode.nodeValue]);if(!parts.length)continue;parts.forEach(([x])=>x.nodeValue='');
    let i=0,k=0;const tick=()=>{if(dead)return;const [x,full]=parts[i];x.nodeValue=full.slice(0,++k);if(k>=full.length){i++;k=0}if(i<parts.length)timers.push(setTimeout(tick,38))};timers.push(setTimeout(tick,delay+250*n++))}}
+ // Scrittura a mano: un testo alla volta, ognuno non prima del suo ritardo di comparsa (busta → nomi → data → frase…).
+ const HW=['handwriting','writeon','stroke','calligraphy'];let hwChain=Promise.resolve();
+ function hwQueue(el,delay){const at=performance.now()+delay;
+  hwChain=hwChain.then(()=>new Promise(r=>timers.push(setTimeout(r,Math.max(0,at-performance.now()))))).then(()=>dead?null:hwWriteText(el,{mode:root.dataset.type})).catch(()=>el.classList.remove('hw-hide'))}
  // Ogni elemento delle sezioni compare quando entra nello schermo: prima il gruppo scelto (--st), poi dall'alto in basso.
  const APPEAR='main section:not(.hero) :is(.rise>*,.divider,.wc,.corner,.vborder,.custom-text)';
  function startScroll(){
@@ -496,7 +504,8 @@ export function mountAtelier(target,doc,{preview=false,slug='',guestToken='',gre
    const st=hit.map(e=>parseFloat(getComputedStyle(e.target).getPropertyValue('--st'))||0),stages=[...new Set(st)].sort((a,b)=>a-b),seen={};
    hit.forEach((e,i)=>{const el=e.target,k=stages.indexOf(st[i]),ad=Math.round((k*.7+(seen[k]=(seen[k]??-1)+1)*.15)*100)/100;
     el.style.setProperty('--ad',ad+'s');el.classList.add('in');io.unobserve(el);
-    if(root.dataset.type==='typewriter'&&!reduce&&el.matches('.rise>*,.custom-text')&&!el.closest('.deco-free'))typewrite(el,ad*1000)})},{rootMargin:'0px 0px -12% 0px'});
+    if(root.dataset.type==='typewriter'&&!reduce&&el.matches('.rise>*,.custom-text')&&!el.closest('.deco-free'))typewrite(el,ad*1000);
+    else [el,...el.querySelectorAll('.hw-hide')].filter(x=>x.classList.contains('hw-hide')).forEach(x=>hwQueue(x,ad*1000))})},{rootMargin:'0px 0px -12% 0px'});
   $$(`${APPEAR}, .step, .divider, .wc:not(.vista), .mapwin`).forEach(el=>io.observe(el));cleanups.push(()=>io.disconnect());
   const tl=$('.timeline'),trav=$('.traveler'),steps=$$('.step');let tCur=0,tPrev=0;
   if(tl?.querySelector('.tl-svg')){layoutPath(tl);document.fonts?.ready.then(()=>!dead&&layoutPath(tl));const ro=new ResizeObserver(()=>{if(tl.clientWidth!==tl._w)layoutPath(tl)});ro.observe(tl);cleanups.push(()=>ro.disconnect())}

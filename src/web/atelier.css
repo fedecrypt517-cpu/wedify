@@ -92,8 +92,14 @@ html:has(.atelier){scroll-behavior:auto}
 .atelier h1{font-family:var(--script);color:var(--ink2);--fs0:clamp(58px,73.1px,104px);font-size:clamp(58px,73.1px,104px);line-height:1.02;margin:27.96px 0 18.64px}
 .atelier h1 .w{display:inline-block;white-space:nowrap}
 .atelier h1 .amp{display:block;font-size:.42em;color:var(--gold);margin:-.1em 0}
+/* Comparsa dei testi scritti a mano (handwriting.js): il testo vero resta al suo posto, trasparente mentre l'inchiostro lo traccia. */
+.atelier:is([data-type=handwriting],[data-type=writeon],[data-type=stroke],[data-type=calligraphy]) [data-tb]{font-variant-ligatures:none}
+.atelier .hw-hide,.atelier .hw-hide *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+.atelier .hw-fadein,.atelier .hw-fadein *{animation:hw-in .6s ease both}
+@keyframes hw-in{from{color:transparent}}
 .atelier h1 .ch{display:inline-block;opacity:0;transform:translateY(.35em) rotate(4deg);filter:blur(10px);transition:opacity 1.4s var(--expo),transform 1.8s var(--expo),filter 1.4s var(--expo)}
-.atelier .hero.in h1 .ch{opacity:1;transform:none;filter:none}
+.atelier .hero.in h1 .ch,.atelier :is(.hw-hide,.hw-fadein) .ch{opacity:1;transform:none;filter:none}
+.atelier :is(.hw-hide,.hw-fadein) .ch{transition:none}
 .atelier h2{--fs0:clamp(36px,43px,58px);font-size:clamp(36px,43px,58px);font-style:italic;line-height:1.05;margin:18.64px 0}
 .atelier p{margin:0}
 .atelier .lead{font-family:var(--serif);--fs0:clamp(19px,21.5px,24px);font-size:clamp(19px,21.5px,24px);line-height:1.45;max-width:30ch;margin:0 auto}

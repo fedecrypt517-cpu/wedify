@@ -30,3 +30,14 @@ test('CSS e runtime: ritardo per gruppo, tre animazioni, macchina da scrivere ch
  assert.match(at,/function typewrite\(/);assert.match(at,/typewriter[\s\S]{0,200}!reduce|!reduce[\s\S]{0,200}typewriter/);
  assert.match(app,/'design\.effects\.order'/);assert.match(app,/'design\.effects\.anim'/);assert.match(app,/'design\.effects\.textAnim'/);
 });
+
+test('comparsa dei testi a mano: 4 modalità del motore di scrittura, validate e scelte nell’editor',()=>{
+ for(const m of ['handwriting','writeon','stroke','calligraphy']){
+  assert.match(root(renderAtelier(doc({textAnim:m}))),new RegExp(`data-type="${m}"`));
+  assert.equal(validateConfig(doc({textAnim:m})).valid,true,m);
+  assert.ok(app.includes(`['${m}','`),m);
+ }
+ assert.doesNotMatch(root(renderAtelier(doc({textAnim:'same'}))),/data-type=/);
+ assert.match(at,/from '\.\/handwriting\.js'/);assert.match(at,/hwWriteText\(/);
+ assert.match(app,/carattere calligrafico/);   // l’editor dice quali testi possono essere scritti a mano
+});
