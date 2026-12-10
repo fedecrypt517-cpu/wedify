@@ -60,3 +60,18 @@ test('Dress code: sezione facoltativa per tutti i template, nascosta senza testo
 test('icone e decori della suite in libreria',()=>{
  for(const n of ['ico-arco','ico-sigillo','suite-dresscode'])assert.match(JSON.stringify(DECO_CATALOG),new RegExp(n),n);
 });
+
+// Errore ripetuto (10/12/2026): il motore ribalta la patta interna, quindi il file va salvato con la punta in su (base piena in basso).
+test('buste orizzontali: patta interna con la punta in su, patta esterna con la punta in giù',async()=>{
+ const run=(await import('node:child_process')).execFileSync;
+ const out=run('python',['-c',`
+from PIL import Image
+import numpy as np
+for n in ['ocean','suite']:
+  for k in ['flap-in','flap-out']:
+    a=np.asarray(Image.open('src/web/assets/atelier/envelopes/%s-%s.webp'%(n,k)).convert('RGBA'))[...,3]
+    print(n,k,int((a[2]>128).mean()*100),int((a[-3]>128).mean()*100))`],{encoding:'utf8'});
+ for(const l of out.trim().split('\n')){const [n,k,top,bot]=l.trim().split(/\s+/);
+  if(k==='flap-in')assert.ok(+bot>80&&+top<20,`${n} ${k}: punta in su attesa (${top}/${bot})`);
+  else assert.ok(+top>80&&+bot<20,`${n} ${k}: punta in giù attesa (${top}/${bot})`)}
+});

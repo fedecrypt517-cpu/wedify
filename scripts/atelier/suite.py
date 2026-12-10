@@ -37,7 +37,8 @@ def envelope():
     fo = cl.convert('RGBA'); fo.putalpha(m)
     fo.crop((177, 144, 847, 144 + 345)).resize((W, FH), Image.LANCZOS).save(A / 'envelopes/suite-flap-out.webp', 'WEBP', quality=86, method=6)
     c = load('patta-interna'); a = cut_grey(c); img, al = crop(rgba(c, a), a, pad=0)
-    ImageOps.flip(Image.fromarray(img).resize((W, FH), Image.LANCZOS)).save(A / 'envelopes/suite-flap-in.webp', 'WEBP', quality=86, method=6)
+    # punta in su come nella foto: il motore la ribalta da solo quando la patta si apre (non capovolgere qui)
+    Image.fromarray(img).resize((W, FH), Image.LANCZOS).save(A / 'envelopes/suite-flap-in.webp', 'WEBP', quality=86, method=6)
     print('busta ok')
 
 def singles():
