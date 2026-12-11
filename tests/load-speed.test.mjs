@@ -39,11 +39,11 @@ test('home dei visitatori: immagini e font della parte alta partono con l’HTML
  const server=await createServer({dataPath:join(dir,'s.json'),root:process.cwd(),demo:true});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
  const page=async(path,headers={})=>(await fetch(base+path,{headers})).text();
- const img='<link rel="preload" as="image" href="/assets/home-photo.webp" fetchpriority="high"/>';
+ const img='<link rel="preload" as="image" href="/assets/home2-hero.webp" fetchpriority="high"/>';
  const font='<link rel="preload" as="font" href="/assets/cormorant.woff2" type="font/woff2" crossorigin/>';
  try{
   for(const p of ['/home','/']){const t=await page(p);assert.ok(t.includes(img),p);assert.ok(t.includes(font),p);assert.ok(t.indexOf(img)<t.indexOf('</head>'),p)}
-  const prova=await page('/prova');assert.ok(prova.includes(font));assert.ok(!prova.includes('home-photo'));
-  const signed=await page('/',{cookie:'wedify_rt=x'});assert.ok(!signed.includes('home-photo'),'chi ha l’accesso vede lo studio, non la home');
+  const prova=await page('/prova');assert.ok(prova.includes(font));assert.ok(!prova.includes('home2-hero'));
+  const signed=await page('/',{cookie:'wedify_rt=x'});assert.ok(!signed.includes('home2-hero'),'chi ha l’accesso vede lo studio, non la home');
  }finally{await new Promise(r=>server.close(r));await rm(dir,{force:true,recursive:true})}
 });

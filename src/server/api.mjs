@@ -45,7 +45,7 @@ function detectMedia(buf,kind){
  return null;
 }
 const FONT_HINTS=['cormorant','cormorant-italic','inter'].map(f=>['font',`/assets/${f}.woff2`,' type="font/woff2" crossorigin']);
-const HOME_HINTS=[['image','/assets/home-photo.webp',' fetchpriority="high"'],...['home-olive-a','home-olive-b','home-olive-c','wedify-mark'].map(f=>['image',`/assets/${f}.webp`,''])];
+const HOME_HINTS=[['image','/assets/home2-hero.webp',' fetchpriority="high"'],['image','/assets/wedify-mark.webp','']];
 // Title e description per pagina, con canonical e Open Graph per le anteprime dei link (WhatsApp, Facebook).
 const HOME_META=['Inviti di matrimonio digitali con busta e ceralacca · Wedify','Inviti di matrimonio da aprire dal telefono: busta, sigillo in ceralacca e musica. Gli ospiti rispondono dall’invito e voi vedete chi viene.'];
 export const PAGE_META={'/':HOME_META,'/home':HOME_META,
