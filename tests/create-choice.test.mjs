@@ -20,8 +20,8 @@ test('la home invita a creare l\'invito e /crea offre da zero o da template',()=
  assert.match(app,/create:'\/crea'/);
  assert.match(fn('async function route('),/currentPage\(\)==='create'\)return await createPage\(\)/);
  const c=fn('async function createPage(');
- assert.match(c,/data-nav="\/prova\?start=zero"/);
- assert.match(c,/data-nav="\/crea\?da=template"/);
+ assert.match(c,/'\/prova\?start=zero'/);
+ assert.match(c,/'\/crea\?da=template'/);
  assert.match(c,/data-nav="\/prova\?template=\$\{t\.id\}"/);
  assert.match(api,/'\/prova','\/accedi','\/crea'(,'\/admin')?(,'\/home')?(,'\/termini')?(,'\/privacy')?(,'\/prezzi')?\]\.includes\(pathname\)/);
 });
