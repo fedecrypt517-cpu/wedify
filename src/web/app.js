@@ -698,7 +698,7 @@ async function homeNewPage(){
 <p>Creare un invito di nozze non è mai stato così emozionante: una busta digitale, un’esperienza indimenticabile.</p>
 <div class="hn-cta"><button class="hn-gold" data-nav="/crea">Iniziate ora ${arrow}</button><button class="hn-ghost" data-demo>${ic('<path d="M8 5.5v13l11-6.5z"/>')}Scoprite Wedify</button></div>
 <p class="hn-note">Provate l’editor gratis, senza account.</p></div>
-<img class="hn-hero-img" src="/assets/home2-hero.webp" alt="Busta color avorio con sigillo di ceralacca dorato accanto all’invito aperto, tra rose bianche" width="763" height="378" fetchpriority="high"></section>
+<img class="hn-hero-img" src="/assets/home2-hero.webp" alt="Busta color avorio con sigillo di ceralacca dorato accanto all’invito di Sofia e Leonardo, tra rose bianche" width="1024" height="512" fetchpriority="high"></section>
 <ul class="hn-benefits">
 <li>${ic('<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/>')}<span><strong>Eleganza senza tempo</strong><small>${n} collezioni d’autore</small></span></li>
 <li>${ic('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>')}<span><strong>Personalizzazione totale</strong><small>Ogni dettaglio è vostro</small></span></li>
@@ -710,12 +710,12 @@ async function homeNewPage(){
 <button class="lp-arrow lp-next" data-carousel="1" aria-label="Collezioni successive">›</button></div></section>
 <section class="hn-sec hn-how" id="come-funziona"><div class="hn-how-text"><h2><em>Come funziona?</em></h2><p>In pochi semplici passi, il vostro invito è pronto</p>
 <ol class="hn-steps"><li><b>1</b><strong>Personalizzate</strong><span>Scegliete un template e modificate testi, colori e dettagli</span></li><li><b>2</b><strong>Anteprima</strong><span>Vedete l’invito in tempo reale, anche sul telefono</span></li><li><b>3</b><strong>Pubblicate</strong><span>Condividete il link con i vostri ospiti</span></li></ol></div>
-<img class="hn-how-img" src="/assets/home2-devices.webp" alt="L’invito Wedify aperto su computer portatile e telefono" width="623" height="222" loading="lazy"></section>
+<img class="hn-how-img" src="/assets/home2-devices.webp" alt="Un invito Wedify aperto sul computer portatile e la sua busta sul telefono" width="1024" height="369" loading="lazy"></section>
 <section class="hn-sec hn-couple" id="prezzi"><div class="hn-couple-text"><h2>Per gli ospiti è una lettera da aprire</h2>
 <p>Il link si apre nel browser del telefono, senza app. Un tocco sul sigillo lo spezza, la busta si apre e parte la vostra musica.</p>
 <ul class="hn-checks">${check('Conto alla rovescia, luoghi con la mappa e programma')}${check('Risposte con adulti, bambini e allergie in un elenco')}${check('Un link per tutti o un link personale per famiglia')}</ul></div>
 <div class="hn-price"><p>Per gli sposi</p><strong>89 €</strong><span>a matrimonio, pagamento unico</span><button class="hn-gold" data-nav="/crea">Create il vostro invito ${arrow}</button><button class="hn-link" data-nav="/prezzi">Tutti i prezzi</button></div></section>
-<section class="hn-pro" id="professionisti"><img src="/assets/home2-pro.webp" alt="" width="330" height="198" loading="lazy">
+<section class="hn-pro" id="professionisti"><img src="/assets/home2-pro.webp" alt="" width="1024" height="683" loading="lazy">
 <div class="hn-pro-text"><h2>Un’esperienza unica, anche per i professionisti</h2><p>Gestite più matrimoni, personalizzate gli inviti per i vostri clienti e offrite un servizio esclusivo.</p><button class="hn-outline hn-light" data-nav="/prezzi">Scoprite i piani professionali ${arrow}</button></div>
 <div class="hn-pro-card"><ul class="hn-checks">${check('Dashboard dedicata')}${check('Più matrimoni in un solo account')}${check('Risposte di ogni matrimonio')}${check('White Label')}</ul>
 <div class="hn-pro-price"><p>Piani da</p><strong>199 €<small>/anno</small></strong>${ask}</div></div></section>
