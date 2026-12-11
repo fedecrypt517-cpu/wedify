@@ -231,7 +231,7 @@ async function adminPage(){
  const pub=site.templates.filter(t=>!t.hidden),best=site.templates.find(t=>t.bestseller)?.id,opts=sel=>pub.map(t=>`<option value="${escapeAttr(t.id)}"${t.id===sel?' selected':''}>${h(t.name)}</option>`).join('');
  const rail=railGroup('GESTIONE SITO',railItem('data-scroll-to="admin-template"','grid','Template pubblici',true,site.templates.length)+railItem('data-scroll-to="admin-home"','home','Home del sito')+railItem('data-scroll-to="admin-access"','users','Accessi',false,access.rows.length));
  shell(sectionPage(rail,`<div class="ad-flor ad-flor-top" aria-hidden="true"></div><div class="page-head"><div><p class="kicker">AREA AMMINISTRATORE</p><h1>Gestione sito</h1><p class="lead">Template pubblici, ordine, Bestseller e video della home: le modifiche sono subito visibili a tutti.</p></div></div>
-  <div class="admin-settings" id="admin-home"><label class="prop-field"><span>Bestseller</span><select data-admin-setting="bestseller">${opts(best)}</select></label><label class="prop-field"><span>Template della home (video e schermi)</span><select data-admin-setting="homeVideo">${opts(site.homeVideo)}</select></label></div>
+  <div class="admin-settings" id="admin-home"><label class="prop-field"><span>Bestseller</span><select data-admin-setting="bestseller">${opts(best)}</select></label><label class="prop-field"><span>Template di «Guarda il video»</span><select data-admin-setting="homeVideo">${opts(site.homeVideo)}</select></label></div>
   <div class="admin-list" id="admin-template">${site.templates.map((t,i,l)=>adminCard(t,i,l.length)).join('')}</div>${accessSection(access.rows)}`,'admin'));
 }
 // Accessi su invito: l'admin genera il codice, lo consegna di persona, poi può bloccare (reversibile) o revocare (definitivo).
@@ -701,7 +701,7 @@ async function homePage(signedIn=false){
 <button class="lp-arrow lp-next" data-carousel="1" aria-label="Collezioni successive">›</button></div></section>
 <section class="hn-sec hn-how" id="come-funziona"><div class="hn-how-text"><h2><em>Come funziona?</em></h2><p>In pochi semplici passi, il vostro invito è pronto</p>
 <ol class="hn-steps"><li><b>1</b><strong>Personalizzate</strong><span>Scegliete un template e modificate testi, colori e dettagli</span></li><li><b>2</b><strong>Anteprima</strong><span>Vedete l’invito in tempo reale, anche sul telefono</span></li><li><b>3</b><strong>Pubblicate</strong><span>Condividete il link con i vostri ospiti</span></li></ol></div>
-<figure class="hn-devices"><div class="hn-screen" data-screen="laptop"></div><div class="hn-screen" data-screen="phone"></div><img class="hn-how-img" src="/assets/home2-devices.webp" alt="Un invito Wedify aperto sul computer portatile e sul telefono" width="2000" height="1333" loading="lazy"></figure></section>
+<img class="hn-how-img" src="/assets/home2-devices.webp" alt="La busta chiusa di un invito Wedify sul computer portatile e sul telefono" width="2000" height="1333" loading="lazy"></section>
 <section class="hn-sec hn-couple" id="prezzi"><div class="hn-couple-text"><h2>Per gli ospiti è una lettera da aprire</h2>
 <p>Il link si apre nel browser del telefono, senza app. Un tocco sul sigillo lo spezza, la busta si apre e parte la vostra musica.</p>
 <ul class="hn-checks">${check('Conto alla rovescia, luoghi con la mappa e programma')}${check('Risposte con adulti, bambini e allergie in un elenco')}${check('Un link per tutti o un link personale per famiglia')}</ul></div>
@@ -715,27 +715,6 @@ async function homePage(signedIn=false){
 <nav aria-label="Informazioni"><a href="/privacy" data-nav="/privacy">Privacy</a><a href="/termini" data-nav="/termini">Termini e condizioni</a><a href="#faq">FAQ</a>${LEGAL.email?`<a href="mailto:${LEGAL.email}">Contatti</a>`:''}</nav>
 <p class="hn-legal">${legalLine()}</p></footer></div>`;
  autoScroll(document.querySelector('.hn .lp-track'));
- liveScreens(document.querySelector('.hn-devices'));
-}
-// Schermi della home: l'invito scelto in Gestione sito («Template della home») si apre e scorre dal vivo dietro la foto,
-// i cui schermi sono trasparenti. Angoli in frazioni della foto (alto-sx, alto-dx, basso-dx, basso-sx) e viewport simulata.
-const SCREENS={laptop:{vw:1280,vh:870,q:[[.2973,.1552],[.6881,.2106],[.6490,.6474],[.2642,.5526]]},phone:{vw:390,vh:865,q:[[.7306,.4062],[.8576,.4267],[.8067,.8672],[.6801,.8280]]}};
-// Omografia dal rettangolo w×h ai quattro angoli (Heckbert), come matrix3d CSS.
-function quadMatrix(w,h,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]){
- const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
- const g=(dx3*dy2-dx2*dy3)/den,k=(dx1*dy3-dx3*dy1)/den,a=x1-x0+g*x1,b=x3-x0+k*x3,d=y1-y0+g*y1,e=y3-y0+k*y3;
- return `matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${k/h},0,0,1,0,${x0},${y0},0,1)`;
-}
-function liveScreens(fig){
- if(!fig)return;const img=fig.querySelector('img'),boxes=[...fig.querySelectorAll('.hn-screen')];
- const place=()=>{const W=img.clientWidth,H=img.clientHeight;for(const b of boxes){const s=SCREENS[b.dataset.screen];Object.assign(b.style,{width:s.vw+'px',height:s.vh+'px',transform:quadMatrix(s.vw,s.vh,s.q.map(([x,y])=>[x*W,y*H]))})}};
- new ResizeObserver(place).observe(img);
- const io=new IntersectionObserver(async([e])=>{if(!e.isIntersecting)return;io.disconnect();
-  const doc=await api(`/api/demo-document?template=${encodeURIComponent(state.homeVideo||'rosa-avorio')}`).then(r=>r.document).catch(()=>null);if(!doc)return;
-  for(const b of boxes){b.innerHTML='<iframe src="/preview?demo=1&tour=1" tabindex="-1" aria-hidden="true" title=""></iframe>';const f=b.firstChild;
-   const ready=ev=>{if(ev.source!==f.contentWindow||ev.data?.type!=='WEDIFY_PREVIEW_READY')return;removeEventListener('message',ready);f.contentWindow.postMessage({type:'WEDIFY_PREVIEW',document:doc},location.origin)};
-   addEventListener('message',ready)}
- },{rootMargin:'200px'});io.observe(fig);
 }
 // Data di cancellazione dei dati degli invitati: RETENTION_DAYS (30) dopo il matrimonio.
 const dataDeadline=d=>{const x=new Date(String(d).slice(0,10)+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+30);return x.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})};

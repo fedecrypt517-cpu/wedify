@@ -28,10 +28,7 @@ test('la home nuova è la home del sito (11/12/2026) e l’indirizzo d’antepri
  }
 });
 
-test('computer e telefono mostrano dal vivo l’invito scelto in Gestione sito',()=>{
- assert.match(page,/class="hn-screen/,'schermi con l’invito vero');
- assert.match(app,/hn-screen[\s\S]{0,3000}tour=1/,'invito che si apre e scorre da solo');
- assert.match(app,/demo-document\?template=\$\{encodeURIComponent\(state\.homeVideo/,'template scelto dall’admin');
- assert.match(app,/matrix3d/,'schermi in prospettiva');
- assert.match(app,/Template della home \(video e schermi\)/);
+test('computer e telefono: immagine fissa, niente inviti dal vivo che rallentano la home (11/12/2026)',()=>{
+ assert.match(page,/<img class="hn-how-img" src="\/assets\/home2-devices\.webp"/);
+ assert.doesNotMatch(app,/liveScreens|hn-screen|matrix3d/);
 });
