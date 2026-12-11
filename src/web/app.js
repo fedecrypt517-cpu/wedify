@@ -710,7 +710,7 @@ async function homeNewPage(){
 <button class="lp-arrow lp-next" data-carousel="1" aria-label="Collezioni successive">›</button></div></section>
 <section class="hn-sec hn-how" id="come-funziona"><div class="hn-how-text"><h2><em>Come funziona?</em></h2><p>In pochi semplici passi, il vostro invito è pronto</p>
 <ol class="hn-steps"><li><b>1</b><strong>Personalizzate</strong><span>Scegliete un template e modificate testi, colori e dettagli</span></li><li><b>2</b><strong>Anteprima</strong><span>Vedete l’invito in tempo reale, anche sul telefono</span></li><li><b>3</b><strong>Pubblicate</strong><span>Condividete il link con i vostri ospiti</span></li></ol></div>
-<figure class="hn-devices"><div class="hn-screen" data-screen="laptop"></div><div class="hn-screen" data-screen="phone"></div><img class="hn-how-img" src="/assets/home2-devices.webp" alt="Un invito Wedify aperto sul computer portatile e sul telefono" width="2000" height="719" loading="lazy"></figure></section>
+<figure class="hn-devices"><div class="hn-screen" data-screen="laptop"></div><div class="hn-screen" data-screen="phone"></div><img class="hn-how-img" src="/assets/home2-devices.webp" alt="Un invito Wedify aperto sul computer portatile e sul telefono" width="2000" height="1333" loading="lazy"></figure></section>
 <section class="hn-sec hn-couple" id="prezzi"><div class="hn-couple-text"><h2>Per gli ospiti è una lettera da aprire</h2>
 <p>Il link si apre nel browser del telefono, senza app. Un tocco sul sigillo lo spezza, la busta si apre e parte la vostra musica.</p>
 <ul class="hn-checks">${check('Conto alla rovescia, luoghi con la mappa e programma')}${check('Risposte con adulti, bambini e allergie in un elenco')}${check('Un link per tutti o un link personale per famiglia')}</ul></div>
@@ -728,7 +728,7 @@ async function homeNewPage(){
 }
 // Schermi della home: l'invito scelto in Gestione sito («Template della home») si apre e scorre dal vivo dietro la foto,
 // i cui schermi sono trasparenti. Angoli in frazioni della foto (alto-sx, alto-dx, basso-dx, basso-sx) e viewport simulata.
-const SCREENS={laptop:{vw:1280,vh:808,q:[[.2750,.1653],[.5911,.1653],[.5911,.7204],[.2750,.7204]]},phone:{vw:390,vh:807,q:[[.6502,.2977],[.7392,.2977],[.7407,.8100],[.6542,.8100]]}};
+const SCREENS={laptop:{vw:1280,vh:870,q:[[.2973,.1552],[.6881,.2106],[.6490,.6474],[.2642,.5526]]},phone:{vw:390,vh:865,q:[[.7306,.4062],[.8576,.4267],[.8067,.8672],[.6801,.8280]]}};
 // Omografia dal rettangolo w×h ai quattro angoli (Heckbert), come matrix3d CSS.
 function quadMatrix(w,h,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]){
  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
