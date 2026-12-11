@@ -317,7 +317,7 @@ body.landing .body-shell{overflow-x:clip}
 .ssr-page{max-width:980px;margin:0 auto;padding:28px 22px 60px}.ssr-nav{display:flex;gap:22px;margin-bottom:28px}.ssr-nav a{color:inherit}
 /* Home: le voci del menu sopra la foto restano leggibili (fondo color crema, invisibile sul fondo chiaro) */
 body.landing .guest-nav>:is(a,details>summary){background:#f8f0e5e6;border-radius:999px;padding:4px 10px;margin:0 -10px}
-/* Home nuova in anteprima (/anteprima-home): classi hn-, nessun effetto sulla home attuale */
+/* Home del sito (redesign 11/12/2026): classi hn- */
 .hn{--hn-bg:#faf2ea;--hn-ink:#2b2219;--hn-muted:#6b5c4c;--hn-gold:#a37235;--hn-line:#e8d8c4;background:var(--hn-bg);color:var(--hn-ink);font-family:var(--font-serif);overflow-x:clip}
 .hn h1,.hn h2{font-family:var(--font-serif);font-weight:500;color:var(--hn-ink);margin:0}
 .hn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}

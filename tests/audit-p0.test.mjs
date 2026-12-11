@@ -27,8 +27,8 @@ test('niente «Bestseller» finché non ci sono vendite; numero collezioni calco
 test('home al «voi», con le sezioni Come funziona, ospiti, risposte, FAQ e chi siamo (audit 2.2-2.3)',()=>{
  const home=fn('async function homePage(');
  assert.doesNotMatch(home,/in pochi minuti|Guarda il video|Scegli da dove partire|Crea il tuo invito/);
- assert.match(home,/Aprite un invito di esempio/);
- for(const id of ['come-funziona','ospiti','risposte','faq','chi-siamo','contatti'])assert.match(home,new RegExp(`id="${id}"`),id);
+ assert.match(home,/Scoprite Wedify/);
+ for(const id of ['collezioni','come-funziona','professionisti','prezzi','faq'])assert.match(home,new RegExp(`id="${id}"`),id);
  assert.match(home,/<details class="lp-faq-item"><summary>/);
 });
 

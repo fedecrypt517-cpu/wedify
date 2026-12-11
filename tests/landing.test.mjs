@@ -7,41 +7,11 @@ const fn=name=>app.slice(app.indexOf(name),app.indexOf('\n}\n',app.indexOf(name)
 const home=fn('async function homePage(');
 const asset=f=>new URL('../src/web/assets/'+f,import.meta.url);
 
-test('hero: etichetta, titolo con "lettera vera" in corsivo oro, frase, CTA e demo',()=>{
- assert.match(home,/<section class="lp-hero">/);
- assert.match(home,/<p class="lp-eyebrow">INVITI DI MATRIMONIO DIGITALI<\/p>/);
- assert.match(home,/<h1>\$\{HERO\.title\}<\/h1>/);assert.match(app,/title:'Il vostro invito,<br>aperto come una<br><em>lettera vera<\/em>'/);
- assert.match(home,/\$\{HERO\.lead\}/);assert.match(app,/Busta, sigillo in ceralacca e musica: gli ospiti lo aprono dal telefono e vi rispondono dall’invito\./);
- assert.match(home,/<button class="lp-primary" data-nav="\/crea">Create il vostro invito <span aria-hidden="true">→<\/span><\/button>/);
- assert.match(home,/<button class="lp-play" data-demo>[^]*?Aprite un invito di esempio<\/button>/);
- assert.match(css,/\.lp-hero h1 em\{[^}]*font-style:italic[^}]*color:var\(--lp-gold\)/);
-});
-
-test('foto a destra con maschera curva e profilo oro, rami botanici ai margini',()=>{
- assert.ok(statSync(asset('home-photo.webp')).size<250000);
- assert.ok(!existsSync(asset('home-hero.webp')));
- for(const f of ['home-olive-a.webp','home-olive-b.webp','home-olive-c.webp'])assert.ok(statSync(asset(f)).size<60000,f);
- assert.match(home,/<figure class="lp-photo"><img src="\/assets\/home-photo\.webp" alt="[^"]+"[^>]*><svg class="lp-curve"[^>]*preserveAspectRatio="none"/);
- assert.match(css,/\.lp-photo\{[^}]*mask-image:url\("data:image\/svg\+xml/);
- for(const l of ['a','b','c'])assert.match(home,new RegExp(`class="lp-leaf lp-leaf-${l}" src="/assets/home-olive-${l}\.webp" alt=""`));
-});
-
-test('fascia vantaggi con tre icone lineari e sezione collezioni a carosello collegata ai template',()=>{
- assert.match(home,/<ul class="lp-benefits" id="servizi">(<li><svg[^]*?<\/svg><span>[^<]+<\/span><\/li>){3}<\/ul>/);
- for(const t of ['${state.templates.length} collezioni, ognuna modificabile','Ogni modifica si vede subito sul telefono','Provate tutto senza registrarvi'])assert.ok(home.includes(t),t);
- assert.match(home,/<section class="lp-collections" id="collezioni"><p class="lp-eyebrow lp-center">LE COLLEZIONI<\/p><h2><em>Scegliete la busta da cui partire<\/em><\/h2>/);
- assert.match(home,/data-carousel="-1"/);assert.match(home,/data-carousel="1"/);
- assert.match(home,/<button class="lp-card" data-nav="\/prova\?template=\$\{t\.id\}">[^`]*?\$\{atelierThumb\(templatePreview\(t\)\)\}<span class="lp-pill">\$\{h\(t\.name\)\}<\/span><\/button>/);
- assert.match(app,/button\[data-carousel\]/);assert.match(app,/button\[data-demo\]/);
-});
-
 test('navbar ospiti: logo, menu centrale con Collezioni a tendina, Accedi e Crea account, hamburger su telefono',()=>{
  const shell=fn('function shell(');
  assert.match(shell,/<nav class="guest-nav"/);
  assert.match(shell,/<details class="guest-drop"><summary>Collezioni<\/summary>/);
- for(const l of ['Servizi','Chi siamo'])assert.ok(shell.includes(`>${l}</a>`),l);
- assert.ok(shell.includes('#contatti">Contatti</a>'),'Contatti porta al piè di pagina');
- assert.ok(home.includes('id="contatti"'));
+ for(const l of ['Come funziona','Per i professionisti','FAQ'])assert.ok(shell.includes(`>${l}</a>`),l);
  assert.match(shell,/data-nav="\/accedi">Accedi/);
  assert.match(css,/body\.menu-open \.guest-nav\{/);
  assert.match(app,/classList\.toggle\('scrolled',scrollY>8\)/);
