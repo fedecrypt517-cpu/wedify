@@ -27,3 +27,11 @@ test('la home attuale resta quella di prima e l’anteprima si vede solo dove ci
   finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true})}
  }
 });
+
+test('computer e telefono mostrano dal vivo l’invito scelto in Gestione sito',()=>{
+ assert.match(page,/class="hn-screen/,'schermi con l’invito vero');
+ assert.match(app,/hn-screen[\s\S]{0,3000}tour=1/,'invito che si apre e scorre da solo');
+ assert.match(app,/demo-document\?template=\$\{encodeURIComponent\(state\.homeVideo/,'template scelto dall’admin');
+ assert.match(app,/matrix3d/,'schermi in prospettiva');
+ assert.match(app,/Template della home \(video e schermi\)/);
+});
