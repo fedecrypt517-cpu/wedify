@@ -701,7 +701,7 @@ async function homePage(signedIn=false){
 <button class="lp-arrow lp-next" data-carousel="1" aria-label="Collezioni successive">›</button></div></section>
 <section class="hn-sec hn-how" id="come-funziona"><div class="hn-how-text"><h2><em>Come funziona?</em></h2><p>In pochi semplici passi, il vostro invito è pronto</p>
 <ol class="hn-steps"><li><b>1</b><strong>Personalizzate</strong><span>Scegliete un template e modificate testi, colori e dettagli</span></li><li><b>2</b><strong>Anteprima</strong><span>Vedete l’invito in tempo reale, anche sul telefono</span></li><li><b>3</b><strong>Pubblicate</strong><span>Condividete il link con i vostri ospiti</span></li></ol></div>
-<img class="hn-how-img" src="/assets/home2-devices.webp" alt="La busta Oceano di Wedify, chiusa col sigillo, sul computer portatile e sul telefono" width="2000" height="1333" loading="lazy"></section>
+<img class="hn-how-img" src="/assets/home2-devices-oceano.webp" alt="La busta Oceano di Wedify, chiusa col sigillo, sul computer portatile e sul telefono" width="2000" height="1333" loading="lazy"></section>
 <section class="hn-sec hn-couple" id="prezzi"><div class="hn-couple-text"><h2>Per gli ospiti è una lettera da aprire</h2>
 <p>Il link si apre nel browser del telefono, senza app. Un tocco sul sigillo lo spezza, la busta si apre e parte la vostra musica.</p>
 <ul class="hn-checks">${check('Conto alla rovescia, luoghi con la mappa e programma')}${check('Risposte con adulti, bambini e allergie in un elenco')}${check('Un link per tutti o un link personale per famiglia')}</ul></div>

@@ -13,7 +13,7 @@ test('home nuova in anteprima: prezzi veri, niente numeri inventati, servizi ine
  assert.doesNotMatch(page,/il tuo invito|Scegli un|Crea il tuo/,'si dà del voi');
  assert.match(page,/wedify-mark\.webp/,'logo di Wedify');
  assert.match(page,/atelierThumb\(templatePreview\(t\)\)/,'collezioni vere del catalogo');
- for(const f of ['home2-hero','home2-devices','home2-pro'])assert.ok(existsSync(`src/web/assets/${f}.webp`),f);
+ for(const f of ['home2-hero','home2-devices-oceano','home2-pro'])assert.ok(existsSync(`src/web/assets/${f}.webp`),f);
 });
 
 test('la home nuova è la home del sito (11/12/2026) e l’indirizzo d’anteprima non esiste più',async()=>{
@@ -29,6 +29,6 @@ test('la home nuova è la home del sito (11/12/2026) e l’indirizzo d’antepri
 });
 
 test('computer e telefono: immagine fissa, niente inviti dal vivo che rallentano la home (11/12/2026)',()=>{
- assert.match(page,/<img class="hn-how-img" src="\/assets\/home2-devices\.webp"/);
+ assert.match(page,/<img class="hn-how-img" src="\/assets\/home2-devices-oceano\.webp"/);
  assert.doesNotMatch(app,/liveScreens|hn-screen|matrix3d/);
 });
