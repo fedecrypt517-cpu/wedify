@@ -90,3 +90,9 @@ export function renderQRCodeSvg(url,label='Codice QR per album fotografico'){
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" viewBox="0 0 ${w} ${w}" shape-rendering="crispEdges"><rect width="${w}" height="${w}" fill="white"/><path d="${cells.join('')}" fill="#24211e"/></svg>`;
  }catch{return'<span class="qr-unavailable">Link troppo lungo per il QR: usa un link breve</span>'}
 }
+// Gruppi della pagina Collezioni: dalla busta e dai decori del template (valgono anche per i template creati in Gestione sito).
+const ENV_GROUPS={'In rilievo':['embossed','emb-rose','emb-lily','emb-blossom'],'Apertura a tema':['portone','persiane','ocean','suite'],'Decorata':['floral','gold-rose','gold-blossom','gold-wisteria','salvia','suite-rose','bordeaux-rose','grigio-rosa','azzurro-foglie','avorio-foglie','blu-notte']};
+const STYLE_GROUPS={'Acquerello botanico':['lemons','hydrangea','tulips','sunflowers','edelweiss','grass'],'Romantico floreale':['roses','peony','salvia'],'Classico elegante':['baroque','goldleaf','pearls','artdeco']};
+export const ENVELOPE_GROUP_NAMES=['Classica','Decorata','In rilievo','Apertura a tema'],STYLE_GROUP_NAMES=['Acquerello botanico','Romantico floreale','Classico elegante','Tematico'];
+export const envelopeGroup=id=>Object.keys(ENV_GROUPS).find(k=>ENV_GROUPS[k].includes(id))||'Classica';
+export const styleGroup=id=>Object.keys(STYLE_GROUPS).find(k=>STYLE_GROUPS[k].includes(id))||'Tematico';

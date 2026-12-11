@@ -492,3 +492,7 @@ body,.content,.layout{background:#faf2ea!important}
 .cc-incl-grid strong{font:500 18px var(--font-serif);color:#2b2219}
 .cc-incl-grid small{font:15.5px/1.4 var(--font-serif);color:#6b5c4c}
 @media(max-width:560px){.cc-card{grid-template-columns:1fr}.cc-card img{min-height:0;height:230px}}
+.home-btn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.guest-login{display:none}
+@media(max-width:760px){/* navbar telefono */.topbar{position:relative}.topbar .top-brand{position:absolute;left:50%;transform:translateX(-50%)}.layout.guest .topbar .home-btn{display:inline-flex!important;background:transparent;border-color:#60452655;border-radius:50%;width:40px;height:40px}.hn-top{position:relative}.hn-brand{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(max-width:900px){body.menu-open .guest-nav>.guest-login{display:block;padding:12px 14px}}
+@media(max-width:480px){.layout.guest .top-actions .outline-button[data-nav="/accedi"]{display:none}}

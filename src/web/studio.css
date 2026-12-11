@@ -736,3 +736,6 @@ html[data-env=progettazione] body::after{content:"PROGETTAZIONE · bozze visibil
  /* rametto del Link più piccolo e con spazio suo sotto il testo */
  .link-page .link-card.link-card-flor{padding-bottom:120px}.link-card-flor::after{width:180px;height:120px;background-size:180px auto}
 }
+.tpl-page .filter-strip+.filter-strip{margin-top:-24px}.tpl-page .filter-label{align-self:center;min-width:52px;font:500 13px var(--font-sans,inherit);letter-spacing:2px;text-transform:uppercase;color:#6b5c4c}
+@media(max-width:690px){.tpl-page .filter-strip+.filter-strip{margin-top:-16px}.tpl-page .filter-label{min-width:0;flex:none}}
+.tpl-page.tpl-page-crea{min-height:0;padding:0;background:none;overflow:visible}
